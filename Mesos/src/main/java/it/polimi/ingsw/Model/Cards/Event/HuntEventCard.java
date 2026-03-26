@@ -12,7 +12,7 @@ public class HuntEventCard extends EventCard {
 
     /**
      * Class constructor
-     * @param era Era in which the card belongs
+     * @param era Era to which the card belongs
      * @param prestigePerHunter Prestige points obtained for each hunter
      */
     public HuntEventCard(int era, int prestigePerHunter) {
@@ -20,18 +20,23 @@ public class HuntEventCard extends EventCard {
         this.prestigePerHunter = prestigePerHunter;
     }
 
-    public int getPrestigePerHunter() { return this.prestigePerHunter; }
+    public int getPrestigePerHunter() { return prestigePerHunter; }
 
+
+    /**
+     * Method to resolve the event
+     * @param game Reference to the given game
+     */
     @Override
     public void resolve(Game game) {
-        for(Player player:game.getPlayers())
+        for(Player player : game.getPlayers())
         {
-            int hunters=player.getTribe().countCharacterType(CharacterType.HUNTER);
+            int hunters = player.getTribe().countCharacterType(CharacterType.HUNTER);
 
             player.addFood(1);
-            player.addPrestige(hunters*prestigePerHunter);
+            player.addPrestige(hunters * prestigePerHunter);
 
-            for(BuildingCard b:player.getBuildings())
+            for(BuildingCard b : player.getBuildings())
                 b.getEffect().onEvent(game, player, this.getType());
         }
     }

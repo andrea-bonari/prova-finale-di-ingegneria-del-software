@@ -26,6 +26,12 @@ public class CavePaintingEventCard extends EventCard {
         this.penalty = penalty;
     }
 
+    public int getMinArtists() { return minArtists; }
+
+    public int getPrestigePerArtist() { return prestigePerArtist; }
+
+    public int getPenalty() { return penalty; }
+
 
     /**
      * Method to resolve the event
@@ -33,16 +39,16 @@ public class CavePaintingEventCard extends EventCard {
      */
     @Override
     public void resolve(Game game) {
-        for(Player player:game.getPlayers())
+        for(Player player : game.getPlayers())
         {
-            int artists=player.getTribe().countCharacterType(CharacterType.ARTIST);
+            int artists = player.getTribe().countCharacterType(CharacterType.ARTIST);
 
-            if(artists>=minArtists)
-                player.addPrestige(artists*prestigePerArtist);
+            if(artists >= minArtists)
+                player.addPrestige(artists * prestigePerArtist);
             else
                 player.losePrestige(penalty);
 
-            for(BuildingCard b:player.getBuildings())
+            for(BuildingCard b : player.getBuildings())
                 b.getEffect().onEvent(game, player, this.getType());
         }
     }
