@@ -1,9 +1,9 @@
 package it.polimi.ingsw.Model.Cards.Character;
 
-import it.polimi.ingsw.enums.CharacterType;
-import it.polimi.ingsw.server.gamemodel.Cards.*;
-import it.polimi.ingsw.server.gamemodel.Game;
-import it.polimi.ingsw.server.gamemodel.Player;
+import it.polimi.ingsw.Model.Enums.CharacterType;
+import it.polimi.ingsw.Model.Cards.*;
+import it.polimi.ingsw.Model.Game;
+import it.polimi.ingsw.Model.Player;
 
 public class HunterCard extends CharacterCard
 {

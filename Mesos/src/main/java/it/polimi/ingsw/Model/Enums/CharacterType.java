@@ -1,4 +1,4 @@
-package it.polimi.ingsw.Enums;
+package it.polimi.ingsw.Model.Enums;
 
 public enum CharacterType
 {
