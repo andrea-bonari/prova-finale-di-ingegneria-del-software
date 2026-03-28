@@ -1,4 +1,4 @@
-package it.polimi.ingsw.Model.Enums;
+package it.polimi.ingsw.Enums;
 
 public enum EventType {
     CAVE_PAINTING,

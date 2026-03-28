@@ -1,6 +1,6 @@
 package it.polimi.ingsw.Model.Cards;
 
-import it.polimi.ingsw.Model.Enums.EventType;
+import it.polimi.ingsw.Enums.EventType;
 
 /**
  * Abstract class defining the EventCard

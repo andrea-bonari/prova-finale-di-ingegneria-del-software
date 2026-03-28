@@ -1,7 +1,7 @@
 package it.polimi.ingsw.Model.Cards.Character;
 
-import it.polimi.ingsw.Model.Enums.CharacterType;
-import it.polimi.ingsw.Model.Enums.InventorIconType;
+import it.polimi.ingsw.Enums.CharacterType;
+import it.polimi.ingsw.Enums.InventorIconType;
 import it.polimi.ingsw.Model.Cards.*;
 import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
