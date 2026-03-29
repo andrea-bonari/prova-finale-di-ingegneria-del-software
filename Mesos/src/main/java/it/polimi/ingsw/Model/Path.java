@@ -1,0 +1,71 @@
+package it.polimi.ingsw.Model;
+
+import it.polimi.ingsw.Model.Cards.OfferCard;
+
+import java.util.List;
+
+/**
+ * Represents the ordered path of {@link OfferCard}s available during the game round.<p>
+ * The path is filtered based on the number of players and sorted by card identifier.
+ * It is used to determine player turn order and access specific offer cards.
+ */
+public class Path
+{
+	private final List<OfferCard> path;
+
+	/**
+	 * Constructs a path from a list of offer cards, filtering and sorting them.<p>
+	 * Only cards that are valid for the given number of players are included.
+	 * The resulting list is sorted by card identifier.
+	 * @param path the list of offer cards
+	 * @param playersNumber the number of player in the game
+	 */
+	public Path(List<OfferCard> path, int playersNumber)
+	{
+		this.path=path.stream()
+					  .filter(c -> c.getPlayersNumber()<=playersNumber)
+					  .sorted((a, b) -> Character.compare(a.getId(), b.getId()))
+					  .toList();
+	}
+
+	/**
+	 * Returns the turn order of players based on the occupied offer cards.<p>
+	 * Only players who have placed a totem on a card are included, in the order of the path.
+	 * @return a list of players representing the turn order
+	 */
+	public List<Player> getTurnOrder()
+	{
+		return path.stream()
+				   .filter(OfferCard::isOccupied)
+				   .map(OfferCard::getOccupant)
+				   .toList();
+	}
+
+	/**
+	 * Return the first occupied offer card in the path.
+	 * @return the first occupied card, of {@code null} if none are occupied
+	 */
+	public OfferCard getFirstOccupiedCard()
+	{
+		return path.stream()
+				   .filter(OfferCard::isOccupied)
+				   .findFirst()
+				   .orElse(null);
+	}
+
+	public List<OfferCard> getPath()
+	{
+		return path;
+	}
+
+	/**
+	 * Return the offer card at the specified index.
+	 * @param index the position in the path
+	 * @return the offer card at the given index
+	 * @throws IndexOutOfBoundsException if the index is out of range
+	 */
+	public OfferCard getAt(int index)
+	{
+		return path.get(index);
+	}
+}
