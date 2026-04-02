@@ -6,14 +6,17 @@ package it.polimi.ingsw.Model.Cards;
 public abstract class Card
 {
 	private final int era;
-	private final String name;
+	private final String id;
 
-	public Card(int era, String name)
+	public Card(int era, String id)
 	{
 		this.era=era;
-		this.name=name;
+		this.id=id;
 	}
 
 	public int getEra() {return this.era;}
-	public String getName() {return this.name;}
+	public String getId() {return this.id;}
+
+	public boolean isBuilding() {return false;}
+	public boolean isEvent() {return false;}
 }
