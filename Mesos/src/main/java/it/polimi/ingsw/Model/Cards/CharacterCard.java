@@ -1,8 +1,9 @@
 package it.polimi.ingsw.Model.Cards;
 
 import it.polimi.ingsw.Enums.CharacterType;
-import it.polimi.ingsw.Model.Game;
-import it.polimi.ingsw.Model.Player;
+import it.polimi.ingsw.Enums.InventorIconType;
+
+import java.util.List;
 
 /**
  * Class defining the character card
@@ -14,14 +15,14 @@ public abstract class CharacterCard extends TribeCard
 
 	/**
 	 * Class constructor
-	 * @param era Card's era
-	 * @param Name Card's name
+	 * @param era Era to which the card belongs
+	 * @param id ID of the card
 	 * @param type character type
 	 * @param playersNumber the minimum number of players this card can be played with
 	 */
-	public CharacterCard(int era, String Name, CharacterType type, int playersNumber)
+	public CharacterCard(int era, String id, CharacterType type, int playersNumber)
 	{
-		super(era, Name);
+		super(era, id);
 		this.type=type;
 		this.playersNumber=playersNumber;
 	}
@@ -29,11 +30,10 @@ public abstract class CharacterCard extends TribeCard
 	public CharacterType getType() {return type;}
 	public int getPlayersNumber() {return playersNumber;}
 
-	public abstract void onAddedToTribe(Game game, Player player);
-
 	@Override
-	public String toString()
-	{
-		return type.toString();
-	}
+	public List<CharacterCard> asCharacter() {return List.of(this);}
+
+	//methods for derived classes
+	public int getShamanIcons() {return 0;}
+	public InventorIconType getInventionIcon() {return null;}
 }
