@@ -206,16 +206,18 @@ public class Player
 	 * This includes:
 	 * <ul>
 	 *     <li>Card acquisition effect</li>
-	 *     <li>Adding a card to the tribe</li>
+	 *     <li>If the card is a {@link BuildingCard} deducts itc cost considering any builder discounts</li>
 	 *     <li>Triggering building {@code onCharacterAdded} effects on character addition</li>
 	 * </ul>
 	 * @param card the {@link TribeCard} to add
 	 */
 	public void addToTribe(TribeCard card)
 	{
+		tribe.addCard(card);
 		card.onAcquire(this);
 
-		tribe.addCard(card);
+		if(card.isBuilding())
+			spendFood(Math.max(0, card.getCost()-getTotalBuilderDiscount()));
 
 		tribe.getBuildings().forEach(b -> b.onCharacterAdded(this, card.asCharacter().stream().findFirst().orElse(null)));
 	}
