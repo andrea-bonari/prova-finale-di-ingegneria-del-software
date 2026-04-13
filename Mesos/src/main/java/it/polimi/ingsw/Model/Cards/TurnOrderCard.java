@@ -115,4 +115,13 @@ public class TurnOrderCard
 	{
 		return slots.stream().filter(Objects::nonNull).toList();
 	}
+
+	/**
+	 * Checks if there are any totems left to place.
+	 * @return {@code true} if there are no more totems to place, {@code false} otherwise
+	 */
+	public boolean isEmpty()
+	{
+		return slots.isEmpty();
+	}
 }
