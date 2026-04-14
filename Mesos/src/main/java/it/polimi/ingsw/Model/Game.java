@@ -288,6 +288,7 @@ public class Game
 		{
 			case 0 -> turnOrder.getTurnOrder();
 			case 1 -> path.getTurnOrder();
+			default -> null;
 		};
 	}
 

@@ -29,9 +29,6 @@ public class InventorCard extends CharacterCard
 
     public InventorIconType getInventionIcon() {return inventionIcon;}
 
-    @Override
-    public void onAddedToTribe(Game game, Player player) {} //no effects when added to the player's deck
-
 	@Override
 	public String toString()
 	{

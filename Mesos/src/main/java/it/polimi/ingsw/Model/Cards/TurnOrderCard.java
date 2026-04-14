@@ -73,7 +73,7 @@ public class TurnOrderCard
 
 		player.getBuildings().stream()
 				.map(BuildingCard::getEffect)
-				.forEach(b -> b.onEndTurn(player, bonus>0));
+				.forEach(b -> b.onEndTurn(player, true,bonus>0));
 	}
 
 	/**

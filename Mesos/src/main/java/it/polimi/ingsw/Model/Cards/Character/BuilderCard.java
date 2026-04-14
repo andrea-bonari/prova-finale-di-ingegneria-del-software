@@ -30,9 +30,6 @@ public class BuilderCard extends CharacterCard
 	public int getPrestigePoint() {return prestigePoint;}
 
 	@Override
-	public void onAddedToTribe(Game game, Player player) {} //no effects when added to the player's deck
-
-	@Override
 	public String toString()
 	{
 		return super.toString()+", discount: "+discount+", PP: "+prestigePoint+".";

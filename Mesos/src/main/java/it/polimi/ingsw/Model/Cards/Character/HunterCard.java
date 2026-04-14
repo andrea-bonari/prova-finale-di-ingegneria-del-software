@@ -16,7 +16,7 @@ public class HunterCard extends CharacterCard
 	}
 	
 	@Override
-	public void onAddedToTribe(Game game, Player player)
+	public void onAcquire(Player player)
 	{
 		if(hasImmediateFoodBonus)
 		{

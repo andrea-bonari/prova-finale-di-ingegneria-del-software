@@ -20,8 +20,6 @@ public class ArtistCard extends CharacterCard
 		super(era, name, CharacterType.ARTIST, playersNumber);
 	}
 
-	@Override
-	public void onAddedToTribe(Game game, Player player) {} //no effects when added to the player's deck
 
 	@Override
 	public String toString()
