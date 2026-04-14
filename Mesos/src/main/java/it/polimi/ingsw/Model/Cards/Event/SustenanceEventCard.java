@@ -1,8 +1,10 @@
 package it.polimi.ingsw.Model.Cards.Event;
 
+import it.polimi.ingsw.Enums.CharacterType;
 import it.polimi.ingsw.Model.Cards.EventCard;
 import it.polimi.ingsw.Enums.EventType;
-
+import it.polimi.ingsw.Model.Game;
+import it.polimi.ingsw.Model.Player;
 
 /**
  * Class defining the Sustenance Event Card
@@ -11,13 +13,19 @@ public class SustenanceEventCard extends EventCard {
 
     private final int penaltyPerUnfed;
 
-    public SustenanceEventCard(int era, int penaltyPerUnfed) {
-        super(era, EventType.SUSTENANCE, "Sustenance");
+	/**
+	 * Class constructor
+	 * @param era Era to which the card belongs
+	 * @param id ID of the card
+	 * @param isFinal ID {@code True}, the card is a final event
+	 * @param penaltyPerUnfed Penalty inflicted from the event
+	 */
+    public SustenanceEventCard(int era, String id, boolean isFinal, int penaltyPerUnfed) {
+        super(era, id, EventType.SUSTENANCE, isFinal);
         this.penaltyPerUnfed = penaltyPerUnfed;
     }
 
     public int getPenaltyPerUnfed() { return penaltyPerUnfed; }
-
 
     /**
      * Method to resolve the event
@@ -28,13 +36,7 @@ public class SustenanceEventCard extends EventCard {
         for(Player p : game.getPlayers())
         {
             int characters = p.getTribe().getCharacters().size();
-            int discount = p.countCharacter(CharacterType.GATHERER)*3;
-
-            discount += p.getBuildings().stream()
-                    .map(BuildingCard::getEffect)
-                    .filter(b -> b instanceof SustenaceEventEffect)
-                    .mapToInt(b -> b.onSustenanceEvent(p))
-                    .sum();
+            int discount = p.countCharacter(CharacterType.GATHERER)*3+p.getSustenanceDiscount();
 
             int requiredFood = Math.max(0, characters - discount);
             int paid = p.spendFoodUpTo(requiredFood);

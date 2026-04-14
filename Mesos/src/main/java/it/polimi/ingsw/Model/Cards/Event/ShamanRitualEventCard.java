@@ -2,6 +2,8 @@ package it.polimi.ingsw.Model.Cards.Event;
 
 import it.polimi.ingsw.Model.Cards.EventCard;
 import it.polimi.ingsw.Enums.EventType;
+import it.polimi.ingsw.Model.Game;
+import it.polimi.ingsw.Model.Player;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -17,19 +19,19 @@ public class ShamanRitualEventCard extends EventCard {
     /**
      * Class constructor
      * @param era Era to which the card belongs
+	 * @param id ID of the card
+	 * @param isFinal ID {@code True}, the card is a final event
      * @param reward Reward gained from the event
      * @param penalty Penalty inflicted from the event (if not rewarded)
      */
-    public ShamanRitualEventCard(int era, int reward, int penalty) {
-        super(era, EventType.SHAMAN_RITUAL, "Shaman Ritual");
+    public ShamanRitualEventCard(int era, String id, boolean isFinal, int reward, int penalty) {
+        super(era, id, EventType.SHAMAN_RITUAL, isFinal);
         this.reward = reward;
         this.penalty = penalty;
     }
 
     public int getReward() { return reward; }
-
     public int getPenalty() { return penalty; }
-
 
     /**
      * Method to resolve the event
