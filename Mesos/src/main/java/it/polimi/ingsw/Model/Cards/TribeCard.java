@@ -20,4 +20,5 @@ public abstract class TribeCard extends Card
 	public int getBuilderDiscount() {return 0;}
 	public int getRitualIcons() {return 0;}
 	public void onAcquire(Player player) {}
+	public int getCost() {return 0;}
 }

@@ -68,4 +68,27 @@ public class Path
 	{
 		return path.get(index);
 	}
+
+	/**
+	 * Places the player's totem on the offer card at the specified index.
+	 * @param player the player placing totem
+	 * @param index the position in the path
+	 * @throws IndexOutOfBoundsException if the index is invalid
+	 * @throws IllegalStateException if the card is already occupied
+	 */
+	public void placeTotem(Player player, int index)
+	{
+		getAt(index).placeTotem(player);
+	}
+
+	/**
+	 * Remove the player's totem from his offer card.
+	 * @param player the player's totem
+	 */
+	public void removeTotem(Player player)
+	{
+		for(OfferCard oc:path)
+			if(oc.getOccupant().equals(player))
+				oc.removeTotem();
+	}
 }

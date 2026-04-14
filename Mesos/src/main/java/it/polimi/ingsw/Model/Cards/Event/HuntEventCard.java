@@ -1,7 +1,10 @@
 package it.polimi.ingsw.Model.Cards.Event;
 
+import it.polimi.ingsw.Enums.CharacterType;
 import it.polimi.ingsw.Model.Cards.EventCard;
 import it.polimi.ingsw.Enums.EventType;
+import it.polimi.ingsw.Model.Game;
+import it.polimi.ingsw.Model.Player;
 
 /**
  * Class defining the Hunt Event Card
@@ -13,15 +16,16 @@ public class HuntEventCard extends EventCard {
     /**
      * Class constructor
      * @param era Era to which the card belongs
+	 * @param id ID of the card
+	 * @param isFinal ID {@code True}, the card is a final event
      * @param prestigePerHunter Prestige points obtained for each hunter
      */
-    public HuntEventCard(int era, int prestigePerHunter) {
-        super(era, EventType.HUNT, "Hunt");
+    public HuntEventCard(int era, String id, boolean isFinal, int prestigePerHunter) {
+        super(era, id, EventType.HUNT, isFinal);
         this.prestigePerHunter = prestigePerHunter;
     }
 
     public int getPrestigePerHunter() { return prestigePerHunter; }
-
 
     /**
      * Method to resolve the event
