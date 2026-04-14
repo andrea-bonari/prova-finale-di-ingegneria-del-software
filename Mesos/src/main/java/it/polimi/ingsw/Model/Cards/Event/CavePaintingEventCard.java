@@ -52,7 +52,7 @@ public class CavePaintingEventCard extends EventCard {
                 player.losePrestige(penalty);
 
             for(BuildingCard b : player.getBuildings())
-                b.getEffect().onEvent(game, player);
+                b.getEffect().onEvent(EventType.CAVE_PAINTING, player);
         }
     }
 }

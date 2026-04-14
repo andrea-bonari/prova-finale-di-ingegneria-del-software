@@ -48,6 +48,8 @@ public class ShamanRitualEventCard extends EventCard {
             total = player.getTotalShamanIcons();
 
             for(BuildingCard b:player.getBuildings())
+
+                // TODO Watch out for this
                 total = b.getEffect().onShamanEvent(total);
 
             icons.put(player, total);
@@ -69,7 +71,9 @@ public class ShamanRitualEventCard extends EventCard {
                 int gain = reward;
 
                 for (BuildingCard b : player.getBuildings())
-                    gain = b.getEffect().onShamanEvent(gain, true, winners > 1);
+
+                    // TODO Also this
+                    gain = b.getEffect().onEvent(gain, true, winners > 1);
 
                 player.addPrestige(gain);
             }
@@ -78,7 +82,7 @@ public class ShamanRitualEventCard extends EventCard {
                 int loss = reward;
 
                 for (BuildingCard b : player.getBuildings())
-                    loss = b.getEffect().onShamanEvent(0);
+                    loss = b.getEffect().onEvent(0);
 
                 player.losePrestige(loss);
             }

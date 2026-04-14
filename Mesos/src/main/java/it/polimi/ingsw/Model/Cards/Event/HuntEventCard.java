@@ -42,7 +42,7 @@ public class HuntEventCard extends EventCard {
             player.addPrestige(hunters * prestigePerHunter);
 
             for(BuildingCard b : player.getBuildings())
-                b.getEffect().onEvent(game, player);
+                b.getEffect().onEvent(EventType.HUNT, player);
         }
     }
 }
