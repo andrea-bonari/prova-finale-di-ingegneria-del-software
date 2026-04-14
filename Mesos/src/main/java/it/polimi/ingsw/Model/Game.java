@@ -56,6 +56,11 @@ public class Game
 
 	private void setup()
 	{
+
+        if (this.currentState != GameState.SETUP) {
+            throw new IllegalStateException("You can only setup a game in SETUP mode.");
+        }
+
 		Collections.shuffle(players);
 
 		this.board=new Board();
@@ -288,7 +293,6 @@ public class Game
 		{
 			case 0 -> turnOrder.getTurnOrder();
 			case 1 -> path.getTurnOrder();
-			default -> null;
 		};
 	}
 
