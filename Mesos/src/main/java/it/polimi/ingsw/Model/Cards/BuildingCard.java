@@ -21,6 +21,11 @@ public class BuildingCard extends TribeCard
 	public BuildingEffect getEffect() {return effect;}
 
 	@Override
+	public boolean isBuilding() {
+		return true;
+	}
+
+	@Override
 	public String toString()
 	{
 		return "BUILDING, cost: "+cost+", prestige point: "+prestigePoint+", effect: "+effect.toString()+".";

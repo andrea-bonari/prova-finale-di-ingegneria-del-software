@@ -2,6 +2,7 @@ package it.polimi.ingsw.Model;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import it.polimi.ingsw.Model.Cards.Building.OnEndGameEffect.Add25Points;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -25,7 +26,7 @@ public class BoardTest {
 
         board.addToUpperRow(new Card(1, "Mock Upper Card 1") {});
         board.addToUpperRow(new Card(1, "Mock Upper Card 2") {});
-        board.addToUpperRow(new BuildingCard(0, "Mock Upper Building Card 1", 2, 2, null));
+        board.addToUpperRow(new BuildingCard(0, "Mock Upper Building Card 1", 2, 2, new Add25Points()));
         board.addToLowerRow(new Card(1, "Mock Lower Card 1") {});
         board.addToLowerRow(new Card(1, "Mock Lower Card 2") {});
     }
@@ -71,8 +72,7 @@ public class BoardTest {
     @Test
     void testMoveToLower() {
         board.moveToLowerRow();
-        // size must be 1 and only have the building card in upper row
-        // lower row must have the two upper cards and the two lower cards
+
         assert board.getUpperRow().size() == 1;
         assert board.getUpperRow().stream().allMatch(Card::isBuilding);
         assert board.getLowerRow().size() == 4;
@@ -92,7 +92,7 @@ public class BoardTest {
 
     @Test
     void testDiscardLowerRowNoBuildings() {
-        board.addToLowerRow(new BuildingCard(0, "Mock building card", 0, 0, null));
+        board.addToLowerRow(new BuildingCard(0, "Mock building card", 0, 0, new Add25Points()));
         board.discardLowerRowNoBuildings();
         assert board.getLowerRow().stream().allMatch(Card::isBuilding);
     }
