@@ -1,4 +1,4 @@
-package it.polimi.ingsw.Model.Cards.Building.onEndGameEffect;
+package it.polimi.ingsw.Model.Cards.Building.OnEndGameEffect;
 
 import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
 import it.polimi.ingsw.Model.Player;

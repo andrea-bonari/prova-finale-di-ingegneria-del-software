@@ -1,4 +1,4 @@
-package it.polimi.ingsw.Model.Cards.Building.onEventCard;
+package it.polimi.ingsw.Model.Cards.Building.OnEventCard;
 
 import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
 import it.polimi.ingsw.Enums.CharacterType;

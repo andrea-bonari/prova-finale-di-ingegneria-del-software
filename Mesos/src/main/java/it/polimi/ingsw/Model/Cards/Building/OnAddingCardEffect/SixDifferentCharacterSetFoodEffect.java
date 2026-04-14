@@ -1,4 +1,4 @@
-package it.polimi.ingsw.Model.Cards.Building.onAddingCardEffect;
+package it.polimi.ingsw.Model.Cards.Building.OnAddingCardEffect;
 
 import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
 import it.polimi.ingsw.Model.Cards.CharacterCard;
