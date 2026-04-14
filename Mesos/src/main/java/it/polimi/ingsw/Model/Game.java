@@ -54,7 +54,7 @@ public class Game
 		this.currentState=GameState.PLAYING;
 	}
 
-	private void setup()
+	public void setup()
 	{
 
         if (this.currentState != GameState.SETUP) {
