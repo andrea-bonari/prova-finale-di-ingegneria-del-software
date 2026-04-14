@@ -4,6 +4,7 @@ import it.polimi.ingsw.Enums.CharacterType;
 import it.polimi.ingsw.Model.Cards.EventCard;
 import it.polimi.ingsw.Enums.EventType;
 import it.polimi.ingsw.Model.Game;
+import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Player;
 
 /**
@@ -41,7 +42,7 @@ public class HuntEventCard extends EventCard {
             player.addPrestige(hunters * prestigePerHunter);
 
             for(BuildingCard b : player.getBuildings())
-                b.getEffect().onEvent(game, player, this.getType());
+                b.getEffect().onEvent(game, player);
         }
     }
 }

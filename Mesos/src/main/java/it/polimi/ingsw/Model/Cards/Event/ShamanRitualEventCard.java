@@ -1,5 +1,6 @@
 package it.polimi.ingsw.Model.Cards.Event;
 
+import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Cards.EventCard;
 import it.polimi.ingsw.Enums.EventType;
 import it.polimi.ingsw.Model.Game;

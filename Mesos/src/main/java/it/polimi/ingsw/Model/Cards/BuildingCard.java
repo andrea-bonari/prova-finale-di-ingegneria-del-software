@@ -1,5 +1,7 @@
 package it.polimi.ingsw.Model.Cards;
 
+import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
+
 public class BuildingCard extends TribeCard
 {
 	private final int cost;
