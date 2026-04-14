@@ -12,12 +12,8 @@ public class onShamanEventThreeStarsEffect implements BuildingEffect
         if (event != EventType.SHAMAN_RITUAL)
             return;
 
-        // TODO Manage event over here
-
-        if (player.hasShamanDoublePP())
-            System.out.println("Double reward");
-
-        //if (player.)
+        if (player.getBonusShamanIcons() != 3)
+            player.setBonusShamanIcons(3);
     }
 
 
