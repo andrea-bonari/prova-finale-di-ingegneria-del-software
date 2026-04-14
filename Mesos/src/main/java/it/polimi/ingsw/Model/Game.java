@@ -32,6 +32,13 @@ public class Game
 		this.currentPhase=0;
 	}
 
+	//------------------COMMON METHODS------------------
+	public void setCurrentState(GameState state) {this.currentState=state;}
+	public void setCurrentPhase(int phase) {this.currentPhase=phase;}
+	public GameState getCurrentState() {return currentState;}
+	public int getCurrentPhase() {return currentPhase;}
+	public List<Player> getPlayers() {return players;}
+
 	//------------------GAME STATE MANAGER------------------
 	public void start()
 	{
