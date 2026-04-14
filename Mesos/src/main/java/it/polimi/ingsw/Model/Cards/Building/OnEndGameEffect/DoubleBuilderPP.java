@@ -1,0 +1,19 @@
+package it.polimi.ingsw.Model.Cards.Building.OnEndGameEffect;
+
+import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
+import it.polimi.ingsw.Model.Player;
+
+public class DoubleBuilderPP implements BuildingEffect
+{
+	@Override
+	public void onEndGame(Player player)
+	{
+		player.addPrestige(2*player.getBuilderPoint());
+	}
+
+	@Override
+	public String toString()
+	{
+		return "At the end of the game, you gain double the PP indicated on the Builder cards in your tribe";
+	}
+}

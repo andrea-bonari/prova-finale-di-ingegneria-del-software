@@ -1,0 +1,26 @@
+package it.polimi.ingsw.Model.Cards;
+
+public class BuildingCard extends TribeCard
+{
+	private final int cost;
+	private final int prestigePoint;
+	private final BuildingEffect effect;
+
+	public BuildingCard(int era, String name, int cost, int prestigePoint, BuildingEffect effect)
+	{
+		super(era, name);
+		this.cost=cost;
+		this.prestigePoint=prestigePoint;
+		this.effect=effect;
+	}
+
+	public int getCost() {return cost;}
+	public int getPrestigePoint() {return prestigePoint;}
+	public BuildingEffect getEffect() {return effect;}
+
+	@Override
+	public String toString()
+	{
+		return "BUILDING, cost: "+cost+", prestige point: "+prestigePoint+", effect: "+effect.toString()+".";
+	}
+}
