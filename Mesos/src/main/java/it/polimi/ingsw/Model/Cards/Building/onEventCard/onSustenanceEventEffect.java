@@ -1,0 +1,31 @@
+package it.polimi.ingsw.Model.Cards.Building.onEventCard;
+
+import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
+import it.polimi.ingsw.Enums.CharacterType;
+import it.polimi.ingsw.Enums.EventType;
+import it.polimi.ingsw.Model.Player;
+
+public class onSustenanceEventEffect implements BuildingEffect
+{
+	private final CharacterType type;
+
+	public onSustenanceEventEffect(CharacterType type)
+	{
+		this.type=type;
+	}
+
+	@Override
+	public void onEvent(EventType event, Player player)
+	{
+		if(event!=EventType.SUSTENANCE)
+			return;
+
+		player.setSustenanceDiscount(player.getTribe().countCharacterType(type));
+	}
+
+	@Override
+	public String toString()
+	{
+		return "During the Sustenance Event, you have a discount of 1 food on the total you would have to pay, for each "+type+" in your tribe";
+	}
+}
