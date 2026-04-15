@@ -4,14 +4,21 @@ import java.util.HashMap;
 import java.util.Map;
 
 
-// TODO Write eventBroker
-
+/**
+ * Generic thread-safe FSM interface. This abstract class provides the interface for an easily
+ * integrable Finite State Machine
+ * @param <T> Generic type. It represents a subclass of the State object.
+ */
 public abstract class FSM <T extends State<?>> {
 
     private final T initialState;
     private T finalState;
     private T currentState;
 
+    /**
+     * Map of transitions. Each transition is not only mapped on the starting and landing
+     * state, but also on the event triggering such transition.
+     */
     private final Map<T, Map<Class<? extends Event>, T>> transitions = new HashMap<>();
 
 
@@ -31,7 +38,7 @@ public abstract class FSM <T extends State<?>> {
      * @param from Initial state
      * @param to Landing state
      */
-    public void addTransition(T from, Class<? extends Event> eventType,T to) {
+    public synchronized void addTransition(T from, Class<? extends Event> eventType,T to) {
         transitions.computeIfAbsent(from, k -> new HashMap<>()).put(eventType, to);
     }
 
@@ -40,15 +47,16 @@ public abstract class FSM <T extends State<?>> {
      * Method to handle event, to use with the eventBroker
      * @param e Event to handle
      */
-    public void handleEvent(<? extends Event> e) {
+    public synchronized void handleEvent(Event e) {
         Map<Class<? extends Event>, T> possibleTransitions = transitions.get(currentState);
 
         if (possibleTransitions != null) {
             T nextState = possibleTransitions.get(e.getClass());
 
             if (nextState != null) {
-                // Could call onEntry() and onExit();
+                currentState.onExit();
                 currentState = nextState;
+                currentState.onEntry();
             }
         }
     }
@@ -58,14 +66,14 @@ public abstract class FSM <T extends State<?>> {
      * Method to transition from one state to the other
      * @param landing
      */
-    public void transition(T landing) {
+    public synchronized void transition(T landing) {
         currentState = landing;
     }
 
     /**
      * Reset the FSM to its initial state (Shouldn't be needed, but I put it anyway)
      */
-    public void reset() {
+    public synchronized void reset() {
         currentState = initialState;
     }
 
@@ -74,8 +82,8 @@ public abstract class FSM <T extends State<?>> {
     /**
      * Getter methods just for utility
      */
-    public T getCurrentState() { return currentState; }
-    public T getInitialState() { return initialState; }
-    public T getFinalState() { return finalState; }
+    public synchronized T getCurrentState() { return currentState; }
+    public synchronized T getInitialState() { return initialState; }
+    public synchronized T getFinalState() { return finalState; }
 
 }
