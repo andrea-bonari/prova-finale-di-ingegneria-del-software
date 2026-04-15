@@ -12,7 +12,7 @@ import java.util.Map;
 public abstract class FSM <T extends State<?>> {
 
     private final T initialState;
-    private T finalState;
+    private final T finalState;
     private T currentState;
 
     /**
