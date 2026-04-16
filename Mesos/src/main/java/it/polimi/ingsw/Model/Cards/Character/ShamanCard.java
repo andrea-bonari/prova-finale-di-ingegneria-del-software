@@ -28,9 +28,6 @@ public class ShamanCard extends CharacterCard
 	public int getRitualIcons() {return ritualIcons;}
 
 	@Override
-	public void onAddedToTribe(Game game, Player player) {} //no effects when added to the player's deck
-
-	@Override
 	public String toString()
 	{
 		return super.toString()+", ritual icons: "+ritualIcons+".";

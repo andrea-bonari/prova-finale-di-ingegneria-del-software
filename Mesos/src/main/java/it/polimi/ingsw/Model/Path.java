@@ -22,6 +22,9 @@ public class Path
 	 */
 	public Path(List<OfferCard> path, int playersNumber)
 	{
+		if(playersNumber<2 || playersNumber>5)
+			throw new IllegalArgumentException("Players number must be between 2 and 5");
+
 		this.path=path.stream()
 					  .filter(c -> c.getPlayersNumber()<=playersNumber)
 					  .sorted((a, b) -> Character.compare(a.getId(), b.getId()))
@@ -78,6 +81,9 @@ public class Path
 	 */
 	public void placeTotem(Player player, int index)
 	{
+		if(index<0 || index>path.size())
+			throw new IndexOutOfBoundsException();
+
 		getAt(index).placeTotem(player);
 	}
 
@@ -88,7 +94,10 @@ public class Path
 	public void removeTotem(Player player)
 	{
 		for(OfferCard oc:path)
-			if(oc.getOccupant().equals(player))
+			if(oc.getOccupant()!=null && oc.getOccupant().equals(player))
+			{
 				oc.removeTotem();
+				break;
+			}
 	}
 }

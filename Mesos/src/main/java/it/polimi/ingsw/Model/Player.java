@@ -219,7 +219,7 @@ public class Player
 		if(card.isBuilding())
 			spendFood(Math.max(0, card.getCost()-getTotalBuilderDiscount()));
 
-		tribe.getBuildings().forEach(b -> b.onCharacterAdded(this, card.asCharacter().stream().findFirst().orElse(null)));
+		tribe.getBuildings().forEach(b -> b.getEffect().onCharacterAdded(this, card.asCharacter().stream().findFirst().orElse(null)));
 	}
 
 	/**

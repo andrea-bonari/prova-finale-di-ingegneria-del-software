@@ -1,5 +1,6 @@
 package it.polimi.ingsw.Model.Cards.Event;
 
+import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Cards.EventCard;
 import it.polimi.ingsw.Enums.EventType;
 import it.polimi.ingsw.Model.Game;
@@ -39,49 +40,35 @@ public class ShamanRitualEventCard extends EventCard {
      */
     @Override
     public void resolve(Game game) {
-        Map<Player, Integer> icons = new HashMap<>();
-        int total;
+
+        Map<Player, Integer> icons=new HashMap<>();
+
+        for(Player p:game.getPlayers())
+        {
+            p.getBuildings().stream()
+                    .map(BuildingCard::getEffect)
+                    .forEach(e -> e.onEvent(getType(), p));
+
+            icons.put(p, p.getTotalShamanIcons()+p.getBonusShamanIcons());
+        }
+
+        int max=icons.values().stream().mapToInt(i -> i).max().orElse(0);
+        int min=icons.values().stream().mapToInt(i -> i).min().orElse(0);
+
+        boolean tie=icons.values().stream().filter(v -> v==max).count()>1;
 
         for(Player player:game.getPlayers())
         {
-            total = player.getTotalShamanIcons();
+            int value=icons.get(player);
 
-            for(BuildingCard b:player.getBuildings())
-                total = b.getEffect().onShamanEvent(total);
+            //double if the player have most stars icons, else nothing is added
+            if(value==max)
+                player.addPrestige((player.hasShamanDoublePP() && !tie)?reward*2:reward);
 
-            icons.put(player, total);
+            if(value==min)
+                player.losePrestige(player.hasShamanPenaltyImmune()?0:penalty);
         }
 
-        int max = icons.values().stream().mapToInt(i -> i).max().orElse(0);
-        int min = icons.values().stream().mapToInt(i -> i).min().orElse(0);
-
-        int winners=(int) icons.values()
-                .stream()
-                .filter(v -> v==max)
-                .count();
-
-        for(Player player : game.getPlayers()) {
-            int value = icons.get(player);
-
-            // Double if the player have most stars icons, else nothing is added
-            if (value == max) {
-                int gain = reward;
-
-                for (BuildingCard b : player.getBuildings())
-                    gain = b.getEffect().onShamanEvent(gain, true, winners > 1);
-
-                player.addPrestige(gain);
-            }
-
-            if (value == min) {
-                int loss = reward;
-
-                for (BuildingCard b : player.getBuildings())
-                    loss = b.getEffect().onShamanEvent(0);
-
-                player.losePrestige(loss);
-            }
-        }
     }
 
 }

@@ -54,8 +54,13 @@ public class Game
 		this.currentState=GameState.PLAYING;
 	}
 
-	private void setup()
+	public void setup()
 	{
+
+        if (this.currentState != GameState.SETUP) {
+            throw new IllegalStateException("You can only setup a game in SETUP mode.");
+        }
+
 		Collections.shuffle(players);
 
 		this.board=new Board();

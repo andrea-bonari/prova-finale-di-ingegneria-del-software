@@ -1,5 +1,7 @@
 package it.polimi.ingsw.Model.Cards;
 
+import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
+
 public class BuildingCard extends TribeCard
 {
 	private final int cost;
@@ -17,6 +19,11 @@ public class BuildingCard extends TribeCard
 	public int getCost() {return cost;}
 	public int getPrestigePoint() {return prestigePoint;}
 	public BuildingEffect getEffect() {return effect;}
+
+	@Override
+	public boolean isBuilding() {
+		return true;
+	}
 
 	@Override
 	public String toString()
