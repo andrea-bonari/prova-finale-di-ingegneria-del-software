@@ -27,12 +27,6 @@ public class TribeDeck
 	private final Deque<Card> cards;
 	private final Map<Integer, List<Card>> buildings;
 
-	public TribeDeck()
-	{
-		cards=null;
-		buildings=null;
-	}
-
 	/**
 	 * Construct and initialized the deck based on provided cards and number of players
 	 * @param allCards the complete list of available cards
@@ -68,9 +62,13 @@ public class TribeDeck
 			case 5 -> {b1=2; b2=3; b3=5;}
 		}
 
-		this.buildings.put(1, buildings.stream().filter(c -> c.getEra()==1).toList().subList(0, b1));
-		this.buildings.put(2, buildings.stream().filter(c -> c.getEra()==2).toList().subList(0, b2));
-		this.buildings.put(3, buildings.stream().filter(c -> c.getEra()==3).toList().subList(0, b3));
+		List<Card> era1Building=buildings.stream().filter(c -> c.getEra()==1).toList();
+		List<Card> era2Building=buildings.stream().filter(c -> c.getEra()==2).toList();
+		List<Card> era3Building=buildings.stream().filter(c -> c.getEra()==3).toList();
+
+		this.buildings.put(1, era1Building.subList(0, Math.min(era1Building.size(), b1)));
+		this.buildings.put(2, era2Building.subList(0, Math.min(era2Building.size(), b2)));
+		this.buildings.put(3, era2Building.subList(0, Math.min(era3Building.size(), b3)));
 
 		Collections.shuffle(finalEvents);
 		Collections.shuffle(era3);

@@ -26,7 +26,8 @@ public class BuilderCard extends CharacterCard
 		this.prestigePoint=prestigePoint;
 	}
 
-	public int getDiscount() {return discount;}
+	@Override
+	public int getBuilderDiscount() {return discount;}
 	public int getPrestigePoint() {return prestigePoint;}
 
 	@Override
