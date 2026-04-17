@@ -7,6 +7,7 @@ import it.polimi.ingsw.Model.Cards.Building.OnEndGameEffect.AddPPType;
 import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Cards.Character.BuilderCard;
 import it.polimi.ingsw.Model.Cards.Character.HunterCard;
+import it.polimi.ingsw.Model.Cards.Character.ShamanCard;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -86,5 +87,36 @@ public class PlayerTest
 		player.setFood(0);
 
 		assertThrows(IllegalArgumentException.class, () -> player.addToTribe(new BuildingCard(1, "b1", 1, 1, new Add25Points())));
+	}
+
+	@Test
+	void spendFoodUpToNegativeAmountTest()
+	{
+		assertThrows(IllegalArgumentException.class, () -> player.spendFoodUpTo(-10));
+	}
+
+	@Test
+	void spendFoodUpToCorrectTest()
+	{
+		assertEquals(10, player.spendFoodUpTo(10));
+		assertEquals(90, player.getFood());
+	}
+
+	@Test
+	void spendFoodUpToWithLowFood()
+	{
+		player.setFood(10);
+
+		assertEquals(10, player.spendFoodUpTo(15));
+		assertEquals(0, player.getFood());
+	}
+
+	@Test
+	void shamanIconsTest()
+	{
+		player.addToTribe(new ShamanCard(1, "1", 2, 3));
+		player.addToTribe(new ShamanCard(1, "1", 2, 1));
+
+		assertEquals(4, player.getTotalShamanIcons());
 	}
 }
