@@ -70,10 +70,10 @@ public class TurnOrderCard
 
 		if(freeSlot==slots.size()-1)
 			applyLastSlotPenalty(player);
-
-		player.getBuildings().stream()
-				.map(BuildingCard::getEffect)
-				.forEach(b -> b.onEndTurn(player, true,bonus>0));
+		else
+			player.getBuildings().stream()
+					.map(BuildingCard::getEffect)
+					.forEach(b -> b.onEndTurn(player, bonus>0));
 	}
 
 	/**
