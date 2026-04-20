@@ -123,7 +123,8 @@ public class Player
 	 */
 	public int spendFoodUpTo(int amount)
 	{
-		if(amount<=0) return 0;
+		if(amount<0)
+			throw new IllegalArgumentException("Food amount must be a positive number");
 
 		int paid=Math.min(food, amount);
 		food-=paid;

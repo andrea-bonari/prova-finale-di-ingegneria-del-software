@@ -1,13 +1,18 @@
 package it.polimi.ingsw.Model;
 
 // TODO restringi include
+import static junit.framework.Assert.assertFalse;
+import static junit.framework.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import it.polimi.ingsw.Enums.GameState;
+import it.polimi.ingsw.Model.Cards.Character.BuilderCard;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 public class GameTest {
 
@@ -50,6 +55,8 @@ public class GameTest {
         game.addPlayer(p2);
 
         game.start();
+
+		assertEquals(GameState.PLAYING, game.getCurrentState());
     }
 
     @Test
@@ -57,31 +64,23 @@ public class GameTest {
         game.setCurrentState(GameState.PLAYING);
 
         Player p1 = new Player("P1", "P1");
-        Player p2 = new Player("P2", "P2");
-
-        game.addPlayer(p1);
-        game.addPlayer(p2);
 
         Exception exception = assertThrows(IllegalStateException.class, () -> {
-            game.start();
+			game.addPlayer(p1);
         });
-        assertEquals("You can only start a game in SETUP mode. You are now in " + game.getCurrentState() + " mode", exception.getMessage());
+        assertEquals("The game isn't in SETUP mode.", exception.getMessage());
     }
 
     @Test
     public void testGameStartFail2() {
         game.setCurrentState(GameState.END);
 
-        Player p1 = new Player("P1", "P1");
-        Player p2 = new Player("P2", "P2");
+		Player p1 = new Player("P1", "P1");
 
-        game.addPlayer(p1);
-        game.addPlayer(p2);
-
-        Exception exception = assertThrows(IllegalStateException.class, () -> {
-            game.start();
-        });
-        assertEquals("You can only start a game in SETUP mode. You are now in " + game.getCurrentState() + " mode", exception.getMessage());
+		Exception exception = assertThrows(IllegalStateException.class, () -> {
+			game.addPlayer(p1);
+		});
+		assertEquals("The game isn't in SETUP mode.", exception.getMessage());
     }
 
     @Test
@@ -122,12 +121,11 @@ public class GameTest {
         Player p5 = new Player("P5", "P5");
         game.addPlayer(p5);
         Player p6 = new Player("P6", "P6");
-        game.addPlayer(p6);
 
         Exception e =assertThrows(IllegalStateException.class, () -> {
-            game.start();
+			game.addPlayer(p6);
         });
-        assertEquals("Player number must be between 2 and 5", e.getMessage());
+        assertEquals("Maximum player number reached", e.getMessage());
     }
 
     @Test
@@ -137,17 +135,15 @@ public class GameTest {
         Player p1 = new Player("P1", "P1");
         Player p2 = new Player("P2", "P2");
 
-        game.addPlayer(p1);
-        game.addPlayer(p2);
-
         Exception e =assertThrows(IllegalStateException.class, () -> {
-            game.setup();
+			game.addPlayer(p1);
         });
 
-        assertEquals("You can only setup a game in SETUP mode.", e.getMessage());
+        assertEquals("The game isn't in SETUP mode.", e.getMessage());
 
     }
 
+	/* Need card loader from json
     @Test
     public void testGameSetupFail() {
         game.setCurrentState(GameState.SETUP);
@@ -166,7 +162,7 @@ public class GameTest {
         for (Player p : game.getPlayers()) {
             assert(p.equals(p1) || p.equals(p2));
         }
-    }
+    }*/
 
     @Test
     public void testGameRoundFail1() {
@@ -181,6 +177,115 @@ public class GameTest {
         Exception e =assertThrows(IllegalStateException.class, () -> {
             game.nextRound();
         });
-        assertEquals("You can only round a game in SETUP mode.", e.getMessage());
+        assertEquals("You can only advance to the round in PLAYING mode. You are now in SETUP mode.", e.getMessage());
     }
+
+	@Test
+	void testAddPlayerDuplicate()
+	{
+		Player p1=new Player("P1", "P1");
+		game.addPlayer(p1);
+
+		assertThrows(IllegalStateException.class, () -> game.addPlayer(p1));
+	}
+
+	@Test
+	void testGetWinnerSingleWinner()
+	{
+		game.setCurrentState(GameState.SETUP);
+		Player p1=new Player("P1", "P1");
+		Player p2=new Player("P2", "P2");
+
+		game.addPlayer(p1);
+		game.addPlayer(p2);
+
+		p1.addPrestige(10);
+		p2.addPrestige(5);
+
+		game.setCurrentState(GameState.PLAYING);
+
+		List<Player> winners=game.getWinners();
+
+		assertEquals(1, winners.size());
+		assertTrue(winners.contains(p1));
+	}
+
+	@Test
+	void testGetWinnersWithTie()
+	{
+		game.setCurrentState(GameState.SETUP);
+		Player p1=new Player("P1", "P1");
+		Player p2=new Player("P2", "P2");
+
+		game.addPlayer(p1);
+		game.addPlayer(p2);
+
+		p1.addPrestige(10);
+		p1.addFood(10);
+		p2.addPrestige(10);
+
+		game.setCurrentState(GameState.PLAYING);
+
+		List<Player> winners=game.getWinners();
+
+		assertEquals(1, winners.size());
+		assertTrue(winners.contains(p1));
+	}
+
+	@Test
+	void testGetWinnersWithMultipleWinners()
+	{
+		game.setCurrentState(GameState.SETUP);
+		Player p1=new Player("P1", "P1");
+		Player p2=new Player("P2", "P2");
+
+		game.addPlayer(p1);
+		game.addPlayer(p2);
+
+		p1.addPrestige(10);
+		p2.addPrestige(10);
+
+		game.setCurrentState(GameState.PLAYING);
+
+		List<Player> winners=game.getWinners();
+
+		assertFalse(winners.isEmpty());
+		assertTrue(winners.contains(p1) && winners.contains(p2));
+	}
+
+	@Test
+	void testNextRound()
+	{
+		game.setCurrentState(GameState.SETUP);
+		Player p1=new Player("P1", "P1");
+		Player p2=new Player("P2", "P2");
+
+		game.addPlayer(p1);
+		game.addPlayer(p2);
+		game.setup();
+
+		game.setCurrentState(GameState.PLAYING);
+		game.nextRound();
+
+		assertEquals(2, game.getCurrentRound());
+	}
+
+	@Test
+	void testLastRound()
+	{
+		game.setCurrentState(GameState.SETUP);
+		Player p1=new Player("P1", "P1");
+		Player p2=new Player("P2", "P2");
+
+		p1.addToTribe(new BuilderCard(1, "C1", 2, 0, 2));
+
+		game.addPlayer(p1);
+		game.addPlayer(p2);
+		game.setup();
+
+		game.setCurrentState(GameState.PLAYING);
+		game.end();
+
+		assertEquals(2, game.getWinners().getFirst().getPrestigePoint());
+	}
 }
