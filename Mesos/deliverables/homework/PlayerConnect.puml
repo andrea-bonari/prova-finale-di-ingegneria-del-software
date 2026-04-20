@@ -1,0 +1,45 @@
+@startuml
+title Player access to game
+
+participant "View\n(client)" as V
+participant "Controller\n(server)" as C
+participant "Game\n(model)" as G
+participant "Player\n(model)" as P
+
+== Access request ==
+V -> C: {playerId, nickname}
+
+== Player creation ==
+C -> P: new Player(playerId, nickname)
+P --> C: player
+
+== Join game ==
+C -> G: addPlayer(player)
+
+alt game in SETUP and slot available
+	G -> G: players.add(player)
+	G --> C: success
+
+	C -> G: getPlayers()
+	G --> C: List<Player>
+	C --> V: GameDTO (join accepted)
+
+else game not in SETUP
+	G --> C: IllegalStateException
+	C --> V: error "Game is not joinable"
+
+else player already in game
+	G --> C: IllegalStateException
+	C --> V: error "Player already exists"
+
+else maximum players reached (5)
+	G --> C: IllegalStateException
+	C --> V: error "Lobby is full"
+end
+
+== Start precondition ==
+opt enough players are connected (2..5)
+	C --> V: Game ready message
+end
+
+@enduml
