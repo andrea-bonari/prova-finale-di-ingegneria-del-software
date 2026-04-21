@@ -1,25 +1,125 @@
 package it.polimi.ingsw.Controller;
 
 import it.polimi.ingsw.Exceptions.*;
+import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
 
+import java.util.List;
+
+/**
+ * Mediates all interaction between the View/Network layer and the Game model.
+ * Is the single entry-point of every player action.
+ */
 public class Controller
 {
-	private Game game;
+	private final Game game;
 
-	public Controller()
+	public Controller(Game game)
 	{
-		game=new Game();
+		this.game=game;
 	}
 
+	//------------------GAME TRANSITION------------------
+	/**
+	 * Initialise the board and distributes starting resources and start the game.
+	 * @throws InvalidGameStateException if the game isn't in SETUP state
+	 * @throws NotEnoughPlayersException if no players have been added
+	 * @throws InvalidPlayerCountException if the player count is outside [2, 5]
+	 */
+	public void startGame()
+	{
+		game.start();
+	}
+
+	/**
+	 * Advances the game to the next round.<p>
+	 * Resolve events, discard non-building lower-row cards, refills the board.
+	 * @throws InvalidGameStateException if the game isn't in PLAYING state
+	 */
+	public void nextRound()
+	{
+		game.nextRound();
+	}
+
+	/**
+	 * Ends the game: resolve all remaining events and calculates final score.
+	 * @throws InvalidGameStateException if the game isn't in PLAYING state
+	 */
+	public void endGame()
+	{
+		game.end();
+	}
+
+	//------------------OPERATION WITH PLAYER------------------
+	/**
+	 * Registers a new {@link Player} before the game starts
+	 * @param player the player to add
+	 * @throws PlayerAlreadyInGameException if the player is already registered
+	 * @throws InvalidPlayerCountException if the 5-player cap is already reached
+	 */
 	public void addPlayer(Player player)
 	{
-		if(game.getPlayers().contains(player))
-			throw new PlayerAlreadyInGameException();
-
 		game.addPlayer(player);
 	}
 
+	/**
+	 * Return the winner(s) after the game has ended.
+	 * @return the list of winners
+	 * @throws InvalidGameStateException if the game has not ended yet
+	 */
+	public List<Player> getWinners()
+	{
+		return game.getWinners();
+	}
 
+	//------------------PLAYERS ACTIONS------------------
+	/**
+	 * Takes cards from the board by their IDs (CARD_number).<p>
+	 * Each ID is looked up first in the upper row, then in the lower row.
+	 * @param player the acting player
+	 * @param cardIDs list of cardIDs chosen by the player
+	 * @throws InvalidCardSelectionException if a chosen card is an event card
+	 * @throws IndexOutOfBoundsException if a card isn't found on the board
+	 */
+	public void takeCards(Player player, List<String> cardIDs)
+	{
+		for(String cardID: cardIDs)
+		{
+			int upperIndex=getIndex(cardID, game.getBoard().getUpperRow());
+
+			if(upperIndex>=0)
+				game.takeFromUpperRow(player, upperIndex);
+			else
+				game.takeFromLowerRow(player, getIndex(cardID, game.getBoard().getLowerRow()));
+
+		}
+	}
+
+	/**
+	 * Places the current player's totem on the selected path card.
+	 * @param player the acting player
+	 * @param slotIndex 0-based index of the path slot
+	 * @throws SlotAlreadyOccupiedException if the slot is occupied
+	 * @throws IndexOutOfBoundsException if the index is out of range
+	 */
+	public void placeTotem(Player player, int slotIndex)
+	{
+		game.placeTotem(player, slotIndex);
+	}
+
+	//------------------HELPERS------------------
+	private boolean isMyTurn(Player player)
+	{
+		return game.getCurrentPlayer().equals(player);
+	}
+
+	private int getIndex(String cardID, List<Card> row)
+	{
+		for(int i=0; i<row.size(); i++)
+			if(row.get(i).getId().equals(cardID))
+				return i;
+
+		return -1;
+	}
 }
