@@ -1,0 +1,51 @@
+@startuml
+title Next round with event card
+
+participant "View\n(client)" as V
+participant "Controller\n(server)" as C
+participant "Game\n(model)" as G
+participant "Board\n(model)" as B
+participant "Event Card\n(model)" as EC
+participant "TribeDeck\n(model)"  as TD
+
+== Triggering next round ==
+C -> G: nextRound()
+G -> G: resolveEvent()
+G -> B: getLowerRow()
+B --> G: List<Card>
+
+== Resolve events ==
+loop for each eventCard
+	G -> EC: resolve(this)
+	note right of EC: abstract, executed in the \ncorrect event subclass
+	EC --> G: event resolved
+end
+
+== Rebuild board for new round ==
+G -> B: discardLowerRowNoBuilding()
+B --> G
+
+G -> B: moveToLowerRow()
+B --> G
+G -> G: refillUpperRow()
+
+loop i<players.size()+4 && !tribeDeck.isEmpty()
+	G -> TD: draw()
+	TD --> G: card: Card
+
+	G -> B: addToUpperRow(card)
+	B --> G
+
+	opt card.getEra() != currentEra
+		G -> G: handleEraChange(new era)
+		G -> B: remove building cards
+		G -> TD: drawBuildings(new era)
+		TD --> G: buildings: List<Card>
+		G -> B: addToUpperRow(buildings)
+	end
+end
+
+C -> G: currentRound++
+
+C --> V: GameDTO (broadcast)
+@enduml
