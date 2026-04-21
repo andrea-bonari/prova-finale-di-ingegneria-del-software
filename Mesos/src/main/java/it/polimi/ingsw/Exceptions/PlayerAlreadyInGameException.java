@@ -1,9 +1,12 @@
 package it.polimi.ingsw.Exceptions;
 
-public class PlayerAlreadyInGameException
+/**
+ * Thrown when
+ */
+public class PlayerAlreadyInGameException extends RuntimeException
 {
-	public PlayerAlreadyInGameException(String msg)
+	public PlayerAlreadyInGameException(String message)
 	{
-		super(msg);
+		super(message);
 	}
 }
