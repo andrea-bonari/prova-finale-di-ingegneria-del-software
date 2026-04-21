@@ -1,0 +1,61 @@
+@startuml
+title Pick card and add to tribe
+
+participant "View\n(client)" as V
+participant "Controller\n(server)" as C
+participant "Game\n(model)" as G
+participant "Board\n(model)" as B
+participant "Player\n(model)" as P
+
+C --> V: GameDTO (broadcast)
+note left of V
+    GameDTO contain the current state of the
+    game, info about current player and the
+    number of card to pick
+end note
+
+== Client-side input validation ==
+loop for each chosen card
+    alt card is an event
+        V -> V: show error, ask new selection
+    else card is valid
+        V -> V: add to chosenCards
+    end
+
+end
+
+== Turn validation ==
+V -> C: {chosenCard: List<String>}
+C -> G: getCurrentPlayer()
+G --> C: Player
+C -> G: getCurrentPhase()
+G -->C: 1 (pathResolve)
+
+== Card origin resolution ==
+C -> G: getUpperRow()
+G -> B: getUpperRow()
+B --> G: List<Card>
+G --> C: List<Card>
+
+loop for each cardID in chosenCard
+|||
+    alt cardID found in UpperRow
+        C -> G: takeFromUpperRow(player, index)
+        G -> B: removeFromUpperRow(index)
+    else cardID found in LowerRow
+        C -> G: takeFromLowerRow(player, index)
+        G -> B: removeFromLowerRow(index)
+    end
+
+    == Adding card to player's tribe ==
+    G -> P: addToTribe(card)
+    P -> P: card.onAcquire(this)
+    P -> P: spendFood(card cost-builderDiscount)\nnote: only for Buildings
+    loop for each building in player's tribe
+        P -> P: building.onCharacterAdded(this player, card)
+    end
+
+end
+
+C --> V: GameDTO (broadcast)
+@enduml
