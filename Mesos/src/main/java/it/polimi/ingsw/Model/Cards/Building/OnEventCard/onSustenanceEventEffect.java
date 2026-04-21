@@ -5,6 +5,8 @@ import it.polimi.ingsw.Enums.CharacterType;
 import it.polimi.ingsw.Enums.EventType;
 import it.polimi.ingsw.Model.Player;
 
+
+// TODO FIX THIS STUFF
 public class onSustenanceEventEffect implements BuildingEffect
 {
 	private final CharacterType type;

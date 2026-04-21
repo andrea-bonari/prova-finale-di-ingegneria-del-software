@@ -13,7 +13,7 @@ public class onHuntingEventEffect implements BuildingEffect
 		if(event!=EventType.HUNT)
 			return;
 
-		int amount=player.getTribe().countCharacterType(CharacterType.HUNTER);
+		int amount=player.getTribe().countAll().getHunterNumber();
 		player.addFood(amount);
 		player.addPrestige(amount);
 	}

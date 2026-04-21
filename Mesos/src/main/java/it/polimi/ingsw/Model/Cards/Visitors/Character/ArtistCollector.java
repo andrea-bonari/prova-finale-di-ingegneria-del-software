@@ -1,0 +1,12 @@
+package it.polimi.ingsw.Model.Cards.Visitors.Character;
+
+
+import it.polimi.ingsw.Model.Cards.Character.ArtistCard;
+
+public class ArtistCollector extends CharacterTypeCollector {
+
+    @Override public void visit(ArtistCard c) {
+        collected.add(c);
+    }
+
+}

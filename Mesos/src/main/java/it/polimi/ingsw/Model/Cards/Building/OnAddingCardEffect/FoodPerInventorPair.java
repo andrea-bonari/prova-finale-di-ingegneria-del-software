@@ -5,6 +5,7 @@ import it.polimi.ingsw.Model.Cards.Character.InventorCard;
 import it.polimi.ingsw.Model.Cards.CharacterCard;
 import it.polimi.ingsw.Enums.CharacterType;
 import it.polimi.ingsw.Enums.InventorIconType;
+import it.polimi.ingsw.Model.Cards.Visitors.Character.InventorCollector;
 import it.polimi.ingsw.Model.Player;
 
 import java.util.HashMap;
@@ -22,10 +23,8 @@ public class FoodPerInventorPair implements BuildingEffect
 		InventorIconType icon=((InventorCard)card).getInventionIcon();
 
 		int pairNow=(int)player.getTribe()
-							   .getCharacterType(CharacterType.INVENTOR)
-							   .stream()
-							   .filter(c -> c.getType()==CharacterType.INVENTOR)
-							   .count()/2;
+							   .getCharacterType(new InventorCollector())
+							   .size()/2;
 		int pairBefore=iconsPair.getOrDefault(icon, 0);
 
 		if(pairNow>pairBefore)
@@ -41,10 +40,8 @@ public class FoodPerInventorPair implements BuildingEffect
 		for(InventorIconType type:InventorIconType.values())
 		{
 			int pairs=(int)player.getTribe()
-								 .getCharacterType(CharacterType.INVENTOR)
-								 .stream()
-								 .filter(c -> c.getType()==CharacterType.INVENTOR)
-								 .count();
+								 .getCharacterType(new InventorCollector())
+								 .size();
 			iconsPair.put(type, pairs/2);
 		}
 	}

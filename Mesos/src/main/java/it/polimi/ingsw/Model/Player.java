@@ -4,6 +4,7 @@ import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Cards.CharacterCard;
 import it.polimi.ingsw.Model.Cards.TribeCard;
 import it.polimi.ingsw.Enums.CharacterType;
+import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterTypeCollector;
 
 import java.util.List;
 
@@ -156,10 +157,9 @@ public class Player
 	 * @param type {@link CharacterType} to count
 	 * @return number of matching characters
 	 */
-	public int countCharacter(CharacterType type)
-	{
-		return tribe.countCharacterType(type);
-	}
+    public int countCharacter(CharacterTypeCollector collector) {
+        return tribe.getCharacterType(collector).size();
+    }
 
 	/**
 	 * @return total number of {@link CharacterCard} in the tribe

@@ -1,8 +1,9 @@
 package it.polimi.ingsw.Model;
 
-import it.polimi.ingsw.Model.Cards.Character.*;
-import it.polimi.ingsw.Enums.CharacterType;
 import it.polimi.ingsw.Model.Cards.*;
+import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterCardCounterVisitor;
+import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterTypeCollector;
+import it.polimi.ingsw.Model.Cards.Visitors.Character.InventorCollector;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -48,30 +49,25 @@ public class Tribe
 					.collect(Collectors.toUnmodifiableList());
 	}
 
-	/**
-	 * Count how many characters of a given typer are present in the tribe.
-	 * @param type the {@link CharacterType} to count
-	 * @return number of card of the specified type
-	 */
-	public int countCharacterType(CharacterType type)
-	{
-		return (int) cards.stream()
-				.flatMap(c -> c.asCharacter().stream())
-				.filter(c -> c.getType()==type)
-				.count();
-	}
+    /**
+     * Count all Character cards in Tribe and return the counter
+     * @return CharacterCardCounterVisitor object with all the info
+     */
+    public CharacterCardCounterVisitor countAll() {
+        CharacterCardCounterVisitor counter = new CharacterCardCounterVisitor();
+        getCharacters().forEach(c -> c.accept(counter));
+        return counter;
+    }
 
 	/**
 	 * Return all character of a given type.
-	 * @param type the {@link CharacterType} to filter
+	 * @param collector the {@link CharacterTypeCollector} to collect all objects of the same type
 	 * @return list of {@link CharacterCard} of the specified type
 	 */
-	public List<CharacterCard> getCharacterType(CharacterType type)
+	public List<CharacterCard> getCharacterType(CharacterTypeCollector collector)
 	{
-		return cards.stream()
-				.flatMap(c -> c.asCharacter().stream())
-				.filter(c -> c.getType()==type)
-				.toList();
+		getCharacters().forEach(c -> c.accept(collector));
+        return collector.getCollected();
 	}
 
 	//builder
@@ -113,7 +109,7 @@ public class Tribe
 	public int calculateScore()
 	{
 		return calculateInventorsScore()
-				+(countCharacterType(CharacterType.ARTIST)/2)*10
+				+(countAll().getArtistNumber()/2)*10
 				+cards.stream()
 				.mapToInt(TribeCard::getPrestigePoint).sum();
 	}
@@ -128,7 +124,7 @@ public class Tribe
 	 */
 	private int calculateInventorsScore()
 	{
-		List<CharacterCard> inventors=getCharacterType(CharacterType.INVENTOR);
+		List<CharacterCard> inventors=getCharacterType(new InventorCollector());
 
 		int distinctIcons=(int) inventors.stream()
 				.map(CharacterCard::getInventionIcon)

@@ -11,7 +11,7 @@ public class onPaintingEventEffect implements BuildingEffect
 	public void onEvent(EventType event, Player player)
 	{
 		if(event==EventType.CAVE_PAINTING)
-			player.addFood(player.getTribe().countCharacterType(CharacterType.ARTIST));
+			player.addFood(player.getTribe().countAll().getArtistNumber());
 	}
 
 	@Override

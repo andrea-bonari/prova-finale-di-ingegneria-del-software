@@ -1,0 +1,10 @@
+package it.polimi.ingsw.Model.Cards.Visitors.Character;
+
+import it.polimi.ingsw.Model.Cards.Character.BuilderCard;
+
+public class BuilderCollector extends CharacterTypeCollector {
+
+    @Override public void visit(BuilderCard c) {
+        collected.add(c);
+    }
+}

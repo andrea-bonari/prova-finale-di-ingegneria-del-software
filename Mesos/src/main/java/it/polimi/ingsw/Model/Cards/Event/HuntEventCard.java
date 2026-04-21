@@ -36,7 +36,7 @@ public class HuntEventCard extends EventCard {
     public void resolve(Game game) {
         for(Player player : game.getPlayers())
         {
-            int hunters = player.getTribe().countCharacterType(CharacterType.HUNTER);
+            int hunters = player.getTribe().countAll().getHunterNumber();
 
             player.addFood(1);
             player.addPrestige(hunters * prestigePerHunter);

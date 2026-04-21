@@ -2,6 +2,7 @@ package it.polimi.ingsw.Model.Cards;
 
 import it.polimi.ingsw.Enums.CharacterType;
 import it.polimi.ingsw.Enums.InventorIconType;
+import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterCardVisitor;
 
 import java.util.List;
 
@@ -36,4 +37,6 @@ public abstract class CharacterCard extends TribeCard
 	//methods for derived classes
 	public int getShamanIcons() {return 0;}
 	public InventorIconType getInventionIcon() {return null;}
+
+    public abstract void accept(CharacterCardVisitor visitor);
 }

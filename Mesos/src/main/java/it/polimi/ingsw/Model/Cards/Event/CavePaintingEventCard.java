@@ -44,7 +44,7 @@ public class CavePaintingEventCard extends EventCard {
     public void resolve(Game game) {
         for(Player player : game.getPlayers())
         {
-            int artists = player.getTribe().countCharacterType(CharacterType.ARTIST);
+            int artists = player.getTribe().countAll().getArtistNumber();
 
             if(artists >= minArtists)
                 player.addPrestige(artists * prestigePerArtist);
