@@ -1,6 +1,7 @@
 package it.polimi.ingsw.Model;
 
 import it.polimi.ingsw.Enums.GameState;
+import it.polimi.ingsw.Exceptions.*;
 import it.polimi.ingsw.Model.Cards.*;
 
 import java.util.ArrayList;
@@ -38,27 +39,18 @@ public class Game
 	public int getCurrentPhase() {return currentPhase;}
 	public List<Player> getPlayers() {return players;}
 	public int getCurrentRound() {return currentRound;}
+	public Board getBoard() {return board;}
 
 	//------------------GAME STATE MANAGER------------------
-	public void start()
+	public void setup()
 	{
-		if(currentState!=GameState.SETUP)
-			throw new IllegalStateException("You can only start a game in SETUP mode. You are now in "+currentState+" mode");
+		checkState(GameState.SETUP);
 
 		if(players.isEmpty())
 			throw new IllegalStateException("Need players to start the game");
 
 		if(players.size()<2 || players.size()>5)
 			throw new IllegalStateException("Player number must be between 2 and 5");
-
-		this.currentState=GameState.PLAYING;
-	}
-
-	public void setup()
-	{
-        if (this.currentState != GameState.SETUP) {
-            throw new IllegalStateException("You can only setup a game in SETUP mode.");
-        }
 
 		Collections.shuffle(players);
 
@@ -94,8 +86,7 @@ public class Game
 
 	public void nextRound()
 	{
-		if(currentState!=GameState.PLAYING)
-			throw new IllegalStateException("You can only advance to the round in PLAYING mode. You are now in "+currentState+" mode.");
+		checkState(GameState.PLAYING);
 
 		resolveEvents();
 		board.discardLowerRowNoBuildings();
@@ -106,8 +97,8 @@ public class Game
 
 	public void end()
 	{
-		if(currentState!=GameState.PLAYING)
-			throw new IllegalStateException("You can only end the game in PLAYING mode. You are now in "+currentState+" mode.");
+		checkState(GameState.PLAYING);
+		setCurrentState(GameState.END);
 
 		resolveAllEvents();
 		calculateFinalScore();
@@ -145,11 +136,15 @@ public class Game
 
 	private void calculateFinalScore()
 	{
+		checkState(GameState.END);
+
 		players.forEach(Player::calculateFinalScore);
 	}
 
 	public List<Player> getWinners()
 	{
+		checkState(GameState.END);
+
 		int maxScore=players.stream()
 							.mapToInt(Player::getPrestigePoint)
 							.max()
@@ -175,6 +170,8 @@ public class Game
 	//------------------EVENTS MANAGER------------------
 	private void resolveEvents()
 	{
+		checkState(GameState.PLAYING);
+
 		List<EventCard> sustenanceEvent=new ArrayList<>();
 		List<EventCard> otherEvent=new ArrayList<>();
 
@@ -196,6 +193,8 @@ public class Game
 
 	private void resolveAllEvents()
 	{
+		checkState(GameState.END);
+
 		List<EventCard> sustenanceEvent=new ArrayList<>();
 		List<EventCard> otherEvent=new ArrayList<>();
 		List<Card> allEvents=new ArrayList<>();
@@ -242,46 +241,68 @@ public class Game
 
 	public void takeFromUpperRow(Player player, int index)
 	{
-		if(board.getUpperRow().get(index).isEvent())
-			throw new IllegalArgumentException("You can't choose this card, is an event");
+		checkState(GameState.PLAYING);
 
-		player.addToTribe((TribeCard)board.removeFromUpperRow(index));
+		List<Card> row=board.getUpperRow();
+
+		if(index<0 || index>=row.size())
+			throw new IndexOutOfBoundsException(index);
+
+		Card c=row.get(index);
+
+		if(c.isEvent())
+			throw new InvalidCardSelectionException("You can't choose this card, is an event");
+
+		player.addToTribe((TribeCard)c);
+		board.removeFromUpperRow(index);
 	}
 
 	public void takeFromLowerRow(Player player, int index)
 	{
-		if(board.getLowerRow().get(index).isEvent())
-			throw new IllegalArgumentException("You can't choose this card, is an event");
+		checkState(GameState.PLAYING);
 
-		player.addToTribe((TribeCard)board.removeFromLowerRow(index));
+		List<Card> row=board.getLowerRow();
+
+		if(index<0 || index>=row.size())
+			throw new IndexOutOfBoundsException(index);
+
+		Card c=row.get(index);
+
+		if(c.isEvent())
+			throw new InvalidCardSelectionException("You can't choose this card, is an event");
+
+		player.addToTribe((TribeCard)c);
+		board.removeFromLowerRow(index);
 	}
 
 	//------------------TOTEM MANAGER------------------
-	public boolean placeTotem(Player player, int index)
+	public void placeTotem(Player player, int index)
 	{
+		checkState(GameState.PLAYING);
+
+		if(index<0 || index>=path.getPath().size())
+			throw new IndexOutOfBoundsException(index);
+
 		if(path.getAt(index).isOccupied())
-			return false;
+			throw new SlotAlreadyOccupiedException(index);
 
 		path.placeTotem(player, index);
 		turnOrder.removeTotem(player);
 
 		if(turnOrder.isEmpty())
 			currentPhase=1;
-
-		return true;
 	}
 
 	//------------------OTHER METHODS------------------
 	public void addPlayer(Player player)
 	{
-		if(currentState!=GameState.SETUP)
-			throw new IllegalStateException("The game isn't in SETUP mode.");
+		checkState(GameState.SETUP);
 
 		if(players.contains(player))
-			throw new IllegalStateException("Player already exist in this game.");
+			throw new PlayerAlreadyInGameException("Player already exist in this game.");
 
 		if(players.size()==5)
-			throw new IllegalStateException("Maximum player number reached");
+			throw new InvalidPlayerCountException("Maximum player number reached");
 
 		players.add(player);
 	}
@@ -299,5 +320,11 @@ public class Game
 	public Player getCurrentPlayer()
 	{
 		return getTurnOrder().getFirst();
+	}
+
+	private void checkState(GameState expected)
+	{
+		if(currentState!=expected)
+			throw new InvalidGameStateException(expected, currentState);
 	}
 }
