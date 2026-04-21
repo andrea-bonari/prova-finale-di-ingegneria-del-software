@@ -38,6 +38,7 @@ public class Game
 	public GameState getCurrentState() {return currentState;}
 	public int getCurrentPhase() {return currentPhase;}
 	public List<Player> getPlayers() {return players;}
+	public int getCurrentRound() {return currentRound;}
 
 	//------------------GAME STATE MANAGER------------------
 	public void start()
@@ -64,8 +65,8 @@ public class Game
 		Collections.shuffle(players);
 
 		this.board=new Board();
-		this.tribeDeck=new TribeDeck(null, players.size());
-		this.path=new Path(null, players.size());
+		this.tribeDeck=new TribeDeck(List.of(), players.size());
+		this.path=new Path(List.of(), players.size());
 		this.turnOrder=new TurnOrderCard(players.size());
 		players.forEach(turnOrder::placeTotem);
 
@@ -79,13 +80,14 @@ public class Game
 		{
 			Card c=tribeDeck.draw();
 
-			if(c.isEvent())
-			{
-				board.addToUpperRow(c);
-				i--;
-			}
-			else
-				board.addToLowerRow(c);
+			if(c!=null)
+				if(c.isEvent())
+				{
+					board.addToUpperRow(c);
+					i--;
+				}
+				else
+					board.addToLowerRow(c);
 		}
 
 		refillUpperRow();
@@ -96,7 +98,7 @@ public class Game
 	public void nextRound()
 	{
 		if(currentState!=GameState.PLAYING)
-			throw new IllegalStateException("You can only advance to the round in PLAYING mode. You are now in "+currentState+" mode");
+			throw new IllegalStateException("You can only advance to the round in PLAYING mode. You are now in "+currentState+" mode.");
 
 		resolveEvents();
 		board.discardLowerRowNoBuildings();
@@ -108,7 +110,7 @@ public class Game
 	public void end()
 	{
 		if(currentState!=GameState.PLAYING)
-			throw new IllegalStateException("You can only end the game in PLAYING mode. You are now in "+currentState+" mode");
+			throw new IllegalStateException("You can only end the game in PLAYING mode. You are now in "+currentState+" mode.");
 
 		resolveAllEvents();
 		calculateFinalScore();
@@ -276,7 +278,7 @@ public class Game
 	public void addPlayer(Player player)
 	{
 		if(currentState!=GameState.SETUP)
-			throw new IllegalStateException("The came isn't in SETUP mode.");
+			throw new IllegalStateException("The game isn't in SETUP mode.");
 
 		if(players.contains(player))
 			throw new IllegalStateException("Player already exist in this game.");
@@ -293,6 +295,7 @@ public class Game
 		{
 			case 0 -> turnOrder.getTurnOrder();
 			case 1 -> path.getTurnOrder();
+			default -> null;
 		};
 	}
 

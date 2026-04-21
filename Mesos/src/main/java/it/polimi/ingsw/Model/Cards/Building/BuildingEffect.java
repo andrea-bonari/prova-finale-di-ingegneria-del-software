@@ -13,5 +13,5 @@ public interface BuildingEffect
 	default void onCharacterAdded(Player player, CharacterCard card) {}
 	default void onEndGame(Player player) {}
 	default int onEndRound() {return 0;}
-	default void onEndTurn(Player player, boolean lastSlot, boolean hasFoodBonus) {}
+	default void onEndTurn(Player player,boolean hasFoodBonus) {}
 }

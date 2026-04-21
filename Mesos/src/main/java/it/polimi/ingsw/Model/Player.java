@@ -123,7 +123,8 @@ public class Player
 	 */
 	public int spendFoodUpTo(int amount)
 	{
-		if(amount<=0) return 0;
+		if(amount<0)
+			throw new IllegalArgumentException("Food amount must be a positive number");
 
 		int paid=Math.min(food, amount);
 		food-=paid;
@@ -218,8 +219,8 @@ public class Player
 
 		if(card.isBuilding())
 			spendFood(Math.max(0, card.getCost()-getTotalBuilderDiscount()));
-
-		tribe.getBuildings().forEach(b -> b.getEffect().onCharacterAdded(this, card.asCharacter().stream().findFirst().orElse(null)));
+		else
+			tribe.getBuildings().forEach(b -> b.getEffect().onCharacterAdded(this, card.asCharacter().getFirst()));
 	}
 
 	/**

@@ -12,9 +12,9 @@ public class onEndTurn implements BuildingEffect
 	}
 
 	@Override
-	public void onEndTurn(Player player, boolean lastSlot, boolean hasFoodBonus)
+	public void onEndTurn(Player player, boolean hasFoodBonus)
 	{
-		if(!lastSlot && hasFoodBonus) player.addFood(amount);
+		if(hasFoodBonus) player.addFood(amount);
 	}
 
 	@Override

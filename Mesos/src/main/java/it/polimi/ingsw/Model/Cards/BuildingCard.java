@@ -2,6 +2,8 @@ package it.polimi.ingsw.Model.Cards;
 
 import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
 
+import java.util.List;
+
 public class BuildingCard extends TribeCard
 {
 	private final int cost;
@@ -23,6 +25,12 @@ public class BuildingCard extends TribeCard
 	@Override
 	public boolean isBuilding() {
 		return true;
+	}
+
+	@Override
+	public List<BuildingCard> asBuilding()
+	{
+		return List.of(this);
 	}
 
 	@Override
