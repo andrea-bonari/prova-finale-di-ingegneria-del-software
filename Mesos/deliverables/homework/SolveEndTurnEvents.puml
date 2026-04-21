@@ -1,0 +1,90 @@
+@startuml
+header Sequence Diagram - End turn event handling
+actor Player
+
+box "Client Side" #LightBlue
+    participant "View / UI" as UI
+    participant "NetworkStub" as Stub
+end box
+
+box "Server Side" #LightGreen
+    participant "NetworkHandler" as Net
+    participant "GameController" as Ctrl
+    participant "FSM" as FSM
+    participant "OldState" as OldState
+    participant "NewState" as NewState
+    participant "GameModel" as Model
+    participant "EventBroker" as Broker
+end box
+
+Player -> UI : Fine Turno
+UI -> Stub : endTurn()
+Stub -> Net : [Request]
+
+Net -> Ctrl : processAction(EndTurnEvent)
+activate Ctrl
+
+
+Ctrl --> Net : ActionAccepted_ACK
+Net --> UI : DisableButtons()
+
+
+Ctrl -> FSM : handleEvent(EndTurnEvent)
+activate FSM
+
+FSM -> OldState : onExit()
+activate OldState
+
+OldState -> Ctrl: solveEvents()
+activate Ctrl
+note over Model : Loop through EventCards
+
+Ctrl -> Model: resolve(game)
+activate Model
+deactivate Model
+
+
+Model -> Broker: publish(ModelUpdated)
+activate Broker
+Broker -> Net : onEvent(ModelUpdated)
+deactivate Broker
+
+deactivate Ctrl
+deactivate OldState
+
+activate Net
+Net -> UI : updateView(NewModel)
+deactivate Net
+
+activate UI
+UI -> UI: Processing updates
+deactivate UI
+
+UI --> Stub: Ready ACK
+Stub --> Net: Ready ACK
+
+' Continua dopo
+
+FSM -> FSM : update currentState
+activate FSM
+deactivate FSM
+
+FSM -> NewState : onEntry()
+activate NewState
+
+NewState -> Broker: publish(StateChanged)
+deactivate NewState
+
+activate Broker
+Broker -> Net : onEvent(StateChanged)
+deactivate Broker
+
+activate Net
+Net -> UI : updateView(NewGameState)
+deactivate Net
+
+UI -> Player : Display New Phase
+deactivate FSM
+deactivate Ctrl
+
+@endum
