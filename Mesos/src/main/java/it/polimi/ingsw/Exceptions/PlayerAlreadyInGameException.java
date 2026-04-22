@@ -1,7 +1,7 @@
 package it.polimi.ingsw.Exceptions;
 
 /**
- * Thrown when
+ * Thrown when a player is already in the game's players list
  */
 public class PlayerAlreadyInGameException extends RuntimeException
 {

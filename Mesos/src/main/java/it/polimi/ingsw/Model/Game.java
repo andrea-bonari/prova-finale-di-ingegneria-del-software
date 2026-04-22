@@ -42,7 +42,7 @@ public class Game
 	public Board getBoard() {return board;}
 
 	//------------------GAME STATE MANAGER------------------
-	public void setup()
+	public void start()
 	{
 		checkState(GameState.SETUP);
 
@@ -50,7 +50,7 @@ public class Game
 			throw new IllegalStateException("Need players to start the game");
 
 		if(players.size()<2 || players.size()>5)
-			throw new IllegalStateException("Player number must be between 2 and 5");
+			throw new InvalidPlayerCountException("Player number must be between 2 and 5");
 
 		Collections.shuffle(players);
 
