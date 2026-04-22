@@ -8,6 +8,7 @@ import it.polimi.ingsw.Model.Cards.Visitors.Character.InventorCollector;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /**
@@ -58,6 +59,16 @@ public class Tribe
         getCharacters().forEach(c -> c.accept(counter));
         return counter;
     }
+
+	/**
+	 * Count all {@link CharacterCard} of a given type.
+	 * @param type supplier of a {@link CharacterTypeCollector}
+	 * @return number of character cards of the specified type
+	 */
+	public int countCharacterType(CharacterTypeCollector type)
+	{
+		return getCharacterType(type).size();
+	}
 
 	/**
 	 * Return all character of a given type.

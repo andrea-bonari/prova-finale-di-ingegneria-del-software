@@ -1,6 +1,5 @@
 package it.polimi.ingsw.Model;
 
-import it.polimi.ingsw.Enums.CharacterType;
 import it.polimi.ingsw.Model.Cards.Building.OnAddingCardEffect.SixDifferentCharacterSetFoodEffect;
 import it.polimi.ingsw.Model.Cards.Building.OnEndGameEffect.Add25Points;
 import it.polimi.ingsw.Model.Cards.Building.OnEndGameEffect.AddPPType;
@@ -8,6 +7,7 @@ import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Cards.Character.BuilderCard;
 import it.polimi.ingsw.Model.Cards.Character.HunterCard;
 import it.polimi.ingsw.Model.Cards.Character.ShamanCard;
+import it.polimi.ingsw.Model.Cards.Visitors.Character.BuilderCollector;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -36,7 +36,7 @@ public class PlayerTest
 	void getBuildingTest()
 	{
 		player.addToTribe(new BuildingCard(1, "1", 1, 0, new Add25Points()));
-		player.addToTribe(new BuildingCard(1, "2", 3, 1, new AddPPType(1, CharacterType.BUILDER)));
+		player.addToTribe(new BuildingCard(1, "2", 3, 1, new AddPPType(1, new BuilderCollector())));
 		player.addToTribe(new BuilderCard(1, "3", 2, 1, 2));
 
 		assertEquals(2, player.getBuildings().size());
@@ -46,7 +46,7 @@ public class PlayerTest
 	void calculateFinalScoreTest()
 	{
 		player.addToTribe(new BuildingCard(1, "1", 1, 1, new Add25Points()));
-		player.addToTribe(new BuildingCard(1, "2", 3, 1, new AddPPType(1, CharacterType.BUILDER)));
+		player.addToTribe(new BuildingCard(1, "2", 3, 1, new AddPPType(1, new BuilderCollector())));
 		player.addToTribe(new BuilderCard(1, "3", 2, 1, 2));
 
 		player.calculateFinalScore();

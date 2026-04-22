@@ -2,17 +2,18 @@ package it.polimi.ingsw.Model.Cards.Building.OnEndGameEffect;
 
 import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
 import it.polimi.ingsw.Enums.CharacterType;
+import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterTypeCollector;
 import it.polimi.ingsw.Model.Player;
 
 public class AddPPType implements BuildingEffect
 {
 	private final int prestigePoint;
-	private final CharacterType type;
+	private final CharacterTypeCollector type;
 
-	public AddPPType(int prestigePoint, CharacterType type)
+	public AddPPType(int prestigePoint, CharacterTypeCollector collector)
 	{
 		this.prestigePoint=prestigePoint;
-		this.type=type;
+		this.type=collector;
 	}
 
 	@Override

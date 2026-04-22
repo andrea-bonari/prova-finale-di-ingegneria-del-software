@@ -154,11 +154,11 @@ public class Player
 	//tribe methods
 	/**
 	 * Count characters of a given type in the player's tribe.
-	 * @param type {@link CharacterType} to count
+	 * @param collector the {@link CharacterTypeCollector} to count all objects of the same type
 	 * @return number of matching characters
 	 */
     public int countCharacter(CharacterTypeCollector collector) {
-        return tribe.getCharacterType(collector).size();
+        return tribe.countCharacterType(collector);
     }
 
 	/**

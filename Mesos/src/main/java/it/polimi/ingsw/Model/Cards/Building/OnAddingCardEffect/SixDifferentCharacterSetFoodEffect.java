@@ -3,34 +3,37 @@ package it.polimi.ingsw.Model.Cards.Building.OnAddingCardEffect;
 import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
 import it.polimi.ingsw.Model.Cards.CharacterCard;
 import it.polimi.ingsw.Enums.CharacterType;
+import it.polimi.ingsw.Model.Cards.Visitors.Character.*;
 import it.polimi.ingsw.Model.Player;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class SixDifferentCharacterSetFoodEffect implements BuildingEffect
 {
-	private final Map<CharacterType, Integer> completedSets = new HashMap<>();
+	private final int[] completedSet=new int[CharacterTypeCollector.ALL.size()];
 
 	@Override
 	public void onCharacterAdded(Player player, CharacterCard card)
 	{
-		CharacterType type=card.getType();
-		int setsNow=player.countCharacter(type)/6;
-		int setsBefore=completedSets.getOrDefault(type, 0);
-
-		if(setsNow>setsBefore)
+		for(int i=0; i<CharacterTypeCollector.ALL.size(); i++)
 		{
-			player.addFood(5*(setsNow-setsBefore));
-			completedSets.put(type, setsNow);
+			int setsNow=player.countCharacter(CharacterTypeCollector.ALL.get(i).get())/6;
+
+			if(setsNow>completedSet[i])
+			{
+				player.addFood(5*(setsNow-completedSet[i]));
+				completedSet[i]=setsNow;
+			}
 		}
 	}
 
 	@Override
 	public void onAcquire(Player player)
 	{
-		for(CharacterType type:CharacterType.values())
-			completedSets.put(type, player.countCharacter(type)/6);
+		for(int i=0; i<CharacterTypeCollector.ALL.size(); i++)
+			completedSet[i]=player.countCharacter(CharacterTypeCollector.ALL.get(i).get())/6;
 	}
 
 	@Override
