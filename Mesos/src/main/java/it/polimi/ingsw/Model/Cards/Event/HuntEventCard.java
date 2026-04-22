@@ -3,6 +3,7 @@ package it.polimi.ingsw.Model.Cards.Event;
 import it.polimi.ingsw.Enums.CharacterType;
 import it.polimi.ingsw.Model.Cards.EventCard;
 import it.polimi.ingsw.Enums.EventType;
+import it.polimi.ingsw.Model.Cards.Visitors.Character.HunterCollector;
 import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Player;
@@ -36,7 +37,7 @@ public class HuntEventCard extends EventCard {
     public void resolve(Game game) {
         for(Player player : game.getPlayers())
         {
-            int hunters = player.getTribe().countAll().getHunterNumber();
+            int hunters = player.countCharacter(new HunterCollector());
 
             player.addFood(1);
             player.addPrestige(hunters * prestigePerHunter);

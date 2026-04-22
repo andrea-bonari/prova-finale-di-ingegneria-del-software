@@ -1,14 +1,13 @@
 package it.polimi.ingsw.Model;
 
 import it.polimi.ingsw.Model.Cards.*;
-import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterCardCounterVisitor;
+import it.polimi.ingsw.Model.Cards.Visitors.Character.ArtistCollector;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterTypeCollector;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.InventorCollector;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /**
@@ -50,16 +49,6 @@ public class Tribe
 					.collect(Collectors.toUnmodifiableList());
 	}
 
-    /**
-     * Count all Character cards in Tribe and return the counter
-     * @return CharacterCardCounterVisitor object with all the info
-     */
-    public CharacterCardCounterVisitor countAll() {
-        CharacterCardCounterVisitor counter = new CharacterCardCounterVisitor();
-        getCharacters().forEach(c -> c.accept(counter));
-        return counter;
-    }
-
 	/**
 	 * Count all {@link CharacterCard} of a given type.
 	 * @param type supplier of a {@link CharacterTypeCollector}
@@ -81,7 +70,6 @@ public class Tribe
         return collector.getCollected();
 	}
 
-	//builder
 	/**
 	 * Calculates the total builder discount provided by the all cards in the tribe.
 	 * @return total builder discount value
@@ -93,7 +81,6 @@ public class Tribe
 				.sum();
 	}
 
-	//shaman
 	/**
 	 * Calculates the total number of ritual icons in the tribe.
 	 * @return total ritual icon count
@@ -104,8 +91,6 @@ public class Tribe
 				.mapToInt(TribeCard::getRitualIcons)
 				.sum();
 	}
-
-	//points
 
 	/**
 	 * Calculate the total score of the tribe<p>
@@ -120,7 +105,7 @@ public class Tribe
 	public int calculateScore()
 	{
 		return calculateInventorsScore()
-				+(countAll().getArtistNumber()/2)*10
+				+(countCharacterType(new ArtistCollector())/2)*10
 				+cards.stream()
 				.mapToInt(TribeCard::getPrestigePoint).sum();
 	}

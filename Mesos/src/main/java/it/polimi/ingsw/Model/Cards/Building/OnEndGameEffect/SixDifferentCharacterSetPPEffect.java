@@ -1,7 +1,6 @@
 package it.polimi.ingsw.Model.Cards.Building.OnEndGameEffect;
 
 import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
-import it.polimi.ingsw.Enums.CharacterType;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterTypeCollector;
 import it.polimi.ingsw.Model.Player;
 

@@ -1,8 +1,8 @@
 package it.polimi.ingsw.Model.Cards.Building.OnEventCard;
 
 import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
-import it.polimi.ingsw.Enums.CharacterType;
 import it.polimi.ingsw.Enums.EventType;
+import it.polimi.ingsw.Model.Cards.Visitors.Character.ArtistCollector;
 import it.polimi.ingsw.Model.Player;
 
 public class onPaintingEventEffect implements BuildingEffect
@@ -11,7 +11,7 @@ public class onPaintingEventEffect implements BuildingEffect
 	public void onEvent(EventType event, Player player)
 	{
 		if(event==EventType.CAVE_PAINTING)
-			player.addFood(player.getTribe().countAll().getArtistNumber());
+			player.addFood(player.countCharacter(new ArtistCollector()));
 	}
 
 	@Override

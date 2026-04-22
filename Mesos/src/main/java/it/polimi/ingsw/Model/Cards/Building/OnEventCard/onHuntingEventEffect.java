@@ -1,8 +1,8 @@
 package it.polimi.ingsw.Model.Cards.Building.OnEventCard;
 
 import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
-import it.polimi.ingsw.Enums.CharacterType;
 import it.polimi.ingsw.Enums.EventType;
+import it.polimi.ingsw.Model.Cards.Visitors.Character.HunterCollector;
 import it.polimi.ingsw.Model.Player;
 
 public class onHuntingEventEffect implements BuildingEffect
@@ -13,7 +13,7 @@ public class onHuntingEventEffect implements BuildingEffect
 		if(event!=EventType.HUNT)
 			return;
 
-		int amount=player.getTribe().countAll().getHunterNumber();
+		int amount=player.countCharacter(new HunterCollector());
 		player.addFood(amount);
 		player.addPrestige(amount);
 	}

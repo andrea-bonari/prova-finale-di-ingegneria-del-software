@@ -1,17 +1,17 @@
 package it.polimi.ingsw.Model.Cards.Character;
 
-import it.polimi.ingsw.Enums.CharacterType;
 import it.polimi.ingsw.Model.Cards.*;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterCardVisitor;
+import it.polimi.ingsw.Model.Cards.Visitors.Character.HunterCollector;
 import it.polimi.ingsw.Model.Player;
 
 public class HunterCard extends CharacterCard
 {
 	private final boolean hasImmediateFoodBonus;
 
-	public HunterCard(int era, String name, int playersNumber, boolean hasImmediateFoodBonus)
+	public HunterCard(int era, String id, int playersNumber, boolean hasImmediateFoodBonus)
 	{
-		super(era, name, CharacterType.HUNTER, playersNumber);
+		super(era, id, playersNumber);
 		this.hasImmediateFoodBonus=hasImmediateFoodBonus;
 	}
 	
@@ -20,7 +20,7 @@ public class HunterCard extends CharacterCard
 	{
 		if(hasImmediateFoodBonus)
 		{
-			int food=player.getTribe().countAll().getHunterNumber();
+			int food=player.countCharacter(new HunterCollector());
 			player.addFood(food);
 		}
 	}

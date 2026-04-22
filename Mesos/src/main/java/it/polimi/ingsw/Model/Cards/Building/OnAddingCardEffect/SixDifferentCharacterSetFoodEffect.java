@@ -2,13 +2,8 @@ package it.polimi.ingsw.Model.Cards.Building.OnAddingCardEffect;
 
 import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
 import it.polimi.ingsw.Model.Cards.CharacterCard;
-import it.polimi.ingsw.Enums.CharacterType;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.*;
 import it.polimi.ingsw.Model.Player;
-
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 public class SixDifferentCharacterSetFoodEffect implements BuildingEffect
 {

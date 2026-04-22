@@ -1,8 +1,5 @@
 package it.polimi.ingsw.Model.Cards.Building;
 
-import it.polimi.ingsw.Model.Game;
-import it.polimi.ingsw.Model.Player;
-
 public class onEndRound implements BuildingEffect
 {
 	private final int amount;

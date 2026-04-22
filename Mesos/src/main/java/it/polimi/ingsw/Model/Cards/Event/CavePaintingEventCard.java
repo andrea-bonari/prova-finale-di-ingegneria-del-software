@@ -3,6 +3,7 @@ package it.polimi.ingsw.Model.Cards.Event;
 import it.polimi.ingsw.Enums.CharacterType;
 import it.polimi.ingsw.Model.Cards.EventCard;
 import it.polimi.ingsw.Enums.EventType;
+import it.polimi.ingsw.Model.Cards.Visitors.Character.ArtistCollector;
 import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Player;
@@ -44,7 +45,7 @@ public class CavePaintingEventCard extends EventCard {
     public void resolve(Game game) {
         for(Player player : game.getPlayers())
         {
-            int artists = player.getTribe().countAll().getArtistNumber();
+            int artists = player.countCharacter(new ArtistCollector());
 
             if(artists >= minArtists)
                 player.addPrestige(artists * prestigePerArtist);
