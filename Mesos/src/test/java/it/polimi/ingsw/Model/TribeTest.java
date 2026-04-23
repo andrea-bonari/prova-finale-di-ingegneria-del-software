@@ -5,6 +5,7 @@ import it.polimi.ingsw.Model.Cards.Building.OnEndGameEffect.AddPPType;
 import it.polimi.ingsw.Model.Cards.Building.onEndRound;
 import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Cards.Character.*;
+import it.polimi.ingsw.Model.Cards.Visitors.Character.ArtistCollector;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.BuilderCollector;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.InventorCollector;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.ShamanCollector;
@@ -64,7 +65,7 @@ public class TribeTest
 		tribe.addCard(new BuildingCard(1, "b2", 1, 2, new AddPPType(1, new InventorCollector())));
 		tribe.addCard(new BuilderCard(1, "c4", 2, 1, 0));
 
-		assertEquals(0, tribe.countAll().getArtistNumber());
+		assertEquals(0, tribe.countCharacterType(new ArtistCollector()));
 	}
 
 	@Test
