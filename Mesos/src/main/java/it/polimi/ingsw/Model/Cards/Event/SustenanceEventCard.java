@@ -34,6 +34,8 @@ public class SustenanceEventCard extends EventCard {
     public void resolve(Game game) {
         for(Player p : game.getPlayers())
         {
+			p.getBuildings().forEach(b -> b.getEffect().onEvent(this, p));
+
             int characters = p.getTribe().getCharacters().size();
             int discount = p.countCharacter(new GathererCollector())*3+p.getSustenanceDiscount();
 
@@ -41,7 +43,11 @@ public class SustenanceEventCard extends EventCard {
             int paid = p.spendFoodUpTo(requiredFood);
             int unfed = requiredFood-paid;
 
-            if(unfed > 0) p.losePrestige(unfed * penaltyPerUnfed);
+            if(unfed > 0)
+				p.losePrestige(unfed * penaltyPerUnfed);
+
+			//flag reset
+			p.setSustenanceDiscount(0);
         }
     }
 

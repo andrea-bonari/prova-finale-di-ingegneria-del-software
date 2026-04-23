@@ -1,6 +1,5 @@
 package it.polimi.ingsw.Model.Cards.Event;
 
-import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Cards.EventCard;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.HunterCollector;
 import it.polimi.ingsw.Model.Game;
@@ -33,15 +32,14 @@ public class HuntEventCard extends EventCard {
      */
     @Override
     public void resolve(Game game) {
-        for(Player player : game.getPlayers())
+        for(Player p : game.getPlayers())
         {
-            int hunters = player.countCharacter(new HunterCollector());
+            int hunters = p.countCharacter(new HunterCollector());
 
-            player.addFood(1);
-            player.addPrestige(hunters * prestigePerHunter);
+            p.addFood(1);
+            p.addPrestige(hunters * prestigePerHunter);
 
-            for(BuildingCard b : player.getBuildings())
-                b.getEffect().onEvent(this, player);
+			p.getBuildings().forEach(b -> b.getEffect().onEvent(this, p));
         }
     }
 

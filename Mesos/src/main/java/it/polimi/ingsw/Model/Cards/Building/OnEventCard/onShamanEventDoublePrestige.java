@@ -1,10 +1,13 @@
 package it.polimi.ingsw.Model.Cards.Building.OnEventCard;
 
+import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
 import it.polimi.ingsw.Model.Cards.Event.ShamanRitualEventCard;
 import it.polimi.ingsw.Model.Player;
 
-public class onShamanEventDoublePrestige {
+public class onShamanEventDoublePrestige implements BuildingEffect
+{
 
+	@Override
     public void onEvent(ShamanRitualEventCard card, Player player)
 	{
         player.setShamanDoublePP(true);

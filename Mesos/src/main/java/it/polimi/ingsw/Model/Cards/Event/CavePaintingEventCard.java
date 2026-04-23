@@ -1,6 +1,5 @@
 package it.polimi.ingsw.Model.Cards.Event;
 
-import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Cards.EventCard;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.ArtistCollector;
 import it.polimi.ingsw.Model.Game;
@@ -41,17 +40,16 @@ public class CavePaintingEventCard extends EventCard {
      */
     @Override
     public void resolve(Game game) {
-        for(Player player : game.getPlayers())
+        for(Player p : game.getPlayers())
         {
-            int artists = player.countCharacter(new ArtistCollector());
+            int artists = p.countCharacter(new ArtistCollector());
 
             if(artists >= minArtists)
-                player.addPrestige(artists * prestigePerArtist);
+                p.addPrestige(artists * prestigePerArtist);
             else
-                player.losePrestige(penalty);
+                p.losePrestige(penalty);
 
-            for(BuildingCard b : player.getBuildings())
-                b.getEffect().onEvent(this, player);
+			p.getBuildings().forEach(b -> b.getEffect().onEvent(this, p));
         }
     }
 
