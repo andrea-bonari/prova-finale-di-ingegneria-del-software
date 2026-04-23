@@ -70,9 +70,4 @@ public class ShamanRitualEventCard extends EventCard {
 			p.setShamanDoublePP(false);
         }
     }
-
-	@Override
-	public void accept(EventCardVisitor visitor) {
-		visitor.visit(this);
-	}
 }

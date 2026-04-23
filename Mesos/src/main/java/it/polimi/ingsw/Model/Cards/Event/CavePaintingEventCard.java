@@ -52,9 +52,4 @@ public class CavePaintingEventCard extends EventCard {
 			p.getBuildings().forEach(b -> b.getEffect().onEvent(this, p));
         }
     }
-
-	@Override
-	public void accept(EventCardVisitor visitor) {
-		visitor.visit(this);
-	}
 }

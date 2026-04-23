@@ -53,9 +53,4 @@ public class SustenanceEventCard extends EventCard {
 
 	@Override
 	public boolean isSustenance() {return true;}
-
-	@Override
-	public void accept(EventCardVisitor visitor) {
-		visitor.visit(this);
-	}
 }

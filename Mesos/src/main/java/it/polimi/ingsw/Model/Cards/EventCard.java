@@ -1,6 +1,5 @@
 package it.polimi.ingsw.Model.Cards;
 
-import it.polimi.ingsw.Model.Cards.Event.EventCardVisitor;
 import it.polimi.ingsw.Model.Game;
 
 /**
@@ -29,5 +28,4 @@ public abstract class EventCard extends Card {
 	public boolean isEvent() {return true;}
 
 	public boolean isSustenance() {return false;}
-	public abstract void accept(EventCardVisitor visitor);
 }
