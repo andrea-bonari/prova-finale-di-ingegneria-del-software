@@ -1,8 +1,6 @@
 package it.polimi.ingsw.Model.Cards.Event;
 
-import it.polimi.ingsw.Enums.CharacterType;
 import it.polimi.ingsw.Model.Cards.EventCard;
-import it.polimi.ingsw.Enums.EventType;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.GathererCollector;
 import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
@@ -22,7 +20,7 @@ public class SustenanceEventCard extends EventCard {
 	 * @param penaltyPerUnfed Penalty inflicted from the event
 	 */
     public SustenanceEventCard(int era, String id, boolean isFinal, int penaltyPerUnfed) {
-        super(era, id, EventType.SUSTENANCE, isFinal);
+        super(era, id, isFinal);
         this.penaltyPerUnfed = penaltyPerUnfed;
     }
 
@@ -47,4 +45,11 @@ public class SustenanceEventCard extends EventCard {
         }
     }
 
+	@Override
+	public boolean isSustenance() {return true;}
+
+	@Override
+	public void accept(EventCardVisitor visitor) {
+		visitor.visit(this);
+	}
 }

@@ -1,10 +1,9 @@
 package it.polimi.ingsw.Model.Cards.Building.OnEventCard;
 
 import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
-import it.polimi.ingsw.Enums.EventType;
+import it.polimi.ingsw.Model.Cards.Event.SustenanceEventCard;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterTypeCollector;
 import it.polimi.ingsw.Model.Player;
-
 
 // TODO FIX THIS STUFF
 public class onSustenanceEventEffect implements BuildingEffect
@@ -17,11 +16,8 @@ public class onSustenanceEventEffect implements BuildingEffect
 	}
 
 	@Override
-	public void onEvent(EventType event, Player player)
+	public void onEvent(SustenanceEventCard card, Player player)
 	{
-		if(event!=EventType.SUSTENANCE)
-			return;
-
 		player.setSustenanceDiscount(player.getTribe().countCharacterType(type));
 	}
 

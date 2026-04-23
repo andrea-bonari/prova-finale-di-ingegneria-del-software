@@ -2,7 +2,6 @@ package it.polimi.ingsw.Model.Cards.Visitors.Character;
 
 import it.polimi.ingsw.Model.Cards.Character.*;
 
-
 /**
  * Visitor pattern Interface to inspect Character cards
  */

@@ -1,11 +1,9 @@
 package it.polimi.ingsw.Model.Cards.Event;
 
-import it.polimi.ingsw.Enums.CharacterType;
+import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Cards.EventCard;
-import it.polimi.ingsw.Enums.EventType;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.ArtistCollector;
 import it.polimi.ingsw.Model.Game;
-import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Player;
 
 /**
@@ -27,7 +25,7 @@ public class CavePaintingEventCard extends EventCard {
      * @param penalty Penalty to be inflicted
      */
     public CavePaintingEventCard(int era, String id, boolean isFinal, int minArtists, int prestigePerArtist, int penalty) {
-        super(era, id, EventType.CAVE_PAINTING, isFinal);
+        super(era, id, isFinal);
         this.minArtists = minArtists;
         this.prestigePerArtist = prestigePerArtist;
         this.penalty = penalty;
@@ -53,7 +51,12 @@ public class CavePaintingEventCard extends EventCard {
                 player.losePrestige(penalty);
 
             for(BuildingCard b : player.getBuildings())
-                b.getEffect().onEvent(EventType.CAVE_PAINTING, player);
+                b.getEffect().onEvent(this, player);
         }
     }
+
+	@Override
+	public void accept(EventCardVisitor visitor) {
+		visitor.visit(this);
+	}
 }

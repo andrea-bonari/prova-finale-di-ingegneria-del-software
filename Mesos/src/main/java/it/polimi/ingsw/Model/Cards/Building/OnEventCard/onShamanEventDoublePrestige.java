@@ -1,17 +1,18 @@
 package it.polimi.ingsw.Model.Cards.Building.OnEventCard;
 
-import it.polimi.ingsw.Enums.EventType;
+import it.polimi.ingsw.Model.Cards.Event.ShamanRitualEventCard;
 import it.polimi.ingsw.Model.Player;
 
 public class onShamanEventDoublePrestige {
 
-    public void onEvent(EventType event, Player player) {
-
-        if (event != EventType.SHAMAN_RITUAL) {
-            return;
-        }
-
+    public void onEvent(ShamanRitualEventCard card, Player player)
+	{
         player.setShamanDoublePP(true);
     }
 
+	@Override
+	public String toString()
+	{
+		return "During the Shamanic Ritual Event, if you have more icons than any of the other players, you gain double the indicated PP. You still gain PP in case of a tie.";
+	}
 }

@@ -1,6 +1,5 @@
 package it.polimi.ingsw.Model;
 
-import it.polimi.ingsw.Enums.EventType;
 import it.polimi.ingsw.Enums.GameState;
 import it.polimi.ingsw.Model.Cards.*;
 
@@ -184,16 +183,16 @@ public class Game
 		for(Card c:board.getLowerRow())
 			if(c.isEvent())
 			{
-				if(((EventCard)c).getType()==EventType.SUSTENANCE) sustenanceEvent.add((EventCard)c);
+				if(((EventCard)c).isSustenance()) sustenanceEvent.add((EventCard)c);
 				else otherEvent.add((EventCard)c);
 			}
 
 		otherEvent.stream()
-				.sorted(Comparator.comparing(EventCard::getType).thenComparing(Card::getEra))
+				.sorted(Comparator.comparing((EventCard e) -> e.getClass().getName()).thenComparingInt(Card::getEra))
 				.forEach(e -> e.resolve(this));
 
 		sustenanceEvent.stream()
-				.sorted(Comparator.comparing(EventCard::getType).thenComparing(Card::getEra))
+				.sorted(Comparator.comparing((EventCard e) -> e.getClass().getName()).thenComparingInt(Card::getEra))
 				.forEach(e -> e.resolve(this));
 	}
 
@@ -209,16 +208,16 @@ public class Game
 		for(Card c:allEvents)
 			if(c.isEvent())
 			{
-				if(((EventCard)c).getType()==EventType.SUSTENANCE) sustenanceEvent.add((EventCard)c);
+				if(((EventCard)c).isSustenance()) sustenanceEvent.add((EventCard)c);
 				else otherEvent.add((EventCard)c);
 			}
 
 		otherEvent.stream()
-				.sorted(Comparator.comparing(EventCard::getType).thenComparing(Card::getEra))
+				.sorted(Comparator.comparing((EventCard e) -> e.getClass().getName()).thenComparingInt(Card::getEra))
 				.forEach(e -> e.resolve(this));
 
 		sustenanceEvent.stream()
-				.sorted(Comparator.comparing(EventCard::getType).thenComparing(Card::getEra))
+				.sorted(Comparator.comparing((EventCard e) -> e.getClass().getName()).thenComparingInt(Card::getEra))
 				.forEach(e -> e.resolve(this));
 	}
 

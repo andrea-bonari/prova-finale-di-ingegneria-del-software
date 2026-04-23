@@ -1,11 +1,9 @@
 package it.polimi.ingsw.Model.Cards.Event;
 
-import it.polimi.ingsw.Enums.CharacterType;
+import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Cards.EventCard;
-import it.polimi.ingsw.Enums.EventType;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.HunterCollector;
 import it.polimi.ingsw.Model.Game;
-import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Player;
 
 /**
@@ -23,7 +21,7 @@ public class HuntEventCard extends EventCard {
      * @param prestigePerHunter Prestige points obtained for each hunter
      */
     public HuntEventCard(int era, String id, boolean isFinal, int prestigePerHunter) {
-        super(era, id, EventType.HUNT, isFinal);
+        super(era, id, isFinal);
         this.prestigePerHunter = prestigePerHunter;
     }
 
@@ -43,7 +41,12 @@ public class HuntEventCard extends EventCard {
             player.addPrestige(hunters * prestigePerHunter);
 
             for(BuildingCard b : player.getBuildings())
-                b.getEffect().onEvent(EventType.HUNT, player);
+                b.getEffect().onEvent(this, player);
         }
     }
+
+	@Override
+	public void accept(EventCardVisitor visitor) {
+		visitor.visit(this);
+	}
 }

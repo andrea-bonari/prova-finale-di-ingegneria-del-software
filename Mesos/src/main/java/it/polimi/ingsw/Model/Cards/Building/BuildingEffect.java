@@ -1,15 +1,22 @@
 package it.polimi.ingsw.Model.Cards.Building;
 
 import it.polimi.ingsw.Model.Cards.CharacterCard;
-import it.polimi.ingsw.Enums.EventType;
-import it.polimi.ingsw.Model.Game;
+import it.polimi.ingsw.Model.Cards.Event.CavePaintingEventCard;
+import it.polimi.ingsw.Model.Cards.Event.HuntEventCard;
+import it.polimi.ingsw.Model.Cards.Event.ShamanRitualEventCard;
+import it.polimi.ingsw.Model.Cards.Event.SustenanceEventCard;
 import it.polimi.ingsw.Model.Player;
 
 //strategy pattern
 public interface BuildingEffect
 {
 	default void onAcquire(Player player) {}
-	default void onEvent(EventType event, Player player) {}
+
+	default void onEvent(CavePaintingEventCard card, Player player) {}
+	default void onEvent(HuntEventCard card, Player player) {}
+	default void onEvent(ShamanRitualEventCard card, Player player) {}
+	default void onEvent(SustenanceEventCard card, Player player) {}
+
 	default void onCharacterAdded(Player player, CharacterCard card) {}
 	default void onEndGame(Player player) {}
 	default int onEndRound() {return 0;}

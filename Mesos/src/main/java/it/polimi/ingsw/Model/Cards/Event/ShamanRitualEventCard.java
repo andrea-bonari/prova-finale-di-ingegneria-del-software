@@ -2,7 +2,6 @@ package it.polimi.ingsw.Model.Cards.Event;
 
 import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Cards.EventCard;
-import it.polimi.ingsw.Enums.EventType;
 import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
 
@@ -26,7 +25,7 @@ public class ShamanRitualEventCard extends EventCard {
      * @param penalty Penalty inflicted from the event (if not rewarded)
      */
     public ShamanRitualEventCard(int era, String id, boolean isFinal, int reward, int penalty) {
-        super(era, id, EventType.SHAMAN_RITUAL, isFinal);
+        super(era, id, isFinal);
         this.reward = reward;
         this.penalty = penalty;
     }
@@ -47,7 +46,7 @@ public class ShamanRitualEventCard extends EventCard {
         {
             p.getBuildings().stream()
                     .map(BuildingCard::getEffect)
-                    .forEach(e -> e.onEvent(getType(), p));
+                    .forEach(e -> e.onEvent(this, p));
 
             icons.put(p, p.getTotalShamanIcons()+p.getBonusShamanIcons());
         }
@@ -69,6 +68,16 @@ public class ShamanRitualEventCard extends EventCard {
                 player.losePrestige(player.hasShamanPenaltyImmune()?0:penalty);
         }
 
+		for(Player p: game.getPlayers())
+		{
+			p.setShamanPenaltyImmune(false);
+			p.setBonusShamanIcons(0);
+			p.setShamanDoublePP(false);
+		}
     }
 
+	@Override
+	public void accept(EventCardVisitor visitor) {
+		visitor.visit(this);
+	}
 }
