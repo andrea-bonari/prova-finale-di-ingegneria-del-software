@@ -1,6 +1,5 @@
 package it.polimi.ingsw.Model;
 
-import it.polimi.ingsw.Enums.EventType;
 import it.polimi.ingsw.Enums.GameState;
 import it.polimi.ingsw.Model.Cards.*;
 
@@ -57,7 +56,6 @@ public class Game
 
 	public void setup()
 	{
-
         if (this.currentState != GameState.SETUP) {
             throw new IllegalStateException("You can only setup a game in SETUP mode.");
         }
@@ -67,11 +65,10 @@ public class Game
 		this.board=new Board();
 		this.tribeDeck=new TribeDeck(List.of(), players.size());
 		this.path=new Path(List.of(), players.size());
-		this.turnOrder=new TurnOrderCard(players.size());
-		players.forEach(turnOrder::placeTotem);
+		this.turnOrder=new TurnOrderCard(players);
 
 		//fixed initial food (p.3/10 rulebook)
-		int []initialFood={2, 2, 3, 4, 4};
+		int []initialFood={2, 3, 3, 4, 4};
 		for(int i=0; i<players.size(); i++)
 			players.get(i).addFood(initialFood[i]);
 
@@ -184,16 +181,16 @@ public class Game
 		for(Card c:board.getLowerRow())
 			if(c.isEvent())
 			{
-				if(((EventCard)c).getType()==EventType.SUSTENANCE) sustenanceEvent.add((EventCard)c);
+				if(((EventCard)c).isSustenance()) sustenanceEvent.add((EventCard)c);
 				else otherEvent.add((EventCard)c);
 			}
 
 		otherEvent.stream()
-				.sorted(Comparator.comparing(EventCard::getType).thenComparing(Card::getEra))
+				.sorted(Comparator.comparing((EventCard e) -> e.getClass().getName()).thenComparingInt(Card::getEra))
 				.forEach(e -> e.resolve(this));
 
 		sustenanceEvent.stream()
-				.sorted(Comparator.comparing(EventCard::getType).thenComparing(Card::getEra))
+				.sorted(Comparator.comparing((EventCard e) -> e.getClass().getName()).thenComparingInt(Card::getEra))
 				.forEach(e -> e.resolve(this));
 	}
 
@@ -209,16 +206,16 @@ public class Game
 		for(Card c:allEvents)
 			if(c.isEvent())
 			{
-				if(((EventCard)c).getType()==EventType.SUSTENANCE) sustenanceEvent.add((EventCard)c);
+				if(((EventCard)c).isSustenance()) sustenanceEvent.add((EventCard)c);
 				else otherEvent.add((EventCard)c);
 			}
 
 		otherEvent.stream()
-				.sorted(Comparator.comparing(EventCard::getType).thenComparing(Card::getEra))
+				.sorted(Comparator.comparing((EventCard e) -> e.getClass().getName()).thenComparingInt(Card::getEra))
 				.forEach(e -> e.resolve(this));
 
 		sustenanceEvent.stream()
-				.sorted(Comparator.comparing(EventCard::getType).thenComparing(Card::getEra))
+				.sorted(Comparator.comparing((EventCard e) -> e.getClass().getName()).thenComparingInt(Card::getEra))
 				.forEach(e -> e.resolve(this));
 	}
 

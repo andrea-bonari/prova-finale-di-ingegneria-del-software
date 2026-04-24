@@ -1,8 +1,6 @@
 package it.polimi.ingsw.Model.Cards.Event;
 
-import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Cards.EventCard;
-import it.polimi.ingsw.Enums.EventType;
 import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
 
@@ -26,7 +24,7 @@ public class ShamanRitualEventCard extends EventCard {
      * @param penalty Penalty inflicted from the event (if not rewarded)
      */
     public ShamanRitualEventCard(int era, String id, boolean isFinal, int reward, int penalty) {
-        super(era, id, EventType.SHAMAN_RITUAL, isFinal);
+        super(era, id, isFinal);
         this.reward = reward;
         this.penalty = penalty;
     }
@@ -45,9 +43,7 @@ public class ShamanRitualEventCard extends EventCard {
 
         for(Player p:game.getPlayers())
         {
-            p.getBuildings().stream()
-                    .map(BuildingCard::getEffect)
-                    .forEach(e -> e.onEvent(getType(), p));
+			p.getBuildings().forEach(b -> b.getEffect().onEvent(this, p));
 
             icons.put(p, p.getTotalShamanIcons()+p.getBonusShamanIcons());
         }
@@ -57,18 +53,21 @@ public class ShamanRitualEventCard extends EventCard {
 
         boolean tie=icons.values().stream().filter(v -> v==max).count()>1;
 
-        for(Player player:game.getPlayers())
+        for(Player p:game.getPlayers())
         {
-            int value=icons.get(player);
+            int value=icons.get(p);
 
             //double if the player have most stars icons, else nothing is added
             if(value==max)
-                player.addPrestige((player.hasShamanDoublePP() && !tie)?reward*2:reward);
+                p.addPrestige((p.hasShamanDoublePP() && !tie)?reward*2:reward);
 
             if(value==min)
-                player.losePrestige(player.hasShamanPenaltyImmune()?0:penalty);
+                p.losePrestige(p.hasShamanPenaltyImmune()?0:penalty);
+
+			//flags reset
+			p.setShamanPenaltyImmune(false);
+			p.setBonusShamanIcons(0);
+			p.setShamanDoublePP(false);
         }
-
     }
-
 }

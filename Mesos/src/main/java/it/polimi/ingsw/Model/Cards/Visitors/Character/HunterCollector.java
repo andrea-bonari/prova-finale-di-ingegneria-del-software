@@ -1,0 +1,10 @@
+package it.polimi.ingsw.Model.Cards.Visitors.Character;
+
+import it.polimi.ingsw.Model.Cards.Character.HunterCard;
+
+public class HunterCollector extends CharacterTypeCollector {
+
+    @Override public void visit(HunterCard c) {
+        collected.add(c);
+    }
+}

@@ -1,8 +1,7 @@
 package it.polimi.ingsw.Model.Cards.Event;
 
-import it.polimi.ingsw.Enums.CharacterType;
 import it.polimi.ingsw.Model.Cards.EventCard;
-import it.polimi.ingsw.Enums.EventType;
+import it.polimi.ingsw.Model.Cards.Visitors.Character.GathererCollector;
 import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
 
@@ -21,7 +20,7 @@ public class SustenanceEventCard extends EventCard {
 	 * @param penaltyPerUnfed Penalty inflicted from the event
 	 */
     public SustenanceEventCard(int era, String id, boolean isFinal, int penaltyPerUnfed) {
-        super(era, id, EventType.SUSTENANCE, isFinal);
+        super(era, id, isFinal);
         this.penaltyPerUnfed = penaltyPerUnfed;
     }
 
@@ -35,15 +34,23 @@ public class SustenanceEventCard extends EventCard {
     public void resolve(Game game) {
         for(Player p : game.getPlayers())
         {
+			p.getBuildings().forEach(b -> b.getEffect().onEvent(this, p));
+
             int characters = p.getTribe().getCharacters().size();
-            int discount = p.countCharacter(CharacterType.GATHERER)*3+p.getSustenanceDiscount();
+            int discount = p.countCharacter(new GathererCollector())*3+p.getSustenanceDiscount();
 
             int requiredFood = Math.max(0, characters - discount);
             int paid = p.spendFoodUpTo(requiredFood);
             int unfed = requiredFood-paid;
 
-            if(unfed > 0) p.losePrestige(unfed * penaltyPerUnfed);
+            if(unfed > 0)
+				p.losePrestige(unfed * penaltyPerUnfed);
+
+			//flag reset
+			p.setSustenanceDiscount(0);
         }
     }
 
+	@Override
+	public boolean isSustenance() {return true;}
 }

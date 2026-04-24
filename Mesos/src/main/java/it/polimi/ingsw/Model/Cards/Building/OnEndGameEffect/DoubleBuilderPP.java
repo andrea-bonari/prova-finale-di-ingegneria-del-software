@@ -1,8 +1,8 @@
 package it.polimi.ingsw.Model.Cards.Building.OnEndGameEffect;
 
-import it.polimi.ingsw.Enums.CharacterType;
 import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
 import it.polimi.ingsw.Model.Cards.CharacterCard;
+import it.polimi.ingsw.Model.Cards.Visitors.Character.BuilderCollector;
 import it.polimi.ingsw.Model.Player;
 
 public class DoubleBuilderPP implements BuildingEffect
@@ -10,7 +10,7 @@ public class DoubleBuilderPP implements BuildingEffect
 	@Override
 	public void onEndGame(Player player)
 	{
-		int builderPoints=player.getTribe().getCharacterType(CharacterType.BUILDER).stream()
+		int builderPoints=player.getTribe().getCharacterType(new BuilderCollector()).stream()
 						.mapToInt(CharacterCard::getPrestigePoint).sum();
 
 		player.addPrestige(2*builderPoints);
