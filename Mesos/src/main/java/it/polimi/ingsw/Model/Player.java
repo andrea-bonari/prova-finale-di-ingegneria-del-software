@@ -3,7 +3,6 @@ package it.polimi.ingsw.Model;
 import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Cards.CharacterCard;
 import it.polimi.ingsw.Model.Cards.TribeCard;
-import it.polimi.ingsw.Enums.CharacterType;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterTypeCollector;
 
 import java.util.List;
