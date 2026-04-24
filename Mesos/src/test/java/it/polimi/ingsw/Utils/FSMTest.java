@@ -4,9 +4,8 @@ import org.junit.jupiter.api.Test;
 
 import static junit.framework.Assert.assertEquals;
 
-public class TestFSM {
+public class FSMTest {
 
-        // Stato finto che traccia le chiamate
         static class TrackingState extends State<Void> {
             int entryCount = 0;
             int exitCount = 0;
@@ -17,7 +16,7 @@ public class TestFSM {
             @Override public void onExit()  { exitCount++; }
         }
 
-        // FSM concreta minima per i test
+
         static class TestFSM extends FSM<TrackingState> {
             public TestFSM(TrackingState initial, TrackingState finalState) {
                 super(initial, finalState);
@@ -31,7 +30,7 @@ public class TestFSM {
             TestFSM fsm = new TestFSM(s1, s2);
             fsm.addTransition(s1, TestEventBroker.TestEvent.class, s2);
 
-            fsm.handleEvent(new TestEvent("sender"));
+            fsm.handleEvent(new TestEventBroker.TestEvent("sender"));
 
             assertEquals(s2, fsm.getCurrentState());
         }
@@ -41,9 +40,9 @@ public class TestFSM {
             TrackingState s1 = new TrackingState();
             TrackingState s2 = new TrackingState();
             TestFSM fsm = new TestFSM(s1, s2);
-            fsm.addTransition(s1, TestEvent.class, s2);
+            fsm.addTransition(s1, TestEventBroker.TestEvent.class, s2);
 
-            fsm.handleEvent(new TestEvent("sender"));
+            fsm.handleEvent(new TestEventBroker.TestEvent("sender"));
 
             assertEquals(1, s1.exitCount);
             assertEquals(1, s2.entryCount);
@@ -56,7 +55,7 @@ public class TestFSM {
             TestFSM fsm = new TestFSM(s1, s2);
             // nessuna transizione registrata
 
-            fsm.handleEvent(new TestEvent("sender"));
+            fsm.handleEvent(new TestEventBroker.TestEvent("sender"));
 
             assertEquals(s1, fsm.getCurrentState());
         }
