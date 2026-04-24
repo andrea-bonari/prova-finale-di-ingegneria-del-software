@@ -6,6 +6,9 @@ import it.polimi.ingsw.Model.Cards.TurnOrderCard;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+
 import static junit.framework.Assert.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -17,7 +20,7 @@ public class TurnOrderCardTest
 	@BeforeEach
 	void setup()
 	{
-		toc=new TurnOrderCard(2);
+		toc=new TurnOrderCard(new ArrayList<>(Arrays.asList(null, null)));
 
 		player.setFood(10);
 		player.setPrestigePoint(10);

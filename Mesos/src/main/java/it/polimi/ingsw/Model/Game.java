@@ -56,7 +56,6 @@ public class Game
 
 	public void setup()
 	{
-
         if (this.currentState != GameState.SETUP) {
             throw new IllegalStateException("You can only setup a game in SETUP mode.");
         }
@@ -66,11 +65,10 @@ public class Game
 		this.board=new Board();
 		this.tribeDeck=new TribeDeck(List.of(), players.size());
 		this.path=new Path(List.of(), players.size());
-		this.turnOrder=new TurnOrderCard(players.size());
-		players.forEach(turnOrder::placeTotem);
+		this.turnOrder=new TurnOrderCard(players);
 
 		//fixed initial food (p.3/10 rulebook)
-		int []initialFood={2, 2, 3, 4, 4};
+		int []initialFood={2, 3, 3, 4, 4};
 		for(int i=0; i<players.size(); i++)
 			players.get(i).addFood(initialFood[i]);
 

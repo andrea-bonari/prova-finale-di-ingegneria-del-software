@@ -1,9 +1,11 @@
 package it.polimi.ingsw.Model.Cards;
 
 import it.polimi.ingsw.Model.Player;
-import it.polimi.ingsw.Model.Cards.BuildingCard;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
 
 /**
  * Represent the turn order card in the game, which manage players placement on slots
@@ -18,18 +20,19 @@ public class TurnOrderCard
 	private final List<Integer> slotsWithBonus;
 
 	/**
-	 * Constructs a TurnOrderCard for a given number of players.
-	 * The number of players must be between 2 and 5 inclusive.
-	 * @param players the number of players in the game
-	 * @throws IllegalArgumentException if the number of the players is not between 2 and 5.
+	 * Constructs a TurnOrderCard initializing it with an existing turn order.
+	 * Players are directly placed into the slot without triggering any bonus/malus<p>
+	 * The size of the list determines the number of slots (2 to 5).
+	 * @param players a list used to initialize the slot; its size defines the number of slots
+	 * @throws IllegalArgumentException if the number of the players is not between 2 and 5
 	 */
-	public TurnOrderCard(int players)
+	public TurnOrderCard(List<Player> players)
 	{
-		if(players<2 || players>5)
+		if(players.size()<2 || players.size()>5)
 			throw new IllegalArgumentException("Number of players must be between 2 and 5");
 		
-		slots=new ArrayList<>(Collections.nCopies(players, null));
-		slotsWithBonus=getBonusForPlayer(players);
+		slots=new ArrayList<>(players);
+		slotsWithBonus=getBonusForPlayer(players.size());
 	}
 
 	/**

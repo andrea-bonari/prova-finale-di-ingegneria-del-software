@@ -1,10 +1,6 @@
 package it.polimi.ingsw.Model;
 
 // TODO restringi include
-import static junit.framework.Assert.assertFalse;
-import static junit.framework.Assert.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import it.polimi.ingsw.Enums.GameState;
 import it.polimi.ingsw.Model.Cards.Character.BuilderCard;
@@ -13,6 +9,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+
+import static junit.framework.Assert.assertFalse;
+import static junit.framework.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class GameTest {
 
@@ -283,7 +284,6 @@ public class GameTest {
 		game.addPlayer(p2);
 		game.setup();
 
-		game.setCurrentState(GameState.PLAYING);
 		game.end();
 
 		assertEquals(2, game.getWinners().getFirst().getPrestigePoint());
