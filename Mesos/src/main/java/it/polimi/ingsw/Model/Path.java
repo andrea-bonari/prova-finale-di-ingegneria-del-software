@@ -100,4 +100,18 @@ public class Path
 				break;
 			}
 	}
+
+	/**
+	 * Returns the offer card currently occupied by the given player.
+	 * @param player the player whose offer card is being retrieved
+	 * @return the {@link OfferCard} occupied by the player, or {@code null} if the player isn't on the path
+	 */
+	public OfferCard getOfferCard(Player player)
+	{
+		for(OfferCard oc:path)
+			if(oc.getOccupant()!=null && oc.getOccupant().equals(player))
+				return oc;
+
+		return null;
+	}
 }
