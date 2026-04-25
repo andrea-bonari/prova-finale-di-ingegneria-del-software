@@ -43,6 +43,9 @@ public class OfferCard
 	public char getId() {return id;}
 	public Player getOccupant() {return occupant;}
 	public int getPlayersNumber() {return playersNumber;}
+	public int getFoodAmount() {return foodAmount;}
+	public int getUpperAmount() {return upperAmount;}
+	public int getLowerAmount() {return lowerAmount;}
 	public boolean isOccupied() {return occupant!=null;}
 	public void removeTotem() {this.occupant=null;}
 
@@ -56,28 +59,5 @@ public class OfferCard
 		if(isOccupied())
 			throw new IllegalStateException("Card already occupied");
 		this.occupant=player;
-	}
-
-	/**
-	 * Grants the food associated with this card to the occupying player.<p>
-	 * This effect is applied only if the card is occupied
-	 */
-	public void instantFood()
-	{
-		if(isOccupied())
-			occupant.addFood(foodAmount);
-	}
-
-	/**
-	 * Returns the number of cards that can be selected from the upper and lower rows.
-	 * @return an array where:
-	 * <ul>
-	 *     <li>index 0=upper row amount</li>
-	 *     <li>index 1=lower row amount</li>
-	 * </ul>
-	 */
-	public int[] getCardsAmount()
-	{
-		return new int[]{upperAmount, lowerAmount};
 	}
 }
