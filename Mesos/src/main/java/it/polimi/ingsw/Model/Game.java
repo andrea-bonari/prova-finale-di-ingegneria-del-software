@@ -1,6 +1,7 @@
 package it.polimi.ingsw.Model;
 
-import it.polimi.ingsw.DTOs.OfferCardActionDTO;
+import it.polimi.ingsw.DTOs.DTOMapper;
+import it.polimi.ingsw.DTOs.OfferCardDTO;
 import it.polimi.ingsw.Enums.GameState;
 import it.polimi.ingsw.Exceptions.*;
 import it.polimi.ingsw.Model.Cards.*;
@@ -41,9 +42,11 @@ public class Game
 	public void setCurrentPhase(int phase) {this.currentPhase=phase;}
 	public GameState getCurrentState() {return currentState;}
 	public int getCurrentPhase() {return currentPhase;}
+	public int getCurrentEra() {return currentEra;}
 	public List<Player> getPlayers() {return players;}
 	public int getCurrentRound() {return currentRound;}
 	public Board getBoard() {return board;}
+	public List<OfferCard> getPath() {return path.getPath();}
 
 	//------------------GAME STATE MANAGER------------------
 	/**
@@ -279,10 +282,10 @@ public class Game
 	 * Applies the instant food reward directly to the player and returns a DTO describing
 	 * the card selection actions to be resolved by the caller.
 	 * @param player the player whose offer card action is being executed
-	 * @return an {@link OfferCardActionDTO} containing the number of cards
+	 * @return an {@link OfferCardDTO} containing the number of cards
 	 * selectable from the upper and lower rows
 	 */
-	public OfferCardActionDTO executePathAction(Player player)
+	public OfferCardDTO executePathAction(Player player)
 	{
 		if(currentPhase!=1)
 			throw new IllegalStateException("The game isn't in the correct phase");
@@ -291,7 +294,7 @@ public class Game
 
 		player.addFood(offerCard.getFoodAmount());
 
-		return new OfferCardActionDTO(offerCard.getUpperAmount(), offerCard.getLowerAmount());
+		return DTOMapper.toDTO(offerCard);
 	}
 
 	/**
