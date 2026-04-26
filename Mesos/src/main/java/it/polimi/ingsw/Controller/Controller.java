@@ -1,5 +1,8 @@
 package it.polimi.ingsw.Controller;
 
+import it.polimi.ingsw.DTOs.DTOMapper;
+import it.polimi.ingsw.DTOs.GameDTO;
+import it.polimi.ingsw.DTOs.OfferCardDTO;
 import it.polimi.ingsw.Exceptions.*;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Game;
@@ -108,6 +111,29 @@ public class Controller
 		game.placeTotem(player, slotIndex);
 	}
 
+	/**
+	 * Executes the actions of the offer card occupied by the given player.<p>
+	 * The instant food reward is applied immediately; the caller must use the
+	 * returned DTO to resolve any pending card selections.
+	 * @param player the acting player
+	 * @return as {@link OfferCardDTO} describing the number of cards the player
+	 * may pick from the upper or lower row
+	 * @throws IllegalStateException if the game isn't in the correct phase
+	 */
+	public OfferCardDTO executeActions(Player player)
+	{
+		return game.executePathAction(player);
+	}
+
+	/**
+	 * Removes the player's totem from the path and returns it to the turn order card.
+	 * @param player the player to move
+	 */
+	public void completeAction(Player player)
+	{
+		game.completePathAction(player);
+	}
+
 	//------------------HELPERS------------------
 	private boolean isMyTurn(Player player)
 	{
@@ -121,5 +147,11 @@ public class Controller
 				return i;
 
 		return -1;
+	}
+
+	//------------------DTOs BUILDER------------------
+	public GameDTO gameSnapshot()
+	{
+		return DTOMapper.toDTO(game);
 	}
 }
