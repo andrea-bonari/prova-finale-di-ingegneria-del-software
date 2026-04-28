@@ -1,0 +1,694 @@
+{
+  "character_card": [
+    {
+      "era": 1,
+      "type": "HUNTER",
+      "players": 2,
+      "food": true
+    },
+    {
+      "era": 1,
+      "type": "HUNTER",
+      "players": 2,
+      "food": true
+    },
+    {
+      "era": 1,
+      "type": "HUNTER",
+      "players": 2,
+      "food": false
+    },
+    {
+      "era": 1,
+      "type": "HUNTER",
+      "players": 3,
+      "food": false
+    },
+    {
+      "era": 1,
+      "type": "HUNTER",
+      "players": 3,
+      "food": false
+    },
+    {
+      "era": 1,
+      "type": "GATHERER",
+      "players": 2
+    },
+    {
+      "era": 1,
+      "type": "GATHERER",
+      "players": 2
+    },
+    {
+      "era": 1,
+      "type": "GATHERER",
+      "players": 3
+    },
+    {
+      "era": 1,
+      "type": "GATHERER",
+      "players": 5
+    },
+    {
+      "era": 1,
+      "type": "ARTIST",
+      "players": 2
+    },
+    {
+      "era": 1,
+      "type": "ARTIST",
+      "players": 2
+    },
+    {
+      "era": 1,
+      "type": "ARTIST",
+      "players": 2
+    },
+    {
+      "era": 1,
+      "type": "ARTIST",
+      "players": 3
+    },
+    {
+      "era": 1,
+      "type": "ARTIST",
+      "players": 4
+    },
+    {
+      "era": 1,
+      "type": "INVENTOR",
+      "players": 2,
+      "icon": "LEATHER"
+    },
+    {
+      "era": 1,
+      "type": "INVENTOR",
+      "players": 2,
+      "icon": "BOAT"
+    },
+    {
+      "era": 1,
+      "type": "INVENTOR",
+      "players": 2,
+      "icon": "ARROW"
+    },
+    {
+      "era": 1,
+      "type": "INVENTOR",
+      "players": 2,
+      "icon": "BREAD"
+    },
+    {
+      "era": 1,
+      "type": "INVENTOR",
+      "players": 4,
+      "icon": "ROPE"
+    },
+    {
+      "era": 1,
+      "type": "INVENTOR",
+      "players": 4,
+      "icon": "FLUTE"
+    },
+    {
+      "era": 1,
+      "type": "INVENTOR",
+      "players": 4,
+      "icon": "BOWL"
+    },
+    {
+      "era": 1,
+      "type": "SHAMAN",
+      "players": 2,
+      "stars": 2
+    },
+    {
+      "era": 1,
+      "type": "SHAMAN",
+      "players": 2,
+      "stars": 1
+    },
+    {
+      "era": 1,
+      "type": "SHAMAN",
+      "players": 4,
+      "stars": 1
+    },
+    {
+      "era": 2,
+      "type": "HUNTER",
+      "players": 2,
+      "food": false
+    },
+    {
+      "era": 2,
+      "type": "HUNTER",
+      "players": 2,
+      "food": false
+    },
+    {
+      "era": 2,
+      "type": "HUNTER",
+      "players": 3,
+      "food": true
+    },
+    {
+      "era": 2,
+      "type": "HUNTER",
+      "players": 2,
+      "food": true
+    },
+    {
+      "era": 2,
+      "type": "HUNTER",
+      "players": 4,
+      "food": true
+    },
+    {
+      "era": 2,
+      "type": "HUNTER",
+      "players": 5,
+      "food": false
+    },
+    {
+      "era": 2,
+      "type": "BUILDER",
+      "players": 2,
+      "discount": 1,
+      "points": 4
+    },
+    {
+      "era": 2,
+      "type": "BUILDER",
+      "players": 2,
+      "discount": 2,
+      "points": 1
+    },
+    {
+      "era": 2,
+      "type": "BUILDER",
+      "players": 3,
+      "discount": 1,
+      "points": 2
+    },
+    {
+      "era": 2,
+      "type": "BUILDER",
+      "players": 2,
+      "discount": 2,
+      "points": 3
+    },
+    {
+      "era": 2,
+      "type": "GATHERER",
+      "players": 2
+    },
+    {
+      "era": 2,
+      "type": "GATHERER",
+      "players": 3
+    },
+    {
+      "era": 2,
+      "type": "GATHERER",
+      "players": 4
+    },
+    {
+      "era": 2,
+      "type": "GATHERER",
+      "players": 5
+    },
+    {
+      "era": 2,
+      "type": "ARTIST",
+      "players": 3
+    },
+    {
+      "era": 2,
+      "type": "ARTIST",
+      "players": 2
+    },
+    {
+      "era": 2,
+      "type": "ARTIST",
+      "players": 2
+    },
+    {
+      "era": 2,
+      "type": "ARTIST",
+      "players": 2
+    },
+    {
+      "era": 2,
+      "type": "INVENTOR",
+      "players": 2,
+      "icon": "DOLL"
+    },
+    {
+      "era": 2,
+      "type": "INVENTOR",
+      "players": 4,
+      "icon": "HOOK"
+    },
+    {
+      "era": 2,
+      "type": "INVENTOR",
+      "players": 2,
+      "icon": "ROPE"
+    },
+    {
+      "era": 2,
+      "type": "INVENTOR",
+      "players": 2,
+      "icon": "FLUTE"
+    },
+    {
+      "era": 2,
+      "type": "INVENTOR",
+      "players": 2,
+      "icon": "BOWL"
+    },
+    {
+      "era": 2,
+      "type": "INVENTOR",
+      "players": 3,
+      "icon": "LEATHER"
+    },
+    {
+      "era": 2,
+      "type": "SHAMAN",
+      "players": 2,
+      "stars": 2
+    },
+    {
+      "era": 2,
+      "type": "SHAMAN",
+      "players": 2,
+      "stars": 2
+    },
+    {
+      "era": 2,
+      "type": "SHAMAN",
+      "players": 5,
+      "stars": 1
+    },
+    {
+      "era": 2,
+      "type": "SHAMAN",
+      "players": 5,
+      "stars": 2
+    },
+    {
+      "era": 3,
+      "type": "HUNTER",
+      "players": 5,
+      "food": true
+    },
+    {
+      "era": 3,
+      "type": "HUNTER",
+      "players": 2,
+      "food": false
+    },
+    {
+      "era": 3,
+      "type": "HUNTER",
+      "players": 2,
+      "food": false
+    },
+    {
+      "era": 3,
+      "type": "HUNTER",
+      "players": 2,
+      "food": true
+    },
+    {
+      "era": 3,
+      "type": "BUILDER",
+      "players": 2,
+      "discount": 1,
+      "points": 5
+    },
+    {
+      "era": 3,
+      "type": "BUILDER",
+      "players": 2,
+      "discount": 2,
+      "points": 3
+    },
+    {
+      "era": 3,
+      "type": "BUILDER",
+      "players": 5,
+      "discount": 1,
+      "points": 4
+    },
+    {
+      "era": 3,
+      "type": "BUILDER",
+      "players": 2,
+      "discount": 2,
+      "points": 2
+    },
+    {
+      "era": 3,
+      "type": "GATHERER",
+      "players": 5
+    },
+    {
+      "era": 3,
+      "type": "GATHERER",
+      "players": 4
+    },
+    {
+      "era": 3,
+      "type": "GATHERER",
+      "players": 2
+    },
+    {
+      "era": 3,
+      "type": "ARTIST",
+      "players": 5
+    },
+    {
+      "era": 3,
+      "type": "ARTIST",
+      "players": 2
+    },
+    {
+      "era": 3,
+      "type": "ARTIST",
+      "players": 2
+    },
+    {
+      "era": 3,
+      "type": "ARTIST",
+      "players": 2
+    },
+    {
+      "era": 3,
+      "type": "INVENTOR",
+      "players": 4,
+      "icon": "NECKLACE"
+    },
+    {
+      "era": 3,
+      "type": "INVENTOR",
+      "players": 3,
+      "icon": "BOAT"
+    },
+    {
+      "era": 3,
+      "type": "INVENTOR",
+      "players": 3,
+      "icon": "ROPE"
+    },
+    {
+      "era": 3,
+      "type": "INVENTOR",
+      "players": 2,
+      "icon": "ARROW"
+    },
+    {
+      "era": 3,
+      "type": "INVENTOR",
+      "players": 2,
+      "icon": "DOLL"
+    },
+    {
+      "era": 3,
+      "type": "INVENTOR",
+      "players": 2,
+      "icon": "HOOK"
+    },
+    {
+      "era": 3,
+      "type": "INVENTOR",
+      "players": 2,
+      "icon": "NECKLACE"
+    },
+    {
+      "era": 3,
+      "type": "INVENTOR",
+      "players": 2,
+      "icon": "BREAD"
+    },
+    {
+      "era": 3,
+      "type": "SHAMAN",
+      "players": 3,
+      "stars": 2
+    },
+    {
+      "era": 3,
+      "type": "SHAMAN",
+      "players": 2,
+      "stars": 3
+    },
+    {
+      "era": 3,
+      "type": "SHAMAN",
+      "players": 2,
+      "stars": 2
+    },
+    {
+      "era": 3,
+      "type": "SHAMAN",
+      "players": 2,
+      "stars": 3
+    },
+    {
+      "era": 3,
+      "type": "SHAMAN",
+      "players": 4,
+      "stars": 2
+    }
+  ],
+  "event_card": [
+    {
+      "era": 1,
+      "type": "HUNT",
+      "points": 1,
+      "final": false
+    },
+    {
+      "era": 1,
+      "type": "SUSTENANCE",
+      "penalty": 1,
+      "final": false
+    },
+    {
+      "era": 1,
+      "type": "SHAMAN_RITUAL",
+      "reward": 5,
+      "penalty": 3,
+      "final": false
+    },
+    {
+      "era": 1,
+      "type": "CAVE_PAINTING",
+      "min": 1,
+      "penalty": 2,
+      "reward": 1,
+      "final": false
+    },
+    {
+      "era": 2,
+      "type": "HUNT",
+      "points": 2,
+      "final": false
+    },
+    {
+      "era": 2,
+      "type": "SUSTENANCE",
+      "penalty": 2,
+      "final": false
+    },
+    {
+      "era": 2,
+      "type": "SHAMAN_RITUAL",
+      "reward": 10,
+      "penalty": 5,
+      "final": false
+    },
+    {
+      "era": 2,
+      "type": "CAVE_PAINTING",
+      "min": 2,
+      "penalty": 2,
+      "reward": 2,
+      "final": false
+    },
+    {
+      "era": 3,
+      "type": "HUNT",
+      "points": 2,
+      "final": false
+    },
+    {
+      "era": 3,
+      "type": "CAVE_PAINTING",
+      "min": 3,
+      "penalty": 2,
+      "reward": 3,
+      "final": false
+    },
+    {
+      "era": 3,
+      "type": "SUSTENANCE",
+      "penalty": 3,
+      "final": true
+    },
+    {
+      "era": 3,
+      "type": "SHAMAN_RITUAL",
+      "reward": 15,
+      "penalty": 7,
+      "final": true
+    }
+  ],
+  "building_card": [
+    {
+      "era": 1,
+      "cost": 4,
+      "prestige": 3,
+      "effect": "SIX_DIFFERENT_SET_FOOD"
+    },
+    {
+      "era": 1,
+      "cost": 4,
+      "prestige": 4,
+      "effect": "ON_SUSTENANCE_EVENT",
+      "type": "GATHERER"
+    },
+    {
+      "era": 1,
+      "cost": 5,
+      "prestige": 3,
+      "effect": "ON_SUSTENANCE_EVENT",
+      "type": "ARTIST"
+    },
+    {
+      "era": 1,
+      "cost": 5,
+      "prestige": 2,
+      "effect": "ON_SHAMAN_EVENT_NO_PENALTY"
+    },
+    {
+      "era": 1,
+      "cost": 3,
+      "prestige": 4,
+      "effect": "ON_END_TURN"
+    },
+    {
+      "era": 1,
+      "cost": 3,
+      "prestige": 4,
+      "effect": "FOOD_PER_PAIR"
+    },
+    {
+      "era": 2,
+      "cost": 7,
+      "prestige": 2,
+      "effect": "ON_SHAMAN_EVENT_DOUBLE_PRESTIGE"
+    },
+    {
+      "era": 2,
+      "cost": 6,
+      "prestige": 4,
+      "effect": "ON_SHAMAN_EVENT_EXTRA_STARS"
+    },
+    {
+      "era": 2,
+      "cost": 7,
+      "prestige": 4,
+      "effect": "ON_SUSTENANCE_EVENT",
+      "type": "INVENTOR"
+    },
+    {
+      "era": 2,
+      "cost": 7,
+      "prestige": 2,
+      "effect": "ON_HUNT_EVENT"
+    },
+    {
+      "era": 2,
+      "cost": 6,
+      "prestige": 4,
+      "effect": "DOUBLE_BUILDER"
+    },
+    {
+      "era": 2,
+      "cost": 5,
+      "prestige": 6,
+      "effect": "ON_PAINTING_EVENT"
+    },
+    {
+      "era": 2,
+      "cost": 5,
+      "prestige": 6,
+      "effect": "SIX_DIFFERENT_SET_PP"
+    },
+    {
+      "era": 3,
+      "cost": 8,
+      "prestige": 8,
+      "effect": "ADD_PP_TYPE",
+      "type": "HUNTER",
+      "amount": 3
+    },
+    {
+      "era": 3,
+      "cost": 7,
+      "prestige": 6,
+      "effect": "ADD_PP_TYPE",
+      "type": "GATHERER",
+      "amount": 4
+    },
+    {
+      "era": 3,
+      "cost": 7,
+      "prestige": 4,
+      "effect": "ADD_PP_TYPE",
+      "type": "SHAMAN",
+      "amount": 4
+    },
+    {
+      "era": 3,
+      "cost": 6,
+      "prestige": 3,
+      "effect": "ADD_PP_TYPE",
+      "type": "BUILDER",
+      "amount": 4
+    },
+    {
+      "era": 3,
+      "cost": 7,
+      "prestige": 4,
+      "effect": "ADD_PP_TYPE",
+      "type": "ARTIST",
+      "amount": 4
+    },
+    {
+      "era": 3,
+      "cost": 6,
+      "prestige": 6,
+      "effect": "ADD_PP_TYPE",
+      "type": "INVENTOR",
+      "amount": 2
+    },
+    {
+      "era": 3,
+      "cost": 9,
+      "prestige": 3,
+      "effect": "ON_END_ROUND"
+    },
+    {
+      "era": 3,
+      "cost": 10,
+      "prestige": 0,
+      "effect": "ADD_25_PP"
+    }
+  ]
+}

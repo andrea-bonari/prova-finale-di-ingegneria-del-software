@@ -5,7 +5,9 @@ import it.polimi.ingsw.DTOs.OfferCardDTO;
 import it.polimi.ingsw.Enums.GameState;
 import it.polimi.ingsw.Exceptions.*;
 import it.polimi.ingsw.Model.Cards.*;
+import it.polimi.ingsw.Utils.CardLoader;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -69,8 +71,15 @@ public class Game
 		Collections.shuffle(players);
 
 		this.board=new Board();
-		this.tribeDeck=new TribeDeck(List.of(), players.size());
-		this.path=new Path(List.of(), players.size());
+		try
+		{
+			this.tribeDeck=new TribeDeck(CardLoader.loadTribeCard(), players.size());
+			this.path=new Path(CardLoader.loadPath(), players.size());
+		}
+		catch(IOException e)
+		{
+			throw new RuntimeException(e);
+		}
 		this.turnOrder=new TurnOrderCard(players);
 
 		//fixed initial food (p.3/10 rulebook)
@@ -312,7 +321,7 @@ public class Game
 		path.removeTotem(player);
 		turnOrder.placeTotem(player);
 
-		if(getTurnOrder().isEmpty())
+		if(path.getTurnOrder().isEmpty())
 			currentPhase=0;
 	}
 
