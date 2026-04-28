@@ -1,4 +1,4 @@
-package it.polimi.ingsw.Utils;
+package it.polimi.ingsw.Events;
 
 import java.io.Serializable;
 
@@ -18,5 +18,9 @@ public abstract class Event implements Serializable {
     public Event(String senderID) {
         this.senderID = senderID;
         this.timestamp = System.currentTimeMillis();
+    }
+
+    public String getSenderID() {
+        return senderID;
     }
 }

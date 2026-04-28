@@ -1,4 +1,6 @@
-package it.polimi.ingsw.Utils;
+package it.polimi.ingsw.Events.Handlers;
+
+import it.polimi.ingsw.Events.Event;
 
 /**
  * EventBroker interface.

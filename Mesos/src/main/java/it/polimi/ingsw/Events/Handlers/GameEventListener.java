@@ -1,7 +1,6 @@
-package it.polimi.ingsw.tmp;
+package it.polimi.ingsw.Events.Handlers;
 
-import it.polimi.ingsw.Utils.Event;
-import it.polimi.ingsw.Utils.EventListener;
+import it.polimi.ingsw.Events.Event;
 
 public class GameEventListener implements EventListener {
 

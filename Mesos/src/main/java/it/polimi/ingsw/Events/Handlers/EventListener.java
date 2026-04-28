@@ -1,5 +1,7 @@
-package it.polimi.ingsw.Utils;
+package it.polimi.ingsw.Events.Handlers;
 
+
+import it.polimi.ingsw.Events.Event;
 
 /**
  * EventListener interface. Whoever implements this can subscribe to events via the
