@@ -1,8 +1,6 @@
-package it.polimi.ingsw.tmp;
+package it.polimi.ingsw.Events.Handlers;
 
-import it.polimi.ingsw.Utils.Event;
-import it.polimi.ingsw.Utils.EventBroker;
-import it.polimi.ingsw.Utils.EventListener;
+import it.polimi.ingsw.Events.Event;
 
 import java.util.List;
 import java.util.Map;

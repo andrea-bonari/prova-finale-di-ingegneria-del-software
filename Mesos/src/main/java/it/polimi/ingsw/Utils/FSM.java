@@ -1,7 +1,11 @@
 package it.polimi.ingsw.Utils;
 
+import it.polimi.ingsw.Events.Event;
+import it.polimi.ingsw.Utils.States.State;
+
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Function;
 
 
 /**
@@ -12,34 +16,31 @@ import java.util.Map;
 public abstract class FSM <T extends State<?>> {
 
     private final T initialState;
-    private final T finalState;
     private T currentState;
 
     /**
      * Map of transitions. Each transition is not only mapped on the starting and landing
      * state, but also on the event triggering such transition.
      */
-    private final Map<T, Map<Class<? extends Event>, T>> transitions = new HashMap<>();
+    private final Map<T, Map<Class<? extends Event>, Function<Event, T>>> transitions = new HashMap<>();
 
 
     /**
      * FSM Constructor
      * @param initialState Reset state of the FSM
-     * @param finalState Last state possible of the FSM
      */
-    public FSM (T initialState, T finalState) {
+    public FSM (T initialState) {
         this.initialState = initialState;
-        this.finalState = finalState;
         this.currentState = initialState;
     }
 
     /**
      * Add a transition to the FSM
      * @param from Initial state
-     * @param to Landing state
+     * @param factory Helper type-safe factory function to produce the new state
      */
-    public synchronized void addTransition(T from, Class<? extends Event> eventType,T to) {
-        transitions.computeIfAbsent(from, k -> new HashMap<>()).put(eventType, to);
+    protected synchronized <E extends Event> void addTransition(T from, Class<E> eventType, Function<E, T> factory) {
+        transitions.computeIfAbsent(from, k -> new HashMap<>()).put(eventType, e -> factory.apply(eventType.cast(e)));
     }
 
 
@@ -48,23 +49,22 @@ public abstract class FSM <T extends State<?>> {
      * @param e Event to handle
      */
     public synchronized void handleEvent(Event e) {
-        Map<Class<? extends Event>, T> possibleTransitions = transitions.get(currentState);
+        Map<Class<? extends Event>, Function<Event, T>> possibleTransitions = transitions.get(currentState);
+        if (possibleTransitions == null) return;
 
-        if (possibleTransitions != null) {
-            T nextState = possibleTransitions.get(e.getClass());
+        Function<Event, T> factory = possibleTransitions.get(e.getClass());
+        if (factory == null) return;
 
-            if (nextState != null) {
-                currentState.onExit();
-                currentState = nextState;
-                currentState.onEntry();
-            }
-        }
+        currentState.onExit();
+        currentState = factory.apply(e);
+        currentState.onEntry();
+
     }
 
 
     /**
      * Method to transition from one state to the other
-     * @param landing
+     * @param landing Landing state after transition
      */
     public synchronized void transition(T landing) {
         currentState = landing;
@@ -84,6 +84,5 @@ public abstract class FSM <T extends State<?>> {
      */
     public synchronized T getCurrentState() { return currentState; }
     public synchronized T getInitialState() { return initialState; }
-    public synchronized T getFinalState() { return finalState; }
 
 }

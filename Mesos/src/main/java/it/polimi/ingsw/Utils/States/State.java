@@ -1,4 +1,4 @@
-package it.polimi.ingsw.Utils;
+package it.polimi.ingsw.Utils.States;
 
 
 /**
