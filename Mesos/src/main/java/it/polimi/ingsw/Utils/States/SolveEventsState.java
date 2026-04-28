@@ -1,7 +1,10 @@
 package it.polimi.ingsw.Utils.States;
 
 import it.polimi.ingsw.Controller.Controller;
+import it.polimi.ingsw.Events.EndGameEvent;
+import it.polimi.ingsw.Events.GameUpdatedEvent;
 import it.polimi.ingsw.Events.Handlers.EventBroker;
+import it.polimi.ingsw.Events.PlaceTotemEvent;
 
 public class SolveEventsState extends State<Controller> {
 
@@ -17,7 +20,9 @@ public class SolveEventsState extends State<Controller> {
         context.nextRound();
 
         // Aggiungere modo per capire dal controller se abbiamo finito la partita o nuovo round
-        gameEventBroker.publish(new);
+        gameEventBroker.publish(new PlaceTotemEvent("server"));
+        // oppure
+        gameEventBroker.publish(new EndGameEvent("server"));
     }
 
     @Override

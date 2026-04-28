@@ -36,7 +36,7 @@ public class GameFSM extends FSM <State<Controller>> {
         addTransition(buildingEffects, ResolveEvent.class, e -> new SolveEventsState(controller, broker));
 
         SolveEventsState solveEvent = new SolveEventsState(controller, broker);
-        addTransition(solveEvent, EndGameEvent.class, e -> new EndGameState(controller));
+        addTransition(solveEvent, EndGameEvent.class, e -> new EndGameState(controller, broker));
 
         addTransition(solveEvent, PlaceTotemEvent.class, e -> new TotemPlacingState(controller, broker));
 
