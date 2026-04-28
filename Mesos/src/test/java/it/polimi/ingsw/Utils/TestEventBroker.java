@@ -1,6 +1,6 @@
 package it.polimi.ingsw.Utils;
 
-import it.polimi.ingsw.tmp.GameEventBroker;
+import it.polimi.ingsw.Events.GameEventBroker;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

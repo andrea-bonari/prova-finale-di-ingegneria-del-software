@@ -13,12 +13,20 @@ public class WaitingForPlayersState extends State<Controller> {
     }
 
     @Override
-    public void onEntry() {
+    public void onExit() {
+        gameEventBroker.publish(new GameUpdatedEvent("server", context.gameSnapshot()));
+    }
 
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        return true;
     }
 
     @Override
-    public void onExit() {
-
+    public int hashCode() {
+        return getClass().hashCode();
     }
 }
