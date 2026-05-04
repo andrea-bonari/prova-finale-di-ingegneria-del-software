@@ -45,4 +45,9 @@ public class GameFSM extends FSM <State<Controller>> implements EventListener {
         addTransition(solveEvent, PlaceTotemEvent.class, e -> new TotemPlacingState(controller, broker));
 
     }
+
+    public void processEvent(Event event) {
+        handleEvent(event);
+    }
+
 }

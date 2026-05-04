@@ -13,6 +13,6 @@ public interface EventListener {
      * Method used to process the event.
      * @param event Event to be processed.
      */
-    void processEvent(Event event);
+    <T extends Event> void processEvent(T event);
 
 }
