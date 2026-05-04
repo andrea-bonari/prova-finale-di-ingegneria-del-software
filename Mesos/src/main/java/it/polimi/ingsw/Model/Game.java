@@ -2,7 +2,6 @@ package it.polimi.ingsw.Model;
 
 import it.polimi.ingsw.DTOs.DTOMapper;
 import it.polimi.ingsw.DTOs.OfferCardDTO;
-import it.polimi.ingsw.Enums.GameState;
 import it.polimi.ingsw.Exceptions.*;
 import it.polimi.ingsw.Model.Cards.*;
 import it.polimi.ingsw.Utils.CardLoader;
@@ -27,7 +26,6 @@ public class Game
 	//game status variables
 	private int currentEra;
 	private int currentRound;
-	private GameState currentState;
 	private int currentPhase;
 
 	public Game()
@@ -35,14 +33,11 @@ public class Game
 		this.players=new ArrayList<>();
 		this.currentEra=1;
 		this.currentRound=1;
-		this.currentState=GameState.SETUP;
 		this.currentPhase=0;
 	}
 
 	//------------------COMMON METHODS------------------
-	public void setCurrentState(GameState state) {this.currentState=state;}
 	public void setCurrentPhase(int phase) {this.currentPhase=phase;}
-	public GameState getCurrentState() {return currentState;}
 	public int getCurrentPhase() {return currentPhase;}
 	public int getCurrentEra() {return currentEra;}
 	public List<Player> getPlayers() {return players;}
@@ -54,13 +49,11 @@ public class Game
 	/**
 	 * Initialises the game by setting up the board, tribe deck, path and turn order card.<p>
 	 * Distributes starting food to all players and fills the board with the initial cards.
-	 * @throws InvalidGameStateException if the game isn't in SETUP state
 	 * @throws IllegalStateException if no players have been added
 	 * @throws InvalidPlayerCountException if the player count is outside [2, 5]
 	 */
 	public void start()
 	{
-		checkState(GameState.SETUP);
 
 		if(players.isEmpty())
 			throw new IllegalStateException("Need players to start the game");
@@ -104,7 +97,7 @@ public class Game
 
 		refillUpperRow();
 		tribeDeck.drawBuildings(1).forEach(board::addToUpperRow);
-		this.currentState=GameState.PLAYING;
+		// Prolly post on the EventBroker, but I guess the controller's going to do that
 	}
 
 	/**
@@ -114,10 +107,8 @@ public class Game
 	 * @throws InvalidGameStateException if the game isn't in PLAYING state
 	 */
 	public void nextRound()
-	{
-		checkState(GameState.PLAYING);
-
-		resolveEvents();
+    {
+        resolveEvents();
 		board.discardLowerRowNoBuildings();
 		board.moveToLowerRow();
 		refillUpperRow();
@@ -130,9 +121,6 @@ public class Game
 	 */
 	public void end()
 	{
-		checkState(GameState.PLAYING);
-		setCurrentState(GameState.END);
-
 		resolveAllEvents();
 		calculateFinalScore();
 	}
@@ -181,12 +169,9 @@ public class Game
 
 	/**
 	 * Calculate the final prestige score for all players.
-	 * @throws InvalidGameStateException if the game hasn't ended yet
 	 */
 	private void calculateFinalScore()
 	{
-		checkState(GameState.END);
-
 		players.forEach(Player::calculateFinalScore);
 	}
 
@@ -194,12 +179,9 @@ public class Game
 	 * Return the winner(s) of the game.<p>
 	 * In case of a tie on prestige points, the player(s) with the most food win.
 	 * @return the list of the winning players
-	 * @throws InvalidGameStateException if the game hasn't ended yet
 	 */
 	public List<Player> getWinners()
 	{
-		checkState(GameState.END);
-
 		int maxScore=players.stream()
 							.mapToInt(Player::getPrestigePoint)
 							.max()
@@ -231,7 +213,7 @@ public class Game
 	 */
 	private void resolveEvents()
 	{
-		checkState(GameState.PLAYING);
+		// Note, check state in controller
 
 		List<EventCard> sustenanceEvent=new ArrayList<>();
 		List<EventCard> otherEvent=new ArrayList<>();
@@ -256,11 +238,9 @@ public class Game
 	 * Resolve all remaining events cards from both row at the end of the game.<p>
 	 * Non-sustenance events are resolved first, followed by sustenance events.
 	 * Within each group, cards are sorted by event type and then by era.
-	 * @throws InvalidGameStateException if the game isn't ended yet
 	 */
 	private void resolveAllEvents()
 	{
-		checkState(GameState.END);
 
 		List<EventCard> sustenanceEvent=new ArrayList<>();
 		List<EventCard> otherEvent=new ArrayList<>();
@@ -329,13 +309,11 @@ public class Game
 	 * Grants the player a card from the upper row at the given index, adding it to their tribe.
 	 * @param player the acting player
 	 * @param index the 0-based index of the card in the upper row
-	 * @throws InvalidGameStateException if the game isn't in PLAYING state
 	 * @throws IndexOutOfBoundsException if the index is out of range
 	 * @throws InvalidCardSelectionException if the selected card is an event card
 	 */
 	public void takeFromUpperRow(Player player, int index)
 	{
-		checkState(GameState.PLAYING);
 
 		List<Card> row=board.getUpperRow();
 
@@ -355,13 +333,11 @@ public class Game
 	 * Grants the player a card from the lower row at the given index, adding it to their tribe.
 	 * @param player the acting player
 	 * @param index the 0-based index of the card in the lower row
-	 * @throws InvalidGameStateException if the game isn't in PLAYING state
 	 * @throws IndexOutOfBoundsException if the index is out of range
 	 * @throws InvalidCardSelectionException if the selected card is an event card
 	 */
 	public void takeFromLowerRow(Player player, int index)
 	{
-		checkState(GameState.PLAYING);
 
 		List<Card> row=board.getLowerRow();
 
@@ -383,13 +359,11 @@ public class Game
 	 * If all players have placed their totems, the game advances to PATH RESOLVING phase.
 	 * @param player the acting player
 	 * @param index the 0-based index of the path slot
-	 * @throws InvalidGameStateException if the game isn't in PLAYING state
 	 * @throws IndexOutOfBoundsException if the index is out of range
 	 * @throws SlotAlreadyOccupiedException if the slot is already occupied
 	 */
 	public void placeTotem(Player player, int index)
 	{
-		checkState(GameState.PLAYING);
 
 		if(index<0 || index>=path.getPath().size())
 			throw new IndexOutOfBoundsException(index);
@@ -408,14 +382,11 @@ public class Game
 	/**
 	 * Registers a new player before the game starts.
 	 * @param player the player to add
-	 * @throws InvalidGameStateException if the game isn't in SETUP state
 	 * @throws PlayerAlreadyInGameException if the player is already registered
 	 * @throws InvalidPlayerCountException if the 5-player cap is already reached
 	 */
 	public void addPlayer(Player player)
 	{
-		checkState(GameState.SETUP);
-
 		if(players.contains(player))
 			throw new PlayerAlreadyInGameException("Player already exist in this game.");
 
@@ -448,16 +419,5 @@ public class Game
 	public Player getCurrentPlayer()
 	{
 		return getTurnOrder().getFirst();
-	}
-
-	/**
-	 * Validates that the game is in the expected state.
-	 * @param expected the required {@link GameState}
-	 * @throws InvalidGameStateException if the current state doesn't match
-	 */
-	private void checkState(GameState expected)
-	{
-		if(currentState!=expected)
-			throw new InvalidGameStateException(expected, currentState);
 	}
 }
