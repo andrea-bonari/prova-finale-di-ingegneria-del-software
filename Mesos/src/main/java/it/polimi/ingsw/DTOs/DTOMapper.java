@@ -7,6 +7,7 @@ import it.polimi.ingsw.Model.Player;
 
 import java.util.ArrayList;
 import java.util.List;
+import it.polimi.ingsw.Events.Handlers.GameFSM;
 
 /**
  * Utility class responsible for converting model objects into their corresponding
@@ -19,7 +20,7 @@ import java.util.List;
  */
 public class DTOMapper
 {
-	/**
+ 	/**
 	 * Converts a {@link Player} into its corresponding DTO.
 	 * @param player the player to convert
 	 * @return a {@link PlayerDTO} containing a snapshot of the player's data
@@ -47,7 +48,7 @@ public class DTOMapper
 	 * @return a {@link GameDTO} containing a snapshot of the game state
 	 * @throws NullPointerException if {@code game} is {@code null}
 	 */
-	public static GameDTO toDTO(Game game)
+	public static GameDTO toDTO(Game game, GameFSM gameFSM)
 	{
 		if(game==null)
 			throw new NullPointerException("Game can't be null");
@@ -74,7 +75,7 @@ public class DTOMapper
 				.map(DTOMapper::toDTO)
 				.toList();
 
-		return new GameDTO(game.getCurrentState().toString(),
+		return new GameDTO(gameFSM.getCurrentState().toString(),
 				Integer.toString(game.getCurrentPhase()),
 				game.getCurrentRound(),
 				game.getCurrentEra(),

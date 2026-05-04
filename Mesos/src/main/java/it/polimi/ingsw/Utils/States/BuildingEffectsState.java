@@ -13,17 +13,6 @@ public class BuildingEffectsState extends State<Controller> {
         this.gameEventBroker = gameEventBroker;
     }
 
-    @Override
-    public void onEntry() {
-        // TODO Capire effetto building che a fine turno ti fa pescare una carta
-    }
-
-    @Override
-    public void onExit() {
-        gameEventBroker.publish(new GameUpdatedEvent("server", context.gameSnapshot()));
-    }
-
-
 
     @Override
     public boolean equals(Object o) {
@@ -35,5 +24,10 @@ public class BuildingEffectsState extends State<Controller> {
     @Override
     public int hashCode() {
         return getClass().hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return "BuildingEffectsState";
     }
 }
