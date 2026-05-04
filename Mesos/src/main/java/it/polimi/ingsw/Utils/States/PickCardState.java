@@ -13,17 +13,6 @@ public class PickCardState extends State<Controller> {
         this.gameEventBroker = gameEventBroker;
     }
 
-    @Override
-    public void onEntry() {
-        // TODO Stesso di totem
-    }
-
-
-    @Override
-    public void onExit() {
-        gameEventBroker.publish(new GameUpdatedEvent("server", context.gameSnapshot()));
-    }
-
 
     @Override
     public boolean equals(Object o) {
@@ -36,4 +25,11 @@ public class PickCardState extends State<Controller> {
     public int hashCode() {
         return getClass().hashCode();
     }
+
+
+    @Override
+    public String toString() {
+        return  "PickCardState";
+    }
+
 }

@@ -18,16 +18,6 @@ public class SolveEventsState extends State<Controller> {
     @Override
     public void onEntry() {
         context.nextRound();
-
-        // Aggiungere modo per capire dal controller se abbiamo finito la partita o nuovo round
-        gameEventBroker.publish(new PlaceTotemEvent("server"));
-        // oppure
-        gameEventBroker.publish(new EndGameEvent("server"));
-    }
-
-    @Override
-    public void onExit() {
-        gameEventBroker.publish(new GameUpdatedEvent("server", context.gameSnapshot()));
     }
 
 
@@ -41,6 +31,11 @@ public class SolveEventsState extends State<Controller> {
     @Override
     public int hashCode() {
         return getClass().hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return  "SolveEventsState";
     }
 
 }

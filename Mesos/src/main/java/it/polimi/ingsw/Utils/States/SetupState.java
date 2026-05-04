@@ -17,12 +17,6 @@ public class SetupState extends State<Controller> {
     @Override
     public void onEntry() {
         context.startGame();
-        gameEventBroker.publish(new PlaceTotemEvent("Server"));
-    }
-
-    @Override
-    public void onExit() {
-        gameEventBroker.publish(new GameUpdatedEvent("server", context.gameSnapshot()));
     }
 
     @Override
@@ -35,6 +29,11 @@ public class SetupState extends State<Controller> {
     @Override
     public int hashCode() {
         return getClass().hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return  "SetupState";
     }
 
 }

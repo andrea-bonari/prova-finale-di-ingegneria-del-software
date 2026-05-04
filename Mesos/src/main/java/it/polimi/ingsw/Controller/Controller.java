@@ -3,7 +3,9 @@ package it.polimi.ingsw.Controller;
 import it.polimi.ingsw.DTOs.DTOMapper;
 import it.polimi.ingsw.DTOs.GameDTO;
 import it.polimi.ingsw.DTOs.OfferCardDTO;
+import it.polimi.ingsw.Events.Handlers.GameEventBroker;
 import it.polimi.ingsw.Events.Handlers.GameFSM;
+import it.polimi.ingsw.Events.*;
 import it.polimi.ingsw.Exceptions.*;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Game;
@@ -21,11 +23,13 @@ public class Controller
 {
 	private final Game game;
     private final GameFSM gameFSM;
+    private final GameEventBroker gameEventBroker;
 
-	public Controller(Game game, GameFSM gameFSM)
+	public Controller(Game game, GameFSM gameFSM, GameEventBroker gameEventBroker)
 	{
         this.gameFSM = gameFSM;
 		this.game=game;
+        this.gameEventBroker = gameEventBroker;
 	}
 
 	//------------------GAME TRANSITION------------------
@@ -37,10 +41,10 @@ public class Controller
 	 */
 	public void startGame()
 	{
-
+        gameEventBroker.publish(new StartGameEvent("Controller"));
         validateState(SetupState.class);
         game.start();
-        // Post on eventBroker
+        gameEventBroker.publish(new PlaceTotemEvent("Controller"));
 	}
 
 	/**
@@ -52,6 +56,11 @@ public class Controller
 	{
         validateState(SolveEventsState.class);
         game.nextRound();
+
+        if (game.getCurrentRound() == 10)
+            gameEventBroker.publish(new EndGameEvent("Controller"));
+        else
+            gameEventBroker.publish(new PlaceTotemEvent("Controller"));
 	}
 
 	/**
@@ -62,7 +71,7 @@ public class Controller
 	{
         validateState(SolveEventsState.class);
 		game.end();
-        // Post on eventBroker
+        gameEventBroker.publish(new EndGameEvent("Controller"));
 	}
 
 	//------------------OPERATION WITH PLAYER------------------
@@ -78,6 +87,7 @@ public class Controller
 
         validateState(WaitingForPlayersState.class);
 		game.addPlayer(player);
+        gameEventBroker.publish(new AddPlayerEvent("Controller", player.getNickname()));
 	}
 
 	/**
@@ -187,6 +197,6 @@ public class Controller
 	//------------------DTOs BUILDER------------------
 	public GameDTO gameSnapshot()
 	{
-		return DTOMapper.toDTO(game);
+		return DTOMapper.toDTO(game, gameFSM);
 	}
 }

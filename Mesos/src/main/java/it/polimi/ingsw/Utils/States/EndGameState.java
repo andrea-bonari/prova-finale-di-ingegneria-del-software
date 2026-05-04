@@ -15,16 +15,6 @@ public class EndGameState extends State<Controller> {
 
 
     @Override
-    public void onEntry() {
-
-    }
-
-    @Override
-    public void onExit() {
-        gameEventBroker.publish(new GameUpdatedEvent("server", context.gameSnapshot()));
-    }
-
-    @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
@@ -34,5 +24,10 @@ public class EndGameState extends State<Controller> {
     @Override
     public int hashCode() {
         return getClass().hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return  "EndGameState";
     }
 }

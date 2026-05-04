@@ -2,7 +2,8 @@ package it.polimi.ingsw;
 
 import it.polimi.ingsw.Controller.Controller;
 import it.polimi.ingsw.DTOs.OfferCardDTO;
-import it.polimi.ingsw.Enums.GameState;
+import it.polimi.ingsw.Events.Handlers.GameEventBroker;
+import it.polimi.ingsw.Events.Handlers.GameFSM;
 import it.polimi.ingsw.Exceptions.InvalidCardSelectionException;
 import it.polimi.ingsw.Exceptions.InvalidGameStateException;
 import it.polimi.ingsw.Exceptions.InvalidPlayerCountException;
@@ -10,6 +11,9 @@ import it.polimi.ingsw.Exceptions.PlayerAlreadyInGameException;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
+import it.polimi.ingsw.Utils.States.EndGameState;
+import it.polimi.ingsw.Utils.States.SetupState;
+import it.polimi.ingsw.Utils.States.TotemPlacingState;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -23,12 +27,16 @@ public class ControllerTest
 {
 	private Game game;
 	private Controller controller;
+    private GameFSM gameFSM;
+    private GameEventBroker gameEventBroker;
 
 	@BeforeEach
 	void setup()
 	{
 		game=new Game();
-		controller=new Controller(game);
+        gameEventBroker = new GameEventBroker();
+        gameFSM = new GameFSM(controller, gameEventBroker);
+		controller=new Controller(game, gameFSM);
 	}
 
 	private void addPlayers(int n)
@@ -89,7 +97,7 @@ public class ControllerTest
 		addPlayers(2);
 		controller.startGame();
 
-		assertEquals(GameState.PLAYING, game.getCurrentState());
+		assert(gameFSM.getCurrentState().getClass().equals(SetupState.class) || gameFSM.getCurrentState().getClass().equals(TotemPlacingState.class));
 	}
 
 	@Test
@@ -152,7 +160,7 @@ public class ControllerTest
 		controller.startGame();
 		controller.endGame();
 
-		assertEquals(GameState.END, game.getCurrentState());
+        assert(gameFSM.getCurrentState().getClass().equals(EndGameState.class));
 	}
 
 	@Test
