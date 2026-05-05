@@ -10,12 +10,23 @@ import java.net.Socket;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class SocketConnector extends Thread {
+/**
+ * Accepts incoming socket connections and dispatches events to the controller.
+ */
+public class SocketConnector extends Thread implements AutoCloseable {
     private final ServerSocket serverSocket;
     private final ConnectionManager connectionManager;
     private final Controller controller;
     private final ExecutorService threadPool;
 
+    /**
+     * Creates a socket listener bound to the given port.
+     *
+     * @param port server port
+     * @param connectionManager connection registry
+     * @param controller game controller used by events
+     * @throws IOException when binding fails
+     */
     public SocketConnector(int port, ConnectionManager connectionManager, Controller controller) throws IOException {
         this.serverSocket = new ServerSocket(port);
         this.connectionManager = connectionManager;
@@ -23,6 +34,9 @@ public class SocketConnector extends Thread {
         this.threadPool = Executors.newCachedThreadPool();
     }
 
+    /**
+     * Main accept loop handling client connections.
+     */
     public void run() {
         try {
             while (!serverSocket.isClosed()) {
@@ -70,5 +84,17 @@ public class SocketConnector extends Thread {
                 });
             }
         } catch (Exception _) { }
+    }
+
+    /**
+     * Stops accepting new connections and shuts down worker threads.
+     */
+    public void close() throws Exception {
+        try {
+            serverSocket.close();
+        } catch (IOException ignored) { }
+
+        threadPool.shutdownNow();
+        interrupt();
     }
 }

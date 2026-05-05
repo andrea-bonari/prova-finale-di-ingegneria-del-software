@@ -9,40 +9,83 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.function.Consumer;
 
+/**
+ * Tracks active players and provides message routing utilities for the server.
+ */
 public class ConnectionManager {
     private HashMap<String, Consumer<Packet>> handlers = new HashMap<>();
     private final SocketConnector socketConnector;
     private final RMIConnector rmiConnector;
 
+    /**
+     * Starts socket and RMI connectors and prepares the routing table.
+     *
+     * @param socketPort TCP port for socket connections
+     * @param rmiPort RMI registry port
+     * @param controller game controller used by events
+     * @throws IOException when socket binding fails
+     */
     public ConnectionManager(int socketPort, int rmiPort, Controller controller) throws IOException {
         socketConnector = new SocketConnector(socketPort, this, controller);
         rmiConnector = new RMIConnector(rmiPort, this, controller);
         socketConnector.start();
     }
 
+    /**
+     * Checks whether a player is currently registered.
+     *
+     * @param username player username
+     * @return true if present, false otherwise
+     */
     public synchronized boolean hasPlayer(String username) {
         return handlers.containsKey(username);
     }
 
+    /**
+     * Registers a player and its packet send handler.
+     *
+     * @param username player username
+     * @param handler consumer that sends packets to the player
+     */
     public synchronized void registerPlayer(String username, Consumer<Packet> handler) {
         if(!hasPlayer(username))
             handlers.put(username, handler);
     }
 
+    /**
+     * Removes a player from the routing table.
+     *
+     * @param username player username
+     */
     public synchronized void removePlayer(String username) {
         handlers.remove(username);
     }
 
+    /**
+     * Sends a packet to a specific player if registered.
+     *
+     * @param username target username
+     * @param packet packet to send
+     */
     public synchronized void sendToPlayer(String username, Packet packet) {
         Consumer<Packet> sendHandle = handlers.get(username);
         if(sendHandle != null) sendHandle.accept(packet);
     }
 
+    /**
+     * Broadcasts a packet to all connected players.
+     *
+     * @param packet packet to broadcast
+     */
     public synchronized void broadcast(Packet packet) {
         handlers.values().forEach(handler -> handler.accept(packet));
     }
 
-    public void shutdown() {
-
+    /**
+     * Closes network connectors and releases resources.
+     */
+    public void close() throws Exception {
+        rmiConnector.close();
+        socketConnector.close();
     }
 }

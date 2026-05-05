@@ -8,6 +8,9 @@ import java.io.ObjectOutputStream;
 import java.net.Socket;
 import java.util.function.Consumer;
 
+/**
+ * Socket-based implementation of {@link Session} using Java object streams.
+ */
 public class SocketSession implements Session, AutoCloseable {
     private final Socket socket;
     private final ObjectInputStream inStream;
@@ -16,6 +19,15 @@ public class SocketSession implements Session, AutoCloseable {
 
     private final String username;
 
+    /**
+     * Opens a socket, performs the username handshake, and starts the receive loop.
+     *
+     * @param ip server address
+     * @param port server port
+     * @param username client username
+     * @param callback handler invoked for each incoming packet
+     * @throws Exception when the connection or stream setup fails
+     */
     protected SocketSession(String ip, int port, String username, Consumer<Packet> callback) throws Exception {
         this.username = username;
 
@@ -84,6 +96,11 @@ public class SocketSession implements Session, AutoCloseable {
         return username;
     }
 
+    /**
+     * Alias for {@link #disconnect()} to support try-with-resources.
+     *
+     * @throws Exception if shutdown fails
+     */
     @Override
     public void close() throws Exception {
         disconnect();

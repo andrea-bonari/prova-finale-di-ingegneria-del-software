@@ -6,6 +6,8 @@ import it.polimi.ingsw.Network.client.SessionFactory;
 import it.polimi.ingsw.Network.common.events.Event;
 import it.polimi.ingsw.Network.common.packets.Packet;
 import it.polimi.ingsw.Network.server.ConnectionManager;
+
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,7 +18,6 @@ public class NetworkTest {
     private ConnectionManager connectionManager;
 
     private class ControllerStub implements Controller {
-
     }
 
     private record PacketStub(String message) implements Packet {
@@ -32,6 +33,12 @@ public class NetworkTest {
     @BeforeEach
     public void setUp() throws IOException {
         connectionManager = new ConnectionManager(12345, 1099, new ControllerStub());
+    }
+
+    @AfterEach
+    public void tearDown() throws Exception {
+        connectionManager.close();
+        connectionManager = null;
     }
 
     @Test
