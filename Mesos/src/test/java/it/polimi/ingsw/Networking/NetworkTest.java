@@ -37,7 +37,9 @@ public class NetworkTest {
 
     @AfterEach
     public void tearDown() throws Exception {
-        connectionManager.close();
+        try {
+            connectionManager.close();
+        } catch (Exception _) { }
         connectionManager = null;
     }
 

@@ -166,12 +166,12 @@ public class RMIConnector implements AutoCloseable {
     public void close() throws Exception {
         try {
             UnicastRemoteObject.unexportObject(factory, true);
-        } catch (java.rmi.NoSuchObjectException ignored) {
+        } catch (java.rmi.NoSuchObjectException _) {
         }
 
         try {
             UnicastRemoteObject.unexportObject(registry, true);
-        } catch (java.rmi.NoSuchObjectException ignored) {
+        } catch (java.rmi.NoSuchObjectException _) {
         }
     }
 }

@@ -85,7 +85,7 @@ public class SocketConnector extends Thread implements AutoCloseable {
                     } finally {
                         connectionManager.removePlayer(username);
                         clientSockets.remove(socket);
-                        try { socket.close(); } catch (IOException ignored) {}
+                        try { socket.close(); } catch (IOException _) {}
                     }
                 });
             }
@@ -98,19 +98,18 @@ public class SocketConnector extends Thread implements AutoCloseable {
     public void close() throws Exception {
         try {
             serverSocket.close();
-        } catch (IOException ignored) { }
+        } catch (IOException _) { }
 
         for (Socket socket : clientSockets) {
             try {
                 try {
                     socket.shutdownOutput();
-                } catch (IOException ignored) { }
+                } catch (IOException _) { }
                 try {
                     socket.shutdownInput();
-                } catch (IOException ignored) { }
-                System.out.println("Closing socket: " + socket); // Debug statement
+                } catch (IOException _) { }
                 socket.close();
-            } catch (IOException ignored) { }
+            } catch (IOException _) { }
         }
 
         threadPool.shutdownNow();
