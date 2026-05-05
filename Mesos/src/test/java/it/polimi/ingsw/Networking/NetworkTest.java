@@ -1,6 +1,8 @@
 package it.polimi.ingsw.Networking;
 
-import it.polimi.ingsw.Network.Controller;
+import it.polimi.ingsw.Controller.Controller;
+import it.polimi.ingsw.Events.Handlers.GameEventBroker;
+import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.Network.client.SessionFactory;
 import it.polimi.ingsw.Network.server.ConnectionManager;
@@ -15,16 +17,14 @@ import java.io.IOException;
 public class NetworkTest {
     private ConnectionManager connectionManager;
 
-    private class ControllerStub implements Controller {
-    }
-
     private final String LOCALHOST = "127.0.0.1";
     private final int SOCKET_PORT = 12345;
     private final int RMI_PORT = 1099;
 
     @BeforeEach
     public void setUp() throws IOException {
-        connectionManager = new ConnectionManager(SOCKET_PORT, RMI_PORT, new ControllerStub());
+        Controller controller = new Controller(new Game(), new GameEventBroker());
+        connectionManager = new ConnectionManager(SOCKET_PORT, RMI_PORT, controller);
     }
 
     @AfterEach

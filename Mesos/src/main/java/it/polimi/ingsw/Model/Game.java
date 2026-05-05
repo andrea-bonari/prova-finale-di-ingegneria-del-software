@@ -397,6 +397,20 @@ public class Game
 	}
 
 	/**
+	 * Returns the player with the given nickname, or null if not found.
+	 * 
+	 * @param nickname
+	 * @return the player with the given nickname, or null if not found
+	 */
+	public Player getPlayer(String nickname)
+	{
+		return players.stream()
+					  .filter(p -> p.getNickname().equals(nickname))
+					  .findFirst()
+					  .orElse(null);
+	}
+
+	/**
 	 * Returns the current turn order based on the active game phase.<p>
 	 * In PLACE TOTEM phase, the order is determined by the turn order card.
 	 * In PATH RESOLVE phase, the order is determined by the path.

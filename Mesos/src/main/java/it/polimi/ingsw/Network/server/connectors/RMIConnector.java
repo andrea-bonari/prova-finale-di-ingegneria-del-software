@@ -1,6 +1,6 @@
 package it.polimi.ingsw.Network.server.connectors;
 
-import it.polimi.ingsw.Network.Controller;
+import it.polimi.ingsw.Controller.Controller;
 import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.Network.common.events.PingEvent;
 import it.polimi.ingsw.Network.common.events.PlaceTotemEvent;
@@ -103,12 +103,16 @@ public class RMIConnector implements AutoCloseable {
 
         @Override
         public void placeTotem(int pos) throws RemoteException {
-            new PlaceTotemEvent(pos).execute(controller, connectionManager, username);
+            synchronized (controller) {
+                new PlaceTotemEvent(pos).execute(controller, connectionManager, username);
+            }
         }
 
         @Override
         public void takeCard(Set<String> cardIds) throws RemoteException {
-            new TakeCardEvent(cardIds).execute(controller, connectionManager, username);
+            synchronized (controller) {
+                new TakeCardEvent(cardIds).execute(controller, connectionManager, username);
+            }
         }
     }
 

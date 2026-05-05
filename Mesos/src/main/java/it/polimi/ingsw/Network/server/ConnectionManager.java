@@ -1,6 +1,6 @@
 package it.polimi.ingsw.Network.server;
 
-import it.polimi.ingsw.Network.Controller;
+import it.polimi.ingsw.Controller.Controller;
 import it.polimi.ingsw.Network.common.packets.Packet;
 import it.polimi.ingsw.Network.server.connectors.RMIConnector;
 import it.polimi.ingsw.Network.server.connectors.SocketConnector;

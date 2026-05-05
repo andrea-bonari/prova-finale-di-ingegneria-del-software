@@ -1,6 +1,6 @@
 package it.polimi.ingsw.Network.common.events;
 
-import it.polimi.ingsw.Network.Controller;
+import it.polimi.ingsw.Controller.Controller;
 import it.polimi.ingsw.Network.server.ConnectionManager;
 
 /**
@@ -9,6 +9,6 @@ import it.polimi.ingsw.Network.server.ConnectionManager;
 public class PingEvent implements Event {
     @Override
     public void execute(Controller controller, ConnectionManager connectionManager, String senderUsername) {
-        // TODO: implement heartbear
+        // TODO: implement heartbeat
     }
 }

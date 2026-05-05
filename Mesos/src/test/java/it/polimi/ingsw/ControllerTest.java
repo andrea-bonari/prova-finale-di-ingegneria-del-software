@@ -18,6 +18,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Set;
 
 import static junit.framework.Assert.*;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -35,8 +36,7 @@ public class ControllerTest
 	{
 		game=new Game();
         gameEventBroker = new GameEventBroker();
-        gameFSM = new GameFSM(controller, gameEventBroker);
-		controller=new Controller(game, gameFSM);
+		controller= new Controller(game, gameEventBroker);
 	}
 
 	private void addPlayers(int n)
@@ -352,7 +352,7 @@ public class ControllerTest
 				.orElse(null);
 
 		int tribeBefore=player.getTribe().getCards().size();
-		controller.takeCards(player, List.of(cardID));
+		controller.takeCards(player, Set.of(cardID));
 
 		assertEquals(tribeBefore+1, player.getTribe().getCards().size());
 	}
@@ -373,7 +373,7 @@ public class ControllerTest
 				.orElse(null);
 
 		int tribeBefore=player.getTribe().getCards().size();
-		controller.takeCards(player, List.of(cardID));
+		controller.takeCards(player, Set.of(cardID));
 
 		assertEquals(tribeBefore+1, player.getTribe().getCards().size());
 	}
@@ -386,7 +386,7 @@ public class ControllerTest
 
 		Player player=game.getCurrentPlayer();
 
-		assertThrows(IndexOutOfBoundsException.class, () -> controller.takeCards(player, List.of("CARD_0")));
+		assertThrows(IndexOutOfBoundsException.class, () -> controller.takeCards(player, Set.of("CARD_0")));
 	}
 
 	@Test
@@ -403,8 +403,6 @@ public class ControllerTest
 				.findFirst()
 				.orElse(null);
 
-		int tribeBefore=player.getTribe().getCards().size();
-
-		assertThrows(InvalidCardSelectionException.class, () -> controller.takeCards(player, List.of(cardID)));
+		assertThrows(InvalidCardSelectionException.class, () -> controller.takeCards(player, Set.of(cardID)));
 	}
 }
