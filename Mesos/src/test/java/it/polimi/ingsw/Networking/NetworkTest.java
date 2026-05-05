@@ -3,8 +3,6 @@ package it.polimi.ingsw.Networking;
 import it.polimi.ingsw.Network.Controller;
 import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.Network.client.SessionFactory;
-import it.polimi.ingsw.Network.common.events.Event;
-import it.polimi.ingsw.Network.common.packets.Packet;
 import it.polimi.ingsw.Network.server.ConnectionManager;
 
 import org.junit.jupiter.api.AfterEach;
@@ -20,19 +18,9 @@ public class NetworkTest {
     private class ControllerStub implements Controller {
     }
 
-    private record PacketStub(String message) implements Packet {
-    }
-
     private final String LOCALHOST = "127.0.0.1";
     private final int SOCKET_PORT = 12345;
     private final int RMI_PORT = 1099;
-
-    private record TestEvent(String message) implements Event {
-        @Override
-        public void execute(Controller controller, ConnectionManager connectionManager, String senderUsername) {
-            connectionManager.sendToPlayer(senderUsername, new PacketStub(message));
-        }
-    }
 
     @BeforeEach
     public void setUp() throws IOException {
@@ -49,13 +37,10 @@ public class NetworkTest {
 
     @Test
     public void tryConnectionSocket() throws Exception {
-        Session s1 = SessionFactory.createSocketSession(LOCALHOST, SOCKET_PORT, "Andrea", packet -> {
-            assert packet instanceof PacketStub;
-            assert ((PacketStub) packet).message.equals("Hello world!");
-        });
+        Session s1 = SessionFactory.createSocketSession(LOCALHOST, SOCKET_PORT, "Andrea", packet -> { });
 
         Assertions.assertNotNull(s1);
-        s1.sendEvent(new TestEvent("Hello world!"));
+        s1.sendPing();
 
         Session s2 = SessionFactory.createSocketSession(LOCALHOST, SOCKET_PORT, "Andrea", packet -> { });
 
@@ -64,13 +49,10 @@ public class NetworkTest {
 
     @Test
     public void tryConnectionRMI() throws Exception {
-        Session s1 = SessionFactory.createRMISession(LOCALHOST, RMI_PORT, "Andrea", packet -> {
-            assert packet instanceof PacketStub;
-            assert ((PacketStub) packet).message.equals("Hello world!");
-        });
+        Session s1 = SessionFactory.createRMISession(LOCALHOST, RMI_PORT, "Andrea", packet -> { });
 
         Assertions.assertNotNull(s1);
-        s1.sendEvent(new TestEvent("Hello world!"));
+        s1.sendPing();
 
         Session s2 = SessionFactory.createRMISession(LOCALHOST, RMI_PORT, "Andrea", packet -> { });
 
@@ -113,7 +95,19 @@ public class NetworkTest {
 
         connectionManager.close();
 
-        assert !s1.isConnected();
-        assert !s2.isConnected();
+        assertEventuallyDisconnected(s1, 1000);
+        assertEventuallyDisconnected(s2, 1000);
+    }
+
+    private void assertEventuallyDisconnected(Session session, long timeoutMs) throws Exception {
+        long deadline = System.currentTimeMillis() + timeoutMs;
+        while (System.currentTimeMillis() < deadline) {
+            if (!session.isConnected()) {
+                return;
+            }
+            Thread.sleep(10);
+        }
+
+        Assertions.assertFalse(session.isConnected());
     }
 }

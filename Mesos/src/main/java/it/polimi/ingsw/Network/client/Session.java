@@ -1,9 +1,8 @@
 package it.polimi.ingsw.Network.client;
 
-import it.polimi.ingsw.Network.common.events.Event;
-
 import java.rmi.Remote;
 import java.rmi.RemoteException;
+import java.util.Set;
 
 /**
  * Client-side session abstraction for sending events to the server and receiving packets.
@@ -12,12 +11,27 @@ import java.rmi.RemoteException;
  */
 public interface Session extends Remote {
     /**
-     * Sends an event to the server for execution.
-     *
-     * @param event event to send
-     * @throws RemoteException when the remote transport fails
+     * Sends a ping to the server to check connectivity.
+     * 
+     * @throws RemoteException
      */
-    void sendEvent(Event event) throws RemoteException;
+    void sendPing() throws RemoteException;
+
+    /**
+     * Requests the server to place a totem on the specified position.
+     * 
+     * @param pos
+     * @throws RemoteException
+     */
+    void placeTotem(int pos) throws RemoteException;
+
+    /**
+     * Requests the server to take the specified cards from the market.
+     * 
+     * @param cardIds
+     * @throws RemoteException
+     */
+    void takeCard(Set<String> cardIds) throws RemoteException;
 
     /**
      * Closes the session and releases related resources.

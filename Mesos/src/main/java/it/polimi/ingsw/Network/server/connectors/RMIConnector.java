@@ -2,7 +2,9 @@ package it.polimi.ingsw.Network.server.connectors;
 
 import it.polimi.ingsw.Network.Controller;
 import it.polimi.ingsw.Network.client.Session;
-import it.polimi.ingsw.Network.common.events.Event;
+import it.polimi.ingsw.Network.common.events.PingEvent;
+import it.polimi.ingsw.Network.common.events.PlaceTotemEvent;
+import it.polimi.ingsw.Network.common.events.TakeCardEvent;
 import it.polimi.ingsw.Network.server.RMIPacketWrapper;
 import it.polimi.ingsw.Network.server.ConnectionManager;
 
@@ -11,6 +13,7 @@ import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
+import java.util.Set;
 
 /**
  * Sets up the RMI registry and exposes a factory for creating remote sessions.
@@ -60,19 +63,6 @@ public class RMIConnector implements AutoCloseable {
         }
 
         /**
-         * Executes an event on the controller with the session identity.
-         *
-         * @param event event to execute
-         * @throws RemoteException when the remote call fails
-         */
-        @Override
-        public void sendEvent(Event event) throws RemoteException {
-            synchronized (controller) {
-                event.execute(controller, connectionManager, username);
-            }
-        }
-
-        /**
          * Removes the session from the connection registry.
          *
          * @throws RemoteException when the remote call fails
@@ -102,6 +92,23 @@ public class RMIConnector implements AutoCloseable {
         @Override
         public String getUsername() throws RemoteException {
             return username;
+        }
+
+        @Override
+        public void sendPing() throws RemoteException {
+            synchronized (controller) {
+                new PingEvent().execute(controller, connectionManager, username);
+            }
+        }
+
+        @Override
+        public void placeTotem(int pos) throws RemoteException {
+            new PlaceTotemEvent(pos).execute(controller, connectionManager, username);
+        }
+
+        @Override
+        public void takeCard(Set<String> cardIds) throws RemoteException {
+            new TakeCardEvent(cardIds).execute(controller, connectionManager, username);
         }
     }
 

@@ -1,11 +1,16 @@
 package it.polimi.ingsw.Network.client;
 
 import it.polimi.ingsw.Network.common.events.Event;
+import it.polimi.ingsw.Network.common.events.PingEvent;
+import it.polimi.ingsw.Network.common.events.PlaceTotemEvent;
+import it.polimi.ingsw.Network.common.events.TakeCardEvent;
 import it.polimi.ingsw.Network.common.packets.Packet;
 
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
+import java.rmi.RemoteException;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /**
@@ -59,8 +64,7 @@ public class SocketSession implements Session, AutoCloseable {
         socketThread.start();
     }
 
-    @Override
-    public synchronized void sendEvent(Event event) {
+    private synchronized void sendEvent(Event event) {
         try {
             outStream.writeObject(event);
             outStream.flush();
@@ -120,5 +124,20 @@ public class SocketSession implements Session, AutoCloseable {
     @Override
     public void close() throws Exception {
         disconnect();
+    }
+
+    @Override
+    public void sendPing() throws RemoteException {
+        sendEvent(new PingEvent());
+    }
+
+    @Override
+    public void placeTotem(int pos) throws RemoteException {
+        sendEvent(new PlaceTotemEvent(pos));
+    }
+
+    @Override
+    public void takeCard(Set<String> cardIds) throws RemoteException {
+        sendEvent(new TakeCardEvent(cardIds));
     }
 }
