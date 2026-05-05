@@ -23,6 +23,10 @@ public class NetworkTest {
     private record PacketStub(String message) implements Packet {
     }
 
+    private final String LOCALHOST = "127.0.0.1";
+    private final int SOCKET_PORT = 12345;
+    private final int RMI_PORT = 1099;
+
     private record TestEvent(String message) implements Event {
         @Override
         public void execute(Controller controller, ConnectionManager connectionManager, String senderUsername) {
@@ -32,7 +36,7 @@ public class NetworkTest {
 
     @BeforeEach
     public void setUp() throws IOException {
-        connectionManager = new ConnectionManager(12345, 1099, new ControllerStub());
+        connectionManager = new ConnectionManager(SOCKET_PORT, RMI_PORT, new ControllerStub());
     }
 
     @AfterEach
@@ -45,7 +49,7 @@ public class NetworkTest {
 
     @Test
     public void tryConnectionSocket() throws Exception {
-        Session s1 = SessionFactory.createSocketSession("127.0.0.1", 12345, "Andrea", packet -> {
+        Session s1 = SessionFactory.createSocketSession(LOCALHOST, SOCKET_PORT, "Andrea", packet -> {
             assert packet instanceof PacketStub;
             assert ((PacketStub) packet).message.equals("Hello world!");
         });
@@ -53,14 +57,14 @@ public class NetworkTest {
         Assertions.assertNotNull(s1);
         s1.sendEvent(new TestEvent("Hello world!"));
 
-        Session s2 = SessionFactory.createSocketSession("127.0.0.1", 12345, "Andrea", packet -> { });
+        Session s2 = SessionFactory.createSocketSession(LOCALHOST, SOCKET_PORT, "Andrea", packet -> { });
 
         Assertions.assertNull(s2);
     }
 
     @Test
     public void tryConnectionRMI() throws Exception {
-        Session s1 = SessionFactory.createRMISession("127.0.0.1", 1099, "Andrea", packet -> {
+        Session s1 = SessionFactory.createRMISession(LOCALHOST, RMI_PORT, "Andrea", packet -> {
             assert packet instanceof PacketStub;
             assert ((PacketStub) packet).message.equals("Hello world!");
         });
@@ -68,43 +72,43 @@ public class NetworkTest {
         Assertions.assertNotNull(s1);
         s1.sendEvent(new TestEvent("Hello world!"));
 
-        Session s2 = SessionFactory.createRMISession("127.0.0.1", 1099, "Andrea", packet -> { });
+        Session s2 = SessionFactory.createRMISession(LOCALHOST, RMI_PORT, "Andrea", packet -> { });
 
         Assertions.assertNull(s2);
     }
 
     @Test
     public void disconnectionRMI() throws Exception {
-        Session s1 = SessionFactory.createRMISession("127.0.0.1", 1099, "Andrea", packet -> { });
+        Session s1 = SessionFactory.createRMISession(LOCALHOST, RMI_PORT, "Andrea", packet -> { });
         Assertions.assertNotNull(s1);
 
         Assertions.assertDoesNotThrow(s1::disconnect);
-        Session s2 = SessionFactory.createRMISession("127.0.0.1", 1099, "Andrea", packet -> { });
+        Session s2 = SessionFactory.createRMISession(LOCALHOST, RMI_PORT, "Andrea", packet -> { });
         Assertions.assertNotNull(s2);
     }
 
     @Test
     public void disconnectionSocket() throws Exception {
-        Session s1 = SessionFactory.createSocketSession("127.0.0.1", 12345, "Andrea", packet -> { });
+        Session s1 = SessionFactory.createSocketSession(LOCALHOST, SOCKET_PORT, "Andrea", packet -> { });
         Assertions.assertNotNull(s1);
 
         Assertions.assertDoesNotThrow(s1::disconnect);
-        Session s2 = SessionFactory.createSocketSession("127.0.0.1", 12345, "Andrea", packet -> { });
+        Session s2 = SessionFactory.createSocketSession(LOCALHOST, SOCKET_PORT, "Andrea", packet -> { });
         Assertions.assertNotNull(s2);
     }
 
     @Test
     public void invalidUsername() throws Exception {
-        Session s1 = SessionFactory.createSocketSession("127.0.0.1", 12345, "", packet -> { });
+        Session s1 = SessionFactory.createSocketSession(LOCALHOST, SOCKET_PORT, "", packet -> { });
         Assertions.assertNull(s1);
     }
 
     @Test
     public void shutdownServer() throws Exception {
-        Session s1 = SessionFactory.createSocketSession("127.0.0.1", 12345, "Andrea", packet -> { });
+        Session s1 = SessionFactory.createSocketSession(LOCALHOST, SOCKET_PORT, "Andrea", packet -> { });
         Assertions.assertNotNull(s1);
 
-        Session s2 = SessionFactory.createRMISession("127.0.0.1", 1099, "Tommaso", packet -> { });
+        Session s2 = SessionFactory.createRMISession(LOCALHOST, RMI_PORT, "Tommaso", packet -> { });
         Assertions.assertNotNull(s2);
 
         connectionManager.close();
