@@ -46,7 +46,7 @@ public class GameFSM extends FSM <State<Controller>> implements EventListener {
 
     }
 
-    public void processEvent(Event event) {
+    public synchronized void processEvent(Event event) {
         handleEvent(event);
     }
 

@@ -35,8 +35,9 @@ public class ControllerTest
 	{
 		game=new Game();
         gameEventBroker = new GameEventBroker();
+		controller=new Controller(game, gameEventBroker);
         gameFSM = new GameFSM(controller, gameEventBroker);
-		controller=new Controller(game, gameFSM);
+        controller.setGameFSM(gameFSM);
 	}
 
 	private void addPlayers(int n)

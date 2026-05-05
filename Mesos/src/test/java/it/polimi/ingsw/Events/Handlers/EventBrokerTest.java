@@ -7,13 +7,12 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import static junit.framework.Assert.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-public class TestEventBroker {
+public class EventBrokerTest {
 
     static class Listener implements EventListener {
         final List<Event> received = new ArrayList<>();
