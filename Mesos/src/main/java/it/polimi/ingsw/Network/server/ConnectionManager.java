@@ -84,8 +84,9 @@ public class ConnectionManager {
     /**
      * Closes network connectors and releases resources.
      */
-    public void close() throws Exception {
+    public synchronized void close() throws Exception {
         rmiConnector.close();
         socketConnector.close();
+        handlers.clear();
     }
 }

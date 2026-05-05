@@ -55,7 +55,7 @@ public class RMIConnector implements AutoCloseable {
             connectionManager.registerPlayer(username, packet -> {
                 try {
                     handler.handlePacket(packet);
-                } catch (RemoteException e) { }
+                } catch (RemoteException _) { }
             });
         }
 
@@ -164,8 +164,14 @@ public class RMIConnector implements AutoCloseable {
      * Unbinds the factory from the registry.
      */
     public void close() throws Exception {
-        registry.unbind("RMIFactory");
-        UnicastRemoteObject.unexportObject(factory, true);
-        UnicastRemoteObject.unexportObject(registry, true);
+        try {
+            UnicastRemoteObject.unexportObject(factory, true);
+        } catch (java.rmi.NoSuchObjectException ignored) {
+        }
+
+        try {
+            UnicastRemoteObject.unexportObject(registry, true);
+        } catch (java.rmi.NoSuchObjectException ignored) {
+        }
     }
 }

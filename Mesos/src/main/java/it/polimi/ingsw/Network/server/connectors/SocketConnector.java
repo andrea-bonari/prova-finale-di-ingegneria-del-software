@@ -7,6 +7,8 @@ import it.polimi.ingsw.Network.server.ConnectionManager;
 import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -18,6 +20,7 @@ public class SocketConnector extends Thread implements AutoCloseable {
     private final ConnectionManager connectionManager;
     private final Controller controller;
     private final ExecutorService threadPool;
+    private final Set<Socket> clientSockets;
 
     /**
      * Creates a socket listener bound to the given port.
@@ -32,6 +35,7 @@ public class SocketConnector extends Thread implements AutoCloseable {
         this.connectionManager = connectionManager;
         this.controller = controller;
         this.threadPool = Executors.newCachedThreadPool();
+        this.clientSockets = ConcurrentHashMap.newKeySet();
     }
 
     /**
@@ -41,6 +45,7 @@ public class SocketConnector extends Thread implements AutoCloseable {
         try {
             while (!serverSocket.isClosed()) {
                 Socket socket = serverSocket.accept();
+                clientSockets.add(socket);
 
                 threadPool.submit(() -> {
                     String username = "";
@@ -79,6 +84,7 @@ public class SocketConnector extends Thread implements AutoCloseable {
                     } catch (Exception _) {
                     } finally {
                         connectionManager.removePlayer(username);
+                        clientSockets.remove(socket);
                         try { socket.close(); } catch (IOException ignored) {}
                     }
                 });
@@ -93,6 +99,19 @@ public class SocketConnector extends Thread implements AutoCloseable {
         try {
             serverSocket.close();
         } catch (IOException ignored) { }
+
+        for (Socket socket : clientSockets) {
+            try {
+                try {
+                    socket.shutdownOutput();
+                } catch (IOException ignored) { }
+                try {
+                    socket.shutdownInput();
+                } catch (IOException ignored) { }
+                System.out.println("Closing socket: " + socket); // Debug statement
+                socket.close();
+            } catch (IOException ignored) { }
+        }
 
         threadPool.shutdownNow();
         interrupt();

@@ -42,7 +42,7 @@ public class NetworkTest {
     }
 
     @Test
-    public void tryHandshakeSocket() throws Exception {
+    public void tryConnectionSocket() throws Exception {
         Session s1 = SessionFactory.createSocketSession("127.0.0.1", 12345, "Andrea", packet -> {
             assert packet instanceof PacketStub;
             assert ((PacketStub) packet).message.equals("Hello world!");
@@ -57,7 +57,7 @@ public class NetworkTest {
     }
 
     @Test
-    public void tryHandShakeRMI() throws Exception {
+    public void tryConnectionRMI() throws Exception {
         Session s1 = SessionFactory.createRMISession("127.0.0.1", 1099, "Andrea", packet -> {
             assert packet instanceof PacketStub;
             assert ((PacketStub) packet).message.equals("Hello world!");
@@ -69,5 +69,45 @@ public class NetworkTest {
         Session s2 = SessionFactory.createRMISession("127.0.0.1", 1099, "Andrea", packet -> { });
 
         Assertions.assertNull(s2);
+    }
+
+    @Test
+    public void disconnectionRMI() throws Exception {
+        Session s1 = SessionFactory.createRMISession("127.0.0.1", 1099, "Andrea", packet -> { });
+        Assertions.assertNotNull(s1);
+
+        Assertions.assertDoesNotThrow(s1::disconnect);
+        Session s2 = SessionFactory.createRMISession("127.0.0.1", 1099, "Andrea", packet -> { });
+        Assertions.assertNotNull(s2);
+    }
+
+    @Test
+    public void disconnectionSocket() throws Exception {
+        Session s1 = SessionFactory.createSocketSession("127.0.0.1", 12345, "Andrea", packet -> { });
+        Assertions.assertNotNull(s1);
+
+        Assertions.assertDoesNotThrow(s1::disconnect);
+        Session s2 = SessionFactory.createSocketSession("127.0.0.1", 12345, "Andrea", packet -> { });
+        Assertions.assertNotNull(s2);
+    }
+
+    @Test
+    public void invalidUsername() throws Exception {
+        Session s1 = SessionFactory.createSocketSession("127.0.0.1", 12345, "", packet -> { });
+        Assertions.assertNull(s1);
+    }
+
+    @Test
+    public void shutdownServer() throws Exception {
+        Session s1 = SessionFactory.createSocketSession("127.0.0.1", 12345, "Andrea", packet -> { });
+        Assertions.assertNotNull(s1);
+
+        Session s2 = SessionFactory.createRMISession("127.0.0.1", 1099, "Tommaso", packet -> { });
+        Assertions.assertNotNull(s2);
+
+        connectionManager.close();
+
+        assert !s1.isConnected();
+        assert !s2.isConnected();
     }
 }

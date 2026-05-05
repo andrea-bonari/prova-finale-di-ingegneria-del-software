@@ -51,7 +51,9 @@ public class SocketSession implements Session, AutoCloseable {
                     Packet packet = (Packet) inStream.readObject();
                     callback.accept(packet);
                 }
-            } catch (Exception _) { }
+            } catch (Exception _) {
+                closeSilently();
+            }
         });
 
         socketThread.start();
@@ -68,11 +70,6 @@ public class SocketSession implements Session, AutoCloseable {
     @Override
     public synchronized void disconnect() throws InterruptedException {
         try {
-            socket.close();
-            socket.shutdownInput();
-        } catch (Exception _) { }
-
-        try {
             outStream.flush();
             outStream.close();
         } catch (Exception _) { }
@@ -81,9 +78,28 @@ public class SocketSession implements Session, AutoCloseable {
             inStream.close();
         } catch (Exception _) { }
 
+        try {
+            socket.close();
+            socket.shutdownInput();
+        } catch (Exception _) { }
+
         if (socketThread != null) {
             socketThread.join();
         }
+    }
+
+    private void closeSilently() {
+        try {
+            outStream.close();
+        } catch (Exception _) { }
+
+        try {
+            inStream.close();
+        } catch (Exception _) { }
+
+        try {
+            socket.close();
+        } catch (Exception _) { }
     }
 
     @Override
