@@ -21,7 +21,7 @@ public class GameEventBroker implements EventBroker<EventListener> {
     */
 
     @SafeVarargs
-    public final void subscribe(EventListener listener, Class<? extends Event>... events) {
+    public synchronized final void subscribe(EventListener listener, Class<? extends Event>... events) {
 
         for (Class<? extends Event> event : events) {
             listeners.computeIfAbsent(event, k -> new CopyOnWriteArrayList<>()).add(listener);
@@ -30,7 +30,7 @@ public class GameEventBroker implements EventBroker<EventListener> {
     }
 
     @SafeVarargs
-    public final void unsubscribe(EventListener listener, Class<? extends Event>... events) {
+    public synchronized final void unsubscribe(EventListener listener, Class<? extends Event>... events) {
 
         for (Class<? extends Event> event : events) {
             listeners.get(event).remove(listener);
@@ -38,7 +38,7 @@ public class GameEventBroker implements EventBroker<EventListener> {
 
     }
 
-    public void publish(Event event) {
+    public synchronized void publish(Event event) {
         List<EventListener> eventListeners = listeners.get(event.getClass());
         if (eventListeners != null)
             eventListeners.forEach(listener -> listener.processEvent(event));
