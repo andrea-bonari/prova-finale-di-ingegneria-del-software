@@ -1,48 +1,48 @@
 package it.polimi.ingsw.Network.server;
 
-import it.polimi.ingsw.Network.common.packets.GamePacket;
-import it.polimi.ingsw.Network.common.sessions.SocketSession;
+import it.polimi.ingsw.Network.Controller;
+import it.polimi.ingsw.Network.common.packets.Packet;
+import it.polimi.ingsw.Network.server.connectors.RMIConnector;
+import it.polimi.ingsw.Network.server.connectors.SocketConnector;
 
-import java.io.Serializable;
-import java.util.List;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CopyOnWriteArrayList;
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.function.Consumer;
 
 public class ConnectionManager {
-    private final List<SocketSession> sessions = new CopyOnWriteArrayList<>();
-    private final ConcurrentHashMap<String, SocketSession> sessionsByPlayer = new ConcurrentHashMap<>();
+    private HashMap<String, Consumer<Packet>> handlers = new HashMap<>();
+    private final SocketConnector socketConnector;
+    private final RMIConnector rmiConnector;
 
-    public void register(SocketSession session) {
-        sessions.add(session);
-        session.setOnClose(() -> unregister(session));
+    public ConnectionManager(int socketPort, int rmiPort, Controller controller) throws IOException {
+        socketConnector = new SocketConnector(socketPort, this, controller);
+        rmiConnector = new RMIConnector(rmiPort, this, controller);
+        socketConnector.start();
     }
 
-    public void unregister(SocketSession session) {
-        sessions.remove(session);
-        
-        String playerId = session.getPlayerId();
-        if (playerId != null) {
-            sessionsByPlayer.remove(playerId, session);
-        }
+    public synchronized boolean hasPlayer(String username) {
+        return handlers.containsKey(username);
     }
 
-    public void bindPlayer(String playerId, SocketSession session) {
-        session.setPlayerId(playerId);
-        sessions.remove(session);
-        sessionsByPlayer.put(playerId, session);
+    public synchronized void registerPlayer(String username, Consumer<Packet> handler) {
+        if(!hasPlayer(username))
+            handlers.put(username, handler);
     }
 
-    public void broadcast(Serializable dto) {
-        GamePacket packet = new GamePacket(dto);
-        for (SocketSession session : sessions) {
-            session.send(packet);
-        }
+    public synchronized void removePlayer(String username) {
+        handlers.remove(username);
     }
 
-    public void sendTo(String playerId, Serializable dto) {
-        SocketSession session = sessionsByPlayer.get(playerId);
-        if (session != null) {
-            session.send(new GamePacket(dto));
-        }
+    public synchronized void sendToPlayer(String username, Packet packet) {
+        Consumer<Packet> sendHandle = handlers.get(username);
+        if(sendHandle != null) sendHandle.accept(packet);
+    }
+
+    public synchronized void broadcast(Packet packet) {
+        handlers.values().forEach(handler -> handler.accept(packet));
+    }
+
+    public void shutdown() {
+
     }
 }

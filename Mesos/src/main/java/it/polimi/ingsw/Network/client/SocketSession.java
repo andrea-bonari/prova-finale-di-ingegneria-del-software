@@ -1,0 +1,91 @@
+package it.polimi.ingsw.Network.client;
+
+import it.polimi.ingsw.Network.common.events.Event;
+import it.polimi.ingsw.Network.common.packets.Packet;
+
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.net.Socket;
+import java.util.function.Consumer;
+
+public class SocketSession implements Session, AutoCloseable {
+    private final Socket socket;
+    private final ObjectInputStream inStream;
+    private final ObjectOutputStream outStream;
+    private Thread socketThread;
+
+    private final String username;
+
+    protected SocketSession(String ip, int port, String username, Consumer<Packet> callback) throws Exception {
+        this.username = username;
+
+        socket = new Socket(ip, port);
+        outStream = new ObjectOutputStream(socket.getOutputStream());
+        outStream.flush();
+        inStream = new ObjectInputStream(socket.getInputStream());
+
+        outStream.writeObject(username);
+        outStream.flush();
+
+        String serverUsername = (String) inStream.readObject();
+        if (serverUsername == null || serverUsername.isBlank() || !serverUsername.equals(username)) {
+            socket.close();
+            return;
+        }
+
+        socketThread = new Thread(() -> {
+            try {
+                while (!socket.isClosed()) {
+                    Packet packet = (Packet) inStream.readObject();
+                    callback.accept(packet);
+                }
+            } catch (Exception _) { }
+        });
+
+        socketThread.start();
+    }
+
+    @Override
+    public synchronized void sendEvent(Event event) {
+        try {
+            outStream.writeObject(event);
+            outStream.flush();
+        } catch (Exception _) { }
+    }
+
+    @Override
+    public synchronized void disconnect() throws InterruptedException {
+        try {
+            socket.close();
+            socket.shutdownInput();
+        } catch (Exception _) { }
+
+        try {
+            outStream.flush();
+            outStream.close();
+        } catch (Exception _) { }
+
+        try {
+            inStream.close();
+        } catch (Exception _) { }
+
+        if (socketThread != null) {
+            socketThread.join();
+        }
+    }
+
+    @Override
+    public synchronized Boolean isConnected() {
+        return !socket.isClosed();
+    }
+
+    @Override
+    public String getUsername() {
+        return username;
+    }
+
+    @Override
+    public void close() throws Exception {
+        disconnect();
+    }
+}

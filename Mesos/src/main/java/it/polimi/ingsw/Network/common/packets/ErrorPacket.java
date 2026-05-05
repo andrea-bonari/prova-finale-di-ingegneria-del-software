@@ -1,6 +1,4 @@
-package it.polimi.ingsw.Network.common;
-
-import it.polimi.ingsw.Network.common.packets.Packet;
+package it.polimi.ingsw.Network.common.packets;
 
 public class ErrorPacket implements Packet {
     private final String message;
