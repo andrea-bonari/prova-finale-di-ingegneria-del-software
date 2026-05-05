@@ -1,0 +1,42 @@
+{
+  "path_card": [
+    {
+      "id": "A",
+      "playersNumber": 5,
+      "foodAmount": 3
+    },
+    {
+      "id": "B",
+      "playersNumber": 2,
+      "lowerAmount": 1
+    },
+    {
+      "id": "C",
+      "playersNumber": 2,
+      "action": "TAKE_UPPER_ROW",
+      "upperAmount": 1
+    },
+    {
+      "id": "D",
+      "playersNumber": 3,
+      "lowerAmount": 2
+    },
+    {
+      "id": "E",
+      "playersNumber": 2,
+      "upperAmount": 1,
+      "lowerAmount": 1
+    },
+    {
+      "id": "F",
+      "playersNumber": 2,
+      "upperAmount": 2
+    },
+    {
+      "id": "G",
+      "playersNumber": 4,
+      "upperAmount": 2,
+      "lowerAmount": 1
+    }
+  ]
+}

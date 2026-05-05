@@ -1,5 +1,7 @@
-package it.polimi.ingsw.Utils;
+package it.polimi.ingsw.Events.Handlers;
 
+
+import it.polimi.ingsw.Events.Event;
 
 /**
  * EventListener interface. Whoever implements this can subscribe to events via the
@@ -11,6 +13,6 @@ public interface EventListener {
      * Method used to process the event.
      * @param event Event to be processed.
      */
-    void processEvent(Event event);
+    <T extends Event> void processEvent(T event);
 
 }

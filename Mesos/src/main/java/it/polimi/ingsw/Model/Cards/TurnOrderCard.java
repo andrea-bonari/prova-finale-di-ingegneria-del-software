@@ -125,6 +125,6 @@ public class TurnOrderCard
 	 */
 	public boolean isEmpty()
 	{
-		return slots.isEmpty();
+		return slots.stream().allMatch(Objects::isNull);
 	}
 }

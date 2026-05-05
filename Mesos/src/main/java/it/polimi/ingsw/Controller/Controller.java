@@ -1,0 +1,202 @@
+package it.polimi.ingsw.Controller;
+
+import it.polimi.ingsw.DTOs.DTOMapper;
+import it.polimi.ingsw.DTOs.GameDTO;
+import it.polimi.ingsw.DTOs.OfferCardDTO;
+import it.polimi.ingsw.Events.Handlers.GameEventBroker;
+import it.polimi.ingsw.Events.Handlers.GameFSM;
+import it.polimi.ingsw.Events.*;
+import it.polimi.ingsw.Exceptions.*;
+import it.polimi.ingsw.Model.Cards.Card;
+import it.polimi.ingsw.Model.Game;
+import it.polimi.ingsw.Model.Player;
+import it.polimi.ingsw.Utils.States.*;
+
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Mediates all interaction between the View/Network layer and the Game model.
+ * Is the single entry-point of every player action.
+ */
+public class Controller
+{
+	private final Game game;
+    private final GameFSM gameFSM;
+    private final GameEventBroker gameEventBroker;
+
+	public Controller(Game game, GameFSM gameFSM, GameEventBroker gameEventBroker)
+	{
+        this.gameFSM = gameFSM;
+		this.game=game;
+        this.gameEventBroker = gameEventBroker;
+	}
+
+	//------------------GAME TRANSITION------------------
+	/**
+	 * Initialise the board and distributes starting resources and start the game.
+	 * @throws InvalidGameStateException if the game isn't in {@link SetupState}
+	 * @throws NotEnoughPlayersException if no players have been added
+	 * @throws InvalidPlayerCountException if the player count is outside [2, 5]
+	 */
+	public void startGame()
+	{
+        gameEventBroker.publish(new StartGameEvent("Controller"));
+        validateState(SetupState.class);
+        game.start();
+        gameEventBroker.publish(new PlaceTotemEvent("Controller"));
+	}
+
+	/**
+	 * Advances the game to the next round.<p>
+	 * Resolve events, discard non-building lower-row cards, refills the board.
+	 * @throws InvalidGameStateException if the game isn't in PLAYING state
+	 */
+	public void nextRound()
+	{
+        validateState(SolveEventsState.class);
+        game.nextRound();
+
+        if (game.getCurrentRound() == 10)
+            gameEventBroker.publish(new EndGameEvent("Controller"));
+        else
+            gameEventBroker.publish(new PlaceTotemEvent("Controller"));
+	}
+
+	/**
+	 * Ends the game: resolve all remaining events and calculates final score.
+	 * @throws InvalidGameStateException if the game isn't in {@link SolveEventsState}
+	 */
+	public void endGame()
+	{
+        validateState(SolveEventsState.class);
+		game.end();
+        gameEventBroker.publish(new EndGameEvent("Controller"));
+	}
+
+	//------------------OPERATION WITH PLAYER------------------
+	/**
+	 * Registers a new {@link Player} before the game starts
+	 * @param player the player to add
+	 * @throws PlayerAlreadyInGameException if the player is already registered
+	 * @throws InvalidPlayerCountException if the 5-player cap is already reached
+     * @throws InvalidGameStateException if the game is not in {@link WaitingForPlayersState}
+	 */
+	public void addPlayer(Player player)
+	{
+
+        validateState(WaitingForPlayersState.class);
+		game.addPlayer(player);
+        gameEventBroker.publish(new AddPlayerEvent("Controller", player.getNickname()));
+	}
+
+	/**
+	 * Return the winner(s) after the game has ended.
+	 * @return the list of winners
+	 * @throws InvalidGameStateException if the game is not in {@link EndGameState}
+	 */
+	public List<Player> getWinners()
+	{
+        validateState(EndGameState.class);
+
+		return game.getWinners();
+	}
+
+	//------------------PLAYERS ACTIONS------------------
+	/**
+	 * Takes cards from the board by their IDs (CARD_number).<p>
+	 * Each ID is looked up first in the upper row, then in the lower row.
+	 * @param player the acting player
+	 * @param cardIDs list of cardIDs chosen by the player
+	 * @throws InvalidCardSelectionException if a chosen card is an event card
+     * @throws InvalidGameStateException if the game is not in {@link PickCardState}
+	 * @throws IndexOutOfBoundsException if a card isn't found on the board
+	 */
+	public void takeCards(Player player, List<String> cardIDs)
+	{
+
+        validateState(PickCardState.class);
+
+		for(String cardID: cardIDs)
+		{
+			int upperIndex=getIndex(cardID, game.getBoard().getUpperRow());
+
+			if(upperIndex>=0)
+				game.takeFromUpperRow(player, upperIndex);
+			else
+				game.takeFromLowerRow(player, getIndex(cardID, game.getBoard().getLowerRow()));
+
+		}
+	}
+
+	/**
+	 * Places the current player's totem on the selected path card.
+	 * @param player the acting player
+	 * @param slotIndex 0-based index of the path slot
+	 * @throws SlotAlreadyOccupiedException if the slot is occupied
+	 * @throws IndexOutOfBoundsException if the index is out of range
+     * @throws InvalidGameStateException if the game is not in {@link TotemPlacingState}
+	 */
+	public void placeTotem(Player player, int slotIndex)
+	{
+        validateState(TotemPlacingState.class);
+
+		game.placeTotem(player, slotIndex);
+	}
+
+	/**
+	 * Executes the actions of the offer card occupied by the given player.<p>
+	 * The instant food reward is applied immediately; the caller must use the
+	 * returned DTO to resolve any pending card selections.
+	 * @param player the acting player
+	 * @return as {@link OfferCardDTO} describing the number of cards the player
+	 * may pick from the upper or lower row
+	 * @throws IllegalStateException if the game isn't in the correct phase
+	 */
+	public OfferCardDTO executeActions(Player player)
+	{
+        validateState(PickCardState.class);
+		return game.executePathAction(player);
+	}
+
+	/**
+	 * Removes the player's totem from the path and returns it to the turn order card.
+	 * @param player the player to move
+	 */
+	public void completeAction(Player player)
+	{
+        validateState(PickCardState.class);
+		game.completePathAction(player);
+	}
+
+	//------------------HELPERS------------------
+	private boolean isMyTurn(Player player)
+	{
+		return game.getCurrentPlayer().equals(player);
+	}
+
+	private int getIndex(String cardID, List<Card> row)
+	{
+		for(int i=0; i<row.size(); i++)
+			if(row.get(i).getId().equals(cardID))
+				return i;
+
+		return -1;
+	}
+
+    private void validateState(Class<? extends State<Controller>> state) {
+
+        @SuppressWarnings("unchecked")
+        Class<? extends State<Controller>> currentState = (Class<? extends State<Controller>>) gameFSM.getCurrentState().getClass();
+
+        if (!currentState.equals(state)) {
+            throw new InvalidGameStateException(state, currentState);
+        }
+    }
+
+	//------------------DTOs BUILDER------------------
+	public GameDTO gameSnapshot()
+	{
+		return DTOMapper.toDTO(game, gameFSM);
+	}
+}

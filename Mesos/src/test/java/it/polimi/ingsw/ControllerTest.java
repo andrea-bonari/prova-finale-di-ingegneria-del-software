@@ -1,0 +1,410 @@
+package it.polimi.ingsw;
+
+import it.polimi.ingsw.Controller.Controller;
+import it.polimi.ingsw.DTOs.OfferCardDTO;
+import it.polimi.ingsw.Events.Handlers.GameEventBroker;
+import it.polimi.ingsw.Events.Handlers.GameFSM;
+import it.polimi.ingsw.Exceptions.InvalidCardSelectionException;
+import it.polimi.ingsw.Exceptions.InvalidGameStateException;
+import it.polimi.ingsw.Exceptions.InvalidPlayerCountException;
+import it.polimi.ingsw.Exceptions.PlayerAlreadyInGameException;
+import it.polimi.ingsw.Model.Cards.Card;
+import it.polimi.ingsw.Model.Game;
+import it.polimi.ingsw.Model.Player;
+import it.polimi.ingsw.Utils.States.EndGameState;
+import it.polimi.ingsw.Utils.States.SetupState;
+import it.polimi.ingsw.Utils.States.TotemPlacingState;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+
+import static junit.framework.Assert.*;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+public class ControllerTest
+{
+	private Game game;
+	private Controller controller;
+    private GameFSM gameFSM;
+    private GameEventBroker gameEventBroker;
+
+	@BeforeEach
+	void setup()
+	{
+		game=new Game();
+        gameEventBroker = new GameEventBroker();
+        gameFSM = new GameFSM(controller, gameEventBroker);
+		controller=new Controller(game, gameFSM);
+	}
+
+	private void addPlayers(int n)
+	{
+		for(int i=0; i<n; i++)
+			controller.addPlayer(new Player("P"+i, "Player"+i));
+	}
+
+	private void reachPhaseOne(int n)
+	{
+		for(int i=0; i<n; i++)
+		{
+			Player current=game.getCurrentPlayer();
+			controller.placeTotem(current, i);
+		}
+	}
+
+
+	@Test
+	void testAddPlayer()
+	{
+		Player p=new Player("P1", "Player1");
+		controller.addPlayer(p);
+
+		assertEquals(1, game.getPlayers().size());
+		assertTrue(game.getPlayers().contains(p));
+	}
+
+	@Test
+	void addDuplicatePlayerTest()
+	{
+		Player p=new Player("P1", "Player1");
+		controller.addPlayer(p);
+
+		assertThrows(PlayerAlreadyInGameException.class, () -> controller.addPlayer(p));
+	}
+
+	@Test
+	void addSixthPlayerTest()
+	{
+		addPlayers(5);
+
+		assertThrows(InvalidPlayerCountException.class, () -> controller.addPlayer(new Player("P6", "Player6")));
+	}
+
+	@Test
+	void addPlayerAfterGameStartTest()
+	{
+		addPlayers(2);
+		controller.startGame();
+
+		assertThrows(InvalidGameStateException.class, () -> controller.addPlayer(new Player("Late", "Late")));
+	}
+
+	@Test
+	void startGameTest()
+	{
+		addPlayers(2);
+		controller.startGame();
+
+		assert(gameFSM.getCurrentState().getClass().equals(SetupState.class) || gameFSM.getCurrentState().getClass().equals(TotemPlacingState.class));
+	}
+
+	@Test
+	void startGameNoPlayerTest()
+	{
+		assertThrows(IllegalStateException.class, () -> controller.startGame());
+	}
+
+	@Test
+	void startGameLessPlayerTest()
+	{
+		addPlayers(1);
+		assertThrows(InvalidPlayerCountException.class, () -> controller.startGame());
+	}
+
+	@Test
+	void startGameTwiceTest()
+	{
+		addPlayers(2);
+		controller.startGame();
+
+		assertThrows(InvalidGameStateException.class, () -> controller.startGame());
+	}
+
+	@Test
+	void nextRoundTest()
+	{
+		addPlayers(2);
+		controller.startGame();
+		controller.nextRound();
+
+		assertEquals(2, game.getCurrentRound());
+	}
+
+	@Test
+	void nextRoundMultipleTimesTest()
+	{
+		addPlayers(2);
+		controller.startGame();
+
+		controller.nextRound();
+		controller.nextRound();
+		controller.nextRound();
+
+		assertEquals(4, game.getCurrentRound());
+	}
+
+	@Test
+	void nextRoundBeforeStartTest()
+	{
+		addPlayers(2);
+
+
+	}
+
+	@Test
+	void endGameTest()
+	{
+		addPlayers(2);
+		controller.startGame();
+		controller.endGame();
+
+        assert(gameFSM.getCurrentState().getClass().equals(EndGameState.class));
+	}
+
+	@Test
+	void endGameBeforeStartTest()
+	{
+		addPlayers(2);
+
+		assertThrows(InvalidGameStateException.class, () -> controller.endGame());
+	}
+
+	@Test
+	void singleWinnerTest()
+	{
+		Player p1=new Player("P1", "P1");
+		Player p2=new Player("P2", "P2");
+
+		controller.addPlayer(p1);
+		controller.addPlayer(p2);
+
+		p1.addPrestige(10);
+		p2.addPrestige(5);
+
+		controller.startGame();
+		controller.endGame();
+
+		List<Player> winners=controller.getWinners();
+		assertEquals(1, winners.size());
+		assertTrue(winners.contains(p1));
+	}
+
+	@Test
+	void winnersWithTieTest()
+	{
+		Player p1=new Player("P1", "P1");
+		Player p2=new Player("P2", "P2");
+
+		controller.addPlayer(p1);
+		controller.addPlayer(p2);
+
+		p1.addPrestige(10);
+		p1.addFood(10);
+		p2.addPrestige(10);
+
+		controller.startGame();
+		controller.endGame();
+
+		List<Player> winners=controller.getWinners();
+		assertEquals(1, winners.size());
+		assertTrue(winners.contains(p1));
+	}
+
+	@Test
+	void multipleWinnerTest()
+	{
+		Player p1=new Player("P1", "P1");
+		Player p2=new Player("P2", "P2");
+		Player p3=new Player("P3", "P3");
+
+		controller.addPlayer(p1);
+		controller.addPlayer(p2);
+		controller.addPlayer(p3);
+
+		p1.addPrestige(10);
+		p2.addPrestige(5);
+		p3.addPrestige(10);
+
+		controller.startGame();
+		controller.endGame();
+
+		p1.setFood(10);
+		p3.setFood(10);
+
+		List<Player> winners=controller.getWinners();
+		assertFalse(winners.isEmpty());
+		assertTrue(winners.contains(p1) && winners.contains(p3));
+	}
+
+	@Test
+	void getWinnersBeforeGameEndTest()
+	{
+		Player p1=new Player("P1", "P1");
+		Player p2=new Player("P2", "P2");
+
+		controller.addPlayer(p1);
+		controller.addPlayer(p2);
+
+		p1.addPrestige(10);
+		p2.addPrestige(5);
+
+		controller.startGame();
+
+		assertThrows(InvalidGameStateException.class, () -> controller.getWinners());
+	}
+
+	@Test
+	void placeTotemTest()
+	{
+		addPlayers(2);
+		controller.startGame();
+
+		Player current=game.getCurrentPlayer();
+		controller.placeTotem(current, 1);
+
+		assertFalse(game.getTurnOrder().contains(current));
+	}
+
+	@Test
+	void placeTotemOutOfRangeTest()
+	{
+		addPlayers(2);
+		controller.startGame();
+
+		Player current=game.getCurrentPlayer();
+		assertThrows(IndexOutOfBoundsException.class, () -> controller.placeTotem(current, game.getPath().size()));
+	}
+
+	@Test
+	void placeTotemNegativeIndexTest()
+	{
+		addPlayers(2);
+		controller.startGame();
+
+		Player current=game.getCurrentPlayer();
+		assertThrows(IndexOutOfBoundsException.class, () -> controller.placeTotem(current, -1));
+	}
+
+	@Test
+	void executeActionTest()
+	{
+		addPlayers(2);
+		controller.startGame();
+		reachPhaseOne(2);
+
+		Player current=game.getCurrentPlayer();
+		OfferCardDTO dto=controller.executeActions(current);
+
+		assertNotNull(dto);
+	}
+
+	@Test
+	void executeActionWrongPhase()
+	{
+		addPlayers(2);
+		controller.startGame();
+
+		Player current=game.getCurrentPlayer();
+
+		assertThrows(IllegalStateException.class, () -> controller.executeActions(current));
+	}
+
+	@Test
+	void completeActionTest()
+	{
+		addPlayers(2);
+		controller.startGame();
+		reachPhaseOne(2);
+
+		Player first=game.getCurrentPlayer();
+		controller.executeActions(first);
+		controller.completeAction(first);
+
+		assertNotEquals(first, game.getCurrentPlayer());
+	}
+
+	@Test
+	void completeActionWrongPhaseTest()
+	{
+		addPlayers(2);
+		controller.startGame();
+
+		Player current=game.getCurrentPlayer();
+
+		assertThrows(IllegalStateException.class, () -> controller.completeAction(current));
+	}
+
+	@Test
+	void takeFromUpperTest()
+	{
+		addPlayers(2);
+		controller.startGame();
+
+		Player player=game.getCurrentPlayer();
+		player.setFood(100);
+
+		String cardID=game.getBoard().getUpperRow().stream()
+				.filter(c -> !c.isEvent())
+				.map(Card::getId)
+				.findFirst()
+				.orElse(null);
+
+		int tribeBefore=player.getTribe().getCards().size();
+		controller.takeCards(player, List.of(cardID));
+
+		assertEquals(tribeBefore+1, player.getTribe().getCards().size());
+	}
+
+	@Test
+	void takeFromLowerTest()
+	{
+		addPlayers(2);
+		controller.startGame();
+
+		Player player=game.getCurrentPlayer();
+		player.setFood(100);
+
+		String cardID=game.getBoard().getLowerRow().stream()
+				.filter(c -> !c.isEvent())
+				.map(Card::getId)
+				.findFirst()
+				.orElse(null);
+
+		int tribeBefore=player.getTribe().getCards().size();
+		controller.takeCards(player, List.of(cardID));
+
+		assertEquals(tribeBefore+1, player.getTribe().getCards().size());
+	}
+
+	@Test
+	void takeUnknownCardTest()
+	{
+		addPlayers(2);
+		controller.startGame();
+
+		Player player=game.getCurrentPlayer();
+
+		assertThrows(IndexOutOfBoundsException.class, () -> controller.takeCards(player, List.of("CARD_0")));
+	}
+
+	@Test
+	void takeEventCard()
+	{
+		addPlayers(2);
+		controller.startGame();
+
+		Player player=game.getCurrentPlayer();
+
+		String cardID=game.getBoard().getUpperRow().stream()
+				.filter(c -> c.isEvent())
+				.map(Card::getId)
+				.findFirst()
+				.orElse(null);
+
+		int tribeBefore=player.getTribe().getCards().size();
+
+		assertThrows(InvalidCardSelectionException.class, () -> controller.takeCards(player, List.of(cardID)));
+	}
+}

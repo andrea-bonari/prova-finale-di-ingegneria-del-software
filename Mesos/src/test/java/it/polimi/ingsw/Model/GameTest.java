@@ -3,6 +3,9 @@ package it.polimi.ingsw.Model;
 // TODO restringi include
 
 import it.polimi.ingsw.Enums.GameState;
+import it.polimi.ingsw.Exceptions.InvalidGameStateException;
+import it.polimi.ingsw.Exceptions.InvalidPlayerCountException;
+import it.polimi.ingsw.Exceptions.PlayerAlreadyInGameException;
 import it.polimi.ingsw.Model.Cards.Character.BuilderCard;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -66,10 +69,7 @@ public class GameTest {
 
         Player p1 = new Player("P1", "P1");
 
-        Exception exception = assertThrows(IllegalStateException.class, () -> {
-			game.addPlayer(p1);
-        });
-        assertEquals("The game isn't in SETUP mode.", exception.getMessage());
+        assertThrows(InvalidGameStateException.class, () -> game.addPlayer(p1));
     }
 
     @Test
@@ -78,20 +78,14 @@ public class GameTest {
 
 		Player p1 = new Player("P1", "P1");
 
-		Exception exception = assertThrows(IllegalStateException.class, () -> {
-			game.addPlayer(p1);
-		});
-		assertEquals("The game isn't in SETUP mode.", exception.getMessage());
+		assertThrows(InvalidGameStateException.class, () -> game.addPlayer(p1));
     }
 
     @Test
     public void testGameStartFail3() {
         game.setCurrentState(GameState.SETUP);
 
-        Exception exception = assertThrows(IllegalStateException.class, () -> {
-            game.start();
-        });
-        assertEquals("Need players to start the game", exception.getMessage());
+       assertThrows(IllegalStateException.class, () -> game.start());
     }
 
     @Test
@@ -101,10 +95,7 @@ public class GameTest {
         Player p1 = new Player("P1", "P1");
         game.addPlayer(p1);
 
-        Exception e =assertThrows(IllegalStateException.class, () -> {
-            game.start();
-        });
-        assertEquals("Player number must be between 2 and 5", e.getMessage());
+        assertThrows(InvalidPlayerCountException.class, () -> game.start());
     }
 
     @Test
@@ -123,10 +114,7 @@ public class GameTest {
         game.addPlayer(p5);
         Player p6 = new Player("P6", "P6");
 
-        Exception e =assertThrows(IllegalStateException.class, () -> {
-			game.addPlayer(p6);
-        });
-        assertEquals("Maximum player number reached", e.getMessage());
+		assertThrows(InvalidPlayerCountException.class, () -> game.addPlayer(p6));
     }
 
     @Test
@@ -136,12 +124,7 @@ public class GameTest {
         Player p1 = new Player("P1", "P1");
         Player p2 = new Player("P2", "P2");
 
-        Exception e =assertThrows(IllegalStateException.class, () -> {
-			game.addPlayer(p1);
-        });
-
-        assertEquals("The game isn't in SETUP mode.", e.getMessage());
-
+        assertThrows(InvalidGameStateException.class, () -> game.addPlayer(p1));
     }
 
 	/* Need card loader from json
@@ -175,10 +158,7 @@ public class GameTest {
         game.addPlayer(p1);
         game.addPlayer(p2);
 
-        Exception e =assertThrows(IllegalStateException.class, () -> {
-            game.nextRound();
-        });
-        assertEquals("You can only advance to the round in PLAYING mode. You are now in SETUP mode.", e.getMessage());
+		assertThrows(InvalidGameStateException.class, () -> game.nextRound());
     }
 
 	@Test
@@ -187,7 +167,7 @@ public class GameTest {
 		Player p1=new Player("P1", "P1");
 		game.addPlayer(p1);
 
-		assertThrows(IllegalStateException.class, () -> game.addPlayer(p1));
+		assertThrows(PlayerAlreadyInGameException.class, () -> game.addPlayer(p1));
 	}
 
 	@Test
@@ -203,7 +183,7 @@ public class GameTest {
 		p1.addPrestige(10);
 		p2.addPrestige(5);
 
-		game.setCurrentState(GameState.PLAYING);
+		game.setCurrentState(GameState.END);
 
 		List<Player> winners=game.getWinners();
 
@@ -225,7 +205,7 @@ public class GameTest {
 		p1.addFood(10);
 		p2.addPrestige(10);
 
-		game.setCurrentState(GameState.PLAYING);
+		game.setCurrentState(GameState.END);
 
 		List<Player> winners=game.getWinners();
 
@@ -246,7 +226,7 @@ public class GameTest {
 		p1.addPrestige(10);
 		p2.addPrestige(10);
 
-		game.setCurrentState(GameState.PLAYING);
+		game.setCurrentState(GameState.END);
 
 		List<Player> winners=game.getWinners();
 
@@ -263,7 +243,7 @@ public class GameTest {
 
 		game.addPlayer(p1);
 		game.addPlayer(p2);
-		game.setup();
+		game.start();
 
 		game.setCurrentState(GameState.PLAYING);
 		game.nextRound();
@@ -282,7 +262,7 @@ public class GameTest {
 
 		game.addPlayer(p1);
 		game.addPlayer(p2);
-		game.setup();
+		game.start();
 
 		game.end();
 
