@@ -1,6 +1,6 @@
 package it.polimi.ingsw.Model.Cards.Character;
 
-import it.polimi.ingsw.Model.Cards.*;
+import it.polimi.ingsw.Model.Cards.CharacterCard;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterCardVisitor;
 
 /**
@@ -27,6 +27,8 @@ public class BuilderCard extends CharacterCard
 
 	@Override
 	public int getBuilderDiscount() {return discount;}
+
+	@Override
 	public int getPrestigePoint() {return prestigePoint;}
 
 	@Override
