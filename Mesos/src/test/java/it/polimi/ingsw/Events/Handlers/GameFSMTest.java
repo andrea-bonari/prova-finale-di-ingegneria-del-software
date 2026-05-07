@@ -2,6 +2,7 @@ package it.polimi.ingsw.Events.Handlers;
 
 import it.polimi.ingsw.Controller.Controller;
 import it.polimi.ingsw.Events.*;
+import it.polimi.ingsw.Exceptions.InvalidGameStateException;
 import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Utils.States.*;
@@ -11,6 +12,7 @@ import org.junit.jupiter.api.Test;
 
 import static junit.framework.Assert.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class GameFSMTest {
 
@@ -20,10 +22,6 @@ public class GameFSMTest {
     private Controller controller;
 
 
-    /**
-     * Note: fsm = new GameFSM(null, broker); WILL CHANGE
-     * CHICKEN-EGG SITUATION BECAUSE SOMETIMES I'M COOKED
-     */
     @BeforeEach
     void setUp() {
         game = new Game();
@@ -115,6 +113,139 @@ public class GameFSMTest {
         broker.publish(new TakeCardsEvent("test"));
         broker.publish(new BuildingEffectsEvent("test"));
         assertInstanceOf(BuildingEffectsState.class, fsm.getCurrentState());
+    }
+
+    /**
+     * Transition from BuildingEffects to SolveEvents
+     */
+    @Test
+    void solveEventsTransition() {
+        controller.addPlayer(new Player("Darth", "Vader"));
+        controller.addPlayer(new Player("Luke", "Skywalker"));
+        broker.publish(new StartGameEvent("test"));
+        broker.publish(new TakeCardsEvent("test"));
+        broker.publish(new BuildingEffectsEvent("test"));
+        broker.publish(new ResolveEvent("test"));
+        assertInstanceOf(TotemPlacingState.class, fsm.getCurrentState());
+    }
+
+    /**
+     * Transition from SolveEvents to EndGame
+     */
+    @Test
+    void EndGameTransition() {
+        controller.addPlayer(new Player("Darth", "Maul"));
+        controller.addPlayer(new Player("General", "Grevius"));
+        broker.publish(new StartGameEvent("test"));
+        broker.publish(new TakeCardsEvent("test"));
+        broker.publish(new BuildingEffectsEvent("test"));
+        game.setCurrentRound(10);
+        broker.publish(new ResolveEvent("test"));
+        assertInstanceOf(EndGameState.class, fsm.getCurrentState());
+    }
+
+
+    /**
+     * Transition from SolveEvents to TotemPlacing (The FSM did correctly a loop)
+     */
+    @Test
+    void placeTotemEventTransition() {
+        controller.addPlayer(new Player("Darth", "Vader"));
+        controller.addPlayer(new Player("Luke", "Skywalker"));
+        broker.publish(new StartGameEvent("test"));
+        broker.publish(new TakeCardsEvent("test"));
+        broker.publish(new BuildingEffectsEvent("test"));
+        broker.publish(new ResolveEvent("test"));
+        broker.publish(new PlaceTotemEvent("test"));
+        assertInstanceOf(TotemPlacingState.class, fsm.getCurrentState());
+    }
+
+
+    /**
+     *  Overcoming a full loop and starting another one
+     */
+    @Test
+    void startNewLoop() {
+        controller.addPlayer(new Player("RD", "D2"));
+        controller.addPlayer(new Player("Han", "Solo"));
+        broker.publish(new StartGameEvent("test"));
+        broker.publish(new TakeCardsEvent("test"));
+        broker.publish(new BuildingEffectsEvent("test"));
+        broker.publish(new ResolveEvent("test"));
+        broker.publish(new PlaceTotemEvent("test"));
+        broker.publish(new TakeCardsEvent("test"));
+
+        assertInstanceOf(PickCardState.class, fsm.getCurrentState());
+    }
+
+
+    /**
+     * Random events should not disrupt transition order
+     */
+    @Test
+    void randomInvalidTransition0() {
+        controller.addPlayer(new Player("Master", "Yoda"));
+        controller.addPlayer(new Player("Obi", "Wan"));
+        broker.publish(new StartGameEvent("test"));
+        broker.publish(new BuildingEffectsEvent("test"));
+
+        assertInstanceOf(TotemPlacingState.class, fsm.getCurrentState());
+    }
+
+    /**
+     * Random events should not disrupt transition order
+     */
+    @Test
+    void randomInvalidTransition1() {
+        controller.addPlayer(new Player("Frodo", "Baggins"));
+        controller.addPlayer(new Player("Gandalf", "The Grey"));
+        broker.publish(new EndGameEvent("test"));
+        assertInstanceOf(WaitingForPlayersState.class, fsm.getCurrentState());
+    }
+
+    /**
+     * Random events should not disrupt transition order
+     */
+    @Test
+    void randomInvalidTransition2() {
+        controller.addPlayer(new Player("Pippin", "Tuc"));
+        controller.addPlayer(new Player("Sauron's", "Eye"));
+        broker.publish(new StartGameEvent("test"));
+        broker.publish(new TakeCardsEvent("test"));
+        broker.publish(new BuildingEffectsEvent("test"));
+        broker.publish(new StartGameEvent("test"));
+
+        assertInstanceOf(BuildingEffectsState.class, fsm.getCurrentState());
+    }
+
+    /**
+     * Concurrently adding players should not result in undefined behaviour
+     */
+    @Test
+    void concurrentAdding() {
+
+        Thread t1 = new Thread(() -> {
+            for (int i = 0; i < 2; i++) {
+                controller.addPlayer(new Player("Test", "Test"));
+            }
+        });
+
+        Thread t2 = new Thread(() -> {
+            for (int i = 0; i < 3; i++) {
+                controller.addPlayer(new Player("Test", "Test"));
+            }
+        });
+
+        t1.start();
+        t2.start();
+        try {
+            t1.join();
+            t2.join();
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+
+        assertInstanceOf(WaitingForPlayersState.class, fsm.getCurrentState());
     }
 
 }
