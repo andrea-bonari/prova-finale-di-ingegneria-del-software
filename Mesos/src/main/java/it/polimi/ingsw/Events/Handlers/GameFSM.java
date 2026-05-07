@@ -11,6 +11,11 @@ public class GameFSM extends FSM <State<Controller>> implements EventListener {
     public GameFSM(Controller controller, GameEventBroker broker) {
         super(new WaitingForPlayersState(controller, broker));
 
+        // Subscribing to the broker
+        broker.subscribe(this, AddPlayerEvent.class, BuildingEffectsEvent.class, EndGameEvent.class,
+                GameUpdatedEvent.class, PlaceTotemEvent.class, ResolveEvent.class, StartGameEvent.class,
+                TakeCardsEvent.class);
+
         // Adding transitions to the FSM. This allows for type-safe operations on the instances of the States
 
         WaitingForPlayersState waiting = new WaitingForPlayersState(controller, broker);

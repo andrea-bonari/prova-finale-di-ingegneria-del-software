@@ -29,10 +29,6 @@ public class GameFSMTest {
         controller = new Controller(game, broker);
         fsm = new GameFSM(controller, broker);
         controller.setGameFSM(fsm);
-
-        broker.subscribe(fsm, AddPlayerEvent.class, BuildingEffectsEvent.class, EndGameEvent.class,
-                GameUpdatedEvent.class, PlaceTotemEvent.class, ResolveEvent.class, StartGameEvent.class,
-                TakeCardsEvent.class);
     }
 
     @AfterEach

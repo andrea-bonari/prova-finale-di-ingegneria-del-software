@@ -43,7 +43,6 @@ public class Controller
 	 */
 	public void startGame()
 	{
-        gameEventBroker.publish(new StartGameEvent("Controller"));
         validateState(SetupState.class);
         game.start();
         gameEventBroker.publish(new PlaceTotemEvent("Controller"));
