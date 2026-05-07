@@ -25,7 +25,7 @@ public class ConnectionManager {
      * @param controller game controller used by events
      * @throws IOException when socket binding fails
      */
-    public ConnectionManager(int socketPort, int rmiPort, Controller controller) throws IOException {
+    private ConnectionManager(int socketPort, int rmiPort, Controller controller) throws IOException {
         socketConnector = new SocketConnector(socketPort, this, controller);
         rmiConnector = new RMIConnector(rmiPort, this, controller);
         socketConnector.start();
@@ -88,5 +88,32 @@ public class ConnectionManager {
         rmiConnector.close();
         socketConnector.close();
         handlers.clear();
+    }
+
+    /**
+     * Singleton pattern: creates or retrieves the single instance of ConnectionManager.
+     */
+    private static ConnectionManager instance;
+
+    /**
+     * Initializes the ConnectionManager with specified ports and controller, starting network services.
+     * 
+     * @param socketPort
+     * @param rmiPort
+     * @param controller
+     * @return
+     * @throws IOException
+     */
+    public static ConnectionManager create(int socketPort, int rmiPort, Controller controller) throws IOException {
+        instance = new ConnectionManager(socketPort, rmiPort, controller);
+        return instance;
+    }
+
+    /**
+     * Retrieves the singleton instance of ConnectionManager.
+     * @return
+     */
+    public static ConnectionManager getInstance() {
+        return instance;
     }
 }
