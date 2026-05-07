@@ -24,7 +24,7 @@ public class NetworkTest {
     @BeforeEach
     public void setUp() throws IOException {
         Controller controller = new Controller(new Game(), new GameEventBroker());
-        connectionManager = new ConnectionManager(SOCKET_PORT, RMI_PORT, controller);
+        connectionManager = ConnectionManager.create(SOCKET_PORT, RMI_PORT, controller);
     }
 
     @AfterEach
