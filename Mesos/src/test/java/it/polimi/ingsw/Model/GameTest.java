@@ -1,7 +1,10 @@
 package it.polimi.ingsw.Model;
 
 // TODO restringi include
+
+import it.polimi.ingsw.Enums.GameState;
 import it.polimi.ingsw.Exceptions.InvalidGameStateException;
+import it.polimi.ingsw.Exceptions.InvalidPlayerCountException;
 import it.polimi.ingsw.Exceptions.PlayerAlreadyInGameException;
 import it.polimi.ingsw.Model.Cards.Character.BuilderCard;
 import org.junit.jupiter.api.AfterEach;
@@ -28,6 +31,102 @@ public class GameTest {
         game = null;
     }
 
+    @Test
+    public void testGameState() {
+        game.setCurrentState(GameState.SETUP);
+        assertEquals(GameState.SETUP, game.getCurrentState());
+    }
+
+    @Test
+    public void testGamePhase() {
+        game.setCurrentPhase(1);
+        assertEquals(1, game.getCurrentPhase());
+    }
+
+    @Test
+    public void testGamePhase2() {
+        game.setCurrentPhase(2);
+    }
+
+    @Test
+    public void testGameStart() {
+        game.setCurrentState(GameState.SETUP);
+
+        Player p1 = new Player("P1", "P1");
+        Player p2 = new Player("P2", "P2");
+
+        game.addPlayer(p1);
+        game.addPlayer(p2);
+
+        game.start();
+
+		assertEquals(GameState.PLAYING, game.getCurrentState());
+    }
+
+    @Test
+    public void testGameStartFail1() {
+        game.setCurrentState(GameState.PLAYING);
+
+        Player p1 = new Player("P1", "P1");
+
+        assertThrows(InvalidGameStateException.class, () -> game.addPlayer(p1));
+    }
+
+    @Test
+    public void testGameStartFail2() {
+        game.setCurrentState(GameState.END);
+
+		Player p1 = new Player("P1", "P1");
+
+		assertThrows(InvalidGameStateException.class, () -> game.addPlayer(p1));
+    }
+
+    @Test
+    public void testGameStartFail3() {
+        game.setCurrentState(GameState.SETUP);
+
+       assertThrows(IllegalStateException.class, () -> game.start());
+    }
+
+    @Test
+    public void testGameStartFail4() {
+        game.setCurrentState(GameState.SETUP);
+
+        Player p1 = new Player("P1", "P1");
+        game.addPlayer(p1);
+
+        assertThrows(InvalidPlayerCountException.class, () -> game.start());
+    }
+
+    @Test
+    public void testGameStartFail5() {
+        game.setCurrentState(GameState.SETUP);
+
+        Player p1 = new Player("P1", "P1");
+        game.addPlayer(p1);
+        Player p2 = new Player("P2", "P2");
+        game.addPlayer(p2);
+        Player p3 = new Player("P3", "P3");
+        game.addPlayer(p3);
+        Player p4 = new Player("P4", "P4");
+        game.addPlayer(p4);
+        Player p5 = new Player("P5", "P5");
+        game.addPlayer(p5);
+        Player p6 = new Player("P6", "P6");
+
+		assertThrows(InvalidPlayerCountException.class, () -> game.addPlayer(p6));
+    }
+
+    @Test
+    public void testGameSetupFail1() {
+        game.setCurrentState(GameState.PLAYING);
+
+        Player p1 = new Player("P1", "P1");
+        Player p2 = new Player("P2", "P2");
+
+        assertThrows(InvalidGameStateException.class, () -> game.addPlayer(p1));
+    }
+
 	/* Need card loader from json
     @Test
     public void testGameSetupFail() {
@@ -48,6 +147,19 @@ public class GameTest {
             assert(p.equals(p1) || p.equals(p2));
         }
     }*/
+
+    @Test
+    public void testGameRoundFail1() {
+        game.setCurrentState(GameState.SETUP);
+
+        Player p1 = new Player("P1", "P1");
+        Player p2 = new Player("P2", "P2");
+
+        game.addPlayer(p1);
+        game.addPlayer(p2);
+
+		assertThrows(InvalidGameStateException.class, () -> game.nextRound());
+    }
 
 	@Test
 	void testAddPlayerDuplicate()
@@ -70,6 +182,8 @@ public class GameTest {
 		p1.addPrestige(10);
 		p2.addPrestige(5);
 
+		game.setCurrentState(GameState.END);
+
 		List<Player> winners=game.getWinners();
 
 		assertEquals(1, winners.size());
@@ -89,6 +203,8 @@ public class GameTest {
 		p1.addFood(10);
 		p2.addPrestige(10);
 
+		game.setCurrentState(GameState.END);
+
 		List<Player> winners=game.getWinners();
 
 		assertEquals(1, winners.size());
@@ -107,7 +223,9 @@ public class GameTest {
 		p1.addPrestige(10);
 		p2.addPrestige(10);
 
-		List<Player> winners = game.getWinners();
+		game.setCurrentState(GameState.END);
+
+		List<Player> winners=game.getWinners();
 
 		assertFalse(winners.isEmpty());
 		assertTrue(winners.contains(p1) && winners.contains(p2));

@@ -28,7 +28,7 @@ public class Controller
 	public Controller(Game game, GameEventBroker gameEventBroker)
 	{
         this.gameFSM = new GameFSM(this, gameEventBroker);
-		this.game=game;
+		    this.game=game;
         this.gameEventBroker = gameEventBroker;
 	}
 

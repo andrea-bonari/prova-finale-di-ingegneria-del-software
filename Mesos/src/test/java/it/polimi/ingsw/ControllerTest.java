@@ -26,17 +26,17 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class ControllerTest
 {
-	private Game game;
-	private Controller controller;
+	  private Game game;
+	  private Controller controller;
     private GameFSM gameFSM;
     private GameEventBroker gameEventBroker;
 
 	@BeforeEach
 	void setup()
 	{
-		game=new Game();
+		    game=new Game();
         gameEventBroker = new GameEventBroker();
-		controller= new Controller(game, gameEventBroker);
+		    controller= new Controller(game, gameEventBroker);
 	}
 
 	private void addPlayers(int n)
