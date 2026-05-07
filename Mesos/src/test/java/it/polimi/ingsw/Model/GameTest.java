@@ -2,7 +2,6 @@ package it.polimi.ingsw.Model;
 
 import it.polimi.ingsw.Exceptions.InvalidPlayerCountException;
 import it.polimi.ingsw.Exceptions.PlayerAlreadyInGameException;
-import it.polimi.ingsw.Model.Cards.Character.BuilderCard;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -189,26 +188,4 @@ public class GameTest {
 
 		assertEquals(2, game.getCurrentRound());
 	}
-
-    // TODO Debug di questo
-    /*
-	@Test
-	void testLastRound()
-	{
-		Player p1=new Player("P1", "P1");
-		Player p2=new Player("P2", "P2");
-
-		p1.addToTribe(new BuilderCard(1, "C1", 2, 0, 2));
-
-		game.addPlayer(p1);
-		game.addPlayer(p2);
-		game.start();
-
-		game.end();
-
-		assertEquals(2, game.getWinners().getFirst().getPrestigePoint());
-	}
-
-	*/
-
 }
