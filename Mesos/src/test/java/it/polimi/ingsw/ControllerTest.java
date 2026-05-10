@@ -368,7 +368,7 @@ public class ControllerTest
 		int tribeBefore=player.getTribe().getCards().size();
 
         gameEventBroker.publish(new TakeCardsEvent("test"));
-		controller.takeCards(player, List.of(cardID));
+		controller.takeCards(player, Set.of(cardID));
 
 		assertEquals(tribeBefore+1, player.getTribe().getCards().size());
 	}
@@ -390,7 +390,7 @@ public class ControllerTest
 
 		int tribeBefore=player.getTribe().getCards().size();
         gameEventBroker.publish(new TakeCardsEvent("test"));
-		controller.takeCards(player, List.of(cardID));
+		controller.takeCards(player, Set.of(cardID));
 
 		assertEquals(tribeBefore+1, player.getTribe().getCards().size());
 	}
@@ -423,6 +423,6 @@ public class ControllerTest
 
         gameEventBroker.publish(new TakeCardsEvent("test"));
 
-		assertThrows(InvalidCardSelectionException.class, () -> controller.takeCards(player, List.of(cardID)));
+		assertThrows(InvalidCardSelectionException.class, () -> controller.takeCards(player, Set.of(cardID)));
 	}
 }
