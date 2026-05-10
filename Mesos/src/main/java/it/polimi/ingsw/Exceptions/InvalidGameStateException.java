@@ -10,6 +10,6 @@ public class InvalidGameStateException extends RuntimeException
 {
 	public InvalidGameStateException(Class<? extends State<Controller>> expected, Class<? extends State<Controller>> currentState)
 	{
-		super("The game is in "+currentState+" mode, not in "+expected+" mode.");
+		super("The game is in "+currentState+", not in "+expected+".");
 	}
 }

@@ -45,6 +45,9 @@ public class Game
 	public Board getBoard() {return board;}
 	public List<OfferCard> getPath() {return path.getPath();}
 
+    // Just for testing purposes
+    public void setCurrentRound(int currentRound) {this.currentRound=currentRound;}
+
 	//------------------GAME STATE MANAGER------------------
 	/**
 	 * Initialises the game by setting up the board, tribe deck, path and turn order card.<p>
@@ -112,7 +115,9 @@ public class Game
 		board.discardLowerRowNoBuildings();
 		board.moveToLowerRow();
 		refillUpperRow();
-		currentRound++;
+
+        if (currentRound != 10)
+		    currentRound++;
 	}
 
 	/**

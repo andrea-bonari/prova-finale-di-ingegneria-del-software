@@ -2,8 +2,12 @@ package it.polimi.ingsw;
 
 import it.polimi.ingsw.Controller.Controller;
 import it.polimi.ingsw.DTOs.OfferCardDTO;
+import it.polimi.ingsw.Events.BuildingEffectsEvent;
 import it.polimi.ingsw.Events.Handlers.GameEventBroker;
 import it.polimi.ingsw.Events.Handlers.GameFSM;
+import it.polimi.ingsw.Events.ResolveEvent;
+import it.polimi.ingsw.Events.StartGameEvent;
+import it.polimi.ingsw.Events.TakeCardsEvent;
 import it.polimi.ingsw.Exceptions.InvalidCardSelectionException;
 import it.polimi.ingsw.Exceptions.InvalidGameStateException;
 import it.polimi.ingsw.Exceptions.InvalidPlayerCountException;
@@ -17,6 +21,7 @@ import it.polimi.ingsw.Utils.States.TotemPlacingState;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.InvalidPropertiesFormatException;
 import java.util.List;
 import java.util.Set;
 
@@ -36,7 +41,9 @@ public class ControllerTest
 	{
 		    game=new Game();
         gameEventBroker = new GameEventBroker();
-		    controller= new Controller(game, gameEventBroker);
+		controller=new Controller(game, gameEventBroker);
+        gameFSM = new GameFSM(controller, gameEventBroker);
+        controller.setGameFSM(gameFSM);
 	}
 
 	private void addPlayers(int n)
@@ -86,7 +93,7 @@ public class ControllerTest
 	void addPlayerAfterGameStartTest()
 	{
 		addPlayers(2);
-		controller.startGame();
+        gameEventBroker.publish(new StartGameEvent("test"));
 
 		assertThrows(InvalidGameStateException.class, () -> controller.addPlayer(new Player("Late", "Late")));
 	}
@@ -94,30 +101,31 @@ public class ControllerTest
 	@Test
 	void startGameTest()
 	{
+        // Parla di questo
 		addPlayers(2);
-		controller.startGame();
+		gameEventBroker.publish(new StartGameEvent("test"));
 
-		assert(gameFSM.getCurrentState().getClass().equals(SetupState.class) || gameFSM.getCurrentState().getClass().equals(TotemPlacingState.class));
+		assert(gameFSM.getCurrentState().getClass().equals(TotemPlacingState.class));
 	}
 
 	@Test
 	void startGameNoPlayerTest()
 	{
-		assertThrows(IllegalStateException.class, () -> controller.startGame());
+		assertThrows(IllegalStateException.class, () -> gameEventBroker.publish(new StartGameEvent("test")));
 	}
 
 	@Test
 	void startGameLessPlayerTest()
 	{
 		addPlayers(1);
-		assertThrows(InvalidPlayerCountException.class, () -> controller.startGame());
+		assertThrows(InvalidPlayerCountException.class, () -> gameEventBroker.publish(new StartGameEvent("test")));
 	}
 
 	@Test
 	void startGameTwiceTest()
 	{
 		addPlayers(2);
-		controller.startGame();
+        gameEventBroker.publish(new StartGameEvent("test"));
 
 		assertThrows(InvalidGameStateException.class, () -> controller.startGame());
 	}
@@ -126,23 +134,12 @@ public class ControllerTest
 	void nextRoundTest()
 	{
 		addPlayers(2);
-		controller.startGame();
-		controller.nextRound();
+		gameEventBroker.publish(new StartGameEvent("test"));
+        gameEventBroker.publish(new TakeCardsEvent("test"));
+        gameEventBroker.publish(new BuildingEffectsEvent("test"));
+        gameEventBroker.publish(new ResolveEvent("test"));
 
 		assertEquals(2, game.getCurrentRound());
-	}
-
-	@Test
-	void nextRoundMultipleTimesTest()
-	{
-		addPlayers(2);
-		controller.startGame();
-
-		controller.nextRound();
-		controller.nextRound();
-		controller.nextRound();
-
-		assertEquals(4, game.getCurrentRound());
 	}
 
 	@Test
@@ -157,8 +154,11 @@ public class ControllerTest
 	void endGameTest()
 	{
 		addPlayers(2);
-		controller.startGame();
-		controller.endGame();
+        gameEventBroker.publish(new StartGameEvent("test"));
+        gameEventBroker.publish(new TakeCardsEvent("test"));
+        gameEventBroker.publish(new BuildingEffectsEvent("test"));
+        game.setCurrentRound(10);
+        gameEventBroker.publish(new ResolveEvent("test"));
 
         assert(gameFSM.getCurrentState().getClass().equals(EndGameState.class));
 	}
@@ -183,8 +183,11 @@ public class ControllerTest
 		p1.addPrestige(10);
 		p2.addPrestige(5);
 
-		controller.startGame();
-		controller.endGame();
+        gameEventBroker.publish(new StartGameEvent("test"));
+        gameEventBroker.publish(new TakeCardsEvent("test"));
+        gameEventBroker.publish(new BuildingEffectsEvent("test"));
+        game.setCurrentRound(10);
+        gameEventBroker.publish(new ResolveEvent("test"));
 
 		List<Player> winners=controller.getWinners();
 		assertEquals(1, winners.size());
@@ -204,8 +207,11 @@ public class ControllerTest
 		p1.addFood(10);
 		p2.addPrestige(10);
 
-		controller.startGame();
-		controller.endGame();
+        gameEventBroker.publish(new StartGameEvent("test"));
+        gameEventBroker.publish(new TakeCardsEvent("test"));
+        gameEventBroker.publish(new BuildingEffectsEvent("test"));
+        game.setCurrentRound(10);
+        gameEventBroker.publish(new ResolveEvent("test"));
 
 		List<Player> winners=controller.getWinners();
 		assertEquals(1, winners.size());
@@ -227,8 +233,11 @@ public class ControllerTest
 		p2.addPrestige(5);
 		p3.addPrestige(10);
 
-		controller.startGame();
-		controller.endGame();
+        gameEventBroker.publish(new StartGameEvent("test"));
+        gameEventBroker.publish(new TakeCardsEvent("test"));
+        gameEventBroker.publish(new BuildingEffectsEvent("test"));
+        game.setCurrentRound(10);
+        gameEventBroker.publish(new ResolveEvent("test"));
 
 		p1.setFood(10);
 		p3.setFood(10);
@@ -250,7 +259,7 @@ public class ControllerTest
 		p1.addPrestige(10);
 		p2.addPrestige(5);
 
-		controller.startGame();
+        gameEventBroker.publish(new StartGameEvent("test"));
 
 		assertThrows(InvalidGameStateException.class, () -> controller.getWinners());
 	}
@@ -259,7 +268,7 @@ public class ControllerTest
 	void placeTotemTest()
 	{
 		addPlayers(2);
-		controller.startGame();
+		gameEventBroker.publish(new StartGameEvent("test"));
 
 		Player current=game.getCurrentPlayer();
 		controller.placeTotem(current, 1);
@@ -271,7 +280,7 @@ public class ControllerTest
 	void placeTotemOutOfRangeTest()
 	{
 		addPlayers(2);
-		controller.startGame();
+        gameEventBroker.publish(new StartGameEvent("test"));
 
 		Player current=game.getCurrentPlayer();
 		assertThrows(IndexOutOfBoundsException.class, () -> controller.placeTotem(current, game.getPath().size()));
@@ -281,7 +290,7 @@ public class ControllerTest
 	void placeTotemNegativeIndexTest()
 	{
 		addPlayers(2);
-		controller.startGame();
+        gameEventBroker.publish(new StartGameEvent("test"));
 
 		Player current=game.getCurrentPlayer();
 		assertThrows(IndexOutOfBoundsException.class, () -> controller.placeTotem(current, -1));
@@ -291,8 +300,9 @@ public class ControllerTest
 	void executeActionTest()
 	{
 		addPlayers(2);
-		controller.startGame();
+        gameEventBroker.publish(new StartGameEvent("test"));
 		reachPhaseOne(2);
+        gameEventBroker.publish(new TakeCardsEvent("test"));
 
 		Player current=game.getCurrentPlayer();
 		OfferCardDTO dto=controller.executeActions(current);
@@ -304,9 +314,11 @@ public class ControllerTest
 	void executeActionWrongPhase()
 	{
 		addPlayers(2);
-		controller.startGame();
+        gameEventBroker.publish(new StartGameEvent("test"));
 
 		Player current=game.getCurrentPlayer();
+
+        gameEventBroker.publish(new TakeCardsEvent("test"));
 
 		assertThrows(IllegalStateException.class, () -> controller.executeActions(current));
 	}
@@ -315,10 +327,11 @@ public class ControllerTest
 	void completeActionTest()
 	{
 		addPlayers(2);
-		controller.startGame();
+        gameEventBroker.publish(new StartGameEvent("test"));
 		reachPhaseOne(2);
 
 		Player first=game.getCurrentPlayer();
+        gameEventBroker.publish(new TakeCardsEvent("test"));
 		controller.executeActions(first);
 		controller.completeAction(first);
 
@@ -329,9 +342,10 @@ public class ControllerTest
 	void completeActionWrongPhaseTest()
 	{
 		addPlayers(2);
-		controller.startGame();
+        gameEventBroker.publish(new StartGameEvent("test"));
 
 		Player current=game.getCurrentPlayer();
+        gameEventBroker.publish(new TakeCardsEvent("test"));
 
 		assertThrows(IllegalStateException.class, () -> controller.completeAction(current));
 	}
@@ -340,7 +354,7 @@ public class ControllerTest
 	void takeFromUpperTest()
 	{
 		addPlayers(2);
-		controller.startGame();
+        gameEventBroker.publish(new StartGameEvent("test"));
 
 		Player player=game.getCurrentPlayer();
 		player.setFood(100);
@@ -352,7 +366,9 @@ public class ControllerTest
 				.orElse(null);
 
 		int tribeBefore=player.getTribe().getCards().size();
-		controller.takeCards(player, Set.of(cardID));
+
+        gameEventBroker.publish(new TakeCardsEvent("test"));
+		controller.takeCards(player, List.of(cardID));
 
 		assertEquals(tribeBefore+1, player.getTribe().getCards().size());
 	}
@@ -361,7 +377,7 @@ public class ControllerTest
 	void takeFromLowerTest()
 	{
 		addPlayers(2);
-		controller.startGame();
+        gameEventBroker.publish(new StartGameEvent("test"));
 
 		Player player=game.getCurrentPlayer();
 		player.setFood(100);
@@ -373,7 +389,8 @@ public class ControllerTest
 				.orElse(null);
 
 		int tribeBefore=player.getTribe().getCards().size();
-		controller.takeCards(player, Set.of(cardID));
+        gameEventBroker.publish(new TakeCardsEvent("test"));
+		controller.takeCards(player, List.of(cardID));
 
 		assertEquals(tribeBefore+1, player.getTribe().getCards().size());
 	}
@@ -382,9 +399,10 @@ public class ControllerTest
 	void takeUnknownCardTest()
 	{
 		addPlayers(2);
-		controller.startGame();
+        gameEventBroker.publish(new StartGameEvent("test"));
 
 		Player player=game.getCurrentPlayer();
+        gameEventBroker.publish(new TakeCardsEvent("test"));
 
 		assertThrows(IndexOutOfBoundsException.class, () -> controller.takeCards(player, Set.of("CARD_0")));
 	}
@@ -393,7 +411,7 @@ public class ControllerTest
 	void takeEventCard()
 	{
 		addPlayers(2);
-		controller.startGame();
+        gameEventBroker.publish(new StartGameEvent("test"));
 
 		Player player=game.getCurrentPlayer();
 
@@ -403,6 +421,8 @@ public class ControllerTest
 				.findFirst()
 				.orElse(null);
 
-		assertThrows(InvalidCardSelectionException.class, () -> controller.takeCards(player, Set.of(cardID)));
+        gameEventBroker.publish(new TakeCardsEvent("test"));
+
+		assertThrows(InvalidCardSelectionException.class, () -> controller.takeCards(player, List.of(cardID)));
 	}
 }

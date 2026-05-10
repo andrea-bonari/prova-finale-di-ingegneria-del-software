@@ -22,16 +22,18 @@ import java.util.Set;
 public class Controller
 {
 	private final Game game;
-    private final GameFSM gameFSM;
+    private GameFSM gameFSM;
     private final GameEventBroker gameEventBroker;
 
 	public Controller(Game game, GameEventBroker gameEventBroker)
 	{
-        this.gameFSM = new GameFSM(this, gameEventBroker);
-		    this.game=game;
+		this.game=game;
         this.gameEventBroker = gameEventBroker;
 	}
 
+    public void setGameFSM(GameFSM gameFSM) {
+        this.gameFSM = gameFSM;
+    }
 	//------------------GAME TRANSITION------------------
 	/**
 	 * Initialise the board and distributes starting resources and start the game.
@@ -41,7 +43,6 @@ public class Controller
 	 */
 	public void startGame()
 	{
-        gameEventBroker.publish(new StartGameEvent("Controller"));
         validateState(SetupState.class);
         game.start();
         gameEventBroker.publish(new PlaceTotemEvent("Controller"));
