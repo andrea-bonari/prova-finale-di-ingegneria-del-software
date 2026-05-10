@@ -10,8 +10,8 @@ public class DeckView extends StackPane {
     private final ImageView background;
     public DeckView(double width,double height,String text){
         setPrefSize(width,height);
-        setMaxSize(width,height);
         setMinSize(width,height);
+        setMaxSize(width,height);
         setAlignment(Pos.TOP_CENTER);
         background=new ImageView();
         background.setFitWidth(width);
@@ -21,13 +21,12 @@ public class DeckView extends StackPane {
                 "-fx-border-width: 3;"+
                 "-fx-border-radius: 30;"+
                 "-fx-background-radius: 30;"+
-                "-fx-background-color: white;");
-
+                "-fx-background-color: white;"
+        );
         Label label=new Label(text);
         label.setStyle("-fx-font-size:20;");
         StackPane.setAlignment(label,Pos.TOP_CENTER);
         label.setTranslateY(28);
-
         getChildren().add(label);
         getChildren().add(background);
     }
