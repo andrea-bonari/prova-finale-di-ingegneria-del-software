@@ -11,6 +11,13 @@ import it.polimi.ingsw.View.TUI.TuiEvent;
 import java.rmi.RemoteException;
 import java.util.List;
 
+/**
+ * TUI phase for handling a place-totem action request.
+ * <p>
+ * Displays available free path cards and prompts the user to select one
+ * by letter. The selection is validated locally and forwarded to the
+ * server via the {@code Session}.
+ */
 public class TotemPhase implements Phase {
     private final String myID;
     private GameDTO state;
@@ -85,7 +92,8 @@ public class TotemPhase implements Phase {
             }
 
             try {
-                session.placeTotem(pick);
+                int slotIndex = Character.toLowerCase(pick) - 'a';
+                session.placeTotem(slotIndex);
                 screen.printInfo("Totem choice sent. Waiting for server...");
             } catch (RemoteException ex) {
                 screen.printError("Failed to send response: " + ex.getMessage());

@@ -8,7 +8,7 @@ import it.polimi.ingsw.Events.Handlers.GameEventBroker;
 import it.polimi.ingsw.Events.Handlers.GameFSM;
 import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Network.server.ConnectionManager;
-import it.polimi.ingsw.Utils.DebugLog;
+import it.polimi.ingsw.Utils.Logger;
 
 public class MainServer
 {
@@ -17,7 +17,7 @@ public class MainServer
 
 	public static void main(String[] args) throws IOException
 	{
-		DebugLog.log(DebugLog.LogLevel.INFO, "Server starting...");
+		Logger.info("Server starting...");
 
 		Game game = new Game();
 		GameEventBroker eventBroker = new GameEventBroker();
@@ -27,14 +27,14 @@ public class MainServer
 		ConnectionManager connectionManager = ConnectionManager.create(SOCKET_PORT, RMI_PORT, controller);
 
 		Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-			DebugLog.log(DebugLog.LogLevel.INFO, "Shutting down server...");
+			Logger.info("Shutting down server...");
 			try {
 				connectionManager.close();
 			} catch (Exception e) {
-				DebugLog.log(DebugLog.LogLevel.ERROR, "Error while closing connection manager: " + e.getMessage());
+				Logger.error("Error while closing connection manager: " + e.getMessage());
 			}
 		}));
 
-		DebugLog.log(DebugLog.LogLevel.INFO, "Server is ready. Waiting for connections");
+		Logger.info("Server is ready. Waiting for connections");
 	}
 }

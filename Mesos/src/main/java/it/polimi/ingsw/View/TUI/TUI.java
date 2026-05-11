@@ -7,6 +7,13 @@ import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.View.ViewInterface;
 import it.polimi.ingsw.View.TUI.phases.LobbyPhase;
 
+/**
+ * Text-based user interface (TUI) implementation of the game's view.
+ * <p>
+ * This class connects the input reader, an internal event bus and the
+ * various {@code Phase} implementations to present and interact with the
+ * game through the console.
+ */
 public class TUI implements ViewInterface {
     private final EventBus bus = new EventBus();
     private final Screen screen = new Screen();
@@ -62,14 +69,17 @@ public class TUI implements ViewInterface {
         new InputReader(bus);
         if (currentPhase == null) {
             currentPhase = new LobbyPhase(playerID);
+            currentPhase.onEnter(screen);
         }
-
-        currentPhase.onEnter(screen);
 
         while (true) {
             try {
                 TuiEvent event = bus.take();
-                currentPhase = currentPhase.handle(event, session, screen);
+                Phase nextPhase = currentPhase.handle(event, session, screen);
+                if (nextPhase != currentPhase) {
+                    currentPhase = nextPhase;
+                    currentPhase.onEnter(screen);
+                }
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 return;

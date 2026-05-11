@@ -16,6 +16,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * TUI phase that handles a "take card" action request.
+ * <p>
+ * Renders the game state and prompts the user to pick the requested
+ * number of cards from the upper and/or lower rows. Tracks partial
+ * selections and sends the choice to the server via the {@code Session}.
+ */
 public class TakeCardPhase implements Phase {
     private final String myID;
     private final List<Card> cards = loadTribeCards();

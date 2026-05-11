@@ -4,6 +4,7 @@ import it.polimi.ingsw.Controller.Controller;
 import it.polimi.ingsw.Network.common.packets.Packet;
 import it.polimi.ingsw.Network.server.connectors.RMIConnector;
 import it.polimi.ingsw.Network.server.connectors.SocketConnector;
+import it.polimi.ingsw.Utils.Logger;
 
 import java.io.IOException;
 import java.util.HashMap;
@@ -48,8 +49,12 @@ public class ConnectionManager {
      * @param handler consumer that sends packets to the player
      */
     public synchronized void registerPlayer(String username, Consumer<Packet> handler) {
-        if(!hasPlayer(username))
+        if(!hasPlayer(username)) {
+            Logger.info("Registering player: " + username);
             handlers.put(username, handler);
+        } else {
+            Logger.warn("Attempted to register already registered player: " + username);
+        }
     }
 
     /**
@@ -59,6 +64,7 @@ public class ConnectionManager {
      */
     public synchronized void removePlayer(String username) {
         handlers.remove(username);
+        Logger.info("Removed player: " + username);
     }
 
     /**
@@ -68,6 +74,7 @@ public class ConnectionManager {
      * @param packet packet to send
      */
     public synchronized void sendToPlayer(String username, Packet packet) {
+        Logger.debug("Sending packet to " + username + ": " + packet.getClass().getSimpleName());
         Consumer<Packet> sendHandle = handlers.get(username);
         if(sendHandle != null) sendHandle.accept(packet);
     }
@@ -78,6 +85,7 @@ public class ConnectionManager {
      * @param packet packet to broadcast
      */
     public synchronized void broadcast(Packet packet) {
+        Logger.debug("Broadcasting packet: " + packet.getClass().getSimpleName());
         handlers.values().forEach(handler -> handler.accept(packet));
     }
 
@@ -85,6 +93,7 @@ public class ConnectionManager {
      * Closes network connectors and releases resources.
      */
     public synchronized void close() throws Exception {
+        Logger.info("Shutting down ConnectionManager...");
         rmiConnector.close();
         socketConnector.close();
         handlers.clear();

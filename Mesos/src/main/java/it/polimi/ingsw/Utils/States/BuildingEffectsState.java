@@ -1,14 +1,22 @@
 package it.polimi.ingsw.Utils.States;
 
 import it.polimi.ingsw.Controller.Controller;
-import it.polimi.ingsw.Events.GameUpdatedEvent;
 import it.polimi.ingsw.Events.Handlers.EventBroker;
 
+/**
+ * State dedicated to resolving building effects triggered in the current turn.
+ */
 public class BuildingEffectsState extends State<Controller> {
 
-    EventBroker gameEventBroker;
+    EventBroker<?> gameEventBroker;
 
-    public BuildingEffectsState(Controller controller, EventBroker gameEventBroker) {
+    /**
+     * Creates the building-effects state.
+     *
+     * @param controller game controller context
+     * @param gameEventBroker event broker associated with the game lifecycle
+     */
+    public BuildingEffectsState(Controller controller, EventBroker<?> gameEventBroker) {
         super(controller);
         this.gameEventBroker = gameEventBroker;
     }

@@ -12,6 +12,13 @@ import it.polimi.ingsw.Utils.CardLoader;
 
 import java.util.List;
 
+/**
+ * Responsible for rendering the text-based game UI to the console.
+ * <p>
+ * Provides convenience printing methods (info, error, prompts) and
+ * higher-level render helpers for lobby, game state, action requests and
+ * end-of-game display.
+ */
 public class Screen {
     private static final String RESET = "\u001B[0m";
     private static final String BOLD = "\u001B[1m";
@@ -100,14 +107,14 @@ public class Screen {
         println(BOLD + "PATH:" + RESET);
         printPath(game, game.path());
 
-        System.out.print(BOLD + "MY HAND:" + RESET);
+        System.out.print(BOLD + "MY HAND: " + RESET);
         if (me != null) {
             printMyHand(me);
         } else {
             println(" " + RED + "(not in game yet)" + RESET);
         }
 
-        System.out.print(BOLD + "OTHERS PLAYER:" + RESET);
+        System.out.print(BOLD + "OTHERS PLAYER: \n" + RESET);
         printOthersHand(game);
     }
 

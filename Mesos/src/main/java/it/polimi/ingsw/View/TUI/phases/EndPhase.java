@@ -6,6 +6,12 @@ import it.polimi.ingsw.View.TUI.Phase;
 import it.polimi.ingsw.View.TUI.Screen;
 import it.polimi.ingsw.View.TUI.TuiEvent;
 
+/**
+ * Terminal phase shown when the game ends.
+ * <p>
+ * Renders the final game state and waits for the user to acknowledge
+ * (press Enter) before exiting the client.
+ */
 public class EndPhase implements Phase {
     private final String myID;
     private final GameDTO finalState;

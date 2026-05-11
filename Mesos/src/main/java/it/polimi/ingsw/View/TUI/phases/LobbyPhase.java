@@ -10,6 +10,13 @@ import it.polimi.ingsw.View.TUI.TuiEvent;
 
 import java.rmi.RemoteException;
 
+/**
+ * TUI phase that displays and manages the lobby state.
+ * <p>
+ * Shows the current lobby, allows the local player to toggle ready state
+ * and to start the game (when permitted), and forwards server updates to
+ * the screen.
+ */
 public class LobbyPhase implements Phase {
     private final String myID;
     private LobbyDTO lastLobby;

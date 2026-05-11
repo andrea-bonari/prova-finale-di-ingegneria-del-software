@@ -4,6 +4,7 @@ import java.util.Set;
 
 import it.polimi.ingsw.Controller.Controller;
 import it.polimi.ingsw.Model.Player;
+import it.polimi.ingsw.Network.common.packets.ErrorPacket;
 import it.polimi.ingsw.Network.common.packets.GamePacket;
 import it.polimi.ingsw.Network.server.ConnectionManager;
 
@@ -22,12 +23,20 @@ public class TakeCardEvent implements Event {
 
         try {
             controller.takeCards(player, cardIds);
-        } catch (Exception _) {
+        } catch (Exception e) {
+            connectionManager.sendToPlayer(senderUsername,
+                new ErrorPacket("Failed to take cards: " + e.getMessage()));
             return;
         }
 
         try {
-            connectionManager.broadcast(new GamePacket(controller.gameSnapshot()));
-        } catch (Exception _) { }
+            controller.completeAction(player);
+        } catch (Exception e) {
+            connectionManager.sendToPlayer(senderUsername,
+                    new ErrorPacket("Failed to complete action: " + e.getMessage()));
+            return;
+        }
+
+        connectionManager.broadcast(new GamePacket(controller.gameSnapshot()));
     }
 }

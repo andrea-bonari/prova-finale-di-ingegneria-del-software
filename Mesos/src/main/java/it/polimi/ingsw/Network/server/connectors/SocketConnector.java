@@ -97,7 +97,8 @@ public class SocketConnector extends Thread implements AutoCloseable {
                                 event.execute(controller, connectionManager, username);
                             }
                         }
-                    } catch (Exception _) {
+                    } catch (Exception e) {
+                        e.printStackTrace();
                     } finally {
                         connectionManager.removePlayer(username);
                         try {
