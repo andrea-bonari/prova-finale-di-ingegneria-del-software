@@ -1,20 +1,21 @@
 package it.polimi.ingsw.View;
 
-import it.polimi.ingsw.Client.ClientController;
 import it.polimi.ingsw.DTOs.ActionRequestDTO;
 import it.polimi.ingsw.DTOs.GameDTO;
 import it.polimi.ingsw.DTOs.OfferCardDTO;
 import it.polimi.ingsw.DTOs.PlayerDTO;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.OfferCard;
+import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.Utils.CardLoader;
 
 import java.io.IOException;
+import java.rmi.RemoteException;
 import java.util.*;
 
 public class TUI implements ViewInterface
 {
-	private String playerID, nickname;
+	private String playerID;
 	private GameDTO lastState;
 	private PlayerDTO me;
 	private final List<Card> cards=CardLoader.loadTribeCard();
@@ -22,7 +23,7 @@ public class TUI implements ViewInterface
 
 	private final Scanner scanner=new Scanner(System.in);
 
-	private ClientController controller;
+	private Session controller;
 
 	//String formatting
 	private static final String RESET	="\u001B[0m";
@@ -49,9 +50,9 @@ public class TUI implements ViewInterface
 	}
 
 	@Override
-	public void setController(ClientController controller)
+	public void setController(Session session)
 	{
-		this.controller=controller;
+		this.controller = session;
 	}
 
 	@Override
@@ -175,9 +176,13 @@ public class TUI implements ViewInterface
 					}
 				}
 
-				List<String> response=pickCards(pickableUpper, pickableLower, request.upperRow(), request.lowerRow());
+				Set<String> response = pickCards(pickableUpper, pickableLower, request.upperRow(), request.lowerRow());
 
-				controller.send(response);
+				try {
+					controller.takeCard(response);
+				} catch (RemoteException e) {
+					System.err.println("[ERROR] Failed to send response: " + e.getMessage());
+				}
 			}
 		}
 	}
@@ -217,7 +222,11 @@ public class TUI implements ViewInterface
 		System.out.println("Available path card");
 		printPath(freeIDs);
 
-		controller.send(readValidChar(validIDs));
+		try {
+			controller.placeTotem(readValidChar(validIDs));
+		} catch (RemoteException e) {
+			System.err.println("[ERROR] Failed to send response: " + e.getMessage());
+		}
 	}
 
 	private char readValidChar(List<Character> valid)
@@ -234,9 +243,9 @@ public class TUI implements ViewInterface
 		}
 	}
 
-	private List<String> pickCards(Map<Integer, String> upperPickable, Map<Integer, String> lowerPickable, int upperAmount, int lowerAmount)
+	private Set<String> pickCards(Map<Integer, String> upperPickable, Map<Integer, String> lowerPickable, int upperAmount, int lowerAmount)
 	{
-		List<String> chosen=new ArrayList<>();
+		Set<String> chosen=new HashSet<>();
 		int pickedUpper=0, pickedLower=0;
 
 		while(pickedUpper<upperAmount || pickedLower<lowerAmount)
@@ -292,5 +301,22 @@ public class TUI implements ViewInterface
 		}
 
 		return chosen;
+	}
+
+	@Override
+	public String requirePlayerUsername(boolean retry) {
+		if(retry)
+			System.out.println(RED+"Username already taken!"+RESET);
+
+		System.out.print(BOLD+"Enter your username: "+RESET);
+		this.playerID = scanner.nextLine().trim();
+
+		return playerID;
+	}
+
+	@Override
+	public void send(Object response) {
+		// TODO Auto-generated method stub
+		throw new UnsupportedOperationException("Unimplemented method 'send'");
 	}
 }

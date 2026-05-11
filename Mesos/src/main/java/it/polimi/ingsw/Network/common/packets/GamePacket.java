@@ -4,6 +4,7 @@ import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 
 import it.polimi.ingsw.DTOs.GameDTO;
+import it.polimi.ingsw.View.ViewInterface;
 
 /**
  * Packet carrying a serializable DTO from server to client.
@@ -28,5 +29,10 @@ public class GamePacket extends UnicastRemoteObject implements Packet {
      */
     public GameDTO getDto() {
         return dto;
+    }
+
+    @Override
+    public void execute(ViewInterface handler) {
+        handler.update(dto);
     }
 }

@@ -1,18 +1,21 @@
 package it.polimi.ingsw.Main;
 
 import it.polimi.ingsw.Client.ClientConfig;
-import it.polimi.ingsw.Client.ClientController;
+import it.polimi.ingsw.Network.client.Session;
+import it.polimi.ingsw.Network.client.SessionFactory;
+import it.polimi.ingsw.Network.common.packets.Packet;
 import it.polimi.ingsw.View.TUI;
 import it.polimi.ingsw.View.ViewInterface;
 
 import java.io.IOException;
+import java.util.function.Consumer;
 
 public class MainClient
 {
 	public static void main(String[] args) throws IOException
 	{
 		ClientConfig config;
-		ClientConnection connection;
+		Session serverSession;
 		ViewInterface view;
 
 		try
@@ -29,17 +32,33 @@ public class MainClient
 
 		System.out.println("Starting client with: "+config);
 
-		if(config.connectionType.equals("socket"))
-			connection=new SocketConnection(config.host, config.port);
-		else
-			connection=new RmiConnection(config.host);
-
 		if(config.UI.equals("tui"))
-			view=new TUI();
+			view = new TUI();
 		else
-			view=new GUI();
+			view = new GUI();
 
-		new ClientController(connection, view).start();
+		Consumer<Packet> packetHandler = packet -> {
+			try {
+				synchronized (view) {
+					packet.execute(view);
+				}
+			} catch (Exception e) {
+				System.err.println("[ERROR] Failed to execute packet: " + e.getMessage());
+			}
+		};
+
+		boolean retry = false;
+		while(serverSession == null) {
+			String username = view.requirePlayerUsername(retry);
+
+			serverSession = switch (config.connectionType) {
+				case "socket" -> SessionFactory.createSocketSession(config.host, config.port, username, packetHandler);
+				case "rmi" -> SessionFactory.createRMISession(config.host, config.port, username, packetHandler);
+				default -> throw new IllegalStateException("Unexpected connection type: " + config.connectionType);
+			};
+
+			retry = true;
+		}
 	}
 
 	private static ClientConfig parseArgs(String[] args)

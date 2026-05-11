@@ -1,5 +1,7 @@
 package it.polimi.ingsw.Network.common.packets;
 
+import it.polimi.ingsw.View.ViewInterface;
+
 /**
  * Packet carrying an error message for the client.
  */
@@ -22,5 +24,10 @@ public class ErrorPacket implements Packet {
      */
     public String getMessage() {
         return message;
+    }
+
+    @Override
+    public void execute(ViewInterface handler) {
+        handler.showError(message);
     }
 }

@@ -1,8 +1,8 @@
 package it.polimi.ingsw.View;
 
-import it.polimi.ingsw.Client.ClientController;
 import it.polimi.ingsw.DTOs.ActionRequestDTO;
 import it.polimi.ingsw.DTOs.GameDTO;
+import it.polimi.ingsw.Network.client.Session;
 
 /**
  * Represent the abstraction of the client-side view of in the MVC architecture.<p>
@@ -19,8 +19,17 @@ import it.polimi.ingsw.DTOs.GameDTO;
 public interface ViewInterface
 {
 	/**
+	 * Request the player to input a username for joining the game.<p>
+	 * The view should handle the user input and return the chosen username to the controller.
+	 * 
+	 * @param retry indicates whether this is the first attempt to request the username or a retry after a failed attempt (e.g., due to a duplicate username)
+	 * @return the username chosen by the player
+	 */
+	String requirePlayerUsername(boolean retry);
+
+	/**
 	 * Update the view with a full snapshot of the current game state received from the server.
-	 * @param gameDTO the data transfer object containing the complete game
+	 * @param gameDTO the data transfer object containing the complete game state
 	 */
 	void update(GameDTO gameDTO);
 
@@ -53,5 +62,5 @@ public interface ViewInterface
 	 * The controller acts as the intermediary between the view and the model/server.
 	 * @param controller the client controller interface to be associated
 	 */
-	void setController(ClientController controller);
+	void setController(Session controller);
 }
