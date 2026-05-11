@@ -2,6 +2,7 @@ package it.polimi.ingsw.Utils;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import it.polimi.ingsw.DTOs.OfferCardDTO;
 import it.polimi.ingsw.Enums.InventorIconType;
 import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
 import it.polimi.ingsw.Model.Cards.Building.OnAddingCardEffect.FoodPerInventorPair;
@@ -160,7 +161,7 @@ public class CardLoader
 			case "ON_SHAMAN_EVENT_NO_PENALTY" -> new onShamanEventNoPenaltyEffect();
 			case "ON_SHAMAN_EVENT_EXTRA_STARS" -> new onShamanEventThreeStarsEffect();
 			case "ON_SUSTENANCE_EVENT" -> new onSustenanceEventEffect(collectorParser(node.get("type").asText()));
-			case "ON_END_ROUND" -> new onEndRound(1);
+			case "ON_END_ROUND" -> new onEndRound(new OfferCardDTO(' ', null, 0, 1, 0));
 			case "ON_END_TURN" -> new onEndTurn(1);
 			default -> throw new IllegalArgumentException("Unknown building effect type: "+type);
 		};
