@@ -15,8 +15,7 @@ public class MainClient
 	public static void main(String[] args) throws IOException
 	{
 		ClientConfig config;
-		Session serverSession;
-		ViewInterface view;
+		Session serverSession = null;
 
 		try
 		{
@@ -32,10 +31,11 @@ public class MainClient
 
 		System.out.println("Starting client with: "+config);
 
-		if(config.UI.equals("tui"))
-			view = new TUI();
-		else
-			view = new GUI();
+		ViewInterface view = switch (config.UI) {
+			case "tui" -> new TUI();
+			case "gui" -> /* REPLACE WHEN GUI IS IMPLEMENTED */ new TUI();
+			default -> throw new IllegalStateException("Unexpected UI type: " + config.UI);
+		};
 
 		Consumer<Packet> packetHandler = packet -> {
 			try {
@@ -51,11 +51,15 @@ public class MainClient
 		while(serverSession == null) {
 			String username = view.requirePlayerUsername(retry);
 
-			serverSession = switch (config.connectionType) {
-				case "socket" -> SessionFactory.createSocketSession(config.host, config.port, username, packetHandler);
-				case "rmi" -> SessionFactory.createRMISession(config.host, config.port, username, packetHandler);
-				default -> throw new IllegalStateException("Unexpected connection type: " + config.connectionType);
-			};
+			try {
+				serverSession = switch (config.connectionType) {
+					case "socket" -> SessionFactory.createSocketSession(config.host, config.port, username, packetHandler);
+					case "rmi" -> SessionFactory.createRMISession(config.host, config.port, username, packetHandler);
+					default -> throw new IllegalStateException("Unexpected connection type: " + config.connectionType);
+				};
+			} catch (Exception e) {
+				System.err.println("[ERROR] Failed to connect to server: " + e.getMessage());
+			}
 
 			retry = true;
 		}
