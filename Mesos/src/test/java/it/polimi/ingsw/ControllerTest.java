@@ -23,6 +23,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.InvalidPropertiesFormatException;
 import java.util.List;
+import java.util.Set;
 
 import static junit.framework.Assert.*;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -30,15 +31,15 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class ControllerTest
 {
-	private Game game;
-	private Controller controller;
+	  private Game game;
+	  private Controller controller;
     private GameFSM gameFSM;
     private GameEventBroker gameEventBroker;
 
 	@BeforeEach
 	void setup()
 	{
-		game=new Game();
+		    game=new Game();
         gameEventBroker = new GameEventBroker();
 		controller=new Controller(game, gameEventBroker);
         gameFSM = new GameFSM(controller, gameEventBroker);
@@ -367,7 +368,7 @@ public class ControllerTest
 		int tribeBefore=player.getTribe().getCards().size();
 
         gameEventBroker.publish(new TakeCardsEvent("test"));
-		controller.takeCards(player, List.of(cardID));
+		controller.takeCards(player, Set.of(cardID));
 
 		assertEquals(tribeBefore+1, player.getTribe().getCards().size());
 	}
@@ -389,7 +390,7 @@ public class ControllerTest
 
 		int tribeBefore=player.getTribe().getCards().size();
         gameEventBroker.publish(new TakeCardsEvent("test"));
-		controller.takeCards(player, List.of(cardID));
+		controller.takeCards(player, Set.of(cardID));
 
 		assertEquals(tribeBefore+1, player.getTribe().getCards().size());
 	}
@@ -403,7 +404,7 @@ public class ControllerTest
 		Player player=game.getCurrentPlayer();
         gameEventBroker.publish(new TakeCardsEvent("test"));
 
-		assertThrows(IndexOutOfBoundsException.class, () -> controller.takeCards(player, List.of("CARD_0")));
+		assertThrows(IndexOutOfBoundsException.class, () -> controller.takeCards(player, Set.of("CARD_0")));
 	}
 
 	@Test
@@ -422,6 +423,6 @@ public class ControllerTest
 
         gameEventBroker.publish(new TakeCardsEvent("test"));
 
-		assertThrows(InvalidCardSelectionException.class, () -> controller.takeCards(player, List.of(cardID)));
+		assertThrows(InvalidCardSelectionException.class, () -> controller.takeCards(player, Set.of(cardID)));
 	}
 }

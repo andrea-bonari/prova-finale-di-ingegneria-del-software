@@ -92,6 +92,17 @@ public class Controller
 	}
 
 	/**
+	 * Returns the player object associated with the given username.
+	 * 
+	 * @param nickname
+	 * @return the player object, or null if no player with the given username is registered
+	 */
+	public Player getPlayer(String nickname)
+	{
+		return game.getPlayer(nickname);
+	}
+
+	/**
 	 * Return the winner(s) after the game has ended.
 	 * @return the list of winners
 	 * @throws InvalidGameStateException if the game is not in {@link EndGameState}
@@ -108,12 +119,12 @@ public class Controller
 	 * Takes cards from the board by their IDs (CARD_number).<p>
 	 * Each ID is looked up first in the upper row, then in the lower row.
 	 * @param player the acting player
-	 * @param cardIDs list of cardIDs chosen by the player
+	 * @param cardIDs set of cardIDs chosen by the player
 	 * @throws InvalidCardSelectionException if a chosen card is an event card
      * @throws InvalidGameStateException if the game is not in {@link PickCardState}
 	 * @throws IndexOutOfBoundsException if a card isn't found on the board
 	 */
-	public void takeCards(Player player, List<String> cardIDs)
+	public void takeCards(Player player, Set<String> cardIDs)
 	{
 
         validateState(PickCardState.class);
