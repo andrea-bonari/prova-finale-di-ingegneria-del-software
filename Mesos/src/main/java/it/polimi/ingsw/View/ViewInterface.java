@@ -64,12 +64,6 @@ public interface ViewInterface
 	void request(ActionRequestDTO request);
 
 	/**
-	 * Send a response or generic object from the view to the controller, usually as a result of user action.
-	 * @param response the response object to send
-	 */
-	void send(Object response);
-
-	/**
 	 * Set the client controller associated with the view.<p>
 	 * The controller acts as the intermediary between the view and the model/server.
 	 * @param controller the client controller interface to be associated

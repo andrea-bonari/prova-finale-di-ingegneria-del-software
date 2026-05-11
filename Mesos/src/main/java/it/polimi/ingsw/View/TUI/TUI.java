@@ -7,8 +7,6 @@ import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.View.ViewInterface;
 import it.polimi.ingsw.View.TUI.phases.LobbyPhase;
 
-import java.util.Scanner;
-
 public class TUI implements ViewInterface {
     private final EventBus bus = new EventBus();
     private final Screen screen = new Screen();
@@ -53,15 +51,10 @@ public class TUI implements ViewInterface {
     public String requirePlayerUsername(boolean retry) {
         screen.clear();
         screen.printPrompt(retry ? "Username taken. Enter username: " : "Enter username: ");
-        @SuppressWarnings("resource")
-        Scanner scanner = new Scanner(System.in);
-        playerID = scanner.nextLine().trim();
+        
+        playerID = System.console().readLine().trim();
+        
         return playerID;
-    }
-
-    @Override
-    public void send(Object response) {
-        throw new UnsupportedOperationException("Unimplemented method 'send'");
     }
 
     @Override
@@ -70,7 +63,9 @@ public class TUI implements ViewInterface {
         if (currentPhase == null) {
             currentPhase = new LobbyPhase(playerID);
         }
+
         currentPhase.onEnter(screen);
+
         while (true) {
             try {
                 TuiEvent event = bus.take();

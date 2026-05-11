@@ -11,6 +11,7 @@ public class InputReader {
                 bus.post(new TuiEvent.UserInput(SCANNER.nextLine()));
             }
         });
+        
         t.setDaemon(true);
         t.start();
     }

@@ -98,7 +98,7 @@ public class DTOMapper
 			throw new NullPointerException("Offer card can't be null");
 
 		return new OfferCardDTO(offerCard.getId(),
-				offerCard.getOccupant().getId(),
+				offerCard.getOccupantId(),
 				offerCard.getFoodAmount(),
 				offerCard.getUpperAmount(),
 				offerCard.getLowerAmount());

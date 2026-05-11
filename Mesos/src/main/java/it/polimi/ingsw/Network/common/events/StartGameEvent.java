@@ -25,8 +25,6 @@ public class StartGameEvent implements Event {
             return;
         }
 
-        try {
-            connectionManager.broadcast(new GamePacket(controller.gameSnapshot()));
-        } catch (Exception _) { }
+        connectionManager.broadcast(new GamePacket(controller.gameSnapshot()));
     }
 }

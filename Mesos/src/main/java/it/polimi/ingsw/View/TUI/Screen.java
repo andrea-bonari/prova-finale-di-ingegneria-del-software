@@ -145,7 +145,7 @@ public class Screen {
 
     private void printPath(GameDTO game, List<OfferCardDTO> p) {
         for (OfferCardDTO offerCardDTO : p) {
-            OfferCard oc = path.get(offerCardDTO.id() - 'a');
+            OfferCard oc = path.get(Character.toLowerCase(offerCardDTO.id()) - 'a');
             String occupant = offerCardDTO.occupantID() != null && game != null
                     ? RED + "[occupied by: " + nicknameOf(game, offerCardDTO.occupantID()) + "]" + RESET
                     : "";
