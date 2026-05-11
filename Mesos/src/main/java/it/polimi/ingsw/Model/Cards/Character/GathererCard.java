@@ -22,7 +22,7 @@ public class GathererCard extends CharacterCard
 	@Override
 	public String toString()
 	{
-		return super.toString()+".";
+		return "GATHERER.";
 	}
 
     @Override

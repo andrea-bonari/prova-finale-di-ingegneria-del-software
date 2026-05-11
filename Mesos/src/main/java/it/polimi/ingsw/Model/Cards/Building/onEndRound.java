@@ -1,18 +1,20 @@
 package it.polimi.ingsw.Model.Cards.Building;
 
+import it.polimi.ingsw.DTOs.OfferCardDTO;
+
 public class onEndRound implements BuildingEffect
 {
-	private final int amount;
+	private final OfferCardDTO action;
 
-	public onEndRound(int amount)
+	public onEndRound(OfferCardDTO action)
 	{
-		this.amount=amount;
+		this.action=action;
 	}
 
 	@Override
-	public int onEndRound()
+	public OfferCardDTO onEndRound()
 	{
-		return amount;
+		return action;
 	}
 
 	@Override

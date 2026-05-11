@@ -34,7 +34,7 @@ public class BuilderCard extends CharacterCard
 	@Override
 	public String toString()
 	{
-		return super.toString()+", discount: "+discount+", PP: "+prestigePoint+".";
+		return "BUILDER, discount: "+discount+", PP: "+prestigePoint+".";
 	}
 
     @Override

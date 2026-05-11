@@ -30,7 +30,7 @@ public class InventorCard extends CharacterCard
 	@Override
 	public String toString()
 	{
-		return super.toString()+", invention: "+inventionIcon+".";
+		return "INVENTOR, invention: "+inventionIcon+".";
 	}
 
     @Override

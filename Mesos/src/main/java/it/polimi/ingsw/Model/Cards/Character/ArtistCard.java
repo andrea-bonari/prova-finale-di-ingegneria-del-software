@@ -21,7 +21,7 @@ public class ArtistCard extends CharacterCard
 	@Override
 	public String toString()
 	{
-		return super.toString()+".";
+		return "ARTIST.";
 	}
 
     @Override

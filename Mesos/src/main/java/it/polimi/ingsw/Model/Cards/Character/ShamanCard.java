@@ -28,7 +28,7 @@ public class ShamanCard extends CharacterCard
 	@Override
 	public String toString()
 	{
-		return super.toString()+", ritual icons: "+ritualIcons+".";
+		return "SHAMAN, ritual icons: "+ritualIcons+".";
 	}
 
     @Override

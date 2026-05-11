@@ -60,4 +60,15 @@ public class OfferCard
 			throw new IllegalStateException("Card already occupied");
 		this.occupant=player;
 	}
+
+	@Override
+	public String toString()
+	{
+		if(foodAmount>0) return "This card give "+foodAmount+" of food.";
+		if(upperAmount>0 && lowerAmount>0) return "You can take "+upperAmount+" cards from the upper row and "+lowerAmount+" cards from the lower one.";
+		if(upperAmount>0) return "You can take "+upperAmount+" cards from the upper row.";
+		if(lowerAmount>0) return "You can take "+lowerAmount+" cards from the lower row.";
+
+		return "";
+	}
 }

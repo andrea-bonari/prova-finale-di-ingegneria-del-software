@@ -1,5 +1,6 @@
 package it.polimi.ingsw.Model.Cards.Building;
 
+import it.polimi.ingsw.DTOs.OfferCardDTO;
 import it.polimi.ingsw.Model.Cards.CharacterCard;
 import it.polimi.ingsw.Model.Cards.Event.CavePaintingEventCard;
 import it.polimi.ingsw.Model.Cards.Event.HuntEventCard;
@@ -19,6 +20,6 @@ public interface BuildingEffect
 
 	default void onCharacterAdded(Player player, CharacterCard card) {}
 	default void onEndGame(Player player) {}
-	default int onEndRound() {return 0;}
+	default OfferCardDTO onEndRound() {return null;}
 	default void onEndTurn(Player player,boolean hasFoodBonus) {}
 }

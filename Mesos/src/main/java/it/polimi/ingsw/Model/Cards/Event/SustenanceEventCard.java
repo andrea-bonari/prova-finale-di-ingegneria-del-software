@@ -53,4 +53,10 @@ public class SustenanceEventCard extends EventCard {
 
 	@Override
 	public boolean isSustenance() {return true;}
+
+	@Override
+	public String toString()
+	{
+		return "EVENT, sustenance: you have to pay food for every character in your tribe. If you don't have enough food, you will pay "+penaltyPerUnfed+" PP for each unfed character.";
+	}
 }

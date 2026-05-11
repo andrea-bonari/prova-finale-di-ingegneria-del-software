@@ -28,7 +28,7 @@ public class HunterCard extends CharacterCard
 	@Override
 	public String toString()
 	{
-		return super.toString()+(hasImmediateFoodBonus?", has immediate food.":".");
+		return "HUNTER"+(hasImmediateFoodBonus?", has immediate food.":".");
 	}
 
     @Override
