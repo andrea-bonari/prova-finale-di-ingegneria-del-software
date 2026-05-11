@@ -2,6 +2,7 @@ package it.polimi.ingsw.Controller;
 
 import it.polimi.ingsw.DTOs.DTOMapper;
 import it.polimi.ingsw.DTOs.GameDTO;
+import it.polimi.ingsw.DTOs.LobbyDTO;
 import it.polimi.ingsw.DTOs.OfferCardDTO;
 import it.polimi.ingsw.Events.Handlers.GameEventBroker;
 import it.polimi.ingsw.Events.Handlers.GameFSM;
@@ -21,6 +22,9 @@ import java.util.Set;
  */
 public class Controller
 {
+	private static final int MIN_PLAYERS=2;
+	private static final int MAX_PLAYERS=5;
+
 	private final Game game;
     private GameFSM gameFSM;
     private final GameEventBroker gameEventBroker;
@@ -89,6 +93,50 @@ public class Controller
         validateState(WaitingForPlayersState.class);
 		game.addPlayer(player);
         gameEventBroker.publish(new AddPlayerEvent("Controller", player.getNickname()));
+	}
+
+	/**
+	 * Removes a player while the game is still in lobby.
+	 * @param nickname player nickname
+	 * @return true if removed, false otherwise
+	 */
+	public boolean removePlayer(String nickname)
+	{
+		validateState(WaitingForPlayersState.class);
+		return game.removePlayer(nickname);
+	}
+
+	/**
+	 * Marks a player as ready or not ready in the lobby.
+	 * @param player the player to update
+	 * @param ready readiness state
+	 */
+	public void setReady(Player player, boolean ready)
+	{
+		validateState(WaitingForPlayersState.class);
+		player.setReady(ready);
+	}
+
+	/**
+	 * Checks if the lobby can start the game.
+	 * @return true if minimum players joined and all are ready
+	 */
+	public boolean canStartGame()
+	{
+		return game.getPlayers().size()>=MIN_PLAYERS
+				&& game.getPlayers().size()<=MAX_PLAYERS
+				&& game.getPlayers().stream().allMatch(Player::isReady);
+	}
+
+	/**
+	 * Requests the FSM to transition into game setup.
+	 */
+	public void requestStartGame()
+	{
+		validateState(WaitingForPlayersState.class);
+		if(!canStartGame())
+			throw new IllegalStateException("Lobby is not ready to start");
+		gameEventBroker.publish(new StartGameEvent("Controller"));
 	}
 
 	/**
@@ -210,5 +258,10 @@ public class Controller
 	public GameDTO gameSnapshot()
 	{
 		return DTOMapper.toDTO(game, gameFSM);
+	}
+
+	public LobbyDTO lobbySnapshot()
+	{
+		return DTOMapper.toLobbyDTO(game.getPlayers(), MIN_PLAYERS, MAX_PLAYERS, canStartGame());
 	}
 }

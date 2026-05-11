@@ -26,6 +26,7 @@ import it.polimi.ingsw.Model.Cards.Visitors.Character.*;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -57,8 +58,7 @@ public class CardLoader
 	{
 		List<OfferCard> result=new ArrayList<>();
 
-		ObjectMapper mapper=new ObjectMapper();
-		JsonNode jsonArray=mapper.readTree(new File("resources/path_card.json")).get("path_card");
+		JsonNode jsonArray=readJson("path_card.json").get("path_card");
 
 		for(JsonNode node:jsonArray)
 			result.add(new OfferCard(
@@ -88,8 +88,7 @@ public class CardLoader
 		List<Card> result=new ArrayList<>();
 		int cont=1;
 
-		ObjectMapper mapper=new ObjectMapper();
-		JsonNode root=mapper.readTree(new File("resources/tribe_card.json"));
+		JsonNode root=readJson("tribe_card.json");
 
 		//CHARACTER PARSING
 		for(JsonNode node:root.get("character_card"))
@@ -181,5 +180,24 @@ public class CardLoader
 			case "HUNTER" -> new HunterCollector();
 			default -> throw new IllegalArgumentException("Unknown character type: "+type);
 		};
+	}
+
+	private static JsonNode readJson(String resourceName) throws IOException
+	{
+		ObjectMapper mapper=new ObjectMapper();
+		InputStream stream=CardLoader.class.getClassLoader().getResourceAsStream(resourceName);
+		if(stream!=null)
+		{
+			try(stream)
+			{
+				return mapper.readTree(stream);
+			}
+		}
+
+		File file=new File("resources/"+resourceName);
+		if(!file.exists())
+			file=new File("Mesos/resources/"+resourceName);
+
+		return mapper.readTree(file);
 	}
 }

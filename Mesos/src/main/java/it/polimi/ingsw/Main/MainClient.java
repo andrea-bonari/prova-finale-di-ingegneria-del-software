@@ -4,8 +4,8 @@ import it.polimi.ingsw.Client.ClientConfig;
 import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.Network.client.SessionFactory;
 import it.polimi.ingsw.Network.common.packets.Packet;
-import it.polimi.ingsw.View.TUI;
 import it.polimi.ingsw.View.ViewInterface;
+import it.polimi.ingsw.View.TUI.TUI;
 
 import java.io.IOException;
 import java.util.function.Consumer;
@@ -63,6 +63,9 @@ public class MainClient
 
 			retry = true;
 		}
+
+		view.setController(serverSession);
+		view.start();
 	}
 
 	private static ClientConfig parseArgs(String[] args)

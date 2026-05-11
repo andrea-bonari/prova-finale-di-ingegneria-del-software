@@ -4,7 +4,10 @@ import it.polimi.ingsw.Controller.Controller;
 import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.Network.common.events.PingEvent;
 import it.polimi.ingsw.Network.common.events.PlaceTotemEvent;
+import it.polimi.ingsw.Network.common.events.ReadyEvent;
+import it.polimi.ingsw.Network.common.events.StartGameEvent;
 import it.polimi.ingsw.Network.common.events.TakeCardEvent;
+import it.polimi.ingsw.Network.common.packets.LobbyPacket;
 import it.polimi.ingsw.Network.server.RMIPacketWrapper;
 import it.polimi.ingsw.Network.server.ConnectionManager;
 
@@ -70,6 +73,13 @@ public class RMIConnector implements AutoCloseable {
         @Override
         public void disconnect() throws RemoteException {
             connectionManager.removePlayer(username);
+            try {
+                synchronized (controller) {
+                    if (controller.removePlayer(username)) {
+                        connectionManager.broadcast(new LobbyPacket(controller.lobbySnapshot()));
+                    }
+                }
+            } catch (Exception _) { }
         }
 
         /**
@@ -114,6 +124,20 @@ public class RMIConnector implements AutoCloseable {
                 new TakeCardEvent(cardIds).execute(controller, connectionManager, username);
             }
         }
+
+        @Override
+        public void setReady(boolean ready) throws RemoteException {
+            synchronized (controller) {
+                new ReadyEvent(ready).execute(controller, connectionManager, username);
+            }
+        }
+
+        @Override
+        public void startGame() throws RemoteException {
+            synchronized (controller) {
+                new StartGameEvent().execute(controller, connectionManager, username);
+            }
+        }
     }
 
     /**
@@ -149,7 +173,20 @@ public class RMIConnector implements AutoCloseable {
                 return null;
             }
 
-            return new RMISessionImpl(controller, connectionManager, username, handler);
+            try {
+                synchronized (controller) {
+                    controller.addPlayer(new it.polimi.ingsw.Model.Player(username, username));
+                }
+            } catch (Exception _) {
+                return null;
+            }
+
+            Session session = new RMISessionImpl(controller, connectionManager, username, handler);
+            try {
+                connectionManager.broadcast(new it.polimi.ingsw.Network.common.packets.LobbyPacket(controller.lobbySnapshot()));
+            } catch (Exception _) { }
+
+            return session;
         }
     }
 

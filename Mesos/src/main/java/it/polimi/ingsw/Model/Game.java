@@ -402,6 +402,16 @@ public class Game
 	}
 
 	/**
+	 * Removes a player by nickname.
+	 * @param nickname player nickname
+	 * @return true if removed, false otherwise
+	 */
+	public boolean removePlayer(String nickname)
+	{
+		return players.removeIf(p -> p.getNickname().equals(nickname));
+	}
+
+	/**
 	 * Returns the player with the given nickname, or null if not found.
 	 * 
 	 * @param nickname

@@ -34,6 +34,21 @@ public interface Session extends Remote {
     void takeCard(Set<String> cardIds) throws RemoteException;
 
     /**
+     * Updates the player's lobby ready state.
+     *
+     * @param ready readiness state
+     * @throws RemoteException
+     */
+    void setReady(boolean ready) throws RemoteException;
+
+    /**
+     * Requests to start the game from the lobby.
+     *
+     * @throws RemoteException
+     */
+    void startGame() throws RemoteException;
+
+    /**
      * Closes the session and releases related resources.
      *
      * @throws InterruptedException if the shutdown is interrupted

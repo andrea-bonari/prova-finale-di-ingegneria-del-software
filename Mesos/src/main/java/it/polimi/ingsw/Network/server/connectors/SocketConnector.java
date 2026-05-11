@@ -1,7 +1,9 @@
 package it.polimi.ingsw.Network.server.connectors;
 
 import it.polimi.ingsw.Controller.Controller;
+import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Network.common.events.Event;
+import it.polimi.ingsw.Network.common.packets.LobbyPacket;
 import it.polimi.ingsw.Network.server.ConnectionManager;
 
 import java.io.*;
@@ -66,6 +68,16 @@ public class SocketConnector extends Thread implements AutoCloseable {
                         out.writeObject(username);
                         out.flush();
 
+                        try {
+                            synchronized (controller) {
+                                controller.addPlayer(new Player(username, username));
+                            }
+                        } catch (Exception _) {
+                            out.writeObject(null);
+                            out.flush();
+                            return;
+                        }
+
                         connectionManager.registerPlayer(username, packet -> {
                             try {
                                 synchronized (out) {
@@ -74,6 +86,10 @@ public class SocketConnector extends Thread implements AutoCloseable {
                                 }
                             } catch (Exception _) { }
                         });
+
+                        try {
+                            connectionManager.broadcast(new LobbyPacket(controller.lobbySnapshot()));
+                        } catch (Exception _) { }
 
                         Event event;
                         while ((event = (Event) in.readObject()) != null) {
@@ -84,6 +100,13 @@ public class SocketConnector extends Thread implements AutoCloseable {
                     } catch (Exception _) {
                     } finally {
                         connectionManager.removePlayer(username);
+                        try {
+                            synchronized (controller) {
+                                if (controller.removePlayer(username)) {
+                                    connectionManager.broadcast(new LobbyPacket(controller.lobbySnapshot()));
+                                }
+                            }
+                        } catch (Exception _) { }
                         clientSockets.remove(socket);
                         try { socket.close(); } catch (IOException _) {}
                     }

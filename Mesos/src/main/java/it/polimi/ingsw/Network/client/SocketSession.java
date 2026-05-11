@@ -3,6 +3,8 @@ package it.polimi.ingsw.Network.client;
 import it.polimi.ingsw.Network.common.events.Event;
 import it.polimi.ingsw.Network.common.events.PingEvent;
 import it.polimi.ingsw.Network.common.events.PlaceTotemEvent;
+import it.polimi.ingsw.Network.common.events.ReadyEvent;
+import it.polimi.ingsw.Network.common.events.StartGameEvent;
 import it.polimi.ingsw.Network.common.events.TakeCardEvent;
 import it.polimi.ingsw.Network.common.packets.Packet;
 
@@ -139,5 +141,15 @@ public class SocketSession implements Session, AutoCloseable {
     @Override
     public void takeCard(Set<String> cardIds) throws RemoteException {
         sendEvent(new TakeCardEvent(cardIds));
+    }
+
+    @Override
+    public void setReady(boolean ready) throws RemoteException {
+        sendEvent(new ReadyEvent(ready));
+    }
+
+    @Override
+    public void startGame() throws RemoteException {
+        sendEvent(new StartGameEvent());
     }
 }

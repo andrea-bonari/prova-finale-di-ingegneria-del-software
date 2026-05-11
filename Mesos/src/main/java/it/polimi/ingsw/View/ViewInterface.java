@@ -2,6 +2,7 @@ package it.polimi.ingsw.View;
 
 import it.polimi.ingsw.DTOs.ActionRequestDTO;
 import it.polimi.ingsw.DTOs.GameDTO;
+import it.polimi.ingsw.DTOs.LobbyDTO;
 import it.polimi.ingsw.Network.client.Session;
 
 /**
@@ -18,6 +19,11 @@ import it.polimi.ingsw.Network.client.Session;
  */
 public interface ViewInterface
 {
+	/**
+	 * Start the view, initializing any necessary resources and entering the main loop if needed.
+	 */
+	void start();
+
 	/**
 	 * Request the player to input a username for joining the game.<p>
 	 * The view should handle the user input and return the chosen username to the controller.
@@ -44,6 +50,12 @@ public interface ViewInterface
 	 * @param error the error message to be shown
 	 */
 	void showError(String error);
+
+	/**
+	 * Display lobby information and possibly prompt user actions.
+	 * @param lobby lobby snapshot
+	 */
+	void showLobby(LobbyDTO lobby);
 
 	/**
 	 * Handles a request sent by the server that requires user interaction
