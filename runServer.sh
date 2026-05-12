@@ -1,2 +1,2 @@
 cd Mesos
-mvn compile exec:java -Dexec.mainClass="it.polimi.ingsw.Main.MainServer"
+./mvnw compile exec:java -Dexec.mainClass="it.polimi.ingsw.Main.MainServer"
