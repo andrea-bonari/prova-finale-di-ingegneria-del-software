@@ -1,6 +1,5 @@
 package it.polimi.ingsw.View.TUI;
 
-import it.polimi.ingsw.DTOs.ActionRequestDTO;
 import it.polimi.ingsw.DTOs.GameDTO;
 import it.polimi.ingsw.DTOs.LobbyDTO;
 import it.polimi.ingsw.DTOs.LobbyPlayerDTO;
@@ -119,7 +118,7 @@ public class Screen {
     }
 
     public void printTotemRequest(List<OfferCardDTO> freePaths) {
-        println("ACTION REQUEST: Place totem on a free path card.");
+        println("Place totem on a free path card.");
         println("Available path cards:");
         printPath(null, freePaths);
     }

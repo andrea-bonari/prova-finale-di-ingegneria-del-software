@@ -1,6 +1,7 @@
 package it.polimi.ingsw.Network.server;
 
 import it.polimi.ingsw.Controller.Controller;
+import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Network.common.packets.Packet;
 import it.polimi.ingsw.Network.server.connectors.RMIConnector;
 import it.polimi.ingsw.Network.server.connectors.SocketConnector;
@@ -8,6 +9,8 @@ import it.polimi.ingsw.Utils.Logger;
 
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 /**
@@ -17,6 +20,7 @@ public class ConnectionManager {
     private HashMap<String, Consumer<Packet>> handlers = new HashMap<>();
     private final SocketConnector socketConnector;
     private final RMIConnector rmiConnector;
+    private final ExecutorService threadPoolExecutor = Executors.newCachedThreadPool();
 
     /**
      * Starts socket and RMI connectors and prepares the routing table.
@@ -79,6 +83,10 @@ public class ConnectionManager {
         if(sendHandle != null) sendHandle.accept(packet);
     }
 
+    public void sendToPlayer(Player player, Packet packet) {
+        sendToPlayer(player.getNickname(), packet);
+    }
+
     /**
      * Broadcasts a packet to all connected players.
      *
@@ -86,7 +94,12 @@ public class ConnectionManager {
      */
     public synchronized void broadcast(Packet packet) {
         Logger.debug("Broadcasting packet: " + packet.getClass().getSimpleName());
-        handlers.values().forEach(handler -> handler.accept(packet));
+        
+        handlers.values().parallelStream().forEach(
+            handler -> threadPoolExecutor.submit(
+                () -> handler.accept(packet)
+            )
+        );
     }
 
     /**

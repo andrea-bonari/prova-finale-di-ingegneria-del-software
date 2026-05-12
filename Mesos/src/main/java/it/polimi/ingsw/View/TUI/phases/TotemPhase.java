@@ -1,6 +1,5 @@
 package it.polimi.ingsw.View.TUI.phases;
 
-import it.polimi.ingsw.DTOs.ActionRequestDTO;
 import it.polimi.ingsw.DTOs.GameDTO;
 import it.polimi.ingsw.DTOs.OfferCardDTO;
 import it.polimi.ingsw.Network.client.Session;
@@ -21,12 +20,10 @@ import java.util.List;
 public class TotemPhase implements Phase {
     private final String myID;
     private GameDTO state;
-    private ActionRequestDTO request;
 
-    public TotemPhase(String myID, GameDTO state, ActionRequestDTO request) {
+    public TotemPhase(String myID, GameDTO state) {
         this.myID = myID;
         this.state = state;
-        this.request = request;
     }
 
     @Override
@@ -39,14 +36,6 @@ public class TotemPhase implements Phase {
         if (event instanceof TuiEvent.ServerGameUpdate e) {
             state = e.game();
             render(screen);
-            return this;
-        }
-
-        if (event instanceof TuiEvent.ServerActionRequest e) {
-            request = e.req();
-            if (request.actionType() == ActionRequestDTO.Type.TAKE_CARD) {
-                return new TakeCardPhase(myID, state, request);
-            }
             return this;
         }
 
@@ -79,7 +68,8 @@ public class TotemPhase implements Phase {
             }
 
             char pick = line.charAt(0);
-            boolean valid = freePaths.stream().anyMatch(p -> p.id() == pick);
+            char 
+            boolean valid = freePaths.stream().anyMatch(p -> Character.toLowerCase(p.id()) == Character.toLowerCase(pick));
             if (!valid) {
                 screen.printError("Invalid input! Try again.");
                 screen.printPrompt("> ");
@@ -115,8 +105,8 @@ public class TotemPhase implements Phase {
         if (game == null) {
             return List.of();
         }
+
         return game.path().stream()
-                .filter(p -> p.occupantID() == null)
-                .toList();
+            .toList();
     }
 }
