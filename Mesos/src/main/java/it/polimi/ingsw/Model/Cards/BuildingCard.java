@@ -1,6 +1,7 @@
 package it.polimi.ingsw.Model.Cards;
 
 import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
+import it.polimi.ingsw.Model.Player;
 
 import java.util.List;
 
@@ -21,6 +22,12 @@ public class BuildingCard extends TribeCard
 	public int getCost() {return cost;}
 	public int getPrestigePoint() {return prestigePoint;}
 	public BuildingEffect getEffect() {return effect;}
+
+	@Override
+	public void onAcquire(Player player)
+	{
+		effect.onAcquire(player);
+	}
 
 	@Override
 	public boolean isBuilding() {
