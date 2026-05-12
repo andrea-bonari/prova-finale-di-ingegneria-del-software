@@ -160,7 +160,7 @@ public class CardLoader
 			case "ON_SHAMAN_EVENT_NO_PENALTY" -> new onShamanEventNoPenaltyEffect();
 			case "ON_SHAMAN_EVENT_EXTRA_STARS" -> new onShamanEventThreeStarsEffect();
 			case "ON_SUSTENANCE_EVENT" -> new onSustenanceEventEffect(collectorParser(node.get("type").asText()));
-			case "ON_END_ROUND" -> new onEndRound(new OfferCardDTO(' ', null, 0, 1, 0));
+			case "ON_END_ROUND" -> new onEndRound(new OfferCard('0', 5,0, 1, 0));
 			case "ON_END_TURN" -> new onEndTurn(1);
 			default -> throw new IllegalArgumentException("Unknown building effect type: "+type);
 		};

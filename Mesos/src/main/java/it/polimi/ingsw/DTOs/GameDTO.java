@@ -1,6 +1,7 @@
 package it.polimi.ingsw.DTOs;
 
 import it.polimi.ingsw.Model.Game;
+import it.polimi.ingsw.Model.Cards.OfferCard;
 
 import java.io.Serializable;
 import java.util.List;
@@ -11,7 +12,7 @@ import java.util.List;
  * @param gamePhase the current phase of the game
  * @param round the current round number
  * @param era the current era of the game
- * @param path list of {@link OfferCardDTO} representing the path
+ * @param path list of {@link OfferCardDTO} representing the path; the building effect (onEndRound) is a custom {@link OfferCard} in the last position
  * @param upperRow list of card IDs representing the upper row of the board
  * @param lowerRow list of card IDs representing the lower row of the board
  * @param turnOrder list of players' IDs in turn order

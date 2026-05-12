@@ -1,20 +1,29 @@
 package it.polimi.ingsw.Model.Cards.Building;
 
+import it.polimi.ingsw.DTOs.DTOMapper;
 import it.polimi.ingsw.DTOs.OfferCardDTO;
+import it.polimi.ingsw.Model.Cards.OfferCard;
+import it.polimi.ingsw.Model.Player;
 
 public class onEndRound implements BuildingEffect
 {
-	private final OfferCardDTO action;
+	private final OfferCard action;
 
-	public onEndRound(OfferCardDTO action)
+	public onEndRound(OfferCard action)
 	{
 		this.action=action;
 	}
 
 	@Override
+	public void onAcquire(Player player)
+	{
+		action.placeTotem(player);
+	}
+
+	@Override
 	public OfferCardDTO onEndRound()
 	{
-		return action;
+		return DTOMapper.toDTO(action);
 	}
 
 	@Override

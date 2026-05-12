@@ -1,5 +1,6 @@
 package it.polimi.ingsw.DTOs;
 
+import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.OfferCard;
 import it.polimi.ingsw.Model.Game;
@@ -71,9 +72,18 @@ public class DTOMapper
 
 		List<String> turnOrder=game.getTurnOrder().stream().map(Player::getId).toList();
 
-		List<OfferCardDTO> path=game.getPath().stream()
+		//path
+		List<OfferCardDTO> path=new ArrayList<>(game.getPath().stream()
 				.map(DTOMapper::toDTO)
-				.toList();
+				.toList());
+
+		for(Player p:game.getPlayers())
+			for(BuildingCard bc:p.getBuildings())
+				if(bc.getEffect().onEndRound()!=null)
+				{
+					path.add(bc.getEffect().onEndRound());
+					break;
+				}
 
 		return new GameDTO(gameFSM.getCurrentState().toString(),
 				Integer.toString(game.getCurrentPhase()),

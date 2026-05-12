@@ -436,8 +436,20 @@ public class Game
 		return switch(currentPhase)
 		{
 			case 0 -> turnOrder.getTurnOrder();
-			case 1 -> path.getTurnOrder();
-			default -> null;
+			case 1 -> {
+				List<Player> order=new ArrayList<>(path.getTurnOrder());
+
+				for(Player p:getPlayers())
+					for(BuildingCard bc:p.getBuildings())
+						if(bc.getEffect().onEndRound()!=null)
+						{
+							order.add(p);
+							break;
+						}
+
+				yield order;
+			}
+			default -> List.of();
 		};
 	}
 
