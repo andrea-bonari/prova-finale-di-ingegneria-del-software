@@ -1,7 +1,11 @@
 package it.polimi.ingsw.Utils.States;
 
 import it.polimi.ingsw.Controller.Controller;
+import it.polimi.ingsw.DTOs.ActionRequestDTO;
 import it.polimi.ingsw.Events.Handlers.EventBroker;
+import it.polimi.ingsw.Model.Player;
+import it.polimi.ingsw.Network.common.packets.ActionRequestPacket;
+import it.polimi.ingsw.Network.server.ConnectionManager;
 
 /**
  * State in which players resolve card-picking actions.
@@ -21,6 +25,21 @@ public class PickCardState extends State<Controller> {
         this.gameEventBroker = gameEventBroker;
     }
 
+
+    @Override
+    public void onEntry() {
+        ConnectionManager cm = ConnectionManager.getInstance();
+
+        Player firstPlayer = context.getPlayerOrder().getFirst();
+
+        ActionRequestPacket p = new ActionRequestPacket(
+                new ActionRequestDTO(ActionRequestDTO.Type.TAKE_CARD,
+                        context.executeActions(firstPlayer).upperAmount(),
+                        context.executeActions(firstPlayer).lowerAmount())
+        );
+
+        cm.sendToPlayer(firstPlayer.getNickname(), p);
+    }
 
     @Override
     public boolean equals(Object o) {

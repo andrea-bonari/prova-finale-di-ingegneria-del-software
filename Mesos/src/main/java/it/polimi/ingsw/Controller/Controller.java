@@ -142,7 +142,7 @@ public class Controller
 	/**
 	 * Returns the player object associated with the given username.
 	 * 
-	 * @param nickname
+	 * @param nickname Player's nickname
 	 * @return the player object, or null if no player with the given username is registered
 	 */
 	public Player getPlayer(String nickname)
@@ -252,6 +252,10 @@ public class Controller
         if (!currentState.equals(state)) {
             throw new InvalidGameStateException(state, currentState);
         }
+    }
+
+    public List<Player> getPlayerOrder() {
+        return game.getTurnOrder();
     }
 
 	//------------------DTOs BUILDER------------------
