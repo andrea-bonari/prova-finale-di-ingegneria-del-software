@@ -1,6 +1,5 @@
 package it.polimi.ingsw.View.TUI.phases;
 
-import it.polimi.ingsw.DTOs.ActionRequestDTO;
 import it.polimi.ingsw.DTOs.GameDTO;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Network.client.Session;

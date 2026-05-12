@@ -1,6 +1,5 @@
 package it.polimi.ingsw.View.TUI.phases;
 
-import it.polimi.ingsw.DTOs.ActionRequestDTO;
 import it.polimi.ingsw.DTOs.GameDTO;
 import it.polimi.ingsw.DTOs.LobbyDTO;
 import it.polimi.ingsw.Network.client.Session;
@@ -47,17 +46,7 @@ public class LobbyPhase implements Phase {
                 lastGame = e.game();
                 screen.clear();
                 screen.printGame(lastGame, myID);
-                yield this;
-            }
-            case TuiEvent.ServerActionRequest e -> {
-                ActionRequestDTO req = e.req();
-                if (req.actionType() == ActionRequestDTO.Type.PLACE_TOTEM) {
-                    yield new TotemPhase(myID, lastGame, req);
-                }
-                if (req.actionType() == ActionRequestDTO.Type.TAKE_CARD) {
-                    yield new TakeCardPhase(myID, lastGame, req);
-                }
-                yield this;
+                yield new TotemPhase(myID, lastGame, null);
             }
             case TuiEvent.ServerGameEnd e -> new EndPhase(myID, e.finalState());
             case TuiEvent.ServerMessage e -> {

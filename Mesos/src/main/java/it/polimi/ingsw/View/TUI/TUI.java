@@ -1,6 +1,5 @@
 package it.polimi.ingsw.View.TUI;
 
-import it.polimi.ingsw.DTOs.ActionRequestDTO;
 import it.polimi.ingsw.DTOs.GameDTO;
 import it.polimi.ingsw.DTOs.LobbyDTO;
 import it.polimi.ingsw.Network.client.Session;
@@ -40,11 +39,6 @@ public class TUI implements ViewInterface {
     }
 
     @Override
-    public void request(ActionRequestDTO request) {
-        bus.post(new TuiEvent.ServerActionRequest(request));
-    }
-
-    @Override
     public void showMessage(String message) {
         bus.post(new TuiEvent.ServerMessage(message));
     }
@@ -67,6 +61,7 @@ public class TUI implements ViewInterface {
     @Override
     public void start() {
         new InputReader(bus);
+        
         if (currentPhase == null) {
             currentPhase = new LobbyPhase(playerID);
             currentPhase.onEnter(screen);
@@ -75,6 +70,7 @@ public class TUI implements ViewInterface {
         while (true) {
             try {
                 TuiEvent event = bus.take();
+
                 Phase nextPhase = currentPhase.handle(event, session, screen);
                 if (nextPhase != currentPhase) {
                     currentPhase = nextPhase;

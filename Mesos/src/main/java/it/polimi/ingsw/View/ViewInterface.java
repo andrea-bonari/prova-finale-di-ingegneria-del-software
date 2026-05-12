@@ -1,6 +1,5 @@
 package it.polimi.ingsw.View;
 
-import it.polimi.ingsw.DTOs.ActionRequestDTO;
 import it.polimi.ingsw.DTOs.GameDTO;
 import it.polimi.ingsw.DTOs.LobbyDTO;
 import it.polimi.ingsw.Network.client.Session;
@@ -56,12 +55,6 @@ public interface ViewInterface
 	 * @param lobby lobby snapshot
 	 */
 	void showLobby(LobbyDTO lobby);
-
-	/**
-	 * Handles a request sent by the server that requires user interaction
-	 * @param request the action request DTO containing request details
-	 */
-	void request(ActionRequestDTO request);
 
 	/**
 	 * Set the client controller associated with the view.<p>
