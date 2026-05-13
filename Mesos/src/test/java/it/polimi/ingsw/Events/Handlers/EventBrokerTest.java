@@ -1,6 +1,9 @@
 package it.polimi.ingsw.Events.Handlers;
 
-import it.polimi.ingsw.Events.*;
+import it.polimi.ingsw.Events.AddPlayerEvent;
+import it.polimi.ingsw.Events.EndGameEvent;
+import it.polimi.ingsw.Events.Event;
+import it.polimi.ingsw.Events.StartGameEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -132,7 +135,6 @@ public class EventBrokerTest {
         broker.publish(new StartGameEvent("test"));
         broker.publish(new EndGameEvent("test"));
         broker.publish(new AddPlayerEvent("sender", "Ciao"));
-        broker.publish(new BuildingEffectsEvent("test"));
 
         assertEquals(5, listener1.count());
         assertEquals(3, listener2.count());
@@ -146,11 +148,9 @@ public class EventBrokerTest {
         broker.subscribe(listener1, StartGameEvent.class, AddPlayerEvent.class, EndGameEvent.class);
         broker.publish(new StartGameEvent("test"));
         broker.publish(new EndGameEvent("test"));
-        broker.subscribe(listener2, StartGameEvent.class, BuildingEffectsEvent.class);
         broker.publish(new StartGameEvent("test"));
         broker.publish(new EndGameEvent("test"));
         broker.publish(new AddPlayerEvent("sender", "Ciao"));
-        broker.publish(new BuildingEffectsEvent("test"));
 
         assertEquals(5, listener1.count());
         assertEquals(2, listener2.count());

@@ -4,9 +4,9 @@ import it.polimi.ingsw.DTOs.DTOMapper;
 import it.polimi.ingsw.DTOs.GameDTO;
 import it.polimi.ingsw.DTOs.LobbyDTO;
 import it.polimi.ingsw.DTOs.OfferCardDTO;
+import it.polimi.ingsw.Events.*;
 import it.polimi.ingsw.Events.Handlers.GameEventBroker;
 import it.polimi.ingsw.Events.Handlers.GameFSM;
-import it.polimi.ingsw.Events.*;
 import it.polimi.ingsw.Exceptions.*;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Game;
@@ -174,7 +174,6 @@ public class Controller
 	 */
 	public void takeCards(Player player, Set<String> cardIDs)
 	{
-
         validateState(PickCardState.class);
 
 		for(String cardID: cardIDs)
@@ -187,6 +186,9 @@ public class Controller
 				game.takeFromLowerRow(player, getIndex(cardID, game.getBoard().getLowerRow()));
 
 		}
+
+		if(game.getPathOrder().isEmpty())
+			gameEventBroker.publish(new ResolveEvent("Controller"));
 	}
 
 	/**

@@ -435,9 +435,9 @@ public class Game
 	{
 		return switch(currentPhase)
 		{
-			case 0 -> turnOrder.getTurnOrder();
+			case 0 -> getTotemOrder();
 			case 1 -> {
-				List<Player> order=new ArrayList<>(path.getTurnOrder());
+				List<Player> order=new ArrayList<>(getPathOrder());
 
 				for(Player p:getPlayers())
 					for(BuildingCard bc:p.getBuildings())
@@ -451,6 +451,16 @@ public class Game
 			}
 			default -> List.of();
 		};
+	}
+
+	public List<Player> getTotemOrder()
+	{
+		return turnOrder.getTurnOrder();
+	}
+
+	public List<Player> getPathOrder()
+	{
+		return path.getTurnOrder();
 	}
 
 	/**
