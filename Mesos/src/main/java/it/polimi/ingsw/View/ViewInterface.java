@@ -2,7 +2,12 @@ package it.polimi.ingsw.View;
 
 import it.polimi.ingsw.DTOs.GameDTO;
 import it.polimi.ingsw.DTOs.LobbyDTO;
-import it.polimi.ingsw.Network.client.Session;
+import it.polimi.ingsw.Model.Cards.Card;
+import it.polimi.ingsw.Model.Cards.OfferCard;
+import it.polimi.ingsw.Model.Player;
+
+import java.util.List;
+import java.util.Set;
 
 /**
  * Represent the abstraction of the client-side view of in the MVC architecture.<p>
@@ -14,20 +19,14 @@ import it.polimi.ingsw.Network.client.Session;
  *     <li>Display messages and errors</li>
  *     <li>Sending user responses back to the server</li>
  * </ul>
- *
  */
 public interface ViewInterface
 {
 	/**
-	 * Start the view, initializing any necessary resources and entering the main loop if needed.
-	 */
-	void start();
-
-	/**
-	 * Request the player to input a username for joining the game.<p>
-	 * The view should handle the user input and return the chosen username to the controller.
+	 * Asks the player to enter a username (blocking).<p>
+	 * Called in a retry loop until the server accepts it.
 	 * 
-	 * @param retry indicates whether this is the first attempt to request the username or a retry after a failed attempt (e.g., due to a duplicate username)
+	 * @param retry {@code true} if the previous attempt was rejected (e.g., due to a duplicate username)
 	 * @return the username chosen by the player
 	 */
 	String requirePlayerUsername(boolean retry);
@@ -56,10 +55,22 @@ public interface ViewInterface
 	 */
 	void showLobby(LobbyDTO lobby);
 
+	void showGame();
+
+	void setDependencies(Player me, List<Card> cards, List<OfferCard> path);
+
 	/**
-	 * Set the client controller associated with the view.<p>
-	 * The controller acts as the intermediary between the view and the model/server.
-	 * @param controller the client controller interface to be associated
+	 * Prompts the player to choose a free path slot for their totem.
+	 * Blocks until a valid slot is selected.
+	 * @return the 0-index of the chosen slot int the path list
 	 */
-	void setController(Session controller);
+	int askPlaceTotem();
+
+	/**
+	 * Prompts the player to pick cards from the board rows.
+	 * Blocks until the required number of cards has been selected.<p>
+	 * EVENT cards must be excluded from the pickable options.
+	 * @return set of chosen cardIDs
+	 */
+	Set<String> askTakeCards(int upperAmount, int lowerAmount);
 }

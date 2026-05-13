@@ -2,14 +2,10 @@ package it.polimi.ingsw.Network.server.connectors;
 
 import it.polimi.ingsw.Controller.Controller;
 import it.polimi.ingsw.Network.client.Session;
-import it.polimi.ingsw.Network.common.events.PingEvent;
-import it.polimi.ingsw.Network.common.events.PlaceTotemEvent;
-import it.polimi.ingsw.Network.common.events.ReadyEvent;
-import it.polimi.ingsw.Network.common.events.StartGameEvent;
-import it.polimi.ingsw.Network.common.events.TakeCardEvent;
-import it.polimi.ingsw.Network.common.packets.LobbyPacket;
-import it.polimi.ingsw.Network.server.RMIPacketWrapper;
+import it.polimi.ingsw.Network.common.events.*;
+import it.polimi.ingsw.Network.common.packets.Packet;
 import it.polimi.ingsw.Network.server.ConnectionManager;
+import it.polimi.ingsw.Network.server.RMIPacketWrapper;
 
 import java.rmi.Remote;
 import java.rmi.RemoteException;
@@ -76,7 +72,7 @@ public class RMIConnector implements AutoCloseable {
             try {
                 synchronized (controller) {
                     if (controller.removePlayer(username)) {
-                        connectionManager.broadcast(new LobbyPacket(controller.lobbySnapshot()));
+                        connectionManager.broadcast(new Packet.LobbyPacket(controller.lobbySnapshot()));
                     }
                 }
             } catch (Exception _) { }
@@ -183,7 +179,7 @@ public class RMIConnector implements AutoCloseable {
 
             Session session = new RMISessionImpl(controller, connectionManager, username, handler);
             try {
-                connectionManager.broadcast(new it.polimi.ingsw.Network.common.packets.LobbyPacket(controller.lobbySnapshot()));
+                connectionManager.broadcast(new Packet.LobbyPacket(controller.lobbySnapshot()));
             } catch (Exception _) { }
 
             return session;

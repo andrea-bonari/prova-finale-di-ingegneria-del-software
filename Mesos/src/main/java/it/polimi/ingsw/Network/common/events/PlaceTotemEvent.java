@@ -2,8 +2,7 @@ package it.polimi.ingsw.Network.common.events;
 
 import it.polimi.ingsw.Controller.Controller;
 import it.polimi.ingsw.Model.Player;
-import it.polimi.ingsw.Network.common.packets.ErrorPacket;
-import it.polimi.ingsw.Network.common.packets.GamePacket;
+import it.polimi.ingsw.Network.common.packets.Packet;
 import it.polimi.ingsw.Network.server.ConnectionManager;
 
 /**
@@ -26,10 +25,10 @@ public class PlaceTotemEvent implements Event {
             controller.placeTotem(player, pos);
         } catch (Exception e) {
             connectionManager.sendToPlayer(senderUsername,
-                    new ErrorPacket("Failed to place totem: " + e.getMessage()));
+                    new Packet.ErrorPacket("Failed to place totem: " + e.getMessage()));
             return;
         }
 
-        connectionManager.broadcast(new GamePacket(controller.gameSnapshot()));
+        connectionManager.broadcast(new Packet.GamePacket(controller.gameSnapshot()));
     }
 }

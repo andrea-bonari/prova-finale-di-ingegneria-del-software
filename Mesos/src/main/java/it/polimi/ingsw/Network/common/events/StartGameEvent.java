@@ -1,8 +1,7 @@
 package it.polimi.ingsw.Network.common.events;
 
 import it.polimi.ingsw.Controller.Controller;
-import it.polimi.ingsw.Network.common.packets.ErrorPacket;
-import it.polimi.ingsw.Network.common.packets.GamePacket;
+import it.polimi.ingsw.Network.common.packets.Packet;
 import it.polimi.ingsw.Network.server.ConnectionManager;
 import it.polimi.ingsw.Utils.Logger;
 
@@ -14,7 +13,7 @@ public class StartGameEvent implements Event {
     public void execute(Controller controller, ConnectionManager connectionManager, String senderUsername) {
         if(!controller.canStartGame()) {
             connectionManager.sendToPlayer(senderUsername,
-                    new ErrorPacket("Cannot start yet: waiting for all players to be ready."));
+                    new Packet.ErrorPacket("Cannot start yet: waiting for all players to be ready."));
             return;
         }
 
@@ -23,10 +22,10 @@ public class StartGameEvent implements Event {
             Logger.info("Game started");
         } catch (Exception _) {
             connectionManager.sendToPlayer(senderUsername,
-                    new ErrorPacket("Cannot start yet: invalid lobby state."));
+                    new Packet.ErrorPacket("Cannot start yet: invalid lobby state."));
             return;
         }
 
-        connectionManager.broadcast(new GamePacket(controller.gameSnapshot()));
+        connectionManager.broadcast(new Packet.GamePacket(controller.gameSnapshot()));
     }
 }

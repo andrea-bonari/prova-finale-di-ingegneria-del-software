@@ -1,4 +1,4 @@
-package it.polimi.ingsw.View.TUI;
+package it.polimi.ingsw.Client;
 
 import java.util.Scanner;
 
@@ -15,7 +15,7 @@ public class InputReader {
     public InputReader(EventBus bus) {
         Thread t = new Thread(() -> {
             while (SCANNER.hasNextLine()) {
-                bus.post(new TuiEvent.UserInput(SCANNER.nextLine()));
+                bus.post(null);
             }
         });
         

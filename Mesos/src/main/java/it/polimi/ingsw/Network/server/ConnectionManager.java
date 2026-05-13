@@ -8,6 +8,7 @@ import it.polimi.ingsw.Network.server.connectors.SocketConnector;
 import it.polimi.ingsw.Utils.Logger;
 
 import java.io.IOException;
+import java.net.Inet4Address;
 import java.util.HashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -34,6 +35,8 @@ public class ConnectionManager {
         socketConnector = new SocketConnector(socketPort, this, controller);
         rmiConnector = new RMIConnector(rmiPort, this, controller);
         socketConnector.start();
+
+		Logger.info("Server is running on ip:"+Inet4Address.getLocalHost().getHostAddress()+", socket port:"+socketPort+", RMI port:"+rmiPort);
     }
 
     /**

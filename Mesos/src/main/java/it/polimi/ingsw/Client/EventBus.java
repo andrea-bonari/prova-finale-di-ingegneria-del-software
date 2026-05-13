@@ -1,4 +1,6 @@
-package it.polimi.ingsw.View.TUI;
+package it.polimi.ingsw.Client;
+
+import it.polimi.ingsw.Network.common.packets.Packet;
 
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -11,13 +13,13 @@ import java.util.concurrent.LinkedBlockingQueue;
  * them in FIFO order.
  */
 public class EventBus {
-    private final BlockingQueue<TuiEvent> queue = new LinkedBlockingQueue<>();
+    private final BlockingQueue<Packet> queue = new LinkedBlockingQueue<>();
 
-    public void post(TuiEvent event) {
-        queue.offer(event);
+    public void post(Packet packet) {
+        queue.offer(packet);
     }
 
-    public TuiEvent take() throws InterruptedException {
+    public Packet take() throws InterruptedException {
         return queue.take();
     }
 }

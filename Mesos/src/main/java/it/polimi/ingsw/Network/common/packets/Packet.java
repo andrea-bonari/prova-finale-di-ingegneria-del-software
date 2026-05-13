@@ -1,15 +1,18 @@
 package it.polimi.ingsw.Network.common.packets;
 
+import it.polimi.ingsw.DTOs.GameDTO;
+import it.polimi.ingsw.DTOs.LobbyDTO;
+import it.polimi.ingsw.DTOs.WinnersDTO;
+
 import java.io.Serializable;
-import it.polimi.ingsw.View.ViewInterface;
 
 /**
  * Marker interface for network packets exchanged between client and server.
  */
-public interface Packet extends Serializable {
-    /**
-     * Executes the packet's logic using the provided view handler.
-     * @param handler The view handler to use for executing the packet.
-     */
-    void execute(ViewInterface handler);
+public sealed interface Packet extends Serializable
+{
+	record GamePacket(GameDTO dto) implements Packet {}
+	record ErrorPacket(String error) implements Packet {}
+	record EndGamePacket(WinnersDTO dto) implements Packet {}
+	record LobbyPacket(LobbyDTO dto) implements Packet {}
 }

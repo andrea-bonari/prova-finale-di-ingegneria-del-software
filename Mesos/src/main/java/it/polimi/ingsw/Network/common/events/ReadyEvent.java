@@ -2,7 +2,7 @@ package it.polimi.ingsw.Network.common.events;
 
 import it.polimi.ingsw.Controller.Controller;
 import it.polimi.ingsw.Model.Player;
-import it.polimi.ingsw.Network.common.packets.LobbyPacket;
+import it.polimi.ingsw.Network.common.packets.Packet;
 import it.polimi.ingsw.Network.server.ConnectionManager;
 
 /**
@@ -27,7 +27,7 @@ public class ReadyEvent implements Event {
         }
 
         try {
-            connectionManager.broadcast(new LobbyPacket(controller.lobbySnapshot()));
+            connectionManager.broadcast(new Packet.LobbyPacket(controller.lobbySnapshot()));
         } catch (Exception _) { }
     }
 }

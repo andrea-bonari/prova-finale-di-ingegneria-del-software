@@ -3,10 +3,12 @@ package it.polimi.ingsw.Network.server.connectors;
 import it.polimi.ingsw.Controller.Controller;
 import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Network.common.events.Event;
-import it.polimi.ingsw.Network.common.packets.LobbyPacket;
+import it.polimi.ingsw.Network.common.packets.Packet;
 import it.polimi.ingsw.Network.server.ConnectionManager;
 
-import java.io.*;
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.Set;
@@ -88,7 +90,7 @@ public class SocketConnector extends Thread implements AutoCloseable {
                         });
 
                         try {
-                            connectionManager.broadcast(new LobbyPacket(controller.lobbySnapshot()));
+                            connectionManager.broadcast(new Packet.LobbyPacket(controller.lobbySnapshot()));
                         } catch (Exception _) { }
 
                         Event event;
@@ -104,7 +106,7 @@ public class SocketConnector extends Thread implements AutoCloseable {
                         try {
                             synchronized (controller) {
                                 if (controller.removePlayer(username)) {
-                                    connectionManager.broadcast(new LobbyPacket(controller.lobbySnapshot()));
+                                    connectionManager.broadcast(new Packet.LobbyPacket(controller.lobbySnapshot()));
                                 }
                             }
                         } catch (Exception _) { }
