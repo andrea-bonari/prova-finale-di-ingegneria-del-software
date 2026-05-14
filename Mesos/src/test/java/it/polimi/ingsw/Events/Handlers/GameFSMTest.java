@@ -100,20 +100,7 @@ public class GameFSMTest {
     }
 
     /**
-     * Transition from PickCard to BuildingEffects
-     */
-    @Test
-    void buildingEffectsEventTransition() {
-        controller.addPlayer(new Player("basta coi", "re di roma"));
-        controller.addPlayer(new Player("Imperatore", "Palpatine"));
-        broker.publish(new StartGameEvent("test"));
-        broker.publish(new TakeCardsEvent("test"));
-
-        assertInstanceOf(TakeCardsEvent.class, fsm.getCurrentState());
-    }
-
-    /**
-     * Transition from BuildingEffects to SolveEvents
+     * Transition from TakeCards to SolveEvents
      */
     @Test
     void solveEventsTransition() {
@@ -206,7 +193,7 @@ public class GameFSMTest {
         broker.publish(new TakeCardsEvent("test"));
         broker.publish(new StartGameEvent("test"));
 
-        assertInstanceOf(StartGameEvent.class, fsm.getCurrentState());
+        assertInstanceOf(PickCardState.class, fsm.getCurrentState());
     }
 
     /**

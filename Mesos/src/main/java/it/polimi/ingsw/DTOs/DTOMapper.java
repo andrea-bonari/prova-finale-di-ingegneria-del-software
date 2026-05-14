@@ -49,13 +49,13 @@ public class DTOMapper
 	 * @return a {@link GameDTO} containing a snapshot of the game state
 	 * @throws NullPointerException if {@code game} is {@code null}
 	 */
-	public static GameDTO toDTO(Game game, GameFSM gameFSM)
+	public static GameDTO toDTO(Game game, GameFSM gameFSM, List<Player> order)
 	{
 		if(game==null)
 			throw new NullPointerException("Game can't be null");
 
 		//players (the current one is in the first position)
-		Player currentPlayer=game.getCurrentPlayer();
+		Player currentPlayer=order.getFirst();
 
 		List<PlayerDTO> players=new ArrayList<>();
 

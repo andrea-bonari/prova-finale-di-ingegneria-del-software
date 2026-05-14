@@ -13,6 +13,7 @@ import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Utils.States.*;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -263,7 +264,16 @@ public class Controller
 	//------------------DTOs BUILDER------------------
 	public GameDTO gameSnapshot()
 	{
-		return DTOMapper.toDTO(game, gameFSM);
+        List<Player> order = new ArrayList<>();
+
+        if (gameFSM.getCurrentState().getClass().equals(TotemPlacingState.class)) {
+           order.addAll(game.getTotemOrder());
+
+        } else if (gameFSM.getCurrentState().getClass().equals(PickCardState.class)) {
+            order.addAll(game.getPathOrder());
+        }
+
+		return DTOMapper.toDTO(game, gameFSM, order);
 	}
 
 	public LobbyDTO lobbySnapshot()
