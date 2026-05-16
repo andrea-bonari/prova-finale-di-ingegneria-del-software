@@ -267,7 +267,7 @@ public class Game
 	}
 
 	//------------------PATH CARD MANAGER------------------
-	/**
+    /**
 	 * Execute the action associated with the offer card occupied by the given player.<p>
 	 * Applies the instant food reward directly to the player and returns a DTO describing
 	 * the card selection actions to be resolved by the caller.
@@ -275,11 +275,11 @@ public class Game
 	 * @return an {@link OfferCardDTO} containing the number of cards
 	 * selectable from the upper and lower rows
 	 */
-	public OfferCardDTO executePathAction(Player player)
+    public OfferCardDTO executePathAction(Player player)
 	{
 		OfferCard offerCard=path.getOfferCard(player);
 
-		player.addFood(offerCard.getFoodAmount());
+        player.addFood(offerCard.getFoodAmount());
 
 		return DTOMapper.toDTO(offerCard);
 	}

@@ -108,25 +108,25 @@ public class ClientController
 
 	private void performAction()
 	{
-		try
-		{
-			switch(lastState.gamePhase())
-			{
-				case "TOTEM_PHASE" -> {
-					int slot=view.askPlaceTotem();
-					session.placeTotem(slot);
-				}
-				case "PATH_PHASE" -> {
-					int[] amount=getRequestAmount();
-					Set<String> chosen=view.askTakeCards(amount[0], amount[1]);
-					session.takeCard(chosen);
-				}
-				default -> {}
-			}
-		} catch(Exception e)
-		{
-			view.showError("Failed to send action: "+e.getMessage());
-		}
+//		try
+//		{
+//			switch(lastState.gamePhase())
+//			{
+//				case "TOTEM_PHASE" -> {
+//					int slot=view.askPlaceTotem();
+//					session.placeTotem(slot);
+//				}
+//				case "PATH_PHASE" -> {
+//					int[] amount=getRequestAmount();
+//					Set<String> chosen=view.askTakeCards(amount[0], amount[1]);
+//					session.takeCard(chosen);
+//				}
+//				default -> {}
+//			}
+//		} catch(Exception e)
+//		{
+//			view.showError("Failed to send action: "+e.getMessage());
+//		}
 	}
 
 	private int[] getRequestAmount()

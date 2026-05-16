@@ -26,16 +26,6 @@ public class GameTest {
         game = null;
     }
 
-    @Test
-    public void testGamePhase() {
-        game.setCurrentPhase(1);
-        assertEquals(1, game.getCurrentPhase());
-    }
-
-    @Test
-    public void testGamePhase2() {
-        game.setCurrentPhase(2);
-    }
 
     @Test
     public void testGameStart() {

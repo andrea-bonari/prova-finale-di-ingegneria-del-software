@@ -303,6 +303,12 @@ public class Controller
         }
     }
 
+
+    public Player getCurrentPlayer()
+    {
+        return getPlayerOrder().getFirst();
+    }
+
 	//------------------DTOs BUILDER------------------
 
 	/**
