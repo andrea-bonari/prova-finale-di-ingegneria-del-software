@@ -2,16 +2,21 @@ package it.polimi.ingsw.Client;
 
 import it.polimi.ingsw.DTOs.GameDTO;
 import it.polimi.ingsw.DTOs.LobbyDTO;
+import it.polimi.ingsw.DTOs.PlayerDTO;
 import it.polimi.ingsw.DTOs.WinnersDTO;
-import it.polimi.ingsw.Model.Player;
+import it.polimi.ingsw.Model.Cards.Card;
+import it.polimi.ingsw.Model.Cards.TribeCard;
 import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.Network.client.SessionFactory;
 import it.polimi.ingsw.Network.common.packets.Packet;
 import it.polimi.ingsw.Utils.CardLoader;
+import it.polimi.ingsw.Utils.States.PickCardState;
+import it.polimi.ingsw.Utils.States.TotemPlacingState;
 import it.polimi.ingsw.View.ViewInterface;
 
 import java.io.IOException;
-import java.util.Set;
+import java.util.HashMap;
+import java.util.List;
 import java.util.UUID;
 
 public class ClientController
@@ -23,11 +28,12 @@ public class ClientController
 	private String username;
 
 	//local resource for view
-	private Player me;
+	private ClientPlayer me;
+	private final HashMap<String, Card> cards=new HashMap<>(initializeLocalCard(CardLoader.loadTribeCard()));
 
 	private GameDTO lastState;
 
-	public ClientController(ClientConfig config, ViewInterface view)
+	public ClientController(ClientConfig config, ViewInterface view) throws IOException
 	{
 		this.config=config;
 		this.view=view;
@@ -38,10 +44,8 @@ public class ClientController
 		session=login();
 		username=session.getUsername();
 
-		me=new Player(UUID.nameUUIDFromBytes(username.getBytes()).toString(), username);
-		view.setDependencies(me, CardLoader.loadTribeCard(), CardLoader.loadPath());
-
-		new InputReader(bus);
+		me=new ClientPlayer(UUID.nameUUIDFromBytes(username.getBytes()).toString(), username);
+		view.setDependencies(me, cards, CardLoader.loadPath());
 
 		while(true)
 		{
@@ -49,6 +53,7 @@ public class ClientController
 			{
 				case Packet.GamePacket(GameDTO dto) -> {
 					view.update(dto);
+					updateLocalPlayer(dto);
 					lastState=dto;
 
 					if(isMyTurn())
@@ -108,25 +113,12 @@ public class ClientController
 
 	private void performAction()
 	{
-//		try
-//		{
-//			switch(lastState.gamePhase())
-//			{
-//				case "TOTEM_PHASE" -> {
-//					int slot=view.askPlaceTotem();
-//					session.placeTotem(slot);
-//				}
-//				case "PATH_PHASE" -> {
-//					int[] amount=getRequestAmount();
-//					Set<String> chosen=view.askTakeCards(amount[0], amount[1]);
-//					session.takeCard(chosen);
-//				}
-//				default -> {}
-//			}
-//		} catch(Exception e)
-//		{
-//			view.showError("Failed to send action: "+e.getMessage());
-//		}
+		switch(lastState.gameState())
+		{
+			case TotemPlacingState.STATE_NAME -> view.askPlaceTotem(session);
+			case PickCardState.STATE_NAME -> view.askPickCards(session, getRequestAmount());
+			default -> {}
+		}
 	}
 
 	private int[] getRequestAmount()
@@ -136,5 +128,32 @@ public class ClientController
 				.findFirst()
 				.map(c -> new int[] {c.upperAmount(), c.lowerAmount()})
 				.orElse(new int[]{0,0});
+	}
+
+	private void updateLocalPlayer(GameDTO dto)
+	{
+		PlayerDTO meDTO=dto.players().stream()
+				.filter(p -> p.id().equals(me.getId()))
+				.findFirst()
+				.orElseThrow();
+
+		me.setFood(meDTO.food());
+		me.setPrestigePoint(meDTO.prestige());
+
+		List<String> localCardsIDs=me.getTribe().getCards().stream().map(Card::getId).toList();
+
+		meDTO.tribe().stream()
+				.filter(id -> !localCardsIDs.contains(id))
+				.forEach(id -> me.addToTribe((TribeCard)cards.get(id)));
+	}
+
+	private HashMap<String, Card> initializeLocalCard(List<Card> cards)
+	{
+		HashMap<String, Card> table=new HashMap<>();
+
+		for(Card c:cards)
+			table.put(c.getId(), c);
+
+		return table;
 	}
 }

@@ -1,13 +1,14 @@
 package it.polimi.ingsw.View;
 
+import it.polimi.ingsw.Client.ClientPlayer;
 import it.polimi.ingsw.DTOs.GameDTO;
 import it.polimi.ingsw.DTOs.LobbyDTO;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.OfferCard;
-import it.polimi.ingsw.Model.Player;
+import it.polimi.ingsw.Network.client.Session;
 
+import java.util.HashMap;
 import java.util.List;
-import java.util.Set;
 
 /**
  * Represent the abstraction of the client-side view of in the MVC architecture.<p>
@@ -55,22 +56,15 @@ public interface ViewInterface
 	 */
 	void showLobby(LobbyDTO lobby);
 
-	void showGame();
-
-	void setDependencies(Player me, List<Card> cards, List<OfferCard> path);
-
 	/**
-	 * Prompts the player to choose a free path slot for their totem.
-	 * Blocks until a valid slot is selected.
-	 * @return the 0-index of the chosen slot int the path list
+	 * Injects the required domain model and asset dependencies into the view.
+	 * @param me the local client player representation
+	 * @param cards the complete catalogue of cards
+	 * @param path the complete setup of offer cards
 	 */
-	int askPlaceTotem();
+	void setDependencies(ClientPlayer me, HashMap<String, Card> cards, List<OfferCard> path);
 
-	/**
-	 * Prompts the player to pick cards from the board rows.
-	 * Blocks until the required number of cards has been selected.<p>
-	 * EVENT cards must be excluded from the pickable options.
-	 * @return set of chosen cardIDs
-	 */
-	Set<String> askTakeCards(int upperAmount, int lowerAmount);
+	void askPickCards(Session session, int[] cardsAmount);
+
+	void askPlaceTotem(Session session);
 }

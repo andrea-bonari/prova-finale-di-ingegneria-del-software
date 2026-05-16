@@ -1,12 +1,13 @@
 package it.polimi.ingsw.View.TUI;
 
+import it.polimi.ingsw.Client.ClientPlayer;
 import it.polimi.ingsw.DTOs.GameDTO;
 import it.polimi.ingsw.DTOs.LobbyDTO;
 import it.polimi.ingsw.DTOs.OfferCardDTO;
 import it.polimi.ingsw.DTOs.PlayerDTO;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.OfferCard;
-import it.polimi.ingsw.Model.Player;
+import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.View.ViewInterface;
 
 import java.io.IOException;
@@ -32,9 +33,9 @@ public class TUI implements ViewInterface
 	private static final String BLUE	="\u001B[34m";
 
 	private GameDTO lastState;
-	private Player me;
+	private ClientPlayer me;
 
-	private List<Card> cards;
+	private HashMap<String, Card> cards;
 	private List<OfferCard> path;
 
 	private final Scanner scanner=new Scanner(System.in);
@@ -48,7 +49,7 @@ public class TUI implements ViewInterface
 	 * @param cards full tribeCard catalogue (for name/type lookup)
 	 * @param path full offerCard catalogue (for offer rendering)
 	 */
-	public void setDependencies(Player me, List<Card> cards, List<OfferCard> path)
+	public void setDependencies(ClientPlayer me, HashMap<String, Card> cards, List<OfferCard> path)
 	{
 		this.me=me;
 		this.cards=cards;
@@ -74,8 +75,7 @@ public class TUI implements ViewInterface
 	}
 
 	//ACTION REQUEST
-	@Override
-	public int askPlaceTotem()
+	private int placeTotemInput()
 	{
 		System.out.println("ACTION REQUEST: Place totem on a free path card.");
 
@@ -93,8 +93,7 @@ public class TUI implements ViewInterface
 		return readValidChar(validIDs)-'a';
 	}
 
-	@Override
-	public Set<String> askTakeCards(int upperAmount, int lowerAmount)
+	private Set<String> takeCardsInput(int upperAmount, int lowerAmount)
 	{
 		String upper=upperAmount>0?upperAmount+" cards from the upper row":"";
 		String lower=lowerAmount>0?lowerAmount+" cards from the lower row":"";
@@ -109,7 +108,7 @@ public class TUI implements ViewInterface
 			for(int i=0; i<lastState.upperRow().size(); i++)
 			{
 				String id=lastState.upperRow().get(i);
-				if(!getCardInfo(id).startsWith("EVENT"))
+				if(!cards.get(id).isEvent())
 					pickableUpper.put(i+1, id);
 			}
 		}
@@ -119,7 +118,7 @@ public class TUI implements ViewInterface
 			for(int i=0; i<lastState.lowerRow().size(); i++)
 			{
 				String id=lastState.lowerRow().get(i);
-				if(!getCardInfo(id).startsWith("EVENT"))
+				if(!cards.get(id).isEvent())
 					pickableLower.put(i+1, id);
 			}
 		}
@@ -128,8 +127,7 @@ public class TUI implements ViewInterface
 	}
 
 	//DISPLAY
-	@Override
-	public synchronized void showGame()
+	private synchronized void showGame()
 	{
 		clear();
 
@@ -160,10 +158,10 @@ public class TUI implements ViewInterface
 	{
 		for(int i=0; i<row.size(); i++)
 		{
-			String cardInfo=getCardInfo(row.get(i));
+			Card card=cards.get(row.get(i));
 
 			System.out.printf("%s\t%s%d) %s%s%s%n",
-					CYAN, prefix.toUpperCase(), i+1, colorCard(cardInfo), cardInfo, RESET);
+					CYAN, prefix.toUpperCase(), i+1, colorCard(card), card.toString(), RESET);
 		}
 	}
 
@@ -183,10 +181,12 @@ public class TUI implements ViewInterface
 
 	private void printMyHand()
 	{
-//		System.out.printf("%sPRESTIGE: %d | FOOD: %d%s%n",
-//				BOLD, me.prestige(), me.food(), RESET);
-//
-//		printRow(me.tribe(), "");
+		System.out.printf("%sPRESTIGE: %d | FOOD: %d%s%n",
+				BOLD, me.getPrestigePoint(), me.getFood(), RESET);
+
+		List<String> cardsID=me.getTribe().getCards().stream().map(Card::getId).toList();
+
+		printRow(cardsID, "");
 	}
 
 	private void printOthersHand()
@@ -291,15 +291,10 @@ public class TUI implements ViewInterface
 	}
 
 	//Helpers
-	private String getCardInfo(String CardID)
+	private String colorCard(Card card)
 	{
-		return cards.stream().filter(c -> c.getId().equals(CardID)).map(Card::toString).findFirst().orElse("");
-	}
-
-	private String colorCard(String card)
-	{
-		if(card.startsWith("BUILDING,")) return GREEN;
-		if(card.startsWith("EVENT")) return ORANGE;
+		if(card.isBuilding()) return GREEN;
+		if(card.isEvent()) return ORANGE;
 		return BLUE;
 	}
 
@@ -318,17 +313,38 @@ public class TUI implements ViewInterface
 		System.out.flush();
 	}
 
-	private OfferCardDTO getAmount()
-	{
-		for(OfferCardDTO oc:lastState.path())
-			if(oc.occupantID().equals(me.getId()))
-				return oc;
-
-		return null;
-	}
-
 	@Override
 	public void showLobby(LobbyDTO lobby) {
 		System.out.println(lobby);
 	};
+
+	@Override
+	public void askPickCards(Session session, int[] cardsAmount)
+	{
+		new Thread(() -> {
+			try
+			{
+				session.takeCard(takeCardsInput(cardsAmount[0], cardsAmount[1]));
+			}
+			catch(Exception e)
+			{
+				showError("Failed to send action: "+e.getMessage());
+			}
+		}).start();
+	}
+
+	@Override
+	public void askPlaceTotem(Session session)
+	{
+		new Thread(() -> {
+			try
+			{
+				session.placeTotem(placeTotemInput());
+			}
+			catch(Exception e)
+			{
+				showError("Failed to send action: "+e.getMessage());
+			}
+		}).start();
+	}
 }

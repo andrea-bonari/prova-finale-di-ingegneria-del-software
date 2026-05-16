@@ -8,7 +8,9 @@ import it.polimi.ingsw.Events.Handlers.EventBroker;
  */
 public class PickCardState extends State<Controller> {
 
-    EventBroker<?> gameEventBroker;
+	private final EventBroker<?> gameEventBroker;
+
+	public static final String STATE_NAME="PickCardState";
 
     /**
      * Creates the pick-card state.
