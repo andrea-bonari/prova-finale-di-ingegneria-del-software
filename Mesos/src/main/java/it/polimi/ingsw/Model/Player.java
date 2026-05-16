@@ -18,7 +18,6 @@ public class Player
 	private final Tribe tribe; //deck
 	private int food;
 	private int prestigePoint;
-	private boolean ready;
 
 	//only for the sustenance event
 	private int sustenanceDiscount=0;
@@ -44,13 +43,10 @@ public class Player
 		this.tribe=new Tribe();
 		this.food=0;
 		this.prestigePoint=0;
-		this.ready=false;
 	}
 
 	public String getId() {return id;}
 	public String getNickname() {return nickname;}
-	public boolean isReady() {return ready;}
-	public void setReady(boolean ready) {this.ready=ready;}
 
 	/**
 	 * @return current player's tribe

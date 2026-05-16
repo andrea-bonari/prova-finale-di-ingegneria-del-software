@@ -2,7 +2,7 @@ package it.polimi.ingsw.Controller;
 
 import it.polimi.ingsw.DTOs.DTOMapper;
 import it.polimi.ingsw.DTOs.GameDTO;
-import it.polimi.ingsw.DTOs.LobbyDTO;
+import it.polimi.ingsw.DTOs.LobbyStatusDTO;
 import it.polimi.ingsw.DTOs.OfferCardDTO;
 import it.polimi.ingsw.Events.*;
 import it.polimi.ingsw.Events.Handlers.GameEventBroker;
@@ -28,6 +28,7 @@ public class Controller
 	private static final int MIN_PLAYERS=2;
 	private static final int MAX_PLAYERS=5;
 
+	private int maxPlayers = MAX_PLAYERS;
 	private final Game game;
     private GameFSM gameFSM;
     private final GameEventBroker gameEventBroker;
@@ -82,7 +83,27 @@ public class Controller
         gameEventBroker.publish(new EndGameEvent("Controller"));
 	}
 
+	public boolean hasGameStarted() {
+		return gameFSM.getCurrentState().getClass().equals(SetupState.class);
+	}
+
 	//------------------OPERATION WITH PLAYER------------------
+	public void setMaxPlayers(int maxPlayers) throws IllegalArgumentException {
+		if (maxPlayers < MIN_PLAYERS || maxPlayers > MAX_PLAYERS) {
+			throw new IllegalArgumentException("Max players must be between " + MIN_PLAYERS + " and " + MAX_PLAYERS);
+		}
+
+		this.maxPlayers = maxPlayers;
+	}
+
+	public int getMaxPlayers() {
+		return maxPlayers;
+	}
+
+	public int getPlayerCount() {
+		return game.getPlayers().size();
+	}
+	
 	/**
 	 * Registers a new {@link Player} before the game starts
 	 * @param player the player to add
@@ -92,7 +113,6 @@ public class Controller
 	 */
 	public void addPlayer(Player player)
 	{
-
         validateState(WaitingForPlayersState.class);
 		game.addPlayer(player);
         gameEventBroker.publish(new AddPlayerEvent("Controller", player.getNickname()));
@@ -110,25 +130,13 @@ public class Controller
 	}
 
 	/**
-	 * Marks a player as ready or not ready in the lobby.
-	 * @param player the player to update
-	 * @param ready readiness state
-	 */
-	public void setReady(Player player, boolean ready)
-	{
-		validateState(WaitingForPlayersState.class);
-		player.setReady(ready);
-	}
-
-	/**
 	 * Checks if the lobby can start the game.
 	 * @return true if minimum players joined and all are ready
 	 */
 	public boolean canStartGame()
 	{
-		return game.getPlayers().size()>=MIN_PLAYERS
-				&& game.getPlayers().size()<=MAX_PLAYERS
-				&& game.getPlayers().stream().allMatch(Player::isReady);
+		return game.getPlayers().size()>= MIN_PLAYERS
+				&& game.getPlayers().size()<= maxPlayers;
 	}
 
 	/**
@@ -321,13 +329,8 @@ public class Controller
 		return DTOMapper.toDTO(game, gameFSM, getPlayerOrder());
 	}
 
-	/**
-	 * Creates a snapshots of the current lobby state.<p>
-	 * The produced DTO contains the player list and lobby limits.
-	 * @return {@link LobbyDTO} representing the current lobby state
-	 */
-	public LobbyDTO lobbySnapshot()
+	public LobbyStatusDTO lobbyStatusSnapshot()
 	{
-		return DTOMapper.toDTO(game.getPlayers(), MIN_PLAYERS, MAX_PLAYERS, canStartGame());
+		return DTOMapper.toDTO(game.getPlayers(), maxPlayers);
 	}
 }

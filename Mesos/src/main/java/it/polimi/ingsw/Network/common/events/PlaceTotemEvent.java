@@ -4,6 +4,8 @@ import it.polimi.ingsw.Controller.Controller;
 import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Network.common.packets.Packet;
 import it.polimi.ingsw.Network.server.ConnectionManager;
+import it.polimi.ingsw.Network.server.Lobby.GameLobby;
+import it.polimi.ingsw.Network.server.Lobby.Lobby;
 
 /**
  * Event sent by the client to request placing a totem on the board.
@@ -16,19 +18,24 @@ public class PlaceTotemEvent implements Event {
     }
 
     @Override
-    public void execute(Controller controller, ConnectionManager connectionManager, String senderUsername) {
-        Player player = controller.getPlayer(senderUsername);
-
-        if(player == null) return;
-
+    public void execute(ConnectionManager connectionManager, Lobby lobby, EventSender sender) {
         try {
-            controller.placeTotem(player, pos);
-        } catch (Exception e) {
-            connectionManager.sendToPlayer(senderUsername,
-                    new Packet.ErrorPacket("Failed to place totem: " + e.getMessage()));
-            return;
-        }
+            GameLobby gameLobby = lobby.asGameLobby();
+            Controller controller = gameLobby.getController();
 
-        connectionManager.broadcast(new Packet.GamePacket(controller.gameSnapshot()));
+            Player player = controller.getPlayer(sender.username());
+            if(player == null) {
+                connectionManager.sendToPlayer(sender.uuid(),
+                        new Packet.ErrorPacket("Player not found in controller"));
+                return;
+            }
+
+            controller.placeTotem(player, pos);
+
+            lobby.broadcast(new Packet.GamePacket(controller.gameSnapshot()));
+        } catch (Exception e) {
+            connectionManager.sendToPlayer(sender.uuid(),
+                    new Packet.ErrorPacket("Failed to execute PlaceTotemEvent: " + e.getMessage()));
+        }
     }
 }

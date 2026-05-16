@@ -112,23 +112,15 @@ public class DTOMapper
 				offerCard.getLowerAmount());
 	}
 
-	/**
-	 * Converts a list of players into a lobby DTO.
-	 * @param players players in the lobby
-	 * @param minPlayers minimum players required to start
-	 * @param maxPlayers maximum players allowed
-	 * @param canStart whether the lobby can start the game
-	 * @return a {@link LobbyDTO} snapshot
-	 */
-	public static LobbyDTO toDTO(List<Player> players, int minPlayers, int maxPlayers, boolean canStart)
+	public static LobbyStatusDTO toDTO(List<Player> players, int maxPlayers)
 	{
 		if(players==null)
 			throw new NullPointerException("Players list can't be null");
 
-		List<LobbyPlayerDTO> lobbyPlayers=players.stream()
-				.map(p -> new LobbyPlayerDTO(p.getId(), p.getNickname(), p.isReady()))
+		List<String> lobbyPlayers=players.stream()
+				.map(Player::getNickname)
 				.toList();
 
-		return new LobbyDTO(lobbyPlayers, minPlayers, maxPlayers, canStart);
+		return new LobbyStatusDTO(lobbyPlayers, maxPlayers);
 	}
 }

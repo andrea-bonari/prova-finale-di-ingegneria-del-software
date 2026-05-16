@@ -34,21 +34,6 @@ public interface Session extends Remote {
     void takeCard(Set<String> cardIds) throws RemoteException;
 
     /**
-     * Updates the player's lobby ready state.
-     *
-     * @param ready readiness state
-     * @throws RemoteException
-     */
-    void setReady(boolean ready) throws RemoteException;
-
-    /**
-     * Requests to start the game from the lobby.
-     *
-     * @throws RemoteException
-     */
-    void startGame() throws RemoteException;
-
-    /**
      * Closes the session and releases related resources.
      *
      * @throws InterruptedException if the shutdown is interrupted
@@ -64,11 +49,7 @@ public interface Session extends Remote {
      */
     Boolean isConnected() throws RemoteException;
 
-    /**
-     * Returns the username associated with this session.
-     *
-     * @return session username
-     * @throws RemoteException when the remote transport fails
-     */
-    String getUsername() throws RemoteException;
+    void setUsername(String username) throws RemoteException;
+
+    void setLobby(String lobbyId) throws RemoteException;
 }

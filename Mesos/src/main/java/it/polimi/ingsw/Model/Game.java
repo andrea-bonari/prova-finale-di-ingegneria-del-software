@@ -380,6 +380,10 @@ public class Game
 		if(players.size()==5)
 			throw new InvalidPlayerCountException("Maximum player number reached");
 
+		// check for duplicate nickname
+		if(players.stream().anyMatch(p -> p.getNickname().equals(player.getNickname())))
+			throw new PlayerAlreadyInGameException("Nickname already taken in this game.");
+
 		players.add(player);
 	}
 

@@ -3,7 +3,6 @@ package it.polimi.ingsw.Network.server.connectors;
 import it.polimi.ingsw.Controller.Controller;
 import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.Network.common.events.*;
-import it.polimi.ingsw.Network.common.packets.Packet;
 import it.polimi.ingsw.Network.server.ConnectionManager;
 import it.polimi.ingsw.Network.server.RMIPacketWrapper;
 
@@ -13,6 +12,7 @@ import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Sets up the RMI registry and exposes a factory for creating remote sessions.
@@ -25,21 +25,20 @@ public class RMIConnector implements AutoCloseable {
         /**
          * Creates a session for the given username.
          *
-         * @param username client username
          * @param handler remote callback for server-to-client packets
          * @return a remote session or null when the request is rejected
          * @throws RemoteException when the remote call fails
          */
-        Session createSession(String username, RMIPacketWrapper handler) throws RemoteException;
+        Session createSession(RMIPacketWrapper handler) throws RemoteException;
     }
 
     /**
      * RMI-backed session implementation that executes events on the controller.
      */
     private static class RMISessionImpl extends UnicastRemoteObject implements Session {
-        private final Controller controller;
         private final ConnectionManager connectionManager;
-        private final String username;
+
+        public UUID uuid;
 
         /**
          * Creates and registers a new RMI session.
@@ -50,11 +49,9 @@ public class RMIConnector implements AutoCloseable {
          * @param handler remote callback for server-to-client packets
          * @throws RemoteException when RMI export fails
          */
-        protected RMISessionImpl(Controller controller, ConnectionManager connectionManager, String username, RMIPacketWrapper handler) throws RemoteException {
-            this.controller = controller;
+        protected RMISessionImpl(ConnectionManager connectionManager, RMIPacketWrapper handler) throws RemoteException {
             this.connectionManager = connectionManager;
-            this.username = username;
-            connectionManager.registerPlayer(username, packet -> {
+            this.uuid = connectionManager.registerNewPlayer(packet -> {
                 try {
                     handler.handlePacket(packet);
                 } catch (RemoteException _) { }
@@ -68,14 +65,7 @@ public class RMIConnector implements AutoCloseable {
          */
         @Override
         public void disconnect() throws RemoteException {
-            connectionManager.removePlayer(username);
-            try {
-                synchronized (controller) {
-                    if (controller.removePlayer(username)) {
-                        connectionManager.broadcast(new Packet.LobbyPacket(controller.lobbySnapshot()));
-                    }
-                }
-            } catch (Exception _) { }
+            connectionManager.removePlayer(uuid);
         }
 
         /**
@@ -86,53 +76,32 @@ public class RMIConnector implements AutoCloseable {
          */
         @Override
         public Boolean isConnected() throws RemoteException {
-            return connectionManager.hasPlayer(username);
-        }
-
-        /**
-         * Returns the session username.
-         *
-         * @return username
-         * @throws RemoteException when the remote call fails
-         */
-        @Override
-        public String getUsername() throws RemoteException {
-            return username;
+            return connectionManager.hasPlayer(uuid);
         }
 
         @Override
         public void sendPing() throws RemoteException {
-            synchronized (controller) {
-                new PingEvent().execute(controller, connectionManager, username);
-            }
+            connectionManager.handleEvent(uuid, new PingEvent());
         }
 
         @Override
         public void placeTotem(int pos) throws RemoteException {
-            synchronized (controller) {
-                new PlaceTotemEvent(pos).execute(controller, connectionManager, username);
-            }
+            connectionManager.handleEvent(uuid, new PlaceTotemEvent(pos));
         }
 
         @Override
         public void takeCard(Set<String> cardIds) throws RemoteException {
-            synchronized (controller) {
-                new TakeCardEvent(cardIds).execute(controller, connectionManager, username);
-            }
+            connectionManager.handleEvent(uuid, new TakeCardEvent(cardIds));
         }
 
         @Override
-        public void setReady(boolean ready) throws RemoteException {
-            synchronized (controller) {
-                new ReadyEvent(ready).execute(controller, connectionManager, username);
-            }
+        public void setUsername(String username) throws RemoteException {
+            connectionManager.handleEvent(uuid, new SendUsernameEvent(username));
         }
 
         @Override
-        public void startGame() throws RemoteException {
-            synchronized (controller) {
-                new StartGameEvent().execute(controller, connectionManager, username);
-            }
+        public void setLobby(String lobbyId) throws RemoteException {
+            connectionManager.handleEvent(uuid, new SelectLobbyEvent(lobbyId));
         }
     }
 
@@ -140,7 +109,6 @@ public class RMIConnector implements AutoCloseable {
      * Factory implementation bound into the RMI registry.
      */
     private static class RMIFactoryImpl extends UnicastRemoteObject implements RMIFactory {
-        private final Controller controller;
         private final ConnectionManager connectionManager;
 
         /**
@@ -150,8 +118,7 @@ public class RMIConnector implements AutoCloseable {
          * @param connectionManager connection registry
          * @throws RemoteException when RMI export fails
          */
-        protected RMIFactoryImpl(Controller controller, ConnectionManager connectionManager) throws RemoteException {
-            this.controller = controller;
+        protected RMIFactoryImpl(ConnectionManager connectionManager) throws RemoteException {
             this.connectionManager = connectionManager;
         }
 
@@ -164,23 +131,8 @@ public class RMIConnector implements AutoCloseable {
          * @throws RemoteException when the remote call fails
          */
         @Override
-        public Session createSession(String username, RMIPacketWrapper handler) throws RemoteException {
-            if (username == null || username.isBlank() || connectionManager.hasPlayer(username)) {
-                return null;
-            }
-
-            try {
-                synchronized (controller) {
-                    controller.addPlayer(new it.polimi.ingsw.Model.Player(username, username));
-                }
-            } catch (Exception _) {
-                return null;
-            }
-
-            Session session = new RMISessionImpl(controller, connectionManager, username, handler);
-            try {
-                connectionManager.broadcast(new Packet.LobbyPacket(controller.lobbySnapshot()));
-            } catch (Exception _) { }
+        public Session createSession(RMIPacketWrapper handler) throws RemoteException {
+            Session session = new RMISessionImpl(connectionManager, handler);
 
             return session;
         }
@@ -197,10 +149,10 @@ public class RMIConnector implements AutoCloseable {
      * @param controller game controller used by events
      * @throws RemoteException when the registry or binding fails
      */
-    public RMIConnector(int port, ConnectionManager connectionManager, Controller controller) throws RemoteException {
+    public RMIConnector(int port, ConnectionManager connectionManager) throws RemoteException {
         registry = LocateRegistry.createRegistry(port);
 
-        factory = new RMIFactoryImpl(controller, connectionManager);
+        factory = new RMIFactoryImpl(connectionManager);
         registry.rebind("RMIFactory", factory);
     }
 

@@ -1,9 +1,7 @@
 package it.polimi.ingsw.Network.server.connectors;
 
 import it.polimi.ingsw.Controller.Controller;
-import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Network.common.events.Event;
-import it.polimi.ingsw.Network.common.packets.Packet;
 import it.polimi.ingsw.Network.server.ConnectionManager;
 
 import java.io.IOException;
@@ -12,6 +10,7 @@ import java.io.ObjectOutputStream;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -22,7 +21,6 @@ import java.util.concurrent.Executors;
 public class SocketConnector extends Thread implements AutoCloseable {
     private final ServerSocket serverSocket;
     private final ConnectionManager connectionManager;
-    private final Controller controller;
     private final ExecutorService threadPool;
     private final Set<Socket> clientSockets;
 
@@ -34,10 +32,9 @@ public class SocketConnector extends Thread implements AutoCloseable {
      * @param controller game controller used by events
      * @throws IOException when binding fails
      */
-    public SocketConnector(int port, ConnectionManager connectionManager, Controller controller) throws IOException {
+    public SocketConnector(int port, ConnectionManager connectionManager) throws IOException {
         this.serverSocket = new ServerSocket(port);
         this.connectionManager = connectionManager;
-        this.controller = controller;
         this.threadPool = Executors.newCachedThreadPool();
         this.clientSockets = ConcurrentHashMap.newKeySet();
     }
@@ -52,7 +49,7 @@ public class SocketConnector extends Thread implements AutoCloseable {
                 clientSockets.add(socket);
 
                 threadPool.submit(() -> {
-                    String username = "";
+                    UUID uuid = null;
 
                     try {
                         ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream());
@@ -60,27 +57,7 @@ public class SocketConnector extends Thread implements AutoCloseable {
 
                         ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
 
-                        username = (String)in.readObject();
-                        if (username == null || username.isBlank() || connectionManager.hasPlayer(username)) {
-                            out.writeObject(null);
-                            out.flush();
-                            return;
-                        }
-
-                        out.writeObject(username);
-                        out.flush();
-
-                        try {
-                            synchronized (controller) {
-                                controller.addPlayer(new Player(username, username));
-                            }
-                        } catch (Exception _) {
-                            out.writeObject(null);
-                            out.flush();
-                            return;
-                        }
-
-                        connectionManager.registerPlayer(username, packet -> {
+                        uuid = connectionManager.registerNewPlayer(packet -> {
                             try {
                                 synchronized (out) {
                                     out.writeObject(packet);
@@ -89,27 +66,17 @@ public class SocketConnector extends Thread implements AutoCloseable {
                             } catch (Exception _) { }
                         });
 
-                        try {
-                            connectionManager.broadcast(new Packet.LobbyPacket(controller.lobbySnapshot()));
-                        } catch (Exception _) { }
+                        out.writeObject(uuid);
+                        out.flush();
 
                         Event event;
                         while ((event = (Event) in.readObject()) != null) {
-                            synchronized (controller) {
-                                event.execute(controller, connectionManager, username);
-                            }
+                            connectionManager.handleEvent(uuid, event);
                         }
                     } catch (Exception e) {
                         e.printStackTrace();
                     } finally {
-                        connectionManager.removePlayer(username);
-                        try {
-                            synchronized (controller) {
-                                if (controller.removePlayer(username)) {
-                                    connectionManager.broadcast(new Packet.LobbyPacket(controller.lobbySnapshot()));
-                                }
-                            }
-                        } catch (Exception _) { }
+                        connectionManager.removePlayer(uuid);
                         clientSockets.remove(socket);
                         try { socket.close(); } catch (IOException _) {}
                     }

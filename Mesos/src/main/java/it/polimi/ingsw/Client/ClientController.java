@@ -63,10 +63,6 @@ public class ClientController
 					view.showError(error);
 					continue;
 				}
-				case Packet.LobbyPacket(LobbyDTO dto) -> {
-					view.showLobby(dto);
-					continue;
-				}
 				case Packet.EndGamePacket(WinnersDTO dto) -> {
 					//view.showLeaderBoard(dto);
 					return;

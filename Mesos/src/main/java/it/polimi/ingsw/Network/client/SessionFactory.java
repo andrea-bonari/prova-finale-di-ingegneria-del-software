@@ -18,13 +18,12 @@ public class SessionFactory {
      *
      * @param ip server address
      * @param port server port
-     * @param username client username
      * @param callback handler invoked for each incoming packet
      * @return a connected session or null if handshake fails
      * @throws Exception if the socket connection fails
      */
-    public static Session createSocketSession(String ip, int port, String username, Consumer<Packet> callback) throws Exception {
-        SocketSession session = new SocketSession(ip, port, username, callback);
+    public static Session createSocketSession(String ip, int port, Consumer<Packet> callback) throws Exception {
+        SocketSession session = new SocketSession(ip, port, callback);
 
         if(session.isConnected()) {
             return session;
@@ -44,9 +43,9 @@ public class SessionFactory {
      * @throws RemoteException when the registry or remote call fails
      * @throws NotBoundException when the factory is not bound in the registry
      */
-    public static Session createRMISession(String ip, int port, String username, Consumer<Packet> callback) throws RemoteException, NotBoundException {
+    public static Session createRMISession(String ip, int port, Consumer<Packet> callback) throws RemoteException, NotBoundException {
         Registry registry = LocateRegistry.getRegistry(ip, port);
         RMIConnector.RMIFactory factory = (RMIConnector.RMIFactory) registry.lookup("RMIFactory");
-        return factory.createSession(username, new RMIPacketWrapperImpl(callback));
+        return factory.createSession(new RMIPacketWrapperImpl(callback));
     }
 }
