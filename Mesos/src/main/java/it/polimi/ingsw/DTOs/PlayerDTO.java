@@ -10,11 +10,9 @@ import java.util.List;
  * @param food the amount of food the player has
  * @param prestige the player's prestige points
  * @param tribe list of card IDs representing the player's tribe
- * @param buildings list of card IDs representing the player's buildings
  */
 public record PlayerDTO(String id,
 						String nickname,
 						int food,
 						int prestige,
-						List<String> tribe,
-						List<String> buildings) implements Serializable {}
+						List<String> tribe) implements Serializable {}

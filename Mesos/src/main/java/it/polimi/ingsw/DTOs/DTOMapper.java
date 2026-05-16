@@ -36,8 +36,7 @@ public class DTOMapper
 				player.getNickname(),
 				player.getFood(),
 				player.getPrestigePoint(),
-				player.getTribe().getCards().stream().map(Card::getId).toList(),
-				player.getBuildings().stream().map(Card::getId).toList());
+				player.getTribe().getCards().stream().map(Card::getId).toList());
 	}
 
 	/**
