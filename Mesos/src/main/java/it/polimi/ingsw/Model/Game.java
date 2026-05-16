@@ -26,19 +26,15 @@ public class Game
 	//game status variables
 	private int currentEra;
 	private int currentRound;
-	private int currentPhase;
 
 	public Game()
 	{
 		this.players=new ArrayList<>();
 		this.currentEra=1;
 		this.currentRound=1;
-		this.currentPhase=0;
 	}
 
 	//------------------COMMON METHODS------------------
-	public void setCurrentPhase(int phase) {this.currentPhase=phase;}
-	public int getCurrentPhase() {return currentPhase;}
 	public int getCurrentEra() {return currentEra;}
 	public List<Player> getPlayers() {return players;}
 	public int getCurrentRound() {return currentRound;}
@@ -281,9 +277,6 @@ public class Game
 	 */
 	public OfferCardDTO executePathAction(Player player)
 	{
-		if(currentPhase!=1)
-			throw new IllegalStateException("The game isn't in the correct phase");
-
 		OfferCard offerCard=path.getOfferCard(player);
 
 		player.addFood(offerCard.getFoodAmount());
@@ -300,14 +293,8 @@ public class Game
 	 */
 	public void completePathAction(Player player)
 	{
-		if(currentPhase!=1)
-			throw new IllegalStateException("The game isn't in the correct phase");
-
 		path.removeTotem(player);
 		turnOrder.placeTotem(player);
-
-		if(path.getTurnOrder().isEmpty())
-			currentPhase=0;
 	}
 
 	/**
@@ -319,7 +306,6 @@ public class Game
 	 */
 	public void takeFromUpperRow(Player player, int index)
 	{
-
 		List<Card> row=board.getUpperRow();
 
 		if(index<0 || index>=row.size())
@@ -343,7 +329,6 @@ public class Game
 	 */
 	public void takeFromLowerRow(Player player, int index)
 	{
-
 		List<Card> row=board.getLowerRow();
 
 		if(index<0 || index>=row.size())
@@ -378,9 +363,6 @@ public class Game
 
 		path.placeTotem(player, index);
 		turnOrder.removeTotem(player);
-
-		if(turnOrder.isEmpty())
-			currentPhase=1;
 	}
 
 	//------------------OTHER METHODS------------------
@@ -426,49 +408,20 @@ public class Game
 	}
 
 	/**
-	 * Returns the current turn order based on the active game phase.<p>
-	 * In PLACE TOTEM phase, the order is determined by the turn order card.
-	 * In PATH RESOLVE phase, the order is determined by the path.
-	 * @return the ordered list of players, {@code null} if the phase is invalid
+	 * Return the turn order determined by the {@link TurnOrderCard}.
+	 * @return ordered list of players who still need to place their totem
 	 */
-	public List<Player> getTurnOrder()
-	{
-		return switch(currentPhase)
-		{
-			case 0 -> getTotemOrder();
-			case 1 -> {
-				List<Player> order=new ArrayList<>(getPathOrder());
-
-				for(Player p:getPlayers())
-					for(BuildingCard bc:p.getBuildings())
-						if(bc.getEffect().onEndRound()!=null)
-						{
-							order.add(p);
-							break;
-						}
-
-				yield order;
-			}
-			default -> List.of();
-		};
-	}
-
 	public List<Player> getTotemOrder()
 	{
 		return turnOrder.getTurnOrder();
 	}
 
+	/**
+	 * Return the turn order determined by the {@link Path}.
+	 * @return ordered list of players who still need to resolve their path action
+	 */
 	public List<Player> getPathOrder()
 	{
 		return path.getTurnOrder();
-	}
-
-	/**
-	 * Returns the player whose turn it currently is.
-	 * @return the current player
-	 */
-	public Player getCurrentPlayer()
-	{
-		return getTurnOrder().getFirst();
 	}
 }

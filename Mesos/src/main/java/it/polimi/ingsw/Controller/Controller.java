@@ -8,7 +8,9 @@ import it.polimi.ingsw.Events.*;
 import it.polimi.ingsw.Events.Handlers.GameEventBroker;
 import it.polimi.ingsw.Events.Handlers.GameFSM;
 import it.polimi.ingsw.Exceptions.*;
+import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Cards.Card;
+import it.polimi.ingsw.Model.Cards.TurnOrderCard;
 import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Utils.States.*;
@@ -232,12 +234,51 @@ public class Controller
 		game.completePathAction(player);
 	}
 
-	//------------------HELPERS------------------
-	private boolean isMyTurn(Player player)
-	{
-		return game.getCurrentPlayer().equals(player);
+	/**
+	 * Return the ordered list of players that are expected to act in the current game phases.<p>
+	 * During {@link TotemPlacingState}, the order corresponds to the {@link TurnOrderCard}.
+	 * During {@link PickCardState}, the order corresponds to the path resolution order, followed by players that
+	 * still have buildings with end-round effect.
+	 * @return the ordered list of players for the current phase
+	 */
+	public List<Player> getPlayerOrder() {
+		List<Player> order = new ArrayList<>();
+
+		if (gameFSM.getCurrentState().getClass().equals(TotemPlacingState.class)) {
+			order.addAll(game.getTotemOrder());
+		}
+		else if (gameFSM.getCurrentState().getClass().equals(PickCardState.class)) {
+			order.addAll(game.getPathOrder());
+
+			for(Player p: game.getPlayers())
+				for(BuildingCard bc:p.getBuildings())
+					if(bc.getEffect().onEndRound()!=null)
+					{
+						order.add(p);
+						break;
+					}
+		}
+
+		return order;
 	}
 
+	//------------------HELPERS------------------
+	/**
+	 * Checks whether the given players is the next one expected to act.
+	 * @param player the player to check
+	 * @return {@code true} if the player is the current active player, {@code false} otherwise
+	 */
+	private boolean isMyTurn(Player player)
+	{
+		return getPlayerOrder().getFirst().equals(player);
+	}
+
+	/**
+	 * Searches for a card ID inside the specified row.
+	 * @param cardID the identifier of the card to search
+	 * @param row the row in which the card is searched
+	 * @return the index of the card if found, otherwise -1
+	 */
 	private int getIndex(String cardID, List<Card> row)
 	{
 		for(int i=0; i<row.size(); i++)
@@ -247,6 +288,11 @@ public class Controller
 		return -1;
 	}
 
+	/**
+	 * Validates that the current FSM state matches the expected state.
+	 * @param state the expected state class
+	 * @throws InvalidGameStateException if the current state differs from the expected one
+	 */
     private void validateState(Class<? extends State<Controller>> state) {
 
         @SuppressWarnings("unchecked")
@@ -257,27 +303,25 @@ public class Controller
         }
     }
 
-    public List<Player> getPlayerOrder() {
-        return game.getTurnOrder();
-    }
-
 	//------------------DTOs BUILDER------------------
+
+	/**
+	 * Creates a snapshots of the current game state.<p>
+	 * The produced DTO contains all the information required by the client to render the current match state.
+	 * @return {@link GameDTO} representing the current game state
+	 */
 	public GameDTO gameSnapshot()
 	{
-        List<Player> order = new ArrayList<>();
-
-        if (gameFSM.getCurrentState().getClass().equals(TotemPlacingState.class)) {
-           order.addAll(game.getTotemOrder());
-
-        } else if (gameFSM.getCurrentState().getClass().equals(PickCardState.class)) {
-            order.addAll(game.getPathOrder());
-        }
-
-		return DTOMapper.toDTO(game, gameFSM, order);
+		return DTOMapper.toDTO(game, gameFSM, getPlayerOrder());
 	}
 
+	/**
+	 * Creates a snapshots of the current lobby state.<p>
+	 * The produced DTO contains the player list and lobby limits.
+	 * @return {@link LobbyDTO} representing the current lobby state
+	 */
 	public LobbyDTO lobbySnapshot()
 	{
-		return DTOMapper.toLobbyDTO(game.getPlayers(), MIN_PLAYERS, MAX_PLAYERS, canStartGame());
+		return DTOMapper.toDTO(game.getPlayers(), MIN_PLAYERS, MAX_PLAYERS, canStartGame());
 	}
 }

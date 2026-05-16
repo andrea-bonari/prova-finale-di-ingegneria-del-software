@@ -1,5 +1,6 @@
 package it.polimi.ingsw.DTOs;
 
+import it.polimi.ingsw.Events.Handlers.GameFSM;
 import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.OfferCard;
@@ -8,7 +9,6 @@ import it.polimi.ingsw.Model.Player;
 
 import java.util.ArrayList;
 import java.util.List;
-import it.polimi.ingsw.Events.Handlers.GameFSM;
 
 /**
  * Utility class responsible for converting model objects into their corresponding
@@ -70,7 +70,7 @@ public class DTOMapper
 		List<String> upperRow=game.getBoard().getUpperRow().stream().map(Card::getId).toList();
 		List<String> lowerRow=game.getBoard().getLowerRow().stream().map(Card::getId).toList();
 
-		List<String> turnOrder=game.getTurnOrder().stream().map(Player::getId).toList();
+		List<String> turnOrder=order.stream().map(Player::getId).toList();
 
 		//path
 		List<OfferCardDTO> path=new ArrayList<>(game.getPath().stream()
@@ -86,7 +86,6 @@ public class DTOMapper
 				}
 
 		return new GameDTO(gameFSM.getCurrentState().toString(),
-				Integer.toString(game.getCurrentPhase()),
 				game.getCurrentRound(),
 				game.getCurrentEra(),
 				path,
@@ -122,7 +121,7 @@ public class DTOMapper
 	 * @param canStart whether the lobby can start the game
 	 * @return a {@link LobbyDTO} snapshot
 	 */
-	public static LobbyDTO toLobbyDTO(List<Player> players, int minPlayers, int maxPlayers, boolean canStart)
+	public static LobbyDTO toDTO(List<Player> players, int minPlayers, int maxPlayers, boolean canStart)
 	{
 		if(players==null)
 			throw new NullPointerException("Players list can't be null");
