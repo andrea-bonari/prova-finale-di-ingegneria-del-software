@@ -16,5 +16,5 @@ public sealed interface Packet extends Serializable
 	record EndGamePacket(WinnersDTO dto) implements Packet {}
 	record InitLobbyPacket() implements Packet {}
 	record LobbyStatusPacket(LobbyStatusDTO dto) implements Packet {}
-	record AckPacket() implements Packet {}
+	record LobbySelectedPacket(boolean requireSetPlayers) implements Packet {}
 }
