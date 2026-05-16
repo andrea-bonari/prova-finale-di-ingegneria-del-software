@@ -146,6 +146,7 @@ public class EventBrokerTest {
     @Test
     void multipleListenersVarargs2() {
         broker.subscribe(listener1, StartGameEvent.class, AddPlayerEvent.class, EndGameEvent.class);
+        broker.subscribe(listener2, StartGameEvent.class);
         broker.publish(new StartGameEvent("test"));
         broker.publish(new EndGameEvent("test"));
         broker.publish(new StartGameEvent("test"));
