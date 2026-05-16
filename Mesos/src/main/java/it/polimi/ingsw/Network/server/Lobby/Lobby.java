@@ -6,7 +6,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
-import it.polimi.ingsw.Controller.Controller;
 import it.polimi.ingsw.Network.common.events.Event;
 import it.polimi.ingsw.Network.common.events.Event.EventSender;
 import it.polimi.ingsw.Network.common.packets.Packet;

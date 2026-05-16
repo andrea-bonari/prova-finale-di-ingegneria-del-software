@@ -1,6 +1,5 @@
 package it.polimi.ingsw.Network.server.connectors;
 
-import it.polimi.ingsw.Controller.Controller;
 import it.polimi.ingsw.Network.common.events.Event;
 import it.polimi.ingsw.Network.server.ConnectionManager;
 

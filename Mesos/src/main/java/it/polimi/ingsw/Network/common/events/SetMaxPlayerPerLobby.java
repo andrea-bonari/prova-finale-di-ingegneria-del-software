@@ -13,7 +13,6 @@ public class SetMaxPlayerPerLobby implements Event {
         this.maxPlayers = maxPlayers;
     }
 
-
     @Override
     public void execute(ConnectionManager connectionManager, Lobby lobby, EventSender sender) {
         try {
