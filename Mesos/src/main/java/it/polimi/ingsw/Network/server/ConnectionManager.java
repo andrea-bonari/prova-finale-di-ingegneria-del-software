@@ -11,7 +11,6 @@ import javafx.util.Pair;
 
 import java.io.IOException;
 import java.net.Inet4Address;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
@@ -185,7 +184,10 @@ public class ConnectionManager {
 
 	public synchronized List<String> getAvailableLobbies()
 	{
-		return new ArrayList<>(lobbyMap.keySet());
+		return lobbyMap.values().stream()
+				.filter(lobby -> lobby.getPlayerCount()<lobby.getController().getMaxPlayers())
+				.map(Lobby::getLobbyId)
+				.toList();
 	}
 
 	public synchronized GameLobby getGameLobby(String lobbyID) {

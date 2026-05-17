@@ -24,7 +24,7 @@ public class SelectLobbyEvent implements Event {
 			GameLobby gameLobby = connectionManager.getGameLobby(selectedLobbyId);
 
 			//new lobby
-			if(gameLobby==null)
+			if(gameLobby==null && maxPlayers!=0)
 				gameLobby=connectionManager.createNewLobby(selectedLobbyId, maxPlayers);
 			else { //existing lobby
 				if(gameLobby.getPlayerCount()>=gameLobby.getController().getMaxPlayers()) {
