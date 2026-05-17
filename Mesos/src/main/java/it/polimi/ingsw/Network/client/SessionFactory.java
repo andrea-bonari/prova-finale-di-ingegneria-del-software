@@ -37,7 +37,6 @@ public class SessionFactory {
      *
      * @param ip registry address
      * @param port registry port
-     * @param username client username
      * @param callback handler invoked for each incoming packet
      * @return a session proxy, or null if creation is refused by the server
      * @throws RemoteException when the registry or remote call fails

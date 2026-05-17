@@ -1,7 +1,7 @@
 package it.polimi.ingsw.Client;
 
 import it.polimi.ingsw.DTOs.GameDTO;
-import it.polimi.ingsw.DTOs.LobbyDTO;
+import it.polimi.ingsw.DTOs.LobbyStatusDTO;
 import it.polimi.ingsw.DTOs.PlayerDTO;
 import it.polimi.ingsw.DTOs.WinnersDTO;
 import it.polimi.ingsw.Model.Cards.Card;
@@ -25,7 +25,6 @@ public class ClientController
 	private final ClientConfig config;
 	private Session session;
 	private final EventBus bus=new EventBus();
-	private String username;
 
 	//local resource for view
 	private ClientPlayer me;
@@ -41,16 +40,25 @@ public class ClientController
 
 	public void run() throws InterruptedException, IOException
 	{
-		session=login();
-		username=session.getUsername();
+		//connection
+		session=connectToServer();
 
-		me=new ClientPlayer(UUID.nameUUIDFromBytes(username.getBytes()).toString(), username);
+		//handshake
+		me=executeHandshake();
 		view.setDependencies(me, cards, CardLoader.loadPath());
 
+		//game loop
 		while(true)
 		{
 			switch(bus.take())
 			{
+				case Packet.InitLobbyPacket(List<String> availableLobbies) -> {
+					view.askLobbySelection(session, availableLobbies);
+				}
+				case Packet.LobbySelectedPacket(boolean _) -> {}
+				case Packet.LobbyStatusPacket(LobbyStatusDTO dto) -> {
+					view.updateLobbyStatus(dto);
+				}
 				case Packet.GamePacket(GameDTO dto) -> {
 					view.update(dto);
 					updateLocalPlayer(dto);
@@ -65,46 +73,80 @@ public class ClientController
 				}
 				case Packet.EndGamePacket(WinnersDTO dto) -> {
 					//view.showLeaderBoard(dto);
-					return;
 				}
+				default -> {}
 			}
 		}
 	}
 
-	private Session login()
+	//CONNECTION
+	private Session connectToServer()
 	{
-		Session serverSession=null;
-		boolean retry=false;
-
-		while(serverSession == null)
+		while(true)
 		{
-			String username = view.requirePlayerUsername(retry);
-
 			try
 			{
-				serverSession = switch (config.connectionType) {
-					case "socket" -> SessionFactory.createSocketSession(config.host, config.port, username, bus::post);
-					case "rmi" -> SessionFactory.createRMISession(config.host, config.port, username, bus::post);
+				return switch (config.connectionType) {
+					case "socket" -> SessionFactory.createSocketSession(config.host, config.port, bus::post);
+					case "rmi" -> SessionFactory.createRMISession(config.host, config.port, bus::post);
 					default -> throw new IllegalStateException("Unexpected connection type: " + config.connectionType);
 				};
 			}
 			catch (Exception e)
 			{
 				System.err.println("[ERROR] Failed to connect to server: " + e.getMessage());
+				System.out.println("Retrying connecting in 2 seconds...");
+				try	{Thread.sleep(2000);}
+				catch(InterruptedException _) {}
 			}
-
-			retry = true;
 		}
-
-		return serverSession;
 	}
 
+	/**
+	 * Asks the user for a username, sends it to the server, and waits for the
+	 * server response. Loops until the server accepts the username.
+	 * @return the local {@link ClientPlayer}
+	 * @throws InterruptedException if something went wrong
+	 */
+	private ClientPlayer executeHandshake() throws InterruptedException
+	{
+		boolean retry=false;
+
+		while(true)
+		{
+			String username=view.requirePlayerUsername(retry);
+
+			try {
+				session.setUsername(username);
+			}
+			catch(Exception e)
+			{
+				view.showError("Failed to send username: "+e.getMessage());
+				continue;
+			}
+
+			switch(bus.take())
+			{
+				case Packet.InitLobbyPacket packet -> {
+					bus.post(packet);
+					return new ClientPlayer(UUID.nameUUIDFromBytes(username.getBytes()).toString(), username);
+				}
+				case Packet.ErrorPacket(String error) -> {
+					view.showError("Login failed: "+error);
+					retry=true;
+				}
+				case Packet packet -> {}
+			}
+		}
+	}
+
+	//TURN LOGIC
 	private boolean isMyTurn()
 	{
 		if(lastState.turnOrder()==null || lastState.turnOrder().isEmpty())
 			return false;
 
-		return lastState.players().getFirst().nickname().equals(username);
+		return lastState.players().getFirst().nickname().equals("");
 	}
 
 	private void performAction()
@@ -126,6 +168,11 @@ public class ClientController
 				.orElse(new int[]{0,0});
 	}
 
+	//LOCAL STATE SYNC
+	/**
+	 * Syncs the local {@link ClientPlayer} (food, prestige, new tribe cards)
+	 * @param dto the latest {@link GameDTO} to sync
+	 */
 	private void updateLocalPlayer(GameDTO dto)
 	{
 		PlayerDTO meDTO=dto.players().stream()

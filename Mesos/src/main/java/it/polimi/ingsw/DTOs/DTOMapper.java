@@ -121,6 +121,6 @@ public class DTOMapper
 				.map(Player::getNickname)
 				.toList();
 
-		return new LobbyStatusDTO(lobbyPlayers, maxPlayers);
+		return new LobbyStatusDTO("", lobbyPlayers, maxPlayers);
 	}
 }

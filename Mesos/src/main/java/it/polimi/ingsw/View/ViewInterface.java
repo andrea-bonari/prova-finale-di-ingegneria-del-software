@@ -2,7 +2,7 @@ package it.polimi.ingsw.View;
 
 import it.polimi.ingsw.Client.ClientPlayer;
 import it.polimi.ingsw.DTOs.GameDTO;
-import it.polimi.ingsw.DTOs.LobbyDTO;
+import it.polimi.ingsw.DTOs.LobbyStatusDTO;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.OfferCard;
 import it.polimi.ingsw.Network.client.Session;
@@ -54,7 +54,7 @@ public interface ViewInterface
 	 * Display lobby information and possibly prompt user actions.
 	 * @param lobby lobby snapshot
 	 */
-	void showLobby(LobbyDTO lobby);
+//	void showLobby(LobbyDTO lobby);
 
 	/**
 	 * Injects the required domain model and asset dependencies into the view.
@@ -67,4 +67,8 @@ public interface ViewInterface
 	void askPickCards(Session session, int[] cardsAmount);
 
 	void askPlaceTotem(Session session);
+
+	void askLobbySelection(Session session, List<String> availableLobbies);
+
+	void updateLobbyStatus(LobbyStatusDTO dto);
 }

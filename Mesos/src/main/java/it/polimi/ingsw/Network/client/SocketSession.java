@@ -1,11 +1,6 @@
 package it.polimi.ingsw.Network.client;
 
-import it.polimi.ingsw.Network.common.events.Event;
-import it.polimi.ingsw.Network.common.events.PingEvent;
-import it.polimi.ingsw.Network.common.events.PlaceTotemEvent;
-import it.polimi.ingsw.Network.common.events.SelectLobbyEvent;
-import it.polimi.ingsw.Network.common.events.SendUsernameEvent;
-import it.polimi.ingsw.Network.common.events.TakeCardEvent;
+import it.polimi.ingsw.Network.common.events.*;
 import it.polimi.ingsw.Network.common.packets.Packet;
 
 import java.io.ObjectInputStream;
@@ -37,7 +32,6 @@ public class SocketSession implements Session, AutoCloseable {
         outStream = new ObjectOutputStream(socket.getOutputStream());
         outStream.flush();
         inStream = new ObjectInputStream(socket.getInputStream());
-
 
         socketThread = new Thread(() -> {
             try {
@@ -131,7 +125,7 @@ public class SocketSession implements Session, AutoCloseable {
     }
 
     @Override
-    public void setLobby(String lobbyId) throws RemoteException {
-        sendEvent(new SelectLobbyEvent(lobbyId));
+    public void setLobby(String lobbyId, int maxPlayers) throws RemoteException {
+        sendEvent(new SelectLobbyEvent(lobbyId, maxPlayers));
     }
 }

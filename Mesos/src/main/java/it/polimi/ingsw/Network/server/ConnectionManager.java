@@ -11,7 +11,9 @@ import javafx.util.Pair;
 
 import java.io.IOException;
 import java.net.Inet4Address;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -30,7 +32,6 @@ public class ConnectionManager {
      *
      * @param socketPort TCP port for socket connections
      * @param rmiPort RMI registry port
-     * @param controller game controller used by events
      * @throws IOException when socket binding fails
      */
     private ConnectionManager(int socketPort, int rmiPort) throws IOException {
@@ -41,23 +42,32 @@ public class ConnectionManager {
 		Logger.info("Server is running on ip:"+Inet4Address.getLocalHost().getHostAddress()+", socket port:"+socketPort+", RMI port:"+rmiPort);
     }
 
-    public UUID registerNewPlayer(Consumer<Packet> sendHandler) {
-        UUID uuid = UUID.randomUUID();
-        tempLobby.registerPlayer(uuid.toString(), sendHandler);
-        handlers.put(uuid, new Pair<>(null, uuid.toString()));
+    public synchronized void registerNewPlayer(UUID netUUID, Consumer<Packet> sendHandler) {
+        tempLobby.registerPlayer(netUUID.toString(), sendHandler);
+        handlers.put(netUUID, new Pair<>(null, netUUID.toString()));
 
-        return uuid;
+		Logger.info("New connection registered with UUID: "+netUUID);
     }
 
-    public GameLobby addPlayerToLobby(UUID id, String lobbyId) throws IllegalStateException {
-        GameLobby lobby = lobbyMap.computeIfAbsent(lobbyId, lid -> new GameLobby(lid, this));
-        
-        String username = handlers.get(id).getValue();
-        
-        Consumer<Packet> sendHandler = tempLobby.getSendHandler(username);
-        tempLobby.removePlayer(username);
+    public synchronized GameLobby addPlayerToLobby(UUID id, String lobbyId, String username) throws IllegalStateException {
+
+		GameLobby lobby=lobbyMap.get(lobbyId);
+
+		if(lobby==null)
+		{
+			lobby=new GameLobby(lobbyId, this);
+			lobbyMap.put(lobbyId, lobby);
+		}
+
+		String tempNetID=handlers.get(id).getValue();
+        Consumer<Packet> sendHandler = tempLobby.getSendHandler(tempNetID);
+
+		if(sendHandler==null) sendHandler=tempLobby.getSendHandler(id.toString());
+
+        tempLobby.removePlayer(tempNetID);
+		tempLobby.removePlayer(id.toString());
+
         lobby.registerPlayer(username, sendHandler);
-        
         handlers.put(id, new Pair<>(lobbyId, username));
 
         return lobby;
@@ -134,7 +144,7 @@ public class ConnectionManager {
         }
     }
     
-    public String getUsername(UUID id) {
+    public synchronized String getUsername(UUID id) {
         Pair<String, String> info = handlers.get(id);
         return info != null ? info.getValue() : null;
     }
@@ -143,18 +153,53 @@ public class ConnectionManager {
         return handlers.containsKey(id);
     }
 
-    public String setUsername(UUID id, String username) {
+    public synchronized String setUsername(UUID id, String username) {
         Pair<String, String> info = handlers.get(id);
 
         if(info != null) {
-            handlers.put(id, new Pair<>(info.getKey(), username));
+			String oldUsername=info.getValue();
+			String lobbyID=info.getKey();
+
+            handlers.put(id, new Pair<>(lobbyID, username));
+
+			if(lobbyID!=null) {
+				GameLobby lobby=lobbyMap.get(lobbyID);
+				if(lobby!=null) {
+					Consumer<Packet> handler=lobby.getSendHandler(oldUsername);
+					tempLobby.removePlayer(oldUsername);
+					tempLobby.registerPlayer(username, handler);
+				}
+			}
+			else {
+				Consumer<Packet> handler=tempLobby.getSendHandler(oldUsername);
+				tempLobby.removePlayer(oldUsername);
+				tempLobby.registerPlayer(username, handler);
+			}
             
-            return info.getValue();
+            return oldUsername;
         } else {
             Logger.warn("Attempted to set username for non-existent player with id: " + id);
             return null;
         }
     }
+
+	public synchronized List<String> getAvailableLobbies()
+	{
+		return new ArrayList<>(lobbyMap.keySet());
+	}
+
+	public synchronized GameLobby getGameLobby(String lobbyID) {
+		return lobbyMap.get(lobbyID);
+	}
+
+	public synchronized GameLobby createNewLobby(String lobbyID, int maxPlayer) {
+		GameLobby newLobby=new GameLobby(lobbyID, this);
+
+		newLobby.getController().setMaxPlayers(maxPlayer);
+		lobbyMap.put(lobbyID, newLobby);
+
+		return newLobby;
+	}
 
     /**
      * Closes network connectors and releases resources.
@@ -176,7 +221,6 @@ public class ConnectionManager {
      * 
      * @param socketPort
      * @param rmiPort
-     * @param controller
      * @return
      * @throws IOException
      */

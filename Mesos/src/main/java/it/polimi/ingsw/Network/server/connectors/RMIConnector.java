@@ -42,15 +42,14 @@ public class RMIConnector implements AutoCloseable {
         /**
          * Creates and registers a new RMI session.
          *
-         * @param controller game controller
          * @param connectionManager connection registry
-         * @param username client username
          * @param handler remote callback for server-to-client packets
          * @throws RemoteException when RMI export fails
          */
         protected RMISessionImpl(ConnectionManager connectionManager, RMIPacketWrapper handler) throws RemoteException {
             this.connectionManager = connectionManager;
-            this.uuid = connectionManager.registerNewPlayer(packet -> {
+			this.uuid=UUID.randomUUID();
+            connectionManager.registerNewPlayer(uuid, packet -> {
                 try {
                     handler.handlePacket(packet);
                 } catch (RemoteException _) { }
@@ -99,8 +98,8 @@ public class RMIConnector implements AutoCloseable {
         }
 
         @Override
-        public void setLobby(String lobbyId) throws RemoteException {
-            connectionManager.handleEvent(uuid, new SelectLobbyEvent(lobbyId));
+        public void setLobby(String lobbyId, int maxPlayers) throws RemoteException {
+            connectionManager.handleEvent(uuid, new SelectLobbyEvent(lobbyId, maxPlayers));
         }
     }
 
@@ -113,7 +112,6 @@ public class RMIConnector implements AutoCloseable {
         /**
          * Creates the factory with access to the controller and connections.
          *
-         * @param controller game controller
          * @param connectionManager connection registry
          * @throws RemoteException when RMI export fails
          */
@@ -124,7 +122,6 @@ public class RMIConnector implements AutoCloseable {
         /**
          * Creates a new session if the username is valid and free.
          *
-         * @param username client username
          * @param handler remote callback for server-to-client packets
          * @return a session or null if the username is invalid or in use
          * @throws RemoteException when the remote call fails
@@ -145,7 +142,6 @@ public class RMIConnector implements AutoCloseable {
      *
      * @param port registry port
      * @param connectionManager connection registry
-     * @param controller game controller used by events
      * @throws RemoteException when the registry or binding fails
      */
     public RMIConnector(int port, ConnectionManager connectionManager) throws RemoteException {

@@ -28,7 +28,6 @@ public class SocketConnector extends Thread implements AutoCloseable {
      *
      * @param port server port
      * @param connectionManager connection registry
-     * @param controller game controller used by events
      * @throws IOException when binding fails
      */
     public SocketConnector(int port, ConnectionManager connectionManager) throws IOException {
@@ -48,7 +47,7 @@ public class SocketConnector extends Thread implements AutoCloseable {
                 clientSockets.add(socket);
 
                 threadPool.submit(() -> {
-                    UUID uuid = null;
+                    UUID uuid = UUID.randomUUID();
 
                     try {
                         ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream());
@@ -56,7 +55,7 @@ public class SocketConnector extends Thread implements AutoCloseable {
 
                         ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
 
-                        uuid = connectionManager.registerNewPlayer(packet -> {
+                       connectionManager.registerNewPlayer(uuid, packet -> {
                             try {
                                 synchronized (out) {
                                     out.writeObject(packet);
@@ -65,8 +64,8 @@ public class SocketConnector extends Thread implements AutoCloseable {
                             } catch (Exception _) { }
                         });
 
-                        out.writeObject(uuid);
-                        out.flush();
+//                        out.writeObject(uuid);
+//                        out.flush();
 
                         Event event;
                         while ((event = (Event) in.readObject()) != null) {
