@@ -4,7 +4,6 @@ import it.polimi.ingsw.Client.ClientPlayer;
 import it.polimi.ingsw.DTOs.GameDTO;
 import it.polimi.ingsw.DTOs.LobbyStatusDTO;
 import it.polimi.ingsw.DTOs.OfferCardDTO;
-import it.polimi.ingsw.DTOs.PlayerDTO;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.OfferCard;
 import it.polimi.ingsw.Network.client.Session;
@@ -22,22 +21,13 @@ import java.util.*;
  */
 public class TUI implements ViewInterface
 {
-	//String formatting
-	private static final String RESET	="\u001B[0m";
-	private static final String BOLD	="\u001B[1m";
-	private static final String CYAN	="\u001B[36m";
-	private static final String YELLOW	="\u001B[33m";
-	private static final String GREEN	="\u001B[32m";
-	private static final String RED		="\u001B[31m";
-	private static final String ORANGE	="\u001B[38;5;208m";
-	private static final String BLUE	="\u001B[34m";
-
 	//Local state
 	private GameDTO lastState;
 	private ClientPlayer me;
 	private HashMap<String, Card> cards;
 	private List<OfferCard> path;
 
+	private Renderer renderer;
 	private final Scanner scanner=new Scanner(System.in);
 
 	public TUI() throws IOException {}
@@ -46,15 +36,20 @@ public class TUI implements ViewInterface
 	/**
 	 * Provides the dependencies that are not available at construction time
 	 * (resolved after login, when the server confirm the player identity).
-	 * @param me the local player model
 	 * @param cards full tribeCard catalogue (for name/type lookup)
 	 * @param path full offerCard catalogue (for offer rendering)
 	 */
-	public void setDependencies(ClientPlayer me, HashMap<String, Card> cards, List<OfferCard> path)
+	public void setDependencies(HashMap<String, Card> cards, List<OfferCard> path)
 	{
-		this.me=me;
 		this.cards=cards;
 		this.path=path;
+		this.renderer=new Renderer(cards, path);
+	}
+
+	@Override
+	public void setLocalPlayer(ClientPlayer me)
+	{
+		this.me=me;
 	}
 
 	//ViewInterface - display
@@ -62,41 +57,32 @@ public class TUI implements ViewInterface
 	public synchronized void update(GameDTO state)
 	{
 		lastState=state;
-		showGame();
+		renderer.renderGame(lastState, me);
 	}
 
 	@Override
 	public synchronized void updateLobbyStatus(LobbyStatusDTO dto)
 	{
-		clear();
-		System.out.println(BOLD+"Lobby: "+dto.lobbyName()+RESET);
-		System.out.println("Connected players: "+CYAN+dto.playerNames().size()+"/"+dto.maxPlayers()+RESET);
-
-		for(String player:dto.playerNames()) {
-			if(player.equals(me.getNickname())) System.out.println("\t>"+GREEN+player+" (you)"+RESET);
-			else System.out.println("\t>"+CYAN+player+RESET);
-		}
-
-		System.out.println("\n"+YELLOW+"Waiting for others player..."+RESET);
+		renderer.renderLobby(dto, me);
 	}
 
 	@Override
 	public void showMessage(String msg)
 	{
-		System.out.println(CYAN+msg+RESET);
+		renderer.showMessage(msg);
 	}
 
 	@Override
 	public void showError(String error)
 	{
-		System.out.println(RED+error+RESET);
+		renderer.showError(error);
 	}
 
 	//ViewInterface - username
 	@Override
 	public String requirePlayerUsername(boolean retry)
 	{
-		clear();
+		renderer.clear();
 		System.out.print(retry?"Username take. Enter Username: ":"Enter username: ");
 
 		return scanner.nextLine().trim();
@@ -109,14 +95,14 @@ public class TUI implements ViewInterface
 		new Thread(() -> {
 			try
 			{
-				clear();
+				renderer.clear();
 
 				//Show available lobbies
-				System.out.print(CYAN+"Games waiting for players: "+RESET);
+				System.out.print(ANSI.CYAN+"Games waiting for players: "+ANSI.RESET);
 				if(availableLobbies==null || availableLobbies.isEmpty())
-					System.out.println(RED+"No game found."+RESET);
+					System.out.println(ANSI.RED+"No game found."+ANSI.RESET);
 				else
-					availableLobbies.forEach(name -> System.out.println("- "+GREEN+name+RESET));
+					availableLobbies.forEach(name -> System.out.println("- "+ANSI.GREEN+name+ANSI.RESET));
 
 				System.out.println("1) Create a new game\n2) Enter in an existing game");
 
@@ -127,7 +113,7 @@ public class TUI implements ViewInterface
 				do
 				{
 					System.out.println("Insert lobby ID: ");
-					System.out.print(BOLD+"> "+RESET);
+					System.out.print(ANSI.BOLD+"> "+ANSI.RESET);
 					lobbyID=scanner.nextLine().trim();
 
 					if(lobbyID.isEmpty())
@@ -197,7 +183,7 @@ public class TUI implements ViewInterface
 				.toList();
 
 		System.out.println("Available path card");
-		printPath(freeIDs);
+		renderer.printPath(lastState, freeIDs);
 
 		return readValidChar(validIDs);
 	}
@@ -242,14 +228,14 @@ public class TUI implements ViewInterface
 
 		while(pickedUpper<upperAmount || pickedLower<lowerAmount)
 		{
-			System.out.printf(BOLD+"Pick from %s: "+RESET,
+			System.out.printf(ANSI.BOLD+"Pick from %s: "+ANSI.RESET,
 					(pickedUpper<upperAmount && pickedLower<lowerAmount)?"upper or lower":
 							pickedUpper<upperAmount?"upper":"lower");
 
 			String[] parts=scanner.nextLine().trim().split(" ");
 			if(parts.length!=2)
 			{
-				showError("Format: <u/l> <position> e.g. 'u 2'"+RESET);
+				showError("Format: <u/l> <position> e.g. 'u 2'");
 				continue;
 			}
 
@@ -295,122 +281,18 @@ public class TUI implements ViewInterface
 		return chosen;
 	}
 
-	//DISPLAY HELPERS
-	private synchronized void showGame()
-	{
-		clear();
-
-		printHeader();
-
-		System.out.println(BOLD+"UPPER ROW:"+RESET);
-		printRow(lastState.upperRow(), "U");
-		System.out.println(BOLD+"LOWER ROW:"+RESET);
-		printRow(lastState.lowerRow(), "L");
-
-		System.out.println(BOLD+"PATH:"+RESET);
-		printPath(lastState.path());
-
-		System.out.print(BOLD+"MY HAND: "+RESET);
-		printMyHand();
-
-		System.out.println(BOLD+"OTHERS PLAYER:"+RESET);
-		printOthersHand();
-	}
-
-	private void printHeader()
-	{
-		System.out.printf("%sROUND: %d/10 | ERA: %d | TURN: %s%s%n",
-				BOLD, lastState.round(), lastState.era(), lastState.players().getFirst().nickname(), RESET);
-	}
-
-	private void printRow(List<String> row, String prefix)
-	{
-		for(int i=0; i<row.size(); i++)
-		{
-			Card card=cards.get(row.get(i));
-
-			System.out.printf("%s\t%s%d) %s%s%s%n",
-					CYAN, prefix.toUpperCase(), i+1, colorCard(card), card.toString(), RESET);
-		}
-	}
-
-	private void printPath(List<OfferCardDTO> p)
-	{
-		for(OfferCardDTO offerCardDTO : p)
-		{
-			if(offerCardDTO.id()=='0') continue;
-			OfferCard oc=path.get(offerCardDTO.id()-'A');
-			String occupant=offerCardDTO.occupantID()!=null
-					?RED+"[occupied by: "+nicknameOf(offerCardDTO.occupantID())+"]"+RESET
-					:"";
-
-			System.out.printf("%s\t%c) %s %s%s%n",
-					CYAN, offerCardDTO.id(), occupant, oc.toString(), RESET);
-		}
-	}
-
-	private void printMyHand()
-	{
-		System.out.printf("%sPRESTIGE: %d | FOOD: %d%s%n",
-				BOLD, me.getPrestigePoint(), me.getFood(), RESET);
-
-		List<String> cardsID=me.getTribe().getCards().stream().map(Card::getId).toList();
-
-		printRow(cardsID, "");
-	}
-
-	private void printOthersHand()
-	{
-		for(PlayerDTO p: lastState.players())
-		{
-			if(p.id().equals(me.getId())) continue;
-
-			System.out.printf("%sPLAYER:%s | PRESTIGE: %d | FOOD: %d%s%n",
-					BOLD, p.nickname(), p.prestige(), p.food(), RESET);
-
-			printRow(p.tribe(), "");
-
-			System.out.println();
-		}
-	}
-
 	//Input validator
 	private char readValidChar(List<Character> valid)
 	{
-		System.out.print(BOLD+"> "+RESET);
+		System.out.print(ANSI.BOLD+"> "+ANSI.RESET);
 		
 		while(true)
 		{
 			String line=scanner.nextLine().trim();
-
 			if(line.length()==1 && valid.contains(line.charAt(0)))
 				return line.charAt(0);
 
-			System.out.print(RED+"Invalid input!"+RESET+" Try again\n"+BOLD+"> "+RESET);
+			System.out.print(ANSI.RED+"Invalid input!"+ANSI.RESET+" Try again\n"+ANSI.BOLD+"> "+ANSI.RESET);
 		}
-	}
-
-
-	//Helpers
-	private String colorCard(Card card)
-	{
-		if(card.isBuilding()) return GREEN;
-		if(card.isEvent()) return ORANGE;
-		return BLUE;
-	}
-
-	private String nicknameOf(String id)
-	{
-		return lastState.players().stream()
-				.filter(p -> p.id().equals(id))
-				.map(PlayerDTO::nickname)
-				.findFirst()
-				.orElse("?");
-	}
-	
-	private void clear()
-	{
-		System.out.println("\u001B[2J\u001B[H");
-		System.out.flush();
 	}
 }

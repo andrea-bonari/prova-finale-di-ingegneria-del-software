@@ -62,7 +62,7 @@ public interface ViewInterface
 	 * @param cards the complete catalogue of cards
 	 * @param path the complete setup of offer cards
 	 */
-	void setDependencies(ClientPlayer me, HashMap<String, Card> cards, List<OfferCard> path);
+	void setDependencies(HashMap<String, Card> cards, List<OfferCard> path);
 
 	void askPickCards(Session session, int[] cardsAmount);
 
@@ -71,4 +71,6 @@ public interface ViewInterface
 	void askLobbySelection(Session session, List<String> availableLobbies);
 
 	void updateLobbyStatus(LobbyStatusDTO dto);
+
+	void setLocalPlayer(ClientPlayer me);
 }

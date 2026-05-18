@@ -6,8 +6,6 @@ import it.polimi.ingsw.Network.server.ConnectionManager;
 import it.polimi.ingsw.Network.server.Lobby.GameLobby;
 import it.polimi.ingsw.Network.server.Lobby.Lobby;
 
-import java.util.UUID;
-
 public class SelectLobbyEvent implements Event {
     public final String selectedLobbyId;
 	public final int maxPlayers;
@@ -29,14 +27,14 @@ public class SelectLobbyEvent implements Event {
 			else { //existing lobby
 				if(gameLobby.getPlayerCount()>=gameLobby.getController().getMaxPlayers()) {
 					connectionManager.sendToPlayer(sender.uuid(), new Packet.ErrorPacket("Lobby is full."));
-					connectionManager.sendToPlayer(sender.uuid(), new Packet.InitLobbyPacket(connectionManager.getAvailableLobbies()));
+					connectionManager.sendToPlayer(sender.uuid(), new Packet.InitLobbyPacket(connectionManager.getAvailableLobbies(), sender.uuid()));
 					return;
 				}
 			}
 
 			//adding player to the lobby
 			connectionManager.addPlayerToLobby(sender.uuid(), selectedLobbyId, playerUsername);
-			gameLobby.getController().addPlayer(new Player(UUID.nameUUIDFromBytes(playerUsername.getBytes()).toString(), playerUsername));
+			gameLobby.getController().addPlayer(new Player(sender.uuid().toString(), playerUsername));
 
 			connectionManager.sendToPlayer(sender.uuid(), new Packet.LobbySelectedPacket(gameLobby.getPlayerCount()==1));
 

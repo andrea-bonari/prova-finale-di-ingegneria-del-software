@@ -31,7 +31,6 @@ public class TakeCardEvent implements Event {
             }
 
             controller.takeCards(player, cardIds);
-            controller.completeAction(player);
 
             lobby.broadcast(new Packet.GamePacket(controller.gameSnapshot()));
         } catch (Exception e) {

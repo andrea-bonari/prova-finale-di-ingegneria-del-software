@@ -43,31 +43,27 @@ public class ConnectionManager {
 
     public synchronized void registerNewPlayer(UUID netUUID, Consumer<Packet> sendHandler) {
         tempLobby.registerPlayer(netUUID.toString(), sendHandler);
-        handlers.put(netUUID, new Pair<>(null, netUUID.toString()));
+        handlers.put(netUUID, new Pair<>(null, null));
 
 		Logger.info("New connection registered with UUID: "+netUUID);
     }
 
-    public synchronized GameLobby addPlayerToLobby(UUID id, String lobbyId, String username) throws IllegalStateException {
+    public synchronized GameLobby addPlayerToLobby(UUID playerID, String lobbyId, String username) throws IllegalStateException {
 
 		GameLobby lobby=lobbyMap.get(lobbyId);
 
+		//Create a new lobby if not exist
 		if(lobby==null)
 		{
 			lobby=new GameLobby(lobbyId, this);
 			lobbyMap.put(lobbyId, lobby);
 		}
 
-		String tempNetID=handlers.get(id).getValue();
-        Consumer<Packet> sendHandler = tempLobby.getSendHandler(tempNetID);
-
-		if(sendHandler==null) sendHandler=tempLobby.getSendHandler(id.toString());
-
-        tempLobby.removePlayer(tempNetID);
-		tempLobby.removePlayer(id.toString());
+        Consumer<Packet> sendHandler = tempLobby.getSendHandler(username);
+        tempLobby.removePlayer(username);
 
         lobby.registerPlayer(username, sendHandler);
-        handlers.put(id, new Pair<>(lobbyId, username));
+        handlers.put(playerID, new Pair<>(lobbyId, username));
 
         return lobby;
     }
@@ -77,7 +73,7 @@ public class ConnectionManager {
 
         if(info != null) {
             String lobbyId = info.getKey();
-            String username = info.getValue();
+			String username=info.getValue();
 
             if(lobbyId != null) {
                 GameLobby lobby = lobbyMap.get(lobbyId);
@@ -152,33 +148,17 @@ public class ConnectionManager {
         return handlers.containsKey(id);
     }
 
-    public synchronized String setUsername(UUID id, String username) {
-        Pair<String, String> info = handlers.get(id);
+    public synchronized void setUsername(UUID netID, String username) {
+        Pair<String, String> info = handlers.get(netID);
 
         if(info != null) {
-			String oldUsername=info.getValue();
-			String lobbyID=info.getKey();
+			Consumer<Packet> sendHandler=tempLobby.getSendHandler(netID.toString());
+			tempLobby.removePlayer(netID.toString());
+			tempLobby.registerPlayer(username, sendHandler);
 
-            handlers.put(id, new Pair<>(lobbyID, username));
-
-			if(lobbyID!=null) {
-				GameLobby lobby=lobbyMap.get(lobbyID);
-				if(lobby!=null) {
-					Consumer<Packet> handler=lobby.getSendHandler(oldUsername);
-					tempLobby.removePlayer(oldUsername);
-					tempLobby.registerPlayer(username, handler);
-				}
-			}
-			else {
-				Consumer<Packet> handler=tempLobby.getSendHandler(oldUsername);
-				tempLobby.removePlayer(oldUsername);
-				tempLobby.registerPlayer(username, handler);
-			}
-            
-            return oldUsername;
+			handlers.put(netID, new Pair<>(info.getKey(), username));
         } else {
-            Logger.warn("Attempted to set username for non-existent player with id: " + id);
-            return null;
+            Logger.warn("Attempted to set username for non-existent player with id: " + username);
         }
     }
 

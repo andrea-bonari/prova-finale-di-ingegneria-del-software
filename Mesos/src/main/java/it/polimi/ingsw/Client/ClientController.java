@@ -17,8 +17,27 @@ import it.polimi.ingsw.View.ViewInterface;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
-import java.util.UUID;
 
+/**
+ * Controller responsible for coordinating the communication between the server, the local game state, and the user view.<p>
+ * The controller manages:
+ * <ul>
+ *     <li>Connection establishment through socket or RMI sessions</li>
+ *     <li>Initial handshake and username registration</li>
+ *     <li>Incoming packet handling through the {@link EventBus}</li>
+ *     <li>Local synchronisation of the player's state</li>
+ *     <li>Delegation of user interaction to the {@link ViewInterface}</li>
+ *     <li>Turn-based action execution according to the current game state</li>
+ * </ul>
+ * The controller maintains a local copy of:
+ * <ul>
+ *     <li>The current {@link GameDTO}</li>
+ *     <li>The local {@link ClientPlayer}</li>
+ *     <li>All available cards loaded from resources</li>
+ * </ul>
+ * Communication with the server is event-driven and relies on packets received
+ * asynchronously from the active {@link Session}.
+ */
 public class ClientController
 {
 	private final ViewInterface view;
@@ -38,21 +57,37 @@ public class ClientController
 		this.view=view;
 	}
 
+	/**
+	 * Starts the client lifecycle.<p>
+	 * The execution flow consists of:
+	 * <ol>
+	 *     <li>Initializing the view dependencies</li>
+	 *     <li>Connecting to the server</li>
+	 *     <li>Executing the username handshake</li>
+	 *     <li>Entering the main packet-processing loop</li>
+	 * </ol>
+	 * Incoming packets are consumed from the {@link EventBus} and delegated
+	 * to the appropriate view or local synchronization logic.
+	 * @throws InterruptedException if the client thread is interrupted while waiting for packets
+	 * @throws IOException if an I/O error occurs during initialization
+	 */
 	public void run() throws InterruptedException, IOException
 	{
+		view.setDependencies(cards, CardLoader.loadPath());
+
 		//connection
 		session=connectToServer();
 
 		//handshake
 		me=executeHandshake();
-		view.setDependencies(me, cards, CardLoader.loadPath());
+		view.setLocalPlayer(me);
 
 		//game loop
 		while(true)
 		{
 			switch(bus.take())
 			{
-				case Packet.InitLobbyPacket(List<String> availableLobbies) -> {
+				case Packet.InitLobbyPacket(List<String> availableLobbies, _) -> {
 					view.askLobbySelection(session, availableLobbies);
 				}
 				case Packet.LobbySelectedPacket(boolean _) -> {}
@@ -60,10 +95,9 @@ public class ClientController
 					view.updateLobbyStatus(dto);
 				}
 				case Packet.GamePacket(GameDTO dto) -> {
-					System.out.println(dto);
 					updateLocalPlayer(dto);
-					view.update(dto);
 					lastState=dto;
+					view.update(dto);
 
 					if(isMyTurn())
 						performAction();
@@ -81,6 +115,17 @@ public class ClientController
 	}
 
 	//CONNECTION
+	/**
+	 * Continuously attempts to establish a connection with the server using the transport
+	 * protocol specified in the {@link ClientConfig}.<p>
+	 * Supported connection types are:
+	 * <ul>
+	 *     <li>{@code socket}</li>
+	 *     <li>{@code rmi}</li>
+	 * </ul>
+	 * If the connection attempt fails, the method waits two seconds before retrying.
+	 * @return the initialized {@link Session}
+	 */
 	private Session connectToServer()
 	{
 		while(true)
@@ -130,7 +175,7 @@ public class ClientController
 			{
 				case Packet.InitLobbyPacket packet -> {
 					bus.post(packet);
-					return new ClientPlayer(UUID.nameUUIDFromBytes(username.getBytes()).toString(), username);
+					return new ClientPlayer(packet.id().toString(), username);
 				}
 				case Packet.ErrorPacket(String error) -> {
 					view.showError("Login failed: "+error);
@@ -142,6 +187,11 @@ public class ClientController
 	}
 
 	//TURN LOGIC
+	/**
+	 * Checks whether the local player is currently the active player.<p>
+	 * The active player is assumed to be the first player in the turn order list.
+	 * @return {@code true} if it is the local player's turn; {@code false} otherwise
+	 */
 	private boolean isMyTurn()
 	{
 		if(lastState.turnOrder()==null || lastState.turnOrder().isEmpty())
@@ -150,6 +200,11 @@ public class ClientController
 		return lastState.players().getFirst().id().equals(me.getId());
 	}
 
+	/**
+	 * Execute the action requested by the current game state.<p>
+	 * Depending on the active state, the controller delegates the
+	 * interaction to the corresponding view method
+	 */
 	private void performAction()
 	{
 		switch(lastState.gameState())
@@ -160,10 +215,19 @@ public class ClientController
 		}
 	}
 
+	/**
+	 * Retrieves the amount of cards that the local player is allowed to pick from the upper and lower boards row.<p>
+	 * The information is extracted from the path cell currently occupied by the local player.
+	 * @return an array where:
+	 * <ul>
+	 *     <li>index: {@code 0} represents the allowed upper-row amount</li>
+	 *     <li>index: {@code 1} represents the allowed lower-row amount</li>
+	 * </ul>
+	 */
 	private int[] getRequestAmount()
 	{
 		return lastState.path().stream()
-				.filter(c -> c.occupantID().equals(me.getId()))
+				.filter(c -> (c.occupantID()!=null && c.occupantID().equals(me.getId())))
 				.findFirst()
 				.map(c -> new int[] {c.upperAmount(), c.lowerAmount()})
 				.orElse(new int[]{0,0});
@@ -191,6 +255,11 @@ public class ClientController
 				.forEach(id -> me.addToTribe((TribeCard)cards.get(id)));
 	}
 
+	/**
+	 * Creates a lookup table that associates each card ID with its corresponding card instance.
+	 * @param cards the list of cards to index
+	 * @return a {@link HashMap} mapping card IDs to cards
+	 */
 	private HashMap<String, Card> initializeLocalCard(List<Card> cards)
 	{
 		HashMap<String, Card> table=new HashMap<>();
