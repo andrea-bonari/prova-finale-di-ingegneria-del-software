@@ -2,7 +2,6 @@ package it.polimi.ingsw.Utils;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import it.polimi.ingsw.DTOs.OfferCardDTO;
 import it.polimi.ingsw.Enums.InventorIconType;
 import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
 import it.polimi.ingsw.Model.Cards.Building.OnAddingCardEffect.FoodPerInventorPair;
@@ -92,15 +91,15 @@ public class CardLoader
 
 		//CHARACTER PARSING
 		for(JsonNode node:root.get("character_card"))
-			result.add(parseCharacter(node, "CHARD_"+cont++));
+			result.add(parseCharacter(node, "CARD_"+cont++));
 
 		//EVENT PARSING
 		for(JsonNode node:root.get("event_card"))
-			result.add(parseEvent(node, "CHARD_"+cont++));
+			result.add(parseEvent(node, "CARD_"+cont++));
 
 		//BUILDING PARSING
 		for(JsonNode node:root.get("building_card"))
-			result.add(parseBuilding(node, "CHARD_"+cont++));
+			result.add(parseBuilding(node, "CARD_"+cont++));
 
 		return result;
 	}
