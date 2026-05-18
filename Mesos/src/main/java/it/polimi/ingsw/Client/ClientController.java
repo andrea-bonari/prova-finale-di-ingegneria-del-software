@@ -60,8 +60,9 @@ public class ClientController
 					view.updateLobbyStatus(dto);
 				}
 				case Packet.GamePacket(GameDTO dto) -> {
-					view.update(dto);
+					System.out.println(dto);
 					updateLocalPlayer(dto);
+					view.update(dto);
 					lastState=dto;
 
 					if(isMyTurn())
@@ -146,7 +147,7 @@ public class ClientController
 		if(lastState.turnOrder()==null || lastState.turnOrder().isEmpty())
 			return false;
 
-		return lastState.players().getFirst().nickname().equals("");
+		return lastState.players().getFirst().id().equals(me.getId());
 	}
 
 	private void performAction()

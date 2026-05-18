@@ -199,7 +199,7 @@ public class TUI implements ViewInterface
 		System.out.println("Available path card");
 		printPath(freeIDs);
 
-		return readValidChar(validIDs)-'a';
+		return readValidChar(validIDs)-'A';
 	}
 
 	private Set<String> takeCardsInput(int upperAmount, int lowerAmount)
@@ -310,7 +310,7 @@ public class TUI implements ViewInterface
 		System.out.println(BOLD+"PATH:"+RESET);
 		printPath(lastState.path());
 
-		System.out.print(BOLD+"MY HAND:"+RESET);
+		System.out.print(BOLD+"MY HAND: "+RESET);
 		printMyHand();
 
 		System.out.print(BOLD+"OTHERS PLAYER:"+RESET);
