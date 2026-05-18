@@ -53,23 +53,30 @@ public class DTOMapper
 		if(game==null)
 			throw new NullPointerException("Game can't be null");
 
-		//players (the current one is in the first position)
-		Player currentPlayer=order.getFirst();
-
+		Player currentPlayer=null;
 		List<PlayerDTO> players=new ArrayList<>();
 
-		players.add(DTOMapper.toDTO(currentPlayer));
+		//players (the current one is in the first position)
+		if(order!=null && !order.isEmpty())
+		{
+			currentPlayer=order.getFirst();
+			players.add(toDTO(currentPlayer));
+		}
 
-		players.addAll(game.getPlayers().stream()
-				.filter(p -> !p.equals(currentPlayer))
-				.map(DTOMapper::toDTO)
-				.toList());
+		if(currentPlayer!=null)
+		{
+			final Player finalCurrent=currentPlayer;
+			players.addAll(game.getPlayers().stream()
+					.filter(p -> !p.equals(finalCurrent))
+					.map(DTOMapper::toDTO)
+					.toList());
+		}
 
 		//board
 		List<String> upperRow=game.getBoard().getUpperRow().stream().map(Card::getId).toList();
 		List<String> lowerRow=game.getBoard().getLowerRow().stream().map(Card::getId).toList();
 
-		List<String> turnOrder=order.stream().map(Player::getId).toList();
+		List<String> turnOrder=(order!=null)?order.stream().map(Player::getId).toList():new ArrayList<>();
 
 		//path
 		List<OfferCardDTO> path=new ArrayList<>(game.getPath().stream()

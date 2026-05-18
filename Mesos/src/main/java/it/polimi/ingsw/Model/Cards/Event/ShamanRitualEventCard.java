@@ -75,6 +75,6 @@ public class ShamanRitualEventCard extends EventCard {
 	public String toString()
 	{
 		return "EVENT, shamanic ritual: the player with the most icons in their tribe gains "+reward+" Prestige Points. The player with the fewest icons in their tribe loses "+penalty+" Prestige Points. " +
-				"In case of a tie, all tied players gain or lose the indicate Prestige Points";
+				"In case of a tie, all tied players gain or lose the indicate Prestige Points.";
 	}
 }

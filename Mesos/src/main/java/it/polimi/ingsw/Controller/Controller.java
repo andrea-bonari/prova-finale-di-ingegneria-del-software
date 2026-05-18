@@ -175,8 +175,9 @@ public class Controller
 
 	//------------------PLAYERS ACTIONS------------------
 	/**
-	 * Takes cards from the board by their IDs (CARD_number).<p>
+	 * Takes cards from the board by their IDs ({@code CARD_number}).<p>
 	 * Each ID is looked up first in the upper row, then in the lower row.
+	 * Once all cards have been taken, the player's path action is completed.
 	 * @param player the acting player
 	 * @param cardIDs set of cardIDs chosen by the player
 	 * @throws InvalidCardSelectionException if a chosen card is an event card
@@ -198,6 +199,8 @@ public class Controller
 
 		}
 
+		game.completePathAction(player);
+
 		if(game.getPathOrder().isEmpty())
 			gameEventBroker.publish(new ResolveEvent("Controller"));
 	}
@@ -215,6 +218,9 @@ public class Controller
         validateState(TotemPlacingState.class);
 
 		game.placeTotem(player, pathID);
+
+		if(game.getTotemOrder().isEmpty())
+			gameEventBroker.publish(new TakeCardsEvent("Controller"));
 	}
 
 	/**
@@ -230,16 +236,6 @@ public class Controller
 	{
         validateState(PickCardState.class);
 		return game.executePathAction(player);
-	}
-
-	/**
-	 * Removes the player's totem from the path and returns it to the turn order card.
-	 * @param player the player to move
-	 */
-	public void completeAction(Player player)
-	{
-        validateState(PickCardState.class);
-		game.completePathAction(player);
 	}
 
 	/**
@@ -265,6 +261,24 @@ public class Controller
 						order.add(p);
 						break;
 					}
+		}
+
+		if(order==null || order.isEmpty())
+		{
+			if (gameFSM.getCurrentState().getClass().equals(PickCardState.class)) {
+				order.addAll(game.getTotemOrder());
+			}
+			else if (gameFSM.getCurrentState().getClass().equals(TotemPlacingState.class)) {
+				order.addAll(game.getPathOrder());
+
+				for(Player p: game.getPlayers())
+					for(BuildingCard bc:p.getBuildings())
+						if(bc.getEffect().onEndRound()!=null)
+						{
+							order.add(p);
+							break;
+						}
+			}
 		}
 
 		return order;
