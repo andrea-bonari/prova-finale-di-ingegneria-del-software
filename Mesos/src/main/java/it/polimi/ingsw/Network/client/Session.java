@@ -18,12 +18,12 @@ public interface Session extends Remote {
     void sendPing() throws RemoteException;
 
     /**
-     * Requests the server to place a totem on the specified position.
+     * Requests the server to place a totem on the specified path card.
      * 
-     * @param pos
+     * @param pathID
      * @throws RemoteException
      */
-    void placeTotem(int pos) throws RemoteException;
+    void placeTotem(char pathID) throws RemoteException;
 
     /**
      * Requests the server to take the specified cards from the market.

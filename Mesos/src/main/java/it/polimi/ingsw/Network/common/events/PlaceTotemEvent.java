@@ -11,10 +11,10 @@ import it.polimi.ingsw.Network.server.Lobby.Lobby;
  * Event sent by the client to request placing a totem on the board.
  */
 public class PlaceTotemEvent implements Event {
-    private final int pos;
+    private final char pathID;
 
-    public PlaceTotemEvent(int pos) {
-        this.pos = pos;
+    public PlaceTotemEvent(char pathID) {
+        this.pathID = pathID;
     }
 
     @Override
@@ -30,7 +30,7 @@ public class PlaceTotemEvent implements Event {
                 return;
             }
 
-            controller.placeTotem(player, pos);
+            controller.placeTotem(player, pathID);
 
             lobby.broadcast(new Packet.GamePacket(controller.gameSnapshot()));
         } catch (Exception e) {

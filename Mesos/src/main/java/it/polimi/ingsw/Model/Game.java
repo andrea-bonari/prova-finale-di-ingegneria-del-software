@@ -348,14 +348,24 @@ public class Game
 	 * Places a player's totem to the offer card at the given path index, removing it from the turn order card.<p>
 	 * If all players have placed their totems, the game advances to PATH RESOLVING phase.
 	 * @param player the acting player
-	 * @param index the 0-based index of the path slot
+	 * @param pathID the id of the path card to occupied
 	 * @throws IndexOutOfBoundsException if the index is out of range
 	 * @throws SlotAlreadyOccupiedException if the slot is already occupied
 	 */
-	public void placeTotem(Player player, int index)
+	public void placeTotem(Player player, char pathID)
 	{
 
-		if(index<0 || index>=path.getPath().size())
+		int index=-1;
+		List<OfferCard> currentPath=path.getPath();
+
+		for(int i=0; i<currentPath.size(); i++)
+			if(currentPath.get(i).getId()==pathID)
+			{
+				index=i;
+				break;
+			}
+
+		if(index<0 || index>=currentPath.size())
 			throw new IndexOutOfBoundsException(index);
 
 		if(path.getAt(index).isOccupied())

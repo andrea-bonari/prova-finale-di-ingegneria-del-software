@@ -110,8 +110,8 @@ public class SocketSession implements Session, AutoCloseable {
     }
 
     @Override
-    public void placeTotem(int pos) throws RemoteException {
-        sendEvent(new PlaceTotemEvent(pos));
+    public void placeTotem(char pathID) throws RemoteException {
+        sendEvent(new PlaceTotemEvent(pathID));
     }
 
     @Override

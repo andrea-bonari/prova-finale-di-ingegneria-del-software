@@ -205,16 +205,16 @@ public class Controller
 	/**
 	 * Places the current player's totem on the selected path card.
 	 * @param player the acting player
-	 * @param slotIndex 0-based index of the path slot
+	 * @param pathID the id of the path card to occupied
 	 * @throws SlotAlreadyOccupiedException if the slot is occupied
 	 * @throws IndexOutOfBoundsException if the index is out of range
      * @throws InvalidGameStateException if the game is not in {@link TotemPlacingState}
 	 */
-	public void placeTotem(Player player, int slotIndex)
+	public void placeTotem(Player player, char pathID)
 	{
         validateState(TotemPlacingState.class);
 
-		game.placeTotem(player, slotIndex);
+		game.placeTotem(player, pathID);
 	}
 
 	/**

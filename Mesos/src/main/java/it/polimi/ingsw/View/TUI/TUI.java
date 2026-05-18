@@ -184,7 +184,7 @@ public class TUI implements ViewInterface
 	}
 
 	//INPUT
-	private int placeTotemInput()
+	private char placeTotemInput()
 	{
 		System.out.println("ACTION REQUEST: Place totem on a free path card.");
 
@@ -199,7 +199,7 @@ public class TUI implements ViewInterface
 		System.out.println("Available path card");
 		printPath(freeIDs);
 
-		return readValidChar(validIDs)-'A';
+		return readValidChar(validIDs);
 	}
 
 	private Set<String> takeCardsInput(int upperAmount, int lowerAmount)
@@ -313,7 +313,7 @@ public class TUI implements ViewInterface
 		System.out.print(BOLD+"MY HAND: "+RESET);
 		printMyHand();
 
-		System.out.print(BOLD+"OTHERS PLAYER:"+RESET);
+		System.out.println(BOLD+"OTHERS PLAYER:"+RESET);
 		printOthersHand();
 	}
 
@@ -363,6 +363,8 @@ public class TUI implements ViewInterface
 	{
 		for(PlayerDTO p: lastState.players())
 		{
+			if(p.id().equals(me.getId())) continue;
+
 			System.out.printf("%sPLAYER:%s | PRESTIGE: %d | FOOD: %d%s%n",
 					BOLD, p.nickname(), p.prestige(), p.food(), RESET);
 

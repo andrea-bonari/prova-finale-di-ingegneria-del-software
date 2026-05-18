@@ -83,7 +83,7 @@ public class RMIConnector implements AutoCloseable {
         }
 
         @Override
-        public void placeTotem(int pos) throws RemoteException {
+        public void placeTotem(char pos) throws RemoteException {
             connectionManager.handleEvent(uuid, new PlaceTotemEvent(pos));
         }
 
