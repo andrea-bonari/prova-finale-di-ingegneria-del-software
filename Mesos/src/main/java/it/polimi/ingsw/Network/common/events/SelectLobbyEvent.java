@@ -42,7 +42,8 @@ public class SelectLobbyEvent implements Event {
 
 			//game start or lobby state
 			if(gameLobby.getController().canStartGame()) {
-				gameLobby.getController().startGame();
+				gameLobby.getController().requestStartGame();
+
 				gameLobby.broadcast(new Packet.GamePacket(gameLobby.getController().gameSnapshot()));
 			}
 			else

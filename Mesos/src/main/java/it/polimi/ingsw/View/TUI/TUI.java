@@ -338,7 +338,8 @@ public class TUI implements ViewInterface
 	{
 		for(OfferCardDTO offerCardDTO : p)
 		{
-			OfferCard oc=path.get(offerCardDTO.id()-'a');
+			if(offerCardDTO.id()=='0') continue;
+			OfferCard oc=path.get(offerCardDTO.id()-'A');
 			String occupant=offerCardDTO.occupantID()!=null
 					?RED+"[occupied by: "+nicknameOf(offerCardDTO.occupantID())+"]"+RESET
 					:"";

@@ -1,8 +1,8 @@
 package it.polimi.ingsw.Model.Cards.Building.OnAddingCardEffect;
 
+import it.polimi.ingsw.Enums.InventorIconType;
 import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
 import it.polimi.ingsw.Model.Cards.CharacterCard;
-import it.polimi.ingsw.Enums.InventorIconType;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.InventorCollector;
 import it.polimi.ingsw.Model.Player;
 
@@ -45,6 +45,6 @@ public class FoodPerInventorPair implements BuildingEffect
 	@Override
 	public String toString()
 	{
-		return "Every time you obtain a pair of identical Inventors (same Invention icon), you take 3 food. Not applied on the pairs you already own";
+		return "Every time you obtain a pair of identical Inventors (same Invention icon), you take 3 food. Not applied on the pairs you already own.";
 	}
 }

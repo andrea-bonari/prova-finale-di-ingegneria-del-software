@@ -20,6 +20,6 @@ public class onEndTurn implements BuildingEffect
 	@Override
 	public String toString()
 	{
-		return "If at the end of your turn you place your Totem in a space that provides a bonus in food, you immediately take 1 additional food. If you place the Totem in the last space the building has no effect";
+		return "If at the end of your turn you place your Totem in a space that provides a bonus in food, you immediately take 1 additional food. If you place the Totem in the last space the building has no effect.";
 	}
 }
