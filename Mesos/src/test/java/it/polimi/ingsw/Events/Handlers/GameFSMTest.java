@@ -93,7 +93,7 @@ public class GameFSMTest {
     @Test
     void pickCardEventTransition() {
         controller.addPlayer(new Player("Tullo", "Ostilio"));
-        controller.addPlayer(new Player("Tullo", "Ostilio"));
+        controller.addPlayer(new Player("Francesco", "Totti"));
         broker.publish(new StartGameEvent("test"));
         broker.publish(new TakeCardsEvent("test"));
         assertInstanceOf(PickCardState.class, fsm.getCurrentState());
@@ -203,15 +203,13 @@ public class GameFSMTest {
     void concurrentAdding() {
 
         Thread t1 = new Thread(() -> {
-            for (int i = 0; i < 2; i++) {
-                controller.addPlayer(new Player("Test", "Test"));
-            }
+            controller.addPlayer(new Player("Gandalf", "The Gray"));
+            controller.addPlayer(new Player("Sauron's", "Eye"));
         });
 
         Thread t2 = new Thread(() -> {
-            for (int i = 0; i < 3; i++) {
-                controller.addPlayer(new Player("Test", "Test"));
-            }
+            controller.addPlayer(new Player("Saruman", "ciao"));
+            controller.addPlayer(new Player("arrivederci", "e grazie"));
         });
 
         t1.start();

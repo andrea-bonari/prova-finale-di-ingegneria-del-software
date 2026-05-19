@@ -331,6 +331,12 @@ public class ControllerTest
 		Player player=controller.getCurrentPlayer();
 		player.setFood(100);
 
+        controller.placeTotem(player, 'B');
+
+        player = controller.getCurrentPlayer();
+
+        controller.placeTotem(player, 'C');
+
 		String cardID=game.getBoard().getUpperRow().stream()
 				.filter(c -> !c.isEvent())
 				.map(Card::getId)
@@ -354,6 +360,12 @@ public class ControllerTest
 		Player player=controller.getCurrentPlayer();
 		player.setFood(100);
 
+        controller.placeTotem(player, 'B');
+
+        player = controller.getCurrentPlayer();
+
+        controller.placeTotem(player, 'C');
+
 		String cardID=game.getBoard().getLowerRow().stream()
 				.filter(c -> !c.isEvent())
 				.map(Card::getId)
@@ -361,7 +373,6 @@ public class ControllerTest
 				.orElse(null);
 
 		int tribeBefore=player.getTribe().getCards().size();
-        gameEventBroker.publish(new TakeCardsEvent("test"));
 		controller.takeCards(player, Set.of(cardID));
 
 		assertEquals(tribeBefore+1, player.getTribe().getCards().size());
