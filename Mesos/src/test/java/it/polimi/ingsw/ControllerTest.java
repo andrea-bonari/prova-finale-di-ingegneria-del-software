@@ -17,7 +17,6 @@ import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Utils.States.EndGameState;
 import it.polimi.ingsw.Utils.States.PickCardState;
-import it.polimi.ingsw.Utils.States.State;
 import it.polimi.ingsw.Utils.States.TotemPlacingState;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -57,7 +56,7 @@ public class ControllerTest
 		for(int i=0; i<n; i++)
 		{
 			Player current=controller.getCurrentPlayer();
-			controller.placeTotem(current, i);
+			controller.placeTotem(current, (char)('B' + i));
 		}
         gameEventBroker.publish(new TakeCardsEvent("Test"));
 	}
@@ -267,7 +266,7 @@ public class ControllerTest
 		gameEventBroker.publish(new StartGameEvent("test"));
 
 		Player current=controller.getCurrentPlayer();
-		controller.placeTotem(current, 1);
+		controller.placeTotem(current, 'B');
 
 		assertFalse(controller.getPlayerOrder().contains(current));
 	}
@@ -279,17 +278,7 @@ public class ControllerTest
         gameEventBroker.publish(new StartGameEvent("test"));
 
 		Player current=controller.getCurrentPlayer();
-		assertThrows(IndexOutOfBoundsException.class, () -> controller.placeTotem(current, game.getPath().size()));
-	}
-
-	@Test
-	void placeTotemNegativeIndexTest()
-	{
-		addPlayers(2);
-        gameEventBroker.publish(new StartGameEvent("test"));
-
-		Player current=controller.getCurrentPlayer();
-		assertThrows(IndexOutOfBoundsException.class, () -> controller.placeTotem(current, -1));
+		assertThrows(IndexOutOfBoundsException.class, () -> controller.placeTotem(current, 'A'));
 	}
 
 	@Test
@@ -327,21 +316,10 @@ public class ControllerTest
 		Player first=controller.getCurrentPlayer();
         gameEventBroker.publish(new TakeCardsEvent("test"));
 		controller.executeActions(first);
-		controller.completeAction(first);
+
+		controller.takeCards(first, Set.of());
 
 		assertNotEquals(first, controller.getCurrentPlayer());
-	}
-
-	@Test
-	void completeActionWrongPhaseTest()
-	{
-		addPlayers(2);
-        gameEventBroker.publish(new StartGameEvent("test"));
-
-		Player current=controller.getCurrentPlayer();
-        gameEventBroker.publish(new TakeCardsEvent("test"));
-
-		assertThrows(IllegalStateException.class, () -> controller.completeAction(current));
 	}
 
 	@Test
