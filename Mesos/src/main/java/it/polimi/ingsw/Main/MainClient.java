@@ -2,7 +2,7 @@ package it.polimi.ingsw.Main;
 
 import it.polimi.ingsw.Client.ClientConfig;
 import it.polimi.ingsw.Client.ClientController;
-import it.polimi.ingsw.View.TUI.TUI;
+import it.polimi.ingsw.View.TUIView;
 import it.polimi.ingsw.View.ViewInterface;
 
 import java.io.IOException;
@@ -27,8 +27,8 @@ public class MainClient
 		System.out.println("Starting client with: "+config);
 
 		ViewInterface view = switch (config.UI) {
-			case "tui" -> new TUI();
-			case "gui" -> /* REPLACE WHEN GUI IS IMPLEMENTED */ new TUI();
+			case "tui" -> new TUIView();
+			case "gui" -> /* REPLACE WHEN GUI IS IMPLEMENTED */ new TUIView();
 			default -> throw new IllegalStateException("Unexpected UI type: " + config.UI);
 		};
 
@@ -38,7 +38,7 @@ public class MainClient
 	private static ClientConfig parseArgs(String[] args)
 	{
 		String connectionType="rmi";
-		String host="172.25.215.89";
+		String host="192.168.1.10";
 		int port=1099;
 		String UI="tui";
 
