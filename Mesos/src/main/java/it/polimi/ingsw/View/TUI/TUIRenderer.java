@@ -7,19 +7,26 @@ import it.polimi.ingsw.Model.Cards.OfferCard;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-public class Renderer
+/**
+ * Handles all console rendering for the TUI.<p>
+ * this class has no knowledge of input or network; it only prints.
+ * All methods are intentionally side-effect-free with respect state:
+ * callers pass in what needs to be desplayed.
+ */
+public class TUIRenderer
 {
 	private final HashMap<String, Card> cards;
 	private final List<OfferCard> path;
 
-	public Renderer(HashMap<String, Card> cards, List<OfferCard> path)
+	public TUIRenderer(HashMap<String, Card> cards, List<OfferCard> path)
 	{
 		this.cards=cards;
 		this.path=path;
 	}
 
-	public void renderGame(GameDTO state, ClientPlayer me)
+	public void showGame(GameDTO state, ClientPlayer me)
 	{
 		clear();
 
@@ -43,27 +50,91 @@ public class Renderer
 		printOthersHand(state, me);
 	}
 
-	public void renderLobby(LobbyStatusDTO dto, ClientPlayer me)
+	public void showLobby(LobbyStatusDTO dto, ClientPlayer me)
 	{
 		clear();
 		System.out.println(ANSI.BOLD+"Lobby: "+dto.lobbyName()+ANSI.RESET);
 		System.out.println("Connected players: "+ANSI.CYAN+dto.playerNames().size()+"/"+dto.maxPlayers()+ANSI.RESET);
 
 		for(String player:dto.playerNames()) {
-			if(player.equals(me.getNickname())) System.out.println("\t>"+ANSI.GREEN+player+" (you)"+ANSI.RESET);
-			else System.out.println("\t>"+ANSI.CYAN+player+ANSI.RESET);
+			if(player.equals(me.getNickname())) 
+				System.out.println("\t>"+ANSI.GREEN+player+" (you)"+ANSI.RESET);
+			else 
+				System.out.println("\t>"+ANSI.CYAN+player+ANSI.RESET);
 		}
 
 		System.out.println("\n"+ANSI.YELLOW+"Waiting for others player..."+ANSI.RESET);
 	}
 
+	public void showMessage(String msg)
+	{
+		System.out.println(ANSI.CYAN+msg+ANSI.RESET);
+	}
+
+	public void showError(String error)
+	{
+		System.out.println(ANSI.RED+error+ANSI.RESET);
+	}
+
+	public void showUsernamePrompt(boolean retry)
+	{
+		clear();
+		System.out.println(retry?ANSI.RED+"Username taken. "+ANSI.RESET+"Enter username: ":"Enter username: ");
+	}
+
+	public void showLobbySelectionMenu(List<String> availableLobbies)
+	{
+		clear();
+		System.out.print(ANSI.CYAN+"Games waiting for players: "+ANSI.RESET);
+
+		if(availableLobbies==null || availableLobbies.isEmpty())
+			System.out.println(ANSI.RED+"No game found."+ANSI.RESET);
+		else
+		{
+			System.out.println();
+			availableLobbies.forEach(name -> System.out.println("- "+ANSI.GREEN+name+ANSI.RESET));
+		}
+	}
+
+	public void showPathCardsPrompt(List<OfferCardDTO> freePath, GameDTO state)
+	{
+		System.out.println("ACTION REQUEST: Place totem on a free path card.");
+		System.out.println("Available path cards:");
+		printPath(state, freePath);
+	}
+
+	public void showPickCardsPrompt(int upperAmount, int lowerAmount, Map<Integer, String> upperRow, Map<Integer, String> lowerRow)
+	{
+		String upper=upperAmount>0?upperAmount+" cards from the upper row":"";
+		String lower=lowerAmount>0?lowerAmount+" cards from the lower row":"";
+		System.out.println("ACTION REQUEST: Choose "+upper+" "+lower);
+	}
+
+	public void showPickRowPrompt(boolean canUpper, boolean canLower)
+	{
+		System.out.printf(ANSI.BOLD+"Pick from %s: "+ANSI.RESET,
+			(canUpper && canLower)?"upper or lower":
+			canUpper?"upper":"lower");
+	}
+
+	public void showPrompt()
+	{
+		System.out.print(ANSI.BOLD+"> "+ANSI.RESET);
+	}
+	
+	public void showInvalidInput()
+	{
+		System.out.print(ANSI.RED+"Invalid input! "+ANSI.RESET+"Try again\n"+ANSI.BOLD+"> "+ANSI.RESET);
+	}
+	
+	//PRINT HELPERS
 	private void printHeader(GameDTO state)
 	{
 		System.out.printf("%sROUND: %d/10 | ERA: %d | TURN: %s%s%n",
-				ANSI.BOLD, state.round(), state.era(), state.players().getFirst().nickname(), ANSI.RESET);
+			ANSI.BOLD, state.round(), state.era(), state.players().getFirst().nickname(), ANSI.RESET);
 	}
 
-	public void printRow(List<String> row, String prefix)
+	private void printRow(List<String> row, String prefix)
 	{
 		for(int i=0; i<row.size(); i++)
 		{
@@ -74,7 +145,7 @@ public class Renderer
 		}
 	}
 
-	public void printPath(GameDTO state, List<OfferCardDTO> p)
+	private void printPath(GameDTO state, List<OfferCardDTO> p)
 	{
 		for(OfferCardDTO offerCardDTO : p)
 		{
@@ -141,17 +212,15 @@ public class Renderer
 		}
 	}
 
-	public void showMessage(String msg)
+	private void printPickable(Map<Integer, String> pickable, String prefix)
 	{
-		System.out.println(ANSI.CYAN+msg+ANSI.RESET);
+		pickable.forEach((pos, id) -> {
+			Card card=cards.get(id);
+			System.out.printf("%s\t%s%d) %s%s%s%n",
+				ANSI.CYAN, prefix.toUpperCase(), pos, colorCard(card), card.toString(), ANSI.RESET);
+		});
 	}
 
-	public void showError(String error)
-	{
-		System.out.println(ANSI.RED+error+ANSI.RESET);
-	}
-
-	//Helpers
 	private String colorCard(Card card)
 	{
 		if(card.isBuilding()) return ANSI.GREEN;
@@ -168,7 +237,7 @@ public class Renderer
 				.orElse("?");
 	}
 
-	public void clear()
+	private void clear()
 	{
 		System.out.println("\u001B[2J\u001B[H");
 		System.out.flush();

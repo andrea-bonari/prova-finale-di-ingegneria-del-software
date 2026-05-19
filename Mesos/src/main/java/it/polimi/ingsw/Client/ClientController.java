@@ -8,7 +8,6 @@ import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.TribeCard;
 import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.Network.client.SessionFactory;
-import it.polimi.ingsw.Network.common.packets.Packet;
 import it.polimi.ingsw.Network.common.packets.PacketHandlerContext;
 import it.polimi.ingsw.Utils.CardLoader;
 import it.polimi.ingsw.Utils.States.PickCardState;
@@ -18,6 +17,7 @@ import it.polimi.ingsw.View.ViewInterface;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Controller responsible for coordinating the communication between the server, the local game state, and the user view.<p>
@@ -51,6 +51,8 @@ public class ClientController implements PacketHandlerContext
 	private final HashMap<String, Card> cards=new HashMap<>(initializeLocalCard(CardLoader.loadTribeCard()));
 
 	private GameDTO lastState;
+
+	private String pendingUsername;
 
 	public ClientController(ClientConfig config, ViewInterface view) throws IOException
 	{
@@ -92,10 +94,7 @@ public class ClientController implements PacketHandlerContext
 		});
 		pingThread.start();
 
-
-		//handshake
-		me=executeHandshake();
-		view.setLocalPlayer(me);
+		view.askPlayerUsername(session, this, false);
 
 		//game loop
 		while(true)
@@ -135,33 +134,6 @@ public class ClientController implements PacketHandlerContext
 				try	{Thread.sleep(2000);}
 				catch(InterruptedException _) {}
 			}
-		}
-	}
-
-	/**
-	 * Asks the user for a username, sends it to the server, and waits for the
-	 * server response. Loops until the server accepts the username.
-	 * @return the local {@link ClientPlayer}
-	 * @throws InterruptedException if something went wrong
-	 */
-	private ClientPlayer executeHandshake() throws InterruptedException
-	{
-		boolean retry=false;
-
-		while(true)
-		{
-			String username=view.requirePlayerUsername(retry);
-
-			try {
-				session.setUsername(username);
-			}
-			catch(Exception e)
-			{
-				view.showError("Failed to send username: "+e.getMessage());
-				continue;
-			}
-
-			bus.take().execute(this);
 		}
 	}
 
@@ -249,7 +221,15 @@ public class ClientController implements PacketHandlerContext
 		return table;
 	}
 
+	public void setPendingUsername(String username)
+	{
+		this.pendingUsername=username;
+	}
 
+	public String getPendingUsername()
+	{
+		return pendingUsername;
+	}
 
     public Session  getSession()
     {
@@ -257,8 +237,13 @@ public class ClientController implements PacketHandlerContext
     }
 
     @Override
-    public void askLobbySelection(List<String> lobbies)
+    public void askLobbySelection(List<String> lobbies, UUID id)
     {
+		if(this.me==null)
+		{
+			this.me=new ClientPlayer(id.toString(), this.pendingUsername);
+			view.setPlayer(me);
+		}
         view.askLobbySelection(session, lobbies);
     }
 

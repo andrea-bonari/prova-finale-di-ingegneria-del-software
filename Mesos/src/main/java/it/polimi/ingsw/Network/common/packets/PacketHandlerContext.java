@@ -6,11 +6,12 @@ import it.polimi.ingsw.DTOs.WinnersDTO;
 import it.polimi.ingsw.Network.client.Session;
 
 import java.util.List;
+import java.util.UUID;
 
 public interface PacketHandlerContext {
 
     Session getSession();
-    void askLobbySelection(List<String> lobbies);
+    void askLobbySelection(List<String> lobbies, UUID id);
     void updateLobbyStatus(LobbyStatusDTO dto);
     void onGameUpdate(GameDTO dto);
     void showError(String error);

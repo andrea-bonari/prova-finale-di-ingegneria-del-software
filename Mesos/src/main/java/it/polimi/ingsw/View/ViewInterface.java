@@ -1,5 +1,6 @@
 package it.polimi.ingsw.View;
 
+import it.polimi.ingsw.Client.ClientController;
 import it.polimi.ingsw.Client.ClientPlayer;
 import it.polimi.ingsw.DTOs.GameDTO;
 import it.polimi.ingsw.DTOs.LobbyStatusDTO;
@@ -30,7 +31,7 @@ public interface ViewInterface
 	 * @param retry {@code true} if the previous attempt was rejected (e.g., due to a duplicate username)
 	 * @return the username chosen by the player
 	 */
-	String requirePlayerUsername(boolean retry);
+	void askPlayerUsername(Session session, ClientController controller, boolean retry);
 
 	/**
 	 * Update the view with a full snapshot of the current game state received from the server.
@@ -62,7 +63,7 @@ public interface ViewInterface
 	 * @param cards the complete catalogue of cards
 	 * @param path the complete setup of offer cards
 	 */
-	void setDependencies(HashMap<String, Card> cards, List<OfferCard> path);
+	public void setDependencies(HashMap<String, Card> cards, List<OfferCard> path);
 
 	void askPickCards(Session session, int[] cardsAmount);
 
@@ -72,5 +73,5 @@ public interface ViewInterface
 
 	void updateLobbyStatus(LobbyStatusDTO dto);
 
-	void setLocalPlayer(ClientPlayer me);
+	void setPlayer(ClientPlayer me);
 }

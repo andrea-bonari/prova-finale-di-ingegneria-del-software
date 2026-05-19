@@ -16,7 +16,7 @@ public class InitLobbyPacket implements Packet {
 
     @Override
     public void execute(PacketHandlerContext context) {
-        context.askLobbySelection(lobbies);
+        context.askLobbySelection(lobbies, id);
     }
 
 }
