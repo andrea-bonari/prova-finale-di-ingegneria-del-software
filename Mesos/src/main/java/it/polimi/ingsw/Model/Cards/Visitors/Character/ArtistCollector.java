@@ -8,4 +8,9 @@ public class ArtistCollector extends CharacterTypeCollector {
         collected.add(c);
     }
 
+    @Override
+    public String toString() {
+        return "Artist";
+    }
+
 }

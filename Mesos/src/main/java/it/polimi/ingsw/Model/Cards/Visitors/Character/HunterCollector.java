@@ -7,4 +7,9 @@ public class HunterCollector extends CharacterTypeCollector {
     @Override public void visit(HunterCard c) {
         collected.add(c);
     }
+
+    @Override
+    public String toString() {
+        return "Hunter";
+    }
 }

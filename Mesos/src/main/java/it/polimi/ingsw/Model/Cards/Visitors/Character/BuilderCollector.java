@@ -7,4 +7,9 @@ public class BuilderCollector extends CharacterTypeCollector {
     @Override public void visit(BuilderCard c) {
         collected.add(c);
     }
+
+    @Override
+    public String toString() {
+        return "Builder";
+    }
 }
