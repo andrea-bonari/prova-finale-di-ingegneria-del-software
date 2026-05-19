@@ -13,7 +13,7 @@ import java.util.Map;
  * Handles all console rendering for the TUI.<p>
  * this class has no knowledge of input or network; it only prints.
  * All methods are intentionally side-effect-free with respect state:
- * callers pass in what needs to be desplayed.
+ * callers pass in what needs to be displayed.
  */
 public class TUIRenderer
 {
@@ -105,8 +105,8 @@ public class TUIRenderer
 
 	public void showPickCardsPrompt(int upperAmount, int lowerAmount, Map<Integer, String> upperRow, Map<Integer, String> lowerRow)
 	{
-		String upper=upperAmount>0?upperAmount+" cards from the upper row":"";
-		String lower=lowerAmount>0?lowerAmount+" cards from the lower row":"";
+		String upper=upperAmount>0?upperAmount+"cards from the upper row":"";
+		String lower=lowerAmount>0?lowerAmount+"cards from the lower row":"";
 		System.out.println("ACTION REQUEST: Choose "+upper+" "+lower);
 	}
 

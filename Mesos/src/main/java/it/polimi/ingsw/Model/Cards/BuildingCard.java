@@ -43,6 +43,6 @@ public class BuildingCard extends TribeCard
 	@Override
 	public String toString()
 	{
-		return "BUILDING, cost: "+cost+", prestige point: "+prestigePoint+", effect: "+effect.toString();
+		return "BUILDING, cost: "+cost+" foods, prestige point: "+prestigePoint+", effect: "+effect.toString();
 	}
 }
