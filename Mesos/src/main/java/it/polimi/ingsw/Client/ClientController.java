@@ -78,6 +78,20 @@ public class ClientController
 		//connection
 		session=connectToServer();
 
+		Thread pingThread = new Thread(() -> {
+			while (true) {
+				try {
+					if(!session.isConnected()) {
+						// TODO: handle disconnection
+					}
+					Thread.sleep(5000);
+					session.sendPing();
+				} catch (Exception _) { }
+			}
+		});
+		pingThread.start();
+
+
 		//handshake
 		me=executeHandshake();
 		view.setLocalPlayer(me);

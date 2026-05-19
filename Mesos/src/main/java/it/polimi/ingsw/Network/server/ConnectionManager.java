@@ -13,6 +13,8 @@ import java.io.IOException;
 import java.net.Inet4Address;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Timer;
+import java.util.TimerTask;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -25,6 +27,7 @@ public class ConnectionManager {
     private final HashMap<UUID, Pair<String, String>> handlers = new HashMap<>();
     private final SocketConnector socketConnector;
     private final RMIConnector rmiConnector;
+    private final HashMap<UUID, Timer> disconnectionTimers = new HashMap<>();
 
     /**
      * Starts socket and RMI connectors and prepares the routing table.
@@ -41,9 +44,28 @@ public class ConnectionManager {
 		Logger.info("Server is running on ip:"+Inet4Address.getLocalHost().getHostAddress()+", socket port:"+socketPort+", RMI port:"+rmiPort);
     }
 
+    public void refreshPlayerConnection(UUID netUUID) {
+        Timer timer = disconnectionTimers.get(netUUID);
+        if (timer != null) {
+            timer.cancel();
+        }
+
+        Timer newTimer = new Timer();
+        newTimer.schedule(new TimerTask() {
+            @Override
+            public void run() {
+                Logger.warn("Player with UUID " + netUUID + " disconnected due to timeout.");
+                removePlayer(netUUID);
+            }
+        }, 30000);
+
+        disconnectionTimers.put(netUUID, newTimer);
+    }
+
     public synchronized void registerNewPlayer(UUID netUUID, Consumer<Packet> sendHandler) {
         tempLobby.registerPlayer(netUUID.toString(), sendHandler);
         handlers.put(netUUID, new Pair<>(null, null));
+        refreshPlayerConnection(netUUID);
 
 		Logger.info("New connection registered with UUID: "+netUUID);
     }
