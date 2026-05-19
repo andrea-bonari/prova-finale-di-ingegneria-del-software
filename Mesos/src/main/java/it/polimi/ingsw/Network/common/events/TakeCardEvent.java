@@ -2,7 +2,7 @@ package it.polimi.ingsw.Network.common.events;
 
 import it.polimi.ingsw.Controller.Controller;
 import it.polimi.ingsw.Model.Player;
-import it.polimi.ingsw.Network.common.packets.Packet;
+import it.polimi.ingsw.Network.common.packets.*;
 import it.polimi.ingsw.Network.server.ConnectionManager;
 import it.polimi.ingsw.Network.server.Lobby.GameLobby;
 import it.polimi.ingsw.Network.server.Lobby.Lobby;
@@ -26,16 +26,16 @@ public class TakeCardEvent implements Event {
 
             if(player == null) {
                 connectionManager.sendToPlayer(sender.uuid(),
-                        new Packet.ErrorPacket("Player not found in controller"));
+                        new ErrorPacket("Player not found in controller"));
                 return;
             }
 
             controller.takeCards(player, cardIds);
 
-            lobby.broadcast(new Packet.GamePacket(controller.gameSnapshot()));
+            lobby.broadcast(new GamePacket(controller.gameSnapshot()));
         } catch (Exception e) {
             connectionManager.sendToPlayer(sender.uuid(),
-                    new Packet.ErrorPacket("Failed to execute TakeCardEvent: " + e.getMessage()));
+                    new ErrorPacket("Failed to execute TakeCardEvent: " + e.getMessage()));
         }
     }
 }

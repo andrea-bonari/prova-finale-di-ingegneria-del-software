@@ -9,6 +9,7 @@ import it.polimi.ingsw.Model.Cards.TribeCard;
 import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.Network.client.SessionFactory;
 import it.polimi.ingsw.Network.common.packets.Packet;
+import it.polimi.ingsw.Network.common.packets.PacketHandlerContext;
 import it.polimi.ingsw.Utils.CardLoader;
 import it.polimi.ingsw.Utils.States.PickCardState;
 import it.polimi.ingsw.Utils.States.TotemPlacingState;
@@ -38,7 +39,7 @@ import java.util.List;
  * Communication with the server is event-driven and relies on packets received
  * asynchronously from the active {@link Session}.
  */
-public class ClientController
+public class ClientController implements PacketHandlerContext
 {
 	private final ViewInterface view;
 	private final ClientConfig config;
@@ -99,32 +100,7 @@ public class ClientController
 		//game loop
 		while(true)
 		{
-			switch(bus.take())
-			{
-				case Packet.InitLobbyPacket(List<String> availableLobbies, _) -> {
-					view.askLobbySelection(session, availableLobbies);
-				}
-				case Packet.LobbySelectedPacket(boolean _) -> {}
-				case Packet.LobbyStatusPacket(LobbyStatusDTO dto) -> {
-					view.updateLobbyStatus(dto);
-				}
-				case Packet.GamePacket(GameDTO dto) -> {
-					updateLocalPlayer(dto);
-					lastState=dto;
-					view.update(dto);
-
-					if(isMyTurn())
-						performAction();
-				}
-				case Packet.ErrorPacket(String error) -> {
-					view.showError(error);
-					continue;
-				}
-				case Packet.EndGamePacket(WinnersDTO dto) -> {
-					//view.showLeaderBoard(dto);
-				}
-				default -> {}
-			}
+			bus.take().execute(this);
 		}
 	}
 
@@ -185,18 +161,7 @@ public class ClientController
 				continue;
 			}
 
-			switch(bus.take())
-			{
-				case Packet.InitLobbyPacket packet -> {
-					bus.post(packet);
-					return new ClientPlayer(packet.id().toString(), username);
-				}
-				case Packet.ErrorPacket(String error) -> {
-					view.showError("Login failed: "+error);
-					retry=true;
-				}
-				case Packet packet -> {}
-			}
+			bus.take().execute(this);
 		}
 	}
 
@@ -283,4 +248,41 @@ public class ClientController
 
 		return table;
 	}
+
+
+
+    public Session  getSession()
+    {
+        return session;
+    }
+
+    @Override
+    public void askLobbySelection(List<String> lobbies)
+    {
+        view.askLobbySelection(session, lobbies);
+    }
+
+    @Override
+    public void updateLobbyStatus(LobbyStatusDTO dto) {
+        view.updateLobbyStatus(dto);
+    }
+
+    @Override
+    public void onGameUpdate(GameDTO dto) {
+        updateLocalPlayer(dto);
+        lastState = dto;
+        view.update(dto);
+        if (isMyTurn()) performAction();
+    }
+
+    @Override
+    public void showError(String error) {
+        view.showError(error);
+    }
+
+    @Override
+    public void onEndGame(WinnersDTO dto) {
+        // view.showLeaderBoard(dto);
+    }
+
 }

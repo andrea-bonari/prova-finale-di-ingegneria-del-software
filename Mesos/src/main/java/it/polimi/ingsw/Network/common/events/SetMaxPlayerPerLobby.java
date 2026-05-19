@@ -1,6 +1,6 @@
 package it.polimi.ingsw.Network.common.events;
 
-import it.polimi.ingsw.Network.common.packets.Packet;
+import it.polimi.ingsw.Network.common.packets.*;
 import it.polimi.ingsw.Network.server.ConnectionManager;
 import it.polimi.ingsw.Network.server.Lobby.GameLobby;
 import it.polimi.ingsw.Network.server.Lobby.Lobby;
@@ -19,12 +19,12 @@ public class SetMaxPlayerPerLobby implements Event {
             GameLobby gameLobby = lobby.asGameLobby();
             gameLobby.getController().setMaxPlayers(maxPlayers);
 
-            gameLobby.broadcast(new Packet.LobbyStatusPacket(
+            gameLobby.broadcast(new LobbyStatusPacket(
                 gameLobby.getController().lobbyStatusSnapshot()
             ));
         } catch (Exception e) {
             connectionManager.sendToPlayer(sender.uuid(),
-                    new Packet.ErrorPacket("Failed to set max players: " + e.getMessage()));
+                    new ErrorPacket("Failed to set max players: " + e.getMessage()));
         }
     }
 }

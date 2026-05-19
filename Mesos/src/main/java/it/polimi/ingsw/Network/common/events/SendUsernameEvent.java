@@ -1,6 +1,6 @@
 package it.polimi.ingsw.Network.common.events;
 
-import it.polimi.ingsw.Network.common.packets.Packet;
+import it.polimi.ingsw.Network.common.packets.*;
 import it.polimi.ingsw.Network.server.ConnectionManager;
 import it.polimi.ingsw.Network.server.Lobby.Lobby;
 
@@ -16,17 +16,17 @@ public class SendUsernameEvent implements Event {
         try {
             if(username == null || username.isBlank()) {
                 connectionManager.sendToPlayer(sender.uuid(),
-                        new Packet.ErrorPacket("Username cannot be empty"));
+                        new ErrorPacket("Username cannot be empty"));
                 return;
             }
 
 			connectionManager.setUsername(sender.uuid(), this.username);
 
-			connectionManager.sendToPlayer(sender.uuid(), new Packet.InitLobbyPacket(connectionManager.getAvailableLobbies(), sender.uuid()));
+			connectionManager.sendToPlayer(sender.uuid(), new InitLobbyPacket(connectionManager.getAvailableLobbies(), sender.uuid()));
         }
 		catch (Exception e) {
             connectionManager.sendToPlayer(sender.uuid(),
-                    new Packet.ErrorPacket("Failed to register username: " + e.getMessage()));
+                    new ErrorPacket("Failed to register username: " + e.getMessage()));
         }
     }
 }

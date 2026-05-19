@@ -1,7 +1,7 @@
 package it.polimi.ingsw.Network.common.events;
 
 import it.polimi.ingsw.Model.Player;
-import it.polimi.ingsw.Network.common.packets.Packet;
+import it.polimi.ingsw.Network.common.packets.*;
 import it.polimi.ingsw.Network.server.ConnectionManager;
 import it.polimi.ingsw.Network.server.Lobby.GameLobby;
 import it.polimi.ingsw.Network.server.Lobby.Lobby;
@@ -26,8 +26,8 @@ public class SelectLobbyEvent implements Event {
 				gameLobby=connectionManager.createNewLobby(selectedLobbyId, maxPlayers);
 			else { //existing lobby
 				if(gameLobby.getPlayerCount()>=gameLobby.getController().getMaxPlayers()) {
-					connectionManager.sendToPlayer(sender.uuid(), new Packet.ErrorPacket("Lobby is full."));
-					connectionManager.sendToPlayer(sender.uuid(), new Packet.InitLobbyPacket(connectionManager.getAvailableLobbies(), sender.uuid()));
+					connectionManager.sendToPlayer(sender.uuid(), new ErrorPacket("Lobby is full."));
+					connectionManager.sendToPlayer(sender.uuid(), new InitLobbyPacket(connectionManager.getAvailableLobbies(), sender.uuid()));
 					return;
 				}
 			}
@@ -36,20 +36,20 @@ public class SelectLobbyEvent implements Event {
 			connectionManager.addPlayerToLobby(sender.uuid(), selectedLobbyId, playerUsername);
 			gameLobby.getController().addPlayer(new Player(sender.uuid().toString(), playerUsername));
 
-			connectionManager.sendToPlayer(sender.uuid(), new Packet.LobbySelectedPacket(gameLobby.getPlayerCount()==1));
+			connectionManager.sendToPlayer(sender.uuid(), new LobbySelectedPacket(gameLobby.getPlayerCount()==1));
 
 			//game start or lobby state
 			if(gameLobby.getController().canStartGame()) {
 				gameLobby.getController().requestStartGame();
 
-				gameLobby.broadcast(new Packet.GamePacket(gameLobby.getController().gameSnapshot()));
+				gameLobby.broadcast(new GamePacket(gameLobby.getController().gameSnapshot()));
 			}
 			else
-				gameLobby.broadcast(new Packet.LobbyStatusPacket(gameLobby.getController().lobbyStatusSnapshot()));
+				gameLobby.broadcast(new LobbyStatusPacket(gameLobby.getController().lobbyStatusSnapshot()));
 
 		} catch (Exception e) {
             connectionManager.sendToPlayer(sender.uuid(),
-                    new Packet.ErrorPacket("Failed to select lobby: " + e.getMessage()));
+                    new ErrorPacket("Failed to select lobby: " + e.getMessage()));
             return;
         }
     }

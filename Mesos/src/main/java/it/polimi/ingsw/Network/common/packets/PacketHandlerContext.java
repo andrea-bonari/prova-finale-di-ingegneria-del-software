@@ -1,0 +1,18 @@
+package it.polimi.ingsw.Network.common.packets;
+
+import it.polimi.ingsw.DTOs.GameDTO;
+import it.polimi.ingsw.DTOs.LobbyStatusDTO;
+import it.polimi.ingsw.DTOs.WinnersDTO;
+import it.polimi.ingsw.Network.client.Session;
+
+import java.util.List;
+
+public interface PacketHandlerContext {
+
+    Session getSession();
+    void askLobbySelection(List<String> lobbies);
+    void updateLobbyStatus(LobbyStatusDTO dto);
+    void onGameUpdate(GameDTO dto);
+    void showError(String error);
+    void onEndGame(WinnersDTO dto);
+}

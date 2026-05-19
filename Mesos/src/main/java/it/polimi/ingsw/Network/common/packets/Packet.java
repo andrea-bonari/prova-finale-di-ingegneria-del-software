@@ -11,12 +11,6 @@ import java.util.UUID;
 /**
  * Marker interface for network packets exchanged between client and server.
  */
-public sealed interface Packet extends Serializable
-{
-	record GamePacket(GameDTO dto) implements Packet {}
-	record ErrorPacket(String error) implements Packet {}
-	record EndGamePacket(WinnersDTO dto) implements Packet {}
-	record InitLobbyPacket(List<String> availableLobbies, UUID id) implements Packet {}
-	record LobbyStatusPacket(LobbyStatusDTO dto) implements Packet {}
-	record LobbySelectedPacket(boolean requireSetPlayers) implements Packet {}
+public interface Packet extends Serializable {
+    void execute(PacketHandlerContext context);
 }

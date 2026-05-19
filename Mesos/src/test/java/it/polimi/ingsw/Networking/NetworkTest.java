@@ -3,7 +3,7 @@ package it.polimi.ingsw.Networking;
 import it.polimi.ingsw.Controller.Controller;
 import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.Network.client.SessionFactory;
-import it.polimi.ingsw.Network.common.packets.Packet;
+import it.polimi.ingsw.Network.common.packets.*;
 import it.polimi.ingsw.Network.server.ConnectionManager;
 import it.polimi.ingsw.Network.server.Lobby.GameLobby;
 
@@ -239,11 +239,11 @@ public class NetworkTest {
     }
 
     private void assertNoErrors(Packet packet) {
-        Assertions.assertFalse(packet instanceof Packet.ErrorPacket);
+        Assertions.assertFalse(packet instanceof ErrorPacket);
     }
 
     private void assertErrors(Packet packet) {
-        Assertions.assertTrue(packet instanceof Packet.ErrorPacket);
+        Assertions.assertTrue(packet instanceof ErrorPacket);
     }
 
     private void assertEventually(long timeoutMs, Runnable assertion) throws Exception {
