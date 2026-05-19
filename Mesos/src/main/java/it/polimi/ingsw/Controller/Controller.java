@@ -84,7 +84,7 @@ public class Controller
 	}
 
 	public boolean hasGameStarted() {
-		return gameFSM.getCurrentState().getClass().equals(SetupState.class);
+		return !gameFSM.getCurrentState().getClass().equals(WaitingForPlayersState.class);
 	}
 
 	//------------------OPERATION WITH PLAYER------------------
