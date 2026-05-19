@@ -11,6 +11,7 @@ import java.util.List;
  * @param gameState the current state of the game
  * @param round the current round number
  * @param era the current era of the game
+ * @param turnOrderCard snapshot of the {@link it.polimi.ingsw.Model.Cards.TurnOrderCard}, including slot occupancy and bonuses
  * @param path list of {@link OfferCardDTO} representing the path; the building effect (onEndRound) is a custom {@link OfferCard} in the last position
  * @param upperRow list of card IDs representing the upper row of the board
  * @param lowerRow list of card IDs representing the lower row of the board
@@ -20,6 +21,7 @@ import java.util.List;
 public record GameDTO(String gameState,
 					  int round,
 					  int era,
+					  TurnOrderCardDTO turnOrderCard,
 					  List<OfferCardDTO> path,
 					  List<String> upperRow,
 					  List<String> lowerRow,

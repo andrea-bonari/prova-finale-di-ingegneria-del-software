@@ -1,10 +1,7 @@
 package it.polimi.ingsw.View.TUI;
 
 import it.polimi.ingsw.Client.ClientPlayer;
-import it.polimi.ingsw.DTOs.GameDTO;
-import it.polimi.ingsw.DTOs.LobbyStatusDTO;
-import it.polimi.ingsw.DTOs.OfferCardDTO;
-import it.polimi.ingsw.DTOs.PlayerDTO;
+import it.polimi.ingsw.DTOs.*;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.OfferCard;
 
@@ -27,6 +24,9 @@ public class Renderer
 		clear();
 
 		printHeader(state);
+
+		System.out.println(ANSI.BOLD+"TURN ORDER CARD:"+ANSI.RESET);
+		printTurnOrderCard(state);
 
 		System.out.println(ANSI.BOLD+"UPPER ROW:"+ANSI.RESET);
 		printRow(state.upperRow(), "U");
@@ -111,6 +111,33 @@ public class Renderer
 			printRow(p.tribe(), "");
 
 			System.out.println();
+		}
+	}
+
+	private void printTurnOrderCard(GameDTO state)
+	{
+		TurnOrderCardDTO toc=state.turnOrderCard();
+		if(toc==null) return;
+
+		List<String> slots=toc.slots();
+		List<Integer> bonuses=toc.bonus();
+
+		for(int i=0; i<slots.size(); i++)
+		{
+			String occupantID=slots.get(i);
+			int bonus=bonuses.get(i);
+			boolean isLast=(i==slots.size()-1);
+
+			String slotLabel=isLast
+					?ANSI.RED+"[PENALTY]"+ANSI.RESET
+					:bonus>0?ANSI.GREEN+"[+"+bonus+" food]"+ANSI.RESET:"";
+
+			String occupantLabel=occupantID!=null
+					?ANSI.YELLOW+nicknameOf(state, occupantID)+ANSI.RESET
+					:ANSI.CYAN+"free"+ANSI.RESET;
+
+			System.out.printf("%s\t%d) %s %s%s%n",
+					ANSI.CYAN, i+1, slotLabel, occupantLabel, ANSI.RESET);
 		}
 	}
 

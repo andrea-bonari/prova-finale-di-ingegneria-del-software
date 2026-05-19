@@ -40,6 +40,7 @@ public class Game
 	public int getCurrentRound() {return currentRound;}
 	public Board getBoard() {return board;}
 	public List<OfferCard> getPath() {return path.getPath();}
+	public TurnOrderCard getTurnOrderCard() {return turnOrder;}
 
     // Just for testing purposes
     public void setCurrentRound(int currentRound) {this.currentRound=currentRound;}

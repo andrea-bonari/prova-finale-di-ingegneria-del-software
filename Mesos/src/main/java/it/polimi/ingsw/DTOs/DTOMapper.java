@@ -4,6 +4,7 @@ import it.polimi.ingsw.Events.Handlers.GameFSM;
 import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.OfferCard;
+import it.polimi.ingsw.Model.Cards.TurnOrderCard;
 import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
 
@@ -94,6 +95,7 @@ public class DTOMapper
 		return new GameDTO(gameFSM.getCurrentState().toString(),
 				game.getCurrentRound(),
 				game.getCurrentEra(),
+				toDTO(game.getTurnOrderCard()),
 				path,
 				upperRow,
 				lowerRow,
@@ -117,6 +119,28 @@ public class DTOMapper
 				offerCard.getFoodAmount(),
 				offerCard.getUpperAmount(),
 				offerCard.getLowerAmount());
+	}
+
+	/**
+	 * Convert a {@link TurnOrderCard} into its corresponding DTO.
+	 * Each slot is mapped to the player's ID, or {@code null} if the slot is empty.
+	 * The bonuses list mirror the turn order card to convert.
+	 * @param toc the turn order card to convert
+	 * @return a {@link TurnOrderCardDTO} containing a snapshot of slot occupancy and bonuses
+	 * @throws NullPointerException id {@code toc} is {@code null}
+	 */
+	public static TurnOrderCardDTO toDTO(TurnOrderCard toc)
+	{
+		if(toc==null)
+			throw new NullPointerException("Turn Order Card can't be null");
+
+		List<String> slots=toc.getSlots().stream()
+				.map(p -> p!=null?p.getId():null)
+				.toList();
+
+		List<Integer> bonus=toc.getSlotsWithBonus();
+
+		return new TurnOrderCardDTO(slots, bonus);
 	}
 
 	public static LobbyStatusDTO toDTO(List<Player> players, int maxPlayers)
