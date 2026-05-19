@@ -23,7 +23,6 @@ import it.polimi.ingsw.Model.Cards.Event.SustenanceEventCard;
 import it.polimi.ingsw.Model.Cards.OfferCard;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.*;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -183,20 +182,17 @@ public class CardLoader
 
 	private static JsonNode readJson(String resourceName) throws IOException
 	{
-		ObjectMapper mapper=new ObjectMapper();
-		InputStream stream=CardLoader.class.getClassLoader().getResourceAsStream(resourceName);
-		if(stream!=null)
+		ObjectMapper mapper = new ObjectMapper();
+		InputStream stream = CardLoader.class.getClassLoader().getResourceAsStream(resourceName);
+		if (stream == null)
+			stream = CardLoader.class.getResourceAsStream('/' + resourceName);
+
+		if (stream == null)
+			throw new IOException("Resource not found on classpath: " + resourceName);
+
+		try (InputStream s = stream)
 		{
-			try(stream)
-			{
-				return mapper.readTree(stream);
-			}
+			return mapper.readTree(s);
 		}
-
-		File file=new File("resources/"+resourceName);
-		if(!file.exists())
-			file=new File("Mesos/resources/"+resourceName);
-
-		return mapper.readTree(file);
 	}
 }
