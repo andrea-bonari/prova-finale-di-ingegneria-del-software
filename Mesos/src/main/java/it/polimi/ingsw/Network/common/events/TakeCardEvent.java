@@ -2,7 +2,9 @@ package it.polimi.ingsw.Network.common.events;
 
 import it.polimi.ingsw.Controller.Controller;
 import it.polimi.ingsw.Model.Player;
-import it.polimi.ingsw.Network.common.packets.*;
+import it.polimi.ingsw.Network.common.packets.EndGamePacket;
+import it.polimi.ingsw.Network.common.packets.ErrorPacket;
+import it.polimi.ingsw.Network.common.packets.GamePacket;
 import it.polimi.ingsw.Network.server.ConnectionManager;
 import it.polimi.ingsw.Network.server.Lobby.GameLobby;
 import it.polimi.ingsw.Network.server.Lobby.Lobby;
@@ -32,7 +34,11 @@ public class TakeCardEvent implements Event {
 
             controller.takeCards(player, cardIds);
 
-            lobby.broadcast(new GamePacket(controller.gameSnapshot()));
+			if(controller.isGameOver())
+				lobby.broadcast(new EndGamePacket(controller.leaderBoardDTO()));
+			else
+            	lobby.broadcast(new GamePacket(controller.gameSnapshot()));
+
         } catch (Exception e) {
             connectionManager.sendToPlayer(sender.uuid(),
                     new ErrorPacket("Failed to execute TakeCardEvent: " + e.getMessage()));

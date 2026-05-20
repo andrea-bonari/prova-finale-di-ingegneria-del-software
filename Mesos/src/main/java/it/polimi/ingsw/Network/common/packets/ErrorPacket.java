@@ -1,10 +1,8 @@
 package it.polimi.ingsw.Network.common.packets;
 
-import it.polimi.ingsw.DTOs.WinnersDTO;
-
 public class ErrorPacket implements Packet {
 
-    String error;
+    private final String error;
 
     public ErrorPacket(String error) {
         this.error = error;

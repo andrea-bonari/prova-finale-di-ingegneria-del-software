@@ -1,9 +1,6 @@
 package it.polimi.ingsw.Controller;
 
-import it.polimi.ingsw.DTOs.DTOMapper;
-import it.polimi.ingsw.DTOs.GameDTO;
-import it.polimi.ingsw.DTOs.LobbyStatusDTO;
-import it.polimi.ingsw.DTOs.OfferCardDTO;
+import it.polimi.ingsw.DTOs.*;
 import it.polimi.ingsw.Events.*;
 import it.polimi.ingsw.Events.Handlers.GameEventBroker;
 import it.polimi.ingsw.Events.Handlers.GameFSM;
@@ -173,6 +170,18 @@ public class Controller
 		return game.getWinners();
 	}
 
+	/**
+	 * Returns the DTO containing the game leaderboard.
+	 * @return as ordered list of players, sorted by their final score
+	 * @throws InvalidGameStateException if the game is not in {@link EndGameState}
+	 */
+	public List<Player> getLeaderBoard()
+	{
+		validateState(EndGameState.class);
+
+		return game.getLeaderBoard();
+	}
+
 	//------------------PLAYERS ACTIONS------------------
 	/**
 	 * Takes cards from the board by their IDs ({@code CARD_number}).<p>
@@ -331,8 +340,12 @@ public class Controller
         return getPlayerOrder().getFirst();
     }
 
-	//------------------DTOs BUILDER------------------
+	public boolean isGameOver()
+	{
+		return gameFSM.getCurrentState().getClass().equals(EndGameState.class);
+	}
 
+	//------------------DTOs BUILDER------------------
 	/**
 	 * Creates a snapshots of the current game state.<p>
 	 * The produced DTO contains all the information required by the client to render the current match state.
@@ -346,5 +359,10 @@ public class Controller
 	public LobbyStatusDTO lobbyStatusSnapshot()
 	{
 		return DTOMapper.toDTO(game.getPlayers(), maxPlayers);
+	}
+
+	public LeaderBoardDTO leaderBoardDTO()
+	{
+		return DTOMapper.toDTO(getLeaderBoard());
 	}
 }

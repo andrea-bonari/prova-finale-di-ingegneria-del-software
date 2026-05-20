@@ -26,6 +26,32 @@ public class TUIRenderer
 		this.path=path;
 	}
 
+	public void intro()
+	{
+		System.out.println("""
+				                     ▄                                                   \s
+				                     ██▄▄▄▄▄▄▄    ▄▄▄▄                             ▄▄▄▄  \s
+				  ▄          ▐█▌     ██▀▀▀▀▀▀▀   ▄█████         ▄▄█████▄          ▄█████ \s
+				  █▌         ██▌     ██         ▐██  ▀█▌      ▄██▀     ▀█▄       ▐██  ▀█▌\s
+				  █▌        ▐██▌     ██         ██▌   █▌     ▄█▀         ██▄     ██▌   █▌\s
+				  █▌        █ ██     ██▌        ███   ▀     ▄█▀           ███    ███   ▀ \s
+				 ▐██       ▐█ ██     ██▌        ▐██▄       ▄█▀             ██▄   ▐██▄    \s
+				 ▐██▌      █▌ ██     ██▌        ▐███      ▐█▀               ██   ▐███    \s
+				 ██▌█     ▐█  ██▌    ██▌         ████     ▐█                ███   ████   \s
+				 ██▌█     █▌  ██▌   ▐███         ▀████    █▌                ▀██   ▀████  \s
+				 ██▌▐▌    █   ██▌   ▐███          ████▄   █▌                 ██    ████▄ \s
+				 ██▌ █   ▐▌   ██▌   ▐███          ▀████   █▌                ▐██    ▀████ \s
+				 ██▌ ▐▌  █    ███   ▐███           █████  █▌                ███     █████\s
+				 ██▌  █ ▐█    ███▌  ▐███            ████  █▌                ███      ████\s
+				▐██▌  █▄█     ███▌  ▐█████▄         █████ ▐█                ██       █████
+				▐██▌  ▐██     ▐███  ▐███            ▀████  █▄              ██▀       ▀████
+				▐██▌   ██     ▐███  ▐███             ████  ▐█▄            ███         ████
+				▐██▌   █▀     ▐███  ▐███        ▄    ███▀   ▀█▄          ██▀     ▄    ███▀
+				▐██▌           ███   ███       ▐█    ██▀     ▀██▄     ▄▄██▀     ▐█    ██▀\s
+				▐██▌           ██▀   ███▄▄▄     ██▄▄██▀        ▀████████▀        ██▄▄██▀ \s
+				 ▀             ▀     ▀████████▌  ▀▀▀▀                             ▀▀▀▀   \s""");
+	}
+
 	public void showGame(GameDTO state, ClientPlayer me)
 	{
 		clear();
@@ -64,6 +90,28 @@ public class TUIRenderer
 		}
 
 		System.out.println("\n"+ANSI.YELLOW+"Waiting for others player..."+ANSI.RESET);
+	}
+
+	public void showLeaderBoard(LeaderBoardDTO dto)
+	{
+		System.out.println("===================================================");
+		System.out.println("                     LEADERBOARD                   ");
+		System.out.println("===================================================");
+		System.out.printf("%-5s | %-15s | %-10s | %-5s%n", "POS", "PLAYER", "PRESTIGE", "FOOD");
+		System.out.println("---------------------------------------------------");
+
+		for(LeaderBoardDTO.LeaderBoardEntryDTO entry: dto.entries())
+		{
+			System.out.printf("%s%-5d | %-15s | %-10d | %-5d%s%n",
+					entry.position()==1?ANSI.YELLOW:"",
+					entry.position(),
+					entry.nickname(),
+					entry.prestigePoints(),
+					entry.food(),
+					ANSI.RESET);
+		}
+
+		System.out.println("===================================================");
 	}
 
 	public void showMessage(String msg)

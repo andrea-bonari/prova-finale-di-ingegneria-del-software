@@ -1,12 +1,12 @@
 package it.polimi.ingsw.Network.common.packets;
 
-import it.polimi.ingsw.DTOs.WinnersDTO;
+import it.polimi.ingsw.DTOs.LeaderBoardDTO;
 
 public class EndGamePacket implements Packet {
 
-    private static WinnersDTO dto;
+    private final LeaderBoardDTO dto;
 
-    public EndGamePacket(WinnersDTO dto) {
+    public EndGamePacket(LeaderBoardDTO dto) {
         this.dto = dto;
     }
 

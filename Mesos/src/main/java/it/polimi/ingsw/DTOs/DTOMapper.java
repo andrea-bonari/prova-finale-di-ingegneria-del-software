@@ -154,4 +154,31 @@ public class DTOMapper
 
 		return new LobbyStatusDTO("", lobbyPlayers, maxPlayers);
 	}
+
+	public static LeaderBoardDTO toDTO(List<Player> players)
+	{
+		List<LeaderBoardDTO.LeaderBoardEntryDTO> entries=new ArrayList<>();
+		int currentPosition=1;
+
+		for(int i=0; i<players.size(); i++)
+		{
+			Player current=players.get(i);
+
+			if(i>0)
+			{
+				Player prev=players.get(i-1);
+
+				if(current.getPrestigePoint()!=prev.getPrestigePoint() || current.getFood()!=prev.getFood())
+					currentPosition=i+1;
+			}
+
+			entries.add(new LeaderBoardDTO.LeaderBoardEntryDTO(
+					currentPosition,
+					current.getNickname(),
+					current.getPrestigePoint(),
+					current.getFood()));
+		}
+
+		return new LeaderBoardDTO(entries);
+	}
 }

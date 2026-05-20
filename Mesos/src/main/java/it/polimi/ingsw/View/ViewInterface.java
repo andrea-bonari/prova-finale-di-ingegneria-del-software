@@ -3,6 +3,7 @@ package it.polimi.ingsw.View;
 import it.polimi.ingsw.Client.ClientController;
 import it.polimi.ingsw.Client.ClientPlayer;
 import it.polimi.ingsw.DTOs.GameDTO;
+import it.polimi.ingsw.DTOs.LeaderBoardDTO;
 import it.polimi.ingsw.DTOs.LobbyStatusDTO;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.OfferCard;
@@ -58,12 +59,16 @@ public interface ViewInterface
 //	void showLobby(LobbyDTO lobby);
 
 	/**
+	 *
+	 */
+	void showLeaderBoard(LeaderBoardDTO winners);
+
+	/**
 	 * Injects the required domain model and asset dependencies into the view.
-	 * @param me the local client player representation
 	 * @param cards the complete catalogue of cards
 	 * @param path the complete setup of offer cards
 	 */
-	public void setDependencies(HashMap<String, Card> cards, List<OfferCard> path);
+	void setDependencies(HashMap<String, Card> cards, List<OfferCard> path);
 
 	void askPickCards(Session session, int[] cardsAmount);
 
@@ -74,4 +79,6 @@ public interface ViewInterface
 	void updateLobbyStatus(LobbyStatusDTO dto);
 
 	void setPlayer(ClientPlayer me);
+
+	void intro();
 }

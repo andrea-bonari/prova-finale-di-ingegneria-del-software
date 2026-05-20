@@ -184,26 +184,33 @@ public class Game
 	 */
 	public List<Player> getWinners()
 	{
-		int maxScore=players.stream()
-							.mapToInt(Player::getPrestigePoint)
-							.max()
-							.orElse(0);
+		List<Player> leaderBoard=getLeaderBoard();
+		if(leaderBoard.isEmpty())
+			return new ArrayList<>();
 
-		List<Player> topPlayers=players.stream()
-									   .filter(p -> p.getPrestigePoint()==maxScore)
-									   .toList();
+		Player firstPlace=leaderBoard.getFirst();
 
-		if(topPlayers.size()==1)
-			return topPlayers;
+		return leaderBoard.stream()
+				.filter(p -> p.getPrestigePoint()==firstPlace.getPrestigePoint()
+									&& p.getFood()==firstPlace.getFood())
+				.toList();
+	}
 
-		int maxFood=topPlayers.stream()
-							  .mapToInt(Player::getFood)
-							  .max()
-							  .orElse(0);
+	/**
+	 * Return the complete leaderboard of the players.<p>
+	 * Ordered in descending order of prestige points amount.
+	 * In case of a tie on prestige points, the player(s) with the most food win.
+	 * @return ordered list of players (the first in the winner)
+	 */
+	public List<Player> getLeaderBoard()
+	{
+		return players.stream().sorted((p1, p2) -> {
+			int scoreCompare=Integer.compare(p2.getPrestigePoint(), p1.getPrestigePoint());
+			if(scoreCompare!=0)
+				return scoreCompare;
 
-		return topPlayers.stream()
-						 .filter(p -> p.getFood()==maxFood)
-						 .toList();
+			return Integer.compare(p2.getFood(), p1.getFood());
+		}).toList();
 	}
 
 	//------------------EVENTS MANAGER------------------

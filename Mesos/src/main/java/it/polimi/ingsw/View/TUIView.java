@@ -3,6 +3,7 @@ package it.polimi.ingsw.View;
 import it.polimi.ingsw.Client.ClientController;
 import it.polimi.ingsw.Client.ClientPlayer;
 import it.polimi.ingsw.DTOs.GameDTO;
+import it.polimi.ingsw.DTOs.LeaderBoardDTO;
 import it.polimi.ingsw.DTOs.LobbyStatusDTO;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.OfferCard;
@@ -63,6 +64,12 @@ public class TUIView implements ViewInterface
 	}
 
 	@Override
+	public void intro()
+	{
+		renderer.intro();
+	}
+
+	@Override
 	public void setPlayer(ClientPlayer me)
 	{
 		this.me=me;
@@ -91,6 +98,12 @@ public class TUIView implements ViewInterface
 	public void showError(String error)
 	{
 		renderer.showError(error);
+	}
+
+	@Override
+	public void showLeaderBoard(LeaderBoardDTO winners)
+	{
+		renderer.showLeaderBoard(winners);
 	}
 
 	@Override
