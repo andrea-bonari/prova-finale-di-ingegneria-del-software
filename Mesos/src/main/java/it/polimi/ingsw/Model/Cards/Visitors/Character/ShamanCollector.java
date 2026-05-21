@@ -7,4 +7,10 @@ public class ShamanCollector extends CharacterTypeCollector {
     @Override public void visit(ShamanCard c) {
         collected.add(c);
     }
+
+
+    @Override
+    public String toString() {
+        return "Shaman";
+    }
 }

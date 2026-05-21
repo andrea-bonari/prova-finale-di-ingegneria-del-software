@@ -18,12 +18,12 @@ public interface Session extends Remote {
     void sendPing() throws RemoteException;
 
     /**
-     * Requests the server to place a totem on the specified position.
+     * Requests the server to place a totem on the specified path card.
      * 
-     * @param pos
+     * @param pathID
      * @throws RemoteException
      */
-    void placeTotem(int pos) throws RemoteException;
+    void placeTotem(char pathID) throws RemoteException;
 
     /**
      * Requests the server to take the specified cards from the market.
@@ -49,11 +49,7 @@ public interface Session extends Remote {
      */
     Boolean isConnected() throws RemoteException;
 
-    /**
-     * Returns the username associated with this session.
-     *
-     * @return session username
-     * @throws RemoteException when the remote transport fails
-     */
-    String getUsername() throws RemoteException;
+    void setUsername(String username) throws RemoteException;
+
+    void setLobby(String lobbyId, int maxPlayers) throws RemoteException;
 }

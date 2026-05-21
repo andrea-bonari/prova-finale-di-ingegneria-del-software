@@ -1,11 +1,15 @@
 package it.polimi.ingsw.Network.common.events;
 
-import java.util.Set;
-
 import it.polimi.ingsw.Controller.Controller;
 import it.polimi.ingsw.Model.Player;
+import it.polimi.ingsw.Network.common.packets.EndGamePacket;
+import it.polimi.ingsw.Network.common.packets.ErrorPacket;
 import it.polimi.ingsw.Network.common.packets.GamePacket;
 import it.polimi.ingsw.Network.server.ConnectionManager;
+import it.polimi.ingsw.Network.server.Lobby.GameLobby;
+import it.polimi.ingsw.Network.server.Lobby.Lobby;
+
+import java.util.Set;
 
 public class TakeCardEvent implements Event {
     private final Set<String> cardIds;
@@ -15,19 +19,29 @@ public class TakeCardEvent implements Event {
     }
 
     @Override
-    public void execute(Controller controller, ConnectionManager connectionManager, String senderUsername) {
-        Player player = controller.getPlayer(senderUsername);
-
-        if(player == null) return;
-
+    public void execute(ConnectionManager connectionManager, Lobby lobby, EventSender sender) {
         try {
+            GameLobby gameLobby = lobby.asGameLobby();
+            Controller controller = gameLobby.getController();
+
+            Player player = controller.getPlayer(sender.username());
+
+            if(player == null) {
+                connectionManager.sendToPlayer(sender.uuid(),
+                        new ErrorPacket("Player not found in controller"));
+                return;
+            }
+
             controller.takeCards(player, cardIds);
-        } catch (Exception _) {
-            return;
-        }
 
-        try {
-            connectionManager.broadcast(new GamePacket(controller.gameSnapshot()));
-        } catch (Exception _) { }
+			if(controller.isGameOver())
+				lobby.broadcast(new EndGamePacket(controller.leaderBoardDTO()));
+			else
+            	lobby.broadcast(new GamePacket(controller.gameSnapshot()));
+
+        } catch (Exception e) {
+            connectionManager.sendToPlayer(sender.uuid(),
+                    new ErrorPacket("Failed to execute TakeCardEvent: " + e.getMessage()));
+        }
     }
 }

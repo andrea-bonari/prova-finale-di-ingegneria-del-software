@@ -53,6 +53,16 @@ public class TurnOrderCard
 		};
 	}
 
+	public List<Player> getSlots()
+	{
+		return slots;
+	}
+
+	public List<Integer> getSlotsWithBonus()
+	{
+		return slotsWithBonus;
+	}
+
 	/**
 	 * Places a player's totem in the first available slot, applies any slot bonus,
 	 * and applies a penalty if the player occupies the last slot.

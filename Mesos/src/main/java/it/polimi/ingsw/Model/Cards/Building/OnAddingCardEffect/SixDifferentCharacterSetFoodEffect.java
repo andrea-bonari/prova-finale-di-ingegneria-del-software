@@ -2,7 +2,7 @@ package it.polimi.ingsw.Model.Cards.Building.OnAddingCardEffect;
 
 import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
 import it.polimi.ingsw.Model.Cards.CharacterCard;
-import it.polimi.ingsw.Model.Cards.Visitors.Character.*;
+import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterTypeCollector;
 import it.polimi.ingsw.Model.Player;
 
 public class SixDifferentCharacterSetFoodEffect implements BuildingEffect
@@ -34,6 +34,6 @@ public class SixDifferentCharacterSetFoodEffect implements BuildingEffect
 	@Override
 	public String toString()
 	{
-		return "Every time you complete a set of 6 different character cards, you take 5 food. Not applied on the sets you already own";
+		return "Every time you complete a set of 6 different character cards, you take 5 food. Not applied on the sets you already own.";
 	}
 }

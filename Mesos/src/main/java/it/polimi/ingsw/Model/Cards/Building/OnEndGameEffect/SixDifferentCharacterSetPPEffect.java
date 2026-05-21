@@ -20,6 +20,6 @@ public class SixDifferentCharacterSetPPEffect implements BuildingEffect
 	@Override
 	public String toString()
 	{
-		return "At the end of the game, you gain 6 PP for each set of 6 character cards in your tribe";
+		return "At the end of the game, you gain 6 PP for each set of 6 character cards in your tribe.";
 	}
 }

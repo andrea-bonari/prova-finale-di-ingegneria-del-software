@@ -10,6 +10,7 @@ import it.polimi.ingsw.Model.Cards.Event.CavePaintingEventCard;
 import it.polimi.ingsw.Model.Cards.Event.HuntEventCard;
 import it.polimi.ingsw.Model.Cards.Event.ShamanRitualEventCard;
 import it.polimi.ingsw.Model.Cards.Event.SustenanceEventCard;
+import it.polimi.ingsw.Model.Cards.OfferCard;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.InventorCollector;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,7 +31,7 @@ public class TribeDeckTest
 
 		cards.add(new ShamanCard(1, "c1", 2, 3));
 		cards.add(new HunterCard(1, "c2", 2, true));
-		cards.add(new BuildingCard(1, "b1", 2, 3, new onEndRound(10)));
+		cards.add(new BuildingCard(1, "b1", 2, 3, new onEndRound(new OfferCard(' ', 5, 0, 10, 0))));
 		cards.add(new InventorCard(2, "c3", 2, InventorIconType.NECKLACE));
 		cards.add(new GathererCard(2, "c4", 2));
 		cards.add(new BuildingCard(2, "b2", 1, 2, new AddPPType(1, new InventorCollector())));

@@ -1,107 +1,273 @@
 package it.polimi.ingsw.Client;
 
 import it.polimi.ingsw.DTOs.GameDTO;
+import it.polimi.ingsw.DTOs.LeaderBoardDTO;
+import it.polimi.ingsw.DTOs.LobbyStatusDTO;
+import it.polimi.ingsw.DTOs.PlayerDTO;
+import it.polimi.ingsw.Model.Cards.Card;
+import it.polimi.ingsw.Model.Cards.TribeCard;
+import it.polimi.ingsw.Network.client.Session;
+import it.polimi.ingsw.Network.client.SessionFactory;
+import it.polimi.ingsw.Network.common.packets.PacketHandlerContext;
+import it.polimi.ingsw.Utils.CardLoader;
+import it.polimi.ingsw.Utils.States.PickCardState;
+import it.polimi.ingsw.Utils.States.TotemPlacingState;
 import it.polimi.ingsw.View.ViewInterface;
 
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.UUID;
+
 /**
- * Act as the intermediary between the view and the server connection.<p>
- * It is responsible for:
+ * Controller responsible for coordinating the communication between the server, the local game state, and the user view.<p>
+ * The controller manages:
  * <ul>
- *     <li>Managing the communication with the server</li>
- *     <li>Receiving messages from the server and forwarding them to the view</li>
- *     <li>Sending user-generated responses back to the server</li>
- *     <li>Handling connection lifecycle and shutdown</li>
+ *     <li>Connection establishment through socket or RMI sessions</li>
+ *     <li>Initial handshake and username registration</li>
+ *     <li>Incoming packet handling through the {@link EventBus}</li>
+ *     <li>Local synchronisation of the player's state</li>
+ *     <li>Delegation of user interaction to the {@link ViewInterface}</li>
+ *     <li>Turn-based action execution according to the current game state</li>
  * </ul>
+ * The controller maintains a local copy of:
+ * <ul>
+ *     <li>The current {@link GameDTO}</li>
+ *     <li>The local {@link ClientPlayer}</li>
+ *     <li>All available cards loaded from resources</li>
+ * </ul>
+ * Communication with the server is event-driven and relies on packets received
+ * asynchronously from the active {@link Session}.
  */
-public class ClientController
+public class ClientController implements PacketHandlerContext
 {
-	private final ClientConnection connection;
 	private final ViewInterface view;
+	private final ClientConfig config;
+	private Session session;
+	private final EventBus bus=new EventBus();
 
-	private volatile boolean running=false;
+	//local resource for view
+	private ClientPlayer me;
+	private final HashMap<String, Card> cards=new HashMap<>(initializeLocalCard(CardLoader.loadTribeCard()));
 
-	public ClientController(ClientConnection connection, ViewInterface view)
+	private GameDTO lastState;
+
+	private String pendingUsername;
+
+	public ClientController(ClientConfig config, ViewInterface view) throws IOException
 	{
-		this.connection=connection;
+		this.config=config;
 		this.view=view;
-		this.view.setController(this);
 	}
 
 	/**
-	 * Start the client controller.<p>
-	 * This method initializes the listening thread that continuously receive message from the server.
+	 * Starts the client lifecycle.<p>
+	 * The execution flow consists of:
+	 * <ol>
+	 *     <li>Initializing the view dependencies</li>
+	 *     <li>Connecting to the server</li>
+	 *     <li>Executing the username handshake</li>
+	 *     <li>Entering the main packet-processing loop</li>
+	 * </ol>
+	 * Incoming packets are consumed from the {@link EventBus} and delegated
+	 * to the appropriate view or local synchronization logic.
+	 * @throws InterruptedException if the client thread is interrupted while waiting for packets
+	 * @throws IOException if an I/O error occurs during initialization
 	 */
-	public void start()
+	public void run() throws InterruptedException, IOException
 	{
-		running=true;
-		startServerListener();
-	}
+		view.setDependencies(cards, CardLoader.loadPath());
 
-	/**
-	 * Starts a background thread that listens for incoming messages from the server.<p>
-	 * In case of errors, the controller notifies the view and shuts down the client.
-	 */
-	private void startServerListener()
-	{
-		new Thread(() -> {
-			while(running)
-			{
-				try
-				{
-					Object msg=connection.recieve();
+		//connection
+		session=connectToServer();
 
-					if(msg.equals("PING"))
-						handlePing();
-					else
-						view.update((GameDTO)msg);
-				}
-				catch(Exception e)
-				{
-					view.showError(e.getMessage());
-					shutdown();
-				}
+		Thread pingThread = new Thread(() -> {
+			while (true) {
+				try {
+					if(!session.isConnected()) {
+						// TODO: handle disconnection
+					}
+					Thread.sleep(5000);
+					session.sendPing();
+				} catch (Exception _) { }
 			}
-		}).start();
-	}
+		});
+		pingThread.start();
 
-	/**
-	 * Stops the client controller and closes the connection to the server.<p>
-	 * This method ensures that the listening loop terminates and notifies the view about the disconnect.
-	 */
-	private void shutdown()
-	{
-		running=false;
-		connection.close();
-		view.showMessage("Disconnected from the server.");
-	}
+		view.intro();
+		view.askPlayerUsername(session, this, false);
 
-	/**
-	 * Sends a response object to the server.
-	 * @param response the object to be sent to the server
-	 */
-	public void send(Object response)
-	{
-		try
+		//game loop
+		while(true)
 		{
-			connection.send(response);
-		}
-		catch(Exception e)
-		{
-			view.showError("Fail to send message: "+e.getMessage());
+			bus.take().execute(this);
 		}
 	}
 
-	private void handlePing()
+	//CONNECTION
+	/**
+	 * Continuously attempts to establish a connection with the server using the transport
+	 * protocol specified in the {@link ClientConfig}.<p>
+	 * Supported connection types are:
+	 * <ul>
+	 *     <li>{@code socket}</li>
+	 *     <li>{@code rmi}</li>
+	 * </ul>
+	 * If the connection attempt fails, the method waits two seconds before retrying.
+	 * @return the initialized {@link Session}
+	 */
+	private Session connectToServer()
 	{
-		new Thread(() -> {
+		while(true)
+		{
 			try
 			{
-				connection.send("PONG");
+				return switch (config.connectionType) {
+					case "socket" -> SessionFactory.createSocketSession(config.host, config.port, bus::post);
+					case "rmi" -> SessionFactory.createRMISession(config.host, config.port, bus::post);
+					default -> throw new IllegalStateException("Unexpected connection type: " + config.connectionType);
+				};
 			}
-			catch(Exception e)
+			catch (Exception e)
 			{
-				shutdown();
+				System.err.println("[ERROR] Failed to connect to server: " + e.getMessage());
+				System.out.println("Retrying connecting in 2 seconds...");
+				try	{Thread.sleep(2000);}
+				catch(InterruptedException _) {}
 			}
-		}).start();
+		}
 	}
+
+	//TURN LOGIC
+	/**
+	 * Checks whether the local player is currently the active player.<p>
+	 * The active player is assumed to be the first player in the turn order list.
+	 * @return {@code true} if it is the local player's turn; {@code false} otherwise
+	 */
+	private boolean isMyTurn()
+	{
+		if(lastState.turnOrder()==null || lastState.turnOrder().isEmpty())
+			return false;
+
+		return lastState.players().getFirst().id().equals(me.getId());
+	}
+
+	/**
+	 * Execute the action requested by the current game state.<p>
+	 * Depending on the active state, the controller delegates the
+	 * interaction to the corresponding view method
+	 */
+	private void performAction()
+	{
+		switch(lastState.gameState())
+		{
+			case TotemPlacingState.STATE_NAME -> view.askPlaceTotem(session);
+			case PickCardState.STATE_NAME -> view.askPickCards(session, getRequestAmount());
+			default -> {}
+		}
+	}
+
+	/**
+	 * Retrieves the amount of cards that the local player is allowed to pick from the upper and lower boards row.<p>
+	 * The information is extracted from the path cell currently occupied by the local player.
+	 * @return an array where:
+	 * <ul>
+	 *     <li>index: {@code 0} represents the allowed upper-row amount</li>
+	 *     <li>index: {@code 1} represents the allowed lower-row amount</li>
+	 * </ul>
+	 */
+	private int[] getRequestAmount()
+	{
+		return lastState.path().stream()
+				.filter(c -> (c.occupantID()!=null && c.occupantID().equals(me.getId())))
+				.findFirst()
+				.map(c -> new int[] {c.upperAmount(), c.lowerAmount()})
+				.orElse(new int[]{0,0});
+	}
+
+	//LOCAL STATE SYNC
+	/**
+	 * Syncs the local {@link ClientPlayer} (food, prestige, new tribe cards)
+	 * @param dto the latest {@link GameDTO} to sync
+	 */
+	private void updateLocalPlayer(GameDTO dto)
+	{
+		PlayerDTO meDTO=dto.players().stream()
+				.filter(p -> p.id().equals(me.getId()))
+				.findFirst()
+				.orElseThrow();
+
+		me.setFood(meDTO.food());
+		me.setPrestigePoint(meDTO.prestige());
+
+		List<String> localCardsIDs=me.getTribe().getCards().stream().map(Card::getId).toList();
+
+		meDTO.tribe().stream()
+				.filter(id -> !localCardsIDs.contains(id))
+				.forEach(id -> me.addToTribe((TribeCard)cards.get(id)));
+	}
+
+	/**
+	 * Creates a lookup table that associates each card ID with its corresponding card instance.
+	 * @param cards the list of cards to index
+	 * @return a {@link HashMap} mapping card IDs to cards
+	 */
+	private HashMap<String, Card> initializeLocalCard(List<Card> cards)
+	{
+		HashMap<String, Card> table=new HashMap<>();
+
+		for(Card c:cards)
+			table.put(c.getId(), c);
+
+		return table;
+	}
+
+	public void setPendingUsername(String username)
+	{
+		this.pendingUsername=username;
+	}
+
+	public String getPendingUsername()
+	{
+		return pendingUsername;
+	}
+
+    public Session  getSession()
+    {
+        return session;
+    }
+
+    @Override
+    public void askLobbySelection(List<String> lobbies, UUID id)
+    {
+		if(this.me==null)
+		{
+			this.me=new ClientPlayer(id.toString(), this.pendingUsername);
+			view.setPlayer(me);
+		}
+        view.askLobbySelection(session, lobbies);
+    }
+
+    @Override
+    public void updateLobbyStatus(LobbyStatusDTO dto) {
+        view.updateLobbyStatus(dto);
+    }
+
+    @Override
+    public void onGameUpdate(GameDTO dto) {
+        updateLocalPlayer(dto);
+        lastState = dto;
+        view.update(dto);
+        if (isMyTurn()) performAction();
+    }
+
+    @Override
+    public void showError(String error) {
+        view.showError(error);
+    }
+
+    @Override
+    public void onEndGame(LeaderBoardDTO dto) {
+        view.showLeaderBoard(dto);
+    }
 }

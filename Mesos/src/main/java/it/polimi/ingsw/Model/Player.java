@@ -206,7 +206,7 @@ public class Player
 	 * This includes:
 	 * <ul>
 	 *     <li>Card acquisition effect</li>
-	 *     <li>If the card is a {@link BuildingCard} deducts itc cost considering any builder discounts</li>
+	 *     <li>If the card is a {@link BuildingCard} deducts its cost considering any builder discounts</li>
 	 *     <li>Triggering building {@code onCharacterAdded} effects on character addition</li>
 	 * </ul>
 	 * @param card the {@link TribeCard} to add

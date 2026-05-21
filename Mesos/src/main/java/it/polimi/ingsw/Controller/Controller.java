@@ -1,17 +1,18 @@
 package it.polimi.ingsw.Controller;
 
-import it.polimi.ingsw.DTOs.DTOMapper;
-import it.polimi.ingsw.DTOs.GameDTO;
-import it.polimi.ingsw.DTOs.OfferCardDTO;
+import it.polimi.ingsw.DTOs.*;
+import it.polimi.ingsw.Events.*;
 import it.polimi.ingsw.Events.Handlers.GameEventBroker;
 import it.polimi.ingsw.Events.Handlers.GameFSM;
-import it.polimi.ingsw.Events.*;
 import it.polimi.ingsw.Exceptions.*;
+import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Cards.Card;
+import it.polimi.ingsw.Model.Cards.TurnOrderCard;
 import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Utils.States.*;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -21,6 +22,10 @@ import java.util.Set;
  */
 public class Controller
 {
+	private static final int MIN_PLAYERS=2;
+	private static final int MAX_PLAYERS=5;
+
+	private int maxPlayers = MAX_PLAYERS;
 	private final Game game;
     private GameFSM gameFSM;
     private final GameEventBroker gameEventBroker;
@@ -75,7 +80,27 @@ public class Controller
         gameEventBroker.publish(new EndGameEvent("Controller"));
 	}
 
+	public boolean hasGameStarted() {
+		return !gameFSM.getCurrentState().getClass().equals(WaitingForPlayersState.class);
+	}
+
 	//------------------OPERATION WITH PLAYER------------------
+	public void setMaxPlayers(int maxPlayers) throws IllegalArgumentException {
+		if (maxPlayers < MIN_PLAYERS || maxPlayers > MAX_PLAYERS) {
+			throw new IllegalArgumentException("Max players must be between " + MIN_PLAYERS + " and " + MAX_PLAYERS);
+		}
+
+		this.maxPlayers = maxPlayers;
+	}
+
+	public int getMaxPlayers() {
+		return maxPlayers;
+	}
+
+	public int getPlayerCount() {
+		return game.getPlayers().size();
+	}
+	
 	/**
 	 * Registers a new {@link Player} before the game starts
 	 * @param player the player to add
@@ -85,16 +110,47 @@ public class Controller
 	 */
 	public void addPlayer(Player player)
 	{
-
         validateState(WaitingForPlayersState.class);
 		game.addPlayer(player);
         gameEventBroker.publish(new AddPlayerEvent("Controller", player.getNickname()));
 	}
 
 	/**
+	 * Removes a player while the game is still in lobby.
+	 * @param nickname player nickname
+	 * @return true if removed, false otherwise
+	 */
+	public boolean removePlayer(String nickname)
+	{
+		validateState(WaitingForPlayersState.class);
+		return game.removePlayer(nickname);
+	}
+
+	/**
+	 * Checks if the lobby can start the game.
+	 * @return true if minimum players joined and all are ready
+	 */
+	public boolean canStartGame()
+	{
+		return game.getPlayers().size()>= MIN_PLAYERS
+				&& game.getPlayers().size()<= maxPlayers;
+	}
+
+	/**
+	 * Requests the FSM to transition into game setup.
+	 */
+	public void requestStartGame()
+	{
+		validateState(WaitingForPlayersState.class);
+		if(!canStartGame())
+			throw new IllegalStateException("Lobby is not ready to start");
+		gameEventBroker.publish(new StartGameEvent("Controller"));
+	}
+
+	/**
 	 * Returns the player object associated with the given username.
 	 * 
-	 * @param nickname
+	 * @param nickname Player's nickname
 	 * @return the player object, or null if no player with the given username is registered
 	 */
 	public Player getPlayer(String nickname)
@@ -114,10 +170,23 @@ public class Controller
 		return game.getWinners();
 	}
 
+	/**
+	 * Returns the DTO containing the game leaderboard.
+	 * @return as ordered list of players, sorted by their final score
+	 * @throws InvalidGameStateException if the game is not in {@link EndGameState}
+	 */
+	public List<Player> getLeaderBoard()
+	{
+		validateState(EndGameState.class);
+
+		return game.getLeaderBoard();
+	}
+
 	//------------------PLAYERS ACTIONS------------------
 	/**
-	 * Takes cards from the board by their IDs (CARD_number).<p>
+	 * Takes cards from the board by their IDs ({@code CARD_number}).<p>
 	 * Each ID is looked up first in the upper row, then in the lower row.
+	 * Once all cards have been taken, the player's path action is completed.
 	 * @param player the acting player
 	 * @param cardIDs set of cardIDs chosen by the player
 	 * @throws InvalidCardSelectionException if a chosen card is an event card
@@ -126,7 +195,6 @@ public class Controller
 	 */
 	public void takeCards(Player player, Set<String> cardIDs)
 	{
-
         validateState(PickCardState.class);
 
 		for(String cardID: cardIDs)
@@ -139,21 +207,29 @@ public class Controller
 				game.takeFromLowerRow(player, getIndex(cardID, game.getBoard().getLowerRow()));
 
 		}
+
+		game.completePathAction(player);
+
+		if(game.getPathOrder().isEmpty())
+			gameEventBroker.publish(new ResolveEvent("Controller"));
 	}
 
 	/**
 	 * Places the current player's totem on the selected path card.
 	 * @param player the acting player
-	 * @param slotIndex 0-based index of the path slot
+	 * @param pathID the id of the path card to occupied
 	 * @throws SlotAlreadyOccupiedException if the slot is occupied
 	 * @throws IndexOutOfBoundsException if the index is out of range
      * @throws InvalidGameStateException if the game is not in {@link TotemPlacingState}
 	 */
-	public void placeTotem(Player player, int slotIndex)
+	public void placeTotem(Player player, char pathID)
 	{
         validateState(TotemPlacingState.class);
 
-		game.placeTotem(player, slotIndex);
+		game.placeTotem(player, pathID);
+
+		if(game.getTotemOrder().isEmpty())
+			gameEventBroker.publish(new TakeCardsEvent("Controller"));
 	}
 
 	/**
@@ -172,21 +248,68 @@ public class Controller
 	}
 
 	/**
-	 * Removes the player's totem from the path and returns it to the turn order card.
-	 * @param player the player to move
+	 * Return the ordered list of players that are expected to act in the current game phases.<p>
+	 * During {@link TotemPlacingState}, the order corresponds to the {@link TurnOrderCard}.
+	 * During {@link PickCardState}, the order corresponds to the path resolution order, followed by players that
+	 * still have buildings with end-round effect.
+	 * @return the ordered list of players for the current phase
 	 */
-	public void completeAction(Player player)
-	{
-        validateState(PickCardState.class);
-		game.completePathAction(player);
+	public List<Player> getPlayerOrder() {
+		List<Player> order = new ArrayList<>();
+
+		if (gameFSM.getCurrentState().getClass().equals(TotemPlacingState.class)) {
+			order.addAll(game.getTotemOrder());
+		}
+		else if (gameFSM.getCurrentState().getClass().equals(PickCardState.class)) {
+			order.addAll(game.getPathOrder());
+
+			for(Player p: game.getPlayers())
+				for(BuildingCard bc:p.getBuildings())
+					if(bc.getEffect().onEndRound()!=null)
+					{
+						order.add(p);
+						break;
+					}
+		}
+
+		if(order==null || order.isEmpty())
+		{
+			if (gameFSM.getCurrentState().getClass().equals(PickCardState.class)) {
+				order.addAll(game.getTotemOrder());
+			}
+			else if (gameFSM.getCurrentState().getClass().equals(TotemPlacingState.class)) {
+				order.addAll(game.getPathOrder());
+
+				for(Player p: game.getPlayers())
+					for(BuildingCard bc:p.getBuildings())
+						if(bc.getEffect().onEndRound()!=null)
+						{
+							order.add(p);
+							break;
+						}
+			}
+		}
+
+		return order;
 	}
 
 	//------------------HELPERS------------------
+	/**
+	 * Checks whether the given players is the next one expected to act.
+	 * @param player the player to check
+	 * @return {@code true} if the player is the current active player, {@code false} otherwise
+	 */
 	private boolean isMyTurn(Player player)
 	{
-		return game.getCurrentPlayer().equals(player);
+		return getPlayerOrder().getFirst().equals(player);
 	}
 
+	/**
+	 * Searches for a card ID inside the specified row.
+	 * @param cardID the identifier of the card to search
+	 * @param row the row in which the card is searched
+	 * @return the index of the card if found, otherwise -1
+	 */
 	private int getIndex(String cardID, List<Card> row)
 	{
 		for(int i=0; i<row.size(); i++)
@@ -196,6 +319,11 @@ public class Controller
 		return -1;
 	}
 
+	/**
+	 * Validates that the current FSM state matches the expected state.
+	 * @param state the expected state class
+	 * @throws InvalidGameStateException if the current state differs from the expected one
+	 */
     private void validateState(Class<? extends State<Controller>> state) {
 
         @SuppressWarnings("unchecked")
@@ -206,9 +334,35 @@ public class Controller
         }
     }
 
+
+    public Player getCurrentPlayer()
+    {
+        return getPlayerOrder().getFirst();
+    }
+
+	public boolean isGameOver()
+	{
+		return gameFSM.getCurrentState().getClass().equals(EndGameState.class);
+	}
+
 	//------------------DTOs BUILDER------------------
+	/**
+	 * Creates a snapshots of the current game state.<p>
+	 * The produced DTO contains all the information required by the client to render the current match state.
+	 * @return {@link GameDTO} representing the current game state
+	 */
 	public GameDTO gameSnapshot()
 	{
-		return DTOMapper.toDTO(game, gameFSM);
+		return DTOMapper.toDTO(game, gameFSM, getPlayerOrder());
+	}
+
+	public LobbyStatusDTO lobbyStatusSnapshot()
+	{
+		return DTOMapper.toDTO(game.getPlayers(), maxPlayers);
+	}
+
+	public LeaderBoardDTO leaderBoardDTO()
+	{
+		return DTOMapper.toDTO(getLeaderBoard());
 	}
 }

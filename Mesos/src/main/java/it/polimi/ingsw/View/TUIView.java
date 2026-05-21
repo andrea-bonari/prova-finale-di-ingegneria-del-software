@@ -1,0 +1,186 @@
+package it.polimi.ingsw.View;
+
+import it.polimi.ingsw.Client.ClientController;
+import it.polimi.ingsw.Client.ClientPlayer;
+import it.polimi.ingsw.DTOs.GameDTO;
+import it.polimi.ingsw.DTOs.LeaderBoardDTO;
+import it.polimi.ingsw.DTOs.LobbyStatusDTO;
+import it.polimi.ingsw.Model.Cards.Card;
+import it.polimi.ingsw.Model.Cards.OfferCard;
+import it.polimi.ingsw.Network.client.Session;
+import it.polimi.ingsw.View.TUI.InputHandler;
+import it.polimi.ingsw.View.TUI.TUIRenderer;
+
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Scanner;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * Orchestrator for the text-based user interface.<p>
+ * This class is intentionally thin: it wires together {@link TUIRenderer} and
+ * {@link InputHandler}, holds the shared mutable state (last game snapshot and the local player
+ * reference), and implements {@link ViewInterface} by delegating to the two collaborators.<p>
+ * A single-thread executor serialises all blocking input task.
+ */
+public class TUIView implements ViewInterface
+{
+	//Shared state
+	private GameDTO lastState;
+	private ClientPlayer me;
+
+	//Collaborators
+	private TUIRenderer renderer;
+	private InputHandler input;
+	
+	//Cards catalogues
+	private HashMap<String, Card> cards;
+	private List<OfferCard> path;
+
+	/**
+	 * Single-thread executor for all blocking input tasks.
+	 */
+	private final ExecutorService inputExecutor=Executors.newSingleThreadExecutor();
+	
+	public TUIView() throws IOException {}
+
+	@Override
+	/**
+	 * Provides the dependencies resolved after login.
+	 * @param me the local player model
+	 * @param cards full tribeCard catalogue (for name/type lookup)
+	 * @param path full offerCard catalogue (for offer rendering)
+	 */
+	public void setDependencies(HashMap<String, Card> cards, List<OfferCard> path)
+	{
+		Scanner scanner=new Scanner(System.in);
+
+		this.cards=cards;
+		this.path=path;
+		this.renderer=new TUIRenderer(cards, path);
+		this.input=new InputHandler(scanner, this.renderer);
+	}
+
+	@Override
+	public void intro()
+	{
+		renderer.intro();
+	}
+
+	@Override
+	public void setPlayer(ClientPlayer me)
+	{
+		this.me=me;
+	}
+
+	@Override
+	public synchronized void update(GameDTO state)
+	{
+		lastState=state;
+		renderer.showGame(state, me);
+	}
+
+	@Override
+	public synchronized void updateLobbyStatus(LobbyStatusDTO dto)
+	{
+		renderer.showLobby(dto, me);
+	}
+
+	@Override
+	public void showMessage(String msg)
+	{
+		renderer.showMessage(msg);
+	}
+
+	@Override
+	public void showError(String error)
+	{
+		renderer.showError(error);
+	}
+
+	@Override
+	public void showLeaderBoard(LeaderBoardDTO winners)
+	{
+		renderer.showLeaderBoard(winners);
+	}
+
+	@Override
+	public void askPlayerUsername(Session session, ClientController controller, boolean retry)
+	{
+		inputExecutor.submit(() -> {
+			try
+			{
+				renderer.showUsernamePrompt(retry);
+				String username=input.readNonBlankLine("Username cannot be empty!");
+				controller.setPendingUsername(username);
+				session.setUsername(username);
+			}
+			catch(Exception e)
+			{
+				renderer.showError("Failed to send username: "+e.getMessage());
+			}
+		});
+	}
+
+	@Override
+	public void askLobbySelection(Session session, List<String> availableLobbies)
+	{
+		inputExecutor.submit(() -> {
+			try
+			{
+				renderer.showLobbySelectionMenu(availableLobbies);
+
+				System.out.println("1) Create a new game\n2) Join an existing lobby");
+				char choice=input.readValidChar(List.of('1', '2'));
+
+				System.out.println("Enter lobby ID");
+				String lobbyID=input.readNonBlankLine("Lobby ID cannot be empty!");
+
+				int maxPlayers=0;
+				if(choice=='1')
+				{
+					System.out.println("How many players (2-5):");
+					maxPlayers=Character.getNumericValue(input.readValidChar(List.of('2', '3', '4', '5')));
+				}
+
+				session.setLobby(lobbyID, maxPlayers);
+			}
+			catch(Exception e)
+			{
+				renderer.showError("Impossible to connect to the lobby: "+e.getMessage());
+			}
+		});
+	}
+
+	@Override
+	public void askPlaceTotem(Session session)
+	{
+		inputExecutor.submit(() -> {
+			try
+			{
+				session.placeTotem(input.readTotemPlacement(lastState));
+			}
+			catch(Exception e)
+			{
+				renderer.showError("Failed to send action: "+e.getMessage());
+			}
+		});
+	}
+
+	@Override
+	public void askPickCards(Session session, int[] cardsAmount)
+	{
+		inputExecutor.submit(() -> {
+			try
+			{
+				session.takeCard(input.readCardPicks(lastState, cards, cardsAmount[0], cardsAmount[1]));
+			}
+			catch(Exception e)
+			{
+				renderer.showError("Failed to send action: "+e.getMessage());
+			}
+		});
+	}
+}

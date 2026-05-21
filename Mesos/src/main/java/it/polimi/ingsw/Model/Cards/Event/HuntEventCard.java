@@ -42,4 +42,10 @@ public class HuntEventCard extends EventCard {
 			p.getBuildings().forEach(b -> b.getEffect().onEvent(this, p));
         }
     }
+
+	@Override
+	public String toString()
+	{
+		return "EVENT, hunt: take 1 Food token and gain the amount of "+prestigePerHunter+" Prestige Points for each Hunter in your tribe.";
+	}
 }

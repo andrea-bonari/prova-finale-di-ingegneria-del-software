@@ -8,4 +8,9 @@ public class GathererCollector extends CharacterTypeCollector {
         collected.add(c);
     }
 
+    @Override
+    public String toString() {
+        return "Gatherer";
+    }
+
 }

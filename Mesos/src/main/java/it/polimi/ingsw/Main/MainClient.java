@@ -2,19 +2,16 @@ package it.polimi.ingsw.Main;
 
 import it.polimi.ingsw.Client.ClientConfig;
 import it.polimi.ingsw.Client.ClientController;
-import it.polimi.ingsw.View.TUI;
+import it.polimi.ingsw.View.TUIView;
 import it.polimi.ingsw.View.ViewInterface;
 
 import java.io.IOException;
 
 public class MainClient
 {
-	public static void main(String[] args) throws IOException
+	public static void main(String[] args) throws IOException, InterruptedException
 	{
 		ClientConfig config;
-		ClientConnection connection;
-		ViewInterface view;
-
 		try
 		{
 			config=parseArgs(args);
@@ -29,24 +26,20 @@ public class MainClient
 
 		System.out.println("Starting client with: "+config);
 
-		if(config.connectionType.equals("socket"))
-			connection=new SocketConnection(config.host, config.port);
-		else
-			connection=new RmiConnection(config.host);
+		ViewInterface view = switch (config.UI) {
+			case "tui" -> new TUIView();
+			case "gui" -> /* REPLACE WHEN GUI IS IMPLEMENTED */ new TUIView();
+			default -> throw new IllegalStateException("Unexpected UI type: " + config.UI);
+		};
 
-		if(config.UI.equals("tui"))
-			view=new TUI();
-		else
-			view=new GUI();
-
-		new ClientController(connection, view).start();
+		new ClientController(config, view).run();
 	}
 
 	private static ClientConfig parseArgs(String[] args)
 	{
-		String connectionType="socket";
-		String host="127.0.0.1";
-		int port=56789;
+		String connectionType="rmi";
+		String host="192.168.1.10";
+		int port=1099;
 		String UI="tui";
 
 		for(int i=0; i<args.length; i++)

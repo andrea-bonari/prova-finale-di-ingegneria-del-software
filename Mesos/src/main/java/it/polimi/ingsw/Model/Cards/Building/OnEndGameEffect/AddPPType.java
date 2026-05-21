@@ -24,6 +24,6 @@ public class AddPPType implements BuildingEffect
 	@Override
 	public String toString()
 	{
-		return "At the end of the game, you gain "+prestigePoint+" PP for each "+type+" in your tribe";
+		return "At the end of the game, you gain "+prestigePoint+" PP for each "+type.toString()+" in your tribe.";
 	}
 }

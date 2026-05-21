@@ -23,8 +23,8 @@ import it.polimi.ingsw.Model.Cards.Event.SustenanceEventCard;
 import it.polimi.ingsw.Model.Cards.OfferCard;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.*;
 
-import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -56,8 +56,7 @@ public class CardLoader
 	{
 		List<OfferCard> result=new ArrayList<>();
 
-		ObjectMapper mapper=new ObjectMapper();
-		JsonNode jsonArray=mapper.readTree(new File("resources/path_card.json")).get("path_card");
+		JsonNode jsonArray=readJson("path_card.json").get("path_card");
 
 		for(JsonNode node:jsonArray)
 			result.add(new OfferCard(
@@ -87,20 +86,19 @@ public class CardLoader
 		List<Card> result=new ArrayList<>();
 		int cont=1;
 
-		ObjectMapper mapper=new ObjectMapper();
-		JsonNode root=mapper.readTree(new File("resources/tribe_card.json"));
+		JsonNode root=readJson("tribe_card.json");
 
 		//CHARACTER PARSING
 		for(JsonNode node:root.get("character_card"))
-			result.add(parseCharacter(node, "CHARD_"+cont++));
+			result.add(parseCharacter(node, "CARD_"+cont++));
 
 		//EVENT PARSING
 		for(JsonNode node:root.get("event_card"))
-			result.add(parseEvent(node, "CHARD_"+cont++));
+			result.add(parseEvent(node, "CARD_"+cont++));
 
 		//BUILDING PARSING
 		for(JsonNode node:root.get("building_card"))
-			result.add(parseBuilding(node, "CHARD_"+cont++));
+			result.add(parseBuilding(node, "CARD_"+cont++));
 
 		return result;
 	}
@@ -160,7 +158,7 @@ public class CardLoader
 			case "ON_SHAMAN_EVENT_NO_PENALTY" -> new onShamanEventNoPenaltyEffect();
 			case "ON_SHAMAN_EVENT_EXTRA_STARS" -> new onShamanEventThreeStarsEffect();
 			case "ON_SUSTENANCE_EVENT" -> new onSustenanceEventEffect(collectorParser(node.get("type").asText()));
-			case "ON_END_ROUND" -> new onEndRound(1);
+			case "ON_END_ROUND" -> new onEndRound(new OfferCard('0', 5,0, 1, 0));
 			case "ON_END_TURN" -> new onEndTurn(1);
 			default -> throw new IllegalArgumentException("Unknown building effect type: "+type);
 		};
@@ -180,5 +178,21 @@ public class CardLoader
 			case "HUNTER" -> new HunterCollector();
 			default -> throw new IllegalArgumentException("Unknown character type: "+type);
 		};
+	}
+
+	private static JsonNode readJson(String resourceName) throws IOException
+	{
+		ObjectMapper mapper = new ObjectMapper();
+		InputStream stream = CardLoader.class.getClassLoader().getResourceAsStream(resourceName);
+		if (stream == null)
+			stream = CardLoader.class.getResourceAsStream('/' + resourceName);
+
+		if (stream == null)
+			throw new IOException("Resource not found on classpath: " + resourceName);
+
+		try (InputStream s = stream)
+		{
+			return mapper.readTree(s);
+		}
 	}
 }
