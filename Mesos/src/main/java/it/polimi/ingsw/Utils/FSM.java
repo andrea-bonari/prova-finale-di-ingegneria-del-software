@@ -9,9 +9,12 @@ import java.util.function.Function;
 
 
 /**
- * Generic thread-safe FSM interface. This abstract class provides the interface for an easily
- * integrable Finite State Machine
- * @param <T> Generic type. It represents a subclass of the State object.
+ * Generic thread-safe finite state machine.
+ * <p>
+ * Manages the current state and a transition table keyed by source state and
+ * triggering event type.
+ *
+ * @param <T> concrete state type handled by this FSM
  */
 public abstract class FSM <T extends State<?>> {
 
@@ -26,8 +29,9 @@ public abstract class FSM <T extends State<?>> {
 
 
     /**
-     * FSM Constructor
-     * @param initialState Reset state of the FSM
+     * Creates a new FSM initialized in the given state.
+     *
+     * @param initialState initial (and reset) state
      */
     public FSM (T initialState) {
         this.initialState = initialState;
@@ -35,9 +39,12 @@ public abstract class FSM <T extends State<?>> {
     }
 
     /**
-     * Add a transition to the FSM
-     * @param from Initial state
-     * @param factory Helper type-safe factory function to produce the new state
+     * Registers a transition from a source state on a specific event type.
+     *
+     * @param from source state
+     * @param eventType event class that triggers this transition
+     * @param factory function building the destination state from the event
+     * @param <E> concrete event type
      */
     protected synchronized <E extends Event> void addTransition(T from, Class<E> eventType, Function<E, T> factory) {
         transitions.computeIfAbsent(from, k -> new HashMap<>()).put(eventType, e -> factory.apply(eventType.cast(e)));
@@ -45,8 +52,12 @@ public abstract class FSM <T extends State<?>> {
 
 
     /**
-     * Method to handle event, to use with the eventBroker
-     * @param e Event to handle
+     * Handles an incoming event and performs a transition if one is registered.
+     * <p>
+     * If no transition exists for the current state and event type, the call has
+     * no effect.
+     *
+     * @param e event to process
      */
     public synchronized void handleEvent(Event e) {
         Map<Class<? extends Event>, Function<Event, T>> possibleTransitions = transitions.get(currentState);
@@ -63,15 +74,16 @@ public abstract class FSM <T extends State<?>> {
 
 
     /**
-     * Method to transition from one state to the other
-     * @param landing Landing state after transition
+     * Forces a transition to the provided state.
+     *
+     * @param landing destination state
      */
     public synchronized void transition(T landing) {
         currentState = landing;
     }
 
     /**
-     * Reset the FSM to its initial state (Shouldn't be needed, but I put it anyway)
+     * Resets the FSM to the initial state.
      */
     public synchronized void reset() {
         currentState = initialState;
@@ -80,9 +92,17 @@ public abstract class FSM <T extends State<?>> {
 
 
     /**
-     * Getter methods just for utility
+     * Returns the current state.
+     *
+     * @return current state
      */
     public synchronized T getCurrentState() { return currentState; }
+
+    /**
+     * Returns the initial state configured at construction time.
+     *
+     * @return initial state
+     */
     public synchronized T getInitialState() { return initialState; }
 
 }

@@ -1,14 +1,22 @@
 package it.polimi.ingsw.Utils.States;
 
 import it.polimi.ingsw.Controller.Controller;
-import it.polimi.ingsw.Events.GameUpdatedEvent;
 import it.polimi.ingsw.Events.Handlers.EventBroker;
 
+/**
+ * State in which the game waits for enough players to join and be ready.
+ */
 public class WaitingForPlayersState extends State<Controller> {
 
-    EventBroker gameEventBroker;
+    EventBroker<?> gameEventBroker;
 
-    public WaitingForPlayersState(Controller controller, EventBroker gameEventBroker) {
+    /**
+     * Creates the waiting-for-players state.
+     *
+     * @param controller game controller context
+     * @param gameEventBroker event broker associated with the game lifecycle
+     */
+    public WaitingForPlayersState(Controller controller, EventBroker<?> gameEventBroker) {
         super(controller);
         this.gameEventBroker = gameEventBroker;
     }

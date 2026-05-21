@@ -2,15 +2,17 @@ package it.polimi.ingsw.Utils.States;
 
 
 /**
- * Abstract class of the State. Needed by the FSM.
- * @param <T> Generic argument representing the context of the state.
+ * Base class for states used by the FSM.
+ *
+ * @param <T> type of the shared state context
  */
 public abstract class State <T> {
     protected T context;
 
     /**
-     * Class constructor
-     * @param context Context to be passed
+     * Creates a state with the provided context.
+     *
+     * @param context shared context object
      */
     public State(T context) {
         this.context = context;
@@ -18,15 +20,19 @@ public abstract class State <T> {
 
 
     /**
-     * Method to execute when the FSM enters this state
+     * Hook invoked when the FSM enters this state.
      */
     public void onEntry() {};
 
     /**
-     * Method to execute when the FSM exits this state
+     * Hook invoked when the FSM exits this state.
      */
     public void onExit() {};
 
-
+    /**
+     * Returns the context associated with this state.
+     *
+     * @return state context
+     */
     public T getContext() { return context; }
 }

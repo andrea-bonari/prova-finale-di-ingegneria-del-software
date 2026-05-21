@@ -1,9 +1,9 @@
 package it.polimi.ingsw.Model;
 
+import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.CharacterCard;
 import it.polimi.ingsw.Model.Cards.EventCard;
-import it.polimi.ingsw.Model.Cards.BuildingCard;
 
 import java.util.*;
 
@@ -68,17 +68,17 @@ public class TribeDeck
 
 		this.buildings.put(1, era1Building.subList(0, Math.min(era1Building.size(), b1)));
 		this.buildings.put(2, era2Building.subList(0, Math.min(era2Building.size(), b2)));
-		this.buildings.put(3, era2Building.subList(0, Math.min(era3Building.size(), b3)));
+		this.buildings.put(3, era3Building.subList(0, Math.min(era3Building.size(), b3)));
 
-		Collections.shuffle(finalEvents);
-		Collections.shuffle(era3);
-		Collections.shuffle(era2);
 		Collections.shuffle(era1);
+		Collections.shuffle(era2);
+		Collections.shuffle(era3);
+		Collections.shuffle(finalEvents);
 
-		this.cards.addAll(finalEvents);
-		this.cards.addAll(era3);
-		this.cards.addAll(era2);
 		this.cards.addAll(era1);
+		this.cards.addAll(era2);
+		this.cards.addAll(era3);
+		this.cards.addAll(finalEvents);
 	}
 
 	/**

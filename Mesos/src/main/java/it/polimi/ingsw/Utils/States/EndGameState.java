@@ -1,14 +1,22 @@
 package it.polimi.ingsw.Utils.States;
 
 import it.polimi.ingsw.Controller.Controller;
-import it.polimi.ingsw.Events.GameUpdatedEvent;
 import it.polimi.ingsw.Events.Handlers.EventBroker;
 
+/**
+ * Final state reached when the game ends.
+ */
 public class EndGameState extends State<Controller> {
 
-    private EventBroker gameEventBroker;
+    private EventBroker<?> gameEventBroker;
 
-    public EndGameState(Controller controller, EventBroker gameEventBroker) {
+    /**
+     * Creates the end-game state.
+     *
+     * @param controller game controller context
+     * @param gameEventBroker event broker associated with the game lifecycle
+     */
+    public EndGameState(Controller controller, EventBroker<?> gameEventBroker) {
         super(controller);
         this.gameEventBroker = gameEventBroker;
     }

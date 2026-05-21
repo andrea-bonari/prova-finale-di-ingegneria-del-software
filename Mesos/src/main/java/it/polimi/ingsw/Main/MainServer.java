@@ -1,19 +1,30 @@
 package it.polimi.ingsw.Main;
 
-import it.polimi.ingsw.Server.Server;
-import it.polimi.ingsw.Utils.DebugLog;
+import it.polimi.ingsw.Network.server.ConnectionManager;
+import it.polimi.ingsw.Utils.Logger;
+
+import java.io.IOException;
 
 public class MainServer
 {
-	private static final int RMI_PORT=1234;
-	private static final String RMI_STUB_NAME="MesosServer";
+	private static final int RMI_PORT = 1099;
+	private static final int SOCKET_PORT = 56789;
 
-	public static void main(String[] args)
+	public static void main(String[] args) throws IOException
 	{
-		DebugLog.log(DebugLog.LogLevel.INFO, "Server starting...");
-		Server s=new Server();
+		Logger.info("Server starting...");
 
-		DebugLog.log(DebugLog.LogLevel.INFO, "Server is ready. Waiting for connections");
-		s.start();
+		ConnectionManager connectionManager = ConnectionManager.create(SOCKET_PORT, RMI_PORT);
+
+		Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+			Logger.info("Shutting down server...");
+			try {
+				connectionManager.close();
+			} catch (Exception e) {
+				Logger.error("Error while closing connection manager: " + e.getMessage());
+			}
+		}));
+
+		Logger.info("Server is ready. Waiting for connections");
 	}
 }

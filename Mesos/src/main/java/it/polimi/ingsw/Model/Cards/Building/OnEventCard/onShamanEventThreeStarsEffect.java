@@ -15,6 +15,6 @@ public class onShamanEventThreeStarsEffect implements BuildingEffect
 	@Override
 	public String toString()
 	{
-        return "During the Shamanic Ritual Event, your tribe has 3 additional icons";
+        return "During the Shamanic Ritual Event, your tribe has 3 additional icons.";
 	}
 }

@@ -19,6 +19,6 @@ public class DoubleBuilderPP implements BuildingEffect
 	@Override
 	public String toString()
 	{
-		return "At the end of the game, you gain double the PP indicated on the Builder cards in your tribe";
+		return "At the end of the game, you gain double the PP indicated on the Builder cards in your tribe.";
 	}
 }

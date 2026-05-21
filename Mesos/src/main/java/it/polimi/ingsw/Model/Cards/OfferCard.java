@@ -42,6 +42,7 @@ public class OfferCard
 
 	public char getId() {return id;}
 	public Player getOccupant() {return occupant;}
+	public String getOccupantId() {return occupant!=null ? occupant.getId() : null;}
 	public int getPlayersNumber() {return playersNumber;}
 	public int getFoodAmount() {return foodAmount;}
 	public int getUpperAmount() {return upperAmount;}

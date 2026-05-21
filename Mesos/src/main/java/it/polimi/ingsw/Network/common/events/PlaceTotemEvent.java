@@ -1,36 +1,41 @@
 package it.polimi.ingsw.Network.common.events;
 
-import java.rmi.RemoteException;
-
 import it.polimi.ingsw.Controller.Controller;
 import it.polimi.ingsw.Model.Player;
-import it.polimi.ingsw.Network.common.packets.GamePacket;
+import it.polimi.ingsw.Network.common.packets.*;
 import it.polimi.ingsw.Network.server.ConnectionManager;
+import it.polimi.ingsw.Network.server.Lobby.GameLobby;
+import it.polimi.ingsw.Network.server.Lobby.Lobby;
 
 /**
  * Event sent by the client to request placing a totem on the board.
  */
 public class PlaceTotemEvent implements Event {
-    private final int pos;
+    private final char pathID;
 
-    public PlaceTotemEvent(int pos) {
-        this.pos = pos;
+    public PlaceTotemEvent(char pathID) {
+        this.pathID = pathID;
     }
 
     @Override
-    public void execute(Controller controller, ConnectionManager connectionManager, String senderUsername) {
-        Player player = controller.getPlayer(senderUsername);
-
-        if(player == null) return;
-
+    public void execute(ConnectionManager connectionManager, Lobby lobby, EventSender sender) {
         try {
-            controller.placeTotem(player, pos);
-        } catch (Exception _) {
-            return;
+            GameLobby gameLobby = lobby.asGameLobby();
+            Controller controller = gameLobby.getController();
+
+            Player player = controller.getPlayer(sender.username());
+            if(player == null) {
+                connectionManager.sendToPlayer(sender.uuid(),
+                        new ErrorPacket("Player not found in controller"));
+                return;
+            }
+
+            controller.placeTotem(player, pathID);
+
+            lobby.broadcast(new GamePacket(controller.gameSnapshot()));
+        } catch (Exception e) {
+            connectionManager.sendToPlayer(sender.uuid(),
+                    new ErrorPacket("Failed to execute PlaceTotemEvent: " + e.getMessage()));
         }
-
-        try {
-            connectionManager.broadcast(new GamePacket(controller.gameSnapshot()));
-        } catch (RemoteException _) { }
     }
 }

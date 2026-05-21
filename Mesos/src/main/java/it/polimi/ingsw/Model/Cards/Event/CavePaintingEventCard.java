@@ -52,4 +52,10 @@ public class CavePaintingEventCard extends EventCard {
 			p.getBuildings().forEach(b -> b.getEffect().onEvent(this, p));
         }
     }
+
+	@Override
+	public String toString()
+	{
+		return "EVENT, cave painting: gain "+prestigePerArtist+" Prestige Points if you have >="+minArtists+" artists. Lose "+penalty+" if you have fewer artists.";
+	}
 }

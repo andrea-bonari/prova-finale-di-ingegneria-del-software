@@ -1,9 +1,6 @@
 package it.polimi.ingsw.Network.client;
 
-import it.polimi.ingsw.Network.common.events.Event;
-import it.polimi.ingsw.Network.common.events.PingEvent;
-import it.polimi.ingsw.Network.common.events.PlaceTotemEvent;
-import it.polimi.ingsw.Network.common.events.TakeCardEvent;
+import it.polimi.ingsw.Network.common.events.*;
 import it.polimi.ingsw.Network.common.packets.Packet;
 
 import java.io.ObjectInputStream;
@@ -22,33 +19,19 @@ public class SocketSession implements Session, AutoCloseable {
     private final ObjectOutputStream outStream;
     private Thread socketThread;
 
-    private final String username;
-
     /**
      * Opens a socket, performs the username handshake, and starts the receive loop.
      *
      * @param ip server address
      * @param port server port
-     * @param username client username
      * @param callback handler invoked for each incoming packet
      * @throws Exception when the connection or stream setup fails
      */
-    protected SocketSession(String ip, int port, String username, Consumer<Packet> callback) throws Exception {
-        this.username = username;
-
+    protected SocketSession(String ip, int port, Consumer<Packet> callback) throws Exception {
         socket = new Socket(ip, port);
         outStream = new ObjectOutputStream(socket.getOutputStream());
         outStream.flush();
         inStream = new ObjectInputStream(socket.getInputStream());
-
-        outStream.writeObject(username);
-        outStream.flush();
-
-        String serverUsername = (String) inStream.readObject();
-        if (serverUsername == null || serverUsername.isBlank() || !serverUsername.equals(username)) {
-            socket.close();
-            return;
-        }
 
         socketThread = new Thread(() -> {
             try {
@@ -111,11 +94,6 @@ public class SocketSession implements Session, AutoCloseable {
         return !socket.isClosed();
     }
 
-    @Override
-    public String getUsername() {
-        return username;
-    }
-
     /**
      * Alias for {@link #disconnect()} to support try-with-resources.
      *
@@ -132,12 +110,22 @@ public class SocketSession implements Session, AutoCloseable {
     }
 
     @Override
-    public void placeTotem(int pos) throws RemoteException {
-        sendEvent(new PlaceTotemEvent(pos));
+    public void placeTotem(char pathID) throws RemoteException {
+        sendEvent(new PlaceTotemEvent(pathID));
     }
 
     @Override
     public void takeCard(Set<String> cardIds) throws RemoteException {
         sendEvent(new TakeCardEvent(cardIds));
+    }
+
+    @Override
+    public void setUsername(String username) throws RemoteException {
+        sendEvent(new SendUsernameEvent(username));
+    }
+
+    @Override
+    public void setLobby(String lobbyId, int maxPlayers) throws RemoteException {
+        sendEvent(new SelectLobbyEvent(lobbyId, maxPlayers));
     }
 }

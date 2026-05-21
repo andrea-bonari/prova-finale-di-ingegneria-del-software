@@ -24,6 +24,6 @@ public class onSustenanceEventEffect implements BuildingEffect
 	@Override
 	public String toString()
 	{
-		return "During the Sustenance Event, you have a discount of 1 food on the total you would have to pay, for each "+type+" in your tribe";
+		return "During the Sustenance Event, you have a discount of 1 food on the total you would have to pay, for each "+type+" in your tribe.";
 	}
 }

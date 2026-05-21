@@ -1,19 +1,31 @@
 package it.polimi.ingsw.Utils.States;
 
 import it.polimi.ingsw.Controller.Controller;
-import it.polimi.ingsw.Events.GameUpdatedEvent;
 import it.polimi.ingsw.Events.Handlers.EventBroker;
-import it.polimi.ingsw.Events.PlaceTotemEvent;
 
+/**
+ * Game setup state.
+ * <p>
+ * On entry, starts the game initialization flow through the controller.
+ */
 public class SetupState extends State<Controller> {
 
-    private final EventBroker gameEventBroker;
+    private final EventBroker<?> gameEventBroker;
 
-    public SetupState(Controller controller, EventBroker gameEventBroker) {
+    /**
+     * Creates the setup state.
+     *
+     * @param controller game controller context
+     * @param gameEventBroker event broker associated with the game lifecycle
+     */
+    public SetupState(Controller controller, EventBroker<?> gameEventBroker) {
         super(controller);
         this.gameEventBroker = gameEventBroker;
     }
 
+    /**
+     * Starts the game setup actions when entering this state.
+     */
     @Override
     public void onEntry() {
         context.startGame();

@@ -1,8 +1,16 @@
 package it.polimi.ingsw.View;
 
 import it.polimi.ingsw.Client.ClientController;
-import it.polimi.ingsw.DTOs.ActionRequestDTO;
+import it.polimi.ingsw.Client.ClientPlayer;
 import it.polimi.ingsw.DTOs.GameDTO;
+import it.polimi.ingsw.DTOs.LeaderBoardDTO;
+import it.polimi.ingsw.DTOs.LobbyStatusDTO;
+import it.polimi.ingsw.Model.Cards.Card;
+import it.polimi.ingsw.Model.Cards.OfferCard;
+import it.polimi.ingsw.Network.client.Session;
+
+import java.util.HashMap;
+import java.util.List;
 
 /**
  * Represent the abstraction of the client-side view of in the MVC architecture.<p>
@@ -14,13 +22,21 @@ import it.polimi.ingsw.DTOs.GameDTO;
  *     <li>Display messages and errors</li>
  *     <li>Sending user responses back to the server</li>
  * </ul>
- *
  */
 public interface ViewInterface
 {
 	/**
+	 * Asks the player to enter a username (blocking).<p>
+	 * Called in a retry loop until the server accepts it.
+	 * 
+	 * @param retry {@code true} if the previous attempt was rejected (e.g., due to a duplicate username)
+	 * @return the username chosen by the player
+	 */
+	void askPlayerUsername(Session session, ClientController controller, boolean retry);
+
+	/**
 	 * Update the view with a full snapshot of the current game state received from the server.
-	 * @param gameDTO the data transfer object containing the complete game
+	 * @param gameDTO the data transfer object containing the complete game state
 	 */
 	void update(GameDTO gameDTO);
 
@@ -37,21 +53,32 @@ public interface ViewInterface
 	void showError(String error);
 
 	/**
-	 * Handles a request sent by the server that requires user interaction
-	 * @param request the action request DTO containing request details
+	 * Display lobby information and possibly prompt user actions.
+	 * @param lobby lobby snapshot
 	 */
-	void request(ActionRequestDTO request);
+//	void showLobby(LobbyDTO lobby);
 
 	/**
-	 * Send a response or generic object from the view to the controller, usually as a result of user action.
-	 * @param response the response object to send
+	 *
 	 */
-	void send(Object response);
+	void showLeaderBoard(LeaderBoardDTO winners);
 
 	/**
-	 * Set the client controller associated with the view.<p>
-	 * The controller acts as the intermediary between the view and the model/server.
-	 * @param controller the client controller interface to be associated
+	 * Injects the required domain model and asset dependencies into the view.
+	 * @param cards the complete catalogue of cards
+	 * @param path the complete setup of offer cards
 	 */
-	void setController(ClientController controller);
+	void setDependencies(HashMap<String, Card> cards, List<OfferCard> path);
+
+	void askPickCards(Session session, int[] cardsAmount);
+
+	void askPlaceTotem(Session session);
+
+	void askLobbySelection(Session session, List<String> availableLobbies);
+
+	void updateLobbyStatus(LobbyStatusDTO dto);
+
+	void setPlayer(ClientPlayer me);
+
+	void intro();
 }

@@ -26,24 +26,21 @@ public class Game
 	//game status variables
 	private int currentEra;
 	private int currentRound;
-	private int currentPhase;
 
 	public Game()
 	{
 		this.players=new ArrayList<>();
 		this.currentEra=1;
 		this.currentRound=1;
-		this.currentPhase=0;
 	}
 
 	//------------------COMMON METHODS------------------
-	public void setCurrentPhase(int phase) {this.currentPhase=phase;}
-	public int getCurrentPhase() {return currentPhase;}
 	public int getCurrentEra() {return currentEra;}
 	public List<Player> getPlayers() {return players;}
 	public int getCurrentRound() {return currentRound;}
 	public Board getBoard() {return board;}
 	public List<OfferCard> getPath() {return path.getPath();}
+	public TurnOrderCard getTurnOrderCard() {return turnOrder;}
 
     // Just for testing purposes
     public void setCurrentRound(int currentRound) {this.currentRound=currentRound;}
@@ -187,26 +184,33 @@ public class Game
 	 */
 	public List<Player> getWinners()
 	{
-		int maxScore=players.stream()
-							.mapToInt(Player::getPrestigePoint)
-							.max()
-							.orElse(0);
+		List<Player> leaderBoard=getLeaderBoard();
+		if(leaderBoard.isEmpty())
+			return new ArrayList<>();
 
-		List<Player> topPlayers=players.stream()
-									   .filter(p -> p.getPrestigePoint()==maxScore)
-									   .toList();
+		Player firstPlace=leaderBoard.getFirst();
 
-		if(topPlayers.size()==1)
-			return topPlayers;
+		return leaderBoard.stream()
+				.filter(p -> p.getPrestigePoint()==firstPlace.getPrestigePoint()
+									&& p.getFood()==firstPlace.getFood())
+				.toList();
+	}
 
-		int maxFood=topPlayers.stream()
-							  .mapToInt(Player::getFood)
-							  .max()
-							  .orElse(0);
+	/**
+	 * Return the complete leaderboard of the players.<p>
+	 * Ordered in descending order of prestige points amount.
+	 * In case of a tie on prestige points, the player(s) with the most food win.
+	 * @return ordered list of players (the first in the winner)
+	 */
+	public List<Player> getLeaderBoard()
+	{
+		return players.stream().sorted((p1, p2) -> {
+			int scoreCompare=Integer.compare(p2.getPrestigePoint(), p1.getPrestigePoint());
+			if(scoreCompare!=0)
+				return scoreCompare;
 
-		return topPlayers.stream()
-						 .filter(p -> p.getFood()==maxFood)
-						 .toList();
+			return Integer.compare(p2.getFood(), p1.getFood());
+		}).toList();
 	}
 
 	//------------------EVENTS MANAGER------------------
@@ -271,7 +275,7 @@ public class Game
 	}
 
 	//------------------PATH CARD MANAGER------------------
-	/**
+    /**
 	 * Execute the action associated with the offer card occupied by the given player.<p>
 	 * Applies the instant food reward directly to the player and returns a DTO describing
 	 * the card selection actions to be resolved by the caller.
@@ -279,14 +283,11 @@ public class Game
 	 * @return an {@link OfferCardDTO} containing the number of cards
 	 * selectable from the upper and lower rows
 	 */
-	public OfferCardDTO executePathAction(Player player)
+    public OfferCardDTO executePathAction(Player player)
 	{
-		if(currentPhase!=1)
-			throw new IllegalStateException("The game isn't in the correct phase");
-
 		OfferCard offerCard=path.getOfferCard(player);
 
-		player.addFood(offerCard.getFoodAmount());
+        player.addFood(offerCard.getFoodAmount());
 
 		return DTOMapper.toDTO(offerCard);
 	}
@@ -300,14 +301,8 @@ public class Game
 	 */
 	public void completePathAction(Player player)
 	{
-		if(currentPhase!=1)
-			throw new IllegalStateException("The game isn't in the correct phase");
-
 		path.removeTotem(player);
 		turnOrder.placeTotem(player);
-
-		if(path.getTurnOrder().isEmpty())
-			currentPhase=0;
 	}
 
 	/**
@@ -319,7 +314,6 @@ public class Game
 	 */
 	public void takeFromUpperRow(Player player, int index)
 	{
-
 		List<Card> row=board.getUpperRow();
 
 		if(index<0 || index>=row.size())
@@ -343,7 +337,6 @@ public class Game
 	 */
 	public void takeFromLowerRow(Player player, int index)
 	{
-
 		List<Card> row=board.getLowerRow();
 
 		if(index<0 || index>=row.size())
@@ -363,14 +356,24 @@ public class Game
 	 * Places a player's totem to the offer card at the given path index, removing it from the turn order card.<p>
 	 * If all players have placed their totems, the game advances to PATH RESOLVING phase.
 	 * @param player the acting player
-	 * @param index the 0-based index of the path slot
+	 * @param pathID the id of the path card to occupied
 	 * @throws IndexOutOfBoundsException if the index is out of range
 	 * @throws SlotAlreadyOccupiedException if the slot is already occupied
 	 */
-	public void placeTotem(Player player, int index)
+	public void placeTotem(Player player, char pathID)
 	{
 
-		if(index<0 || index>=path.getPath().size())
+		int index=-1;
+		List<OfferCard> currentPath=path.getPath();
+
+		for(int i=0; i<currentPath.size(); i++)
+			if(currentPath.get(i).getId()==pathID)
+			{
+				index=i;
+				break;
+			}
+
+		if(index<0 || index>=currentPath.size())
 			throw new IndexOutOfBoundsException(index);
 
 		if(path.getAt(index).isOccupied())
@@ -378,9 +381,6 @@ public class Game
 
 		path.placeTotem(player, index);
 		turnOrder.removeTotem(player);
-
-		if(turnOrder.isEmpty())
-			currentPhase=1;
 	}
 
 	//------------------OTHER METHODS------------------
@@ -398,7 +398,21 @@ public class Game
 		if(players.size()==5)
 			throw new InvalidPlayerCountException("Maximum player number reached");
 
+		// check for duplicate nickname
+		if(players.stream().anyMatch(p -> p.getNickname().equals(player.getNickname())))
+			throw new PlayerAlreadyInGameException("Nickname already taken in this game.");
+
 		players.add(player);
+	}
+
+	/**
+	 * Removes a player by nickname.
+	 * @param nickname player nickname
+	 * @return true if removed, false otherwise
+	 */
+	public boolean removePlayer(String nickname)
+	{
+		return players.removeIf(p -> p.getNickname().equals(nickname));
 	}
 
 	/**
@@ -416,27 +430,20 @@ public class Game
 	}
 
 	/**
-	 * Returns the current turn order based on the active game phase.<p>
-	 * In PLACE TOTEM phase, the order is determined by the turn order card.
-	 * In PATH RESOLVE phase, the order is determined by the path.
-	 * @return the ordered list of players, {@code null} if the phase is invalid
+	 * Return the turn order determined by the {@link TurnOrderCard}.
+	 * @return ordered list of players who still need to place their totem
 	 */
-	public List<Player> getTurnOrder()
+	public List<Player> getTotemOrder()
 	{
-		return switch(currentPhase)
-		{
-			case 0 -> turnOrder.getTurnOrder();
-			case 1 -> path.getTurnOrder();
-			default -> null;
-		};
+		return turnOrder.getTurnOrder();
 	}
 
 	/**
-	 * Returns the player whose turn it currently is.
-	 * @return the current player
+	 * Return the turn order determined by the {@link Path}.
+	 * @return ordered list of players who still need to resolve their path action
 	 */
-	public Player getCurrentPlayer()
+	public List<Player> getPathOrder()
 	{
-		return getTurnOrder().getFirst();
+		return path.getTurnOrder();
 	}
 }
