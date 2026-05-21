@@ -1,5 +1,6 @@
 package it.polimi.ingsw.Network.common.packets;
 
+import it.polimi.ingsw.DTOs.DatabaseDTO;
 import it.polimi.ingsw.DTOs.GameDTO;
 import it.polimi.ingsw.DTOs.LeaderBoardDTO;
 import it.polimi.ingsw.DTOs.LobbyStatusDTO;
@@ -16,4 +17,5 @@ public interface PacketHandlerContext {
     void onGameUpdate(GameDTO dto);
     void showError(String error);
     void onEndGame(LeaderBoardDTO dto);
+    void sendLeaderBoard(DatabaseDTO dto);
 }

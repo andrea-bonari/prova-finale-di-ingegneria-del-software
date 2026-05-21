@@ -25,19 +25,35 @@ public class Database
     private static final String URL="jdbc:mysql://"+HOST+":"+PORT+"/"+DBName+"?createDatabaseIfNotExist=true";
     private static final String user="root";
     private static final String password="";
+    private static Database instance = null;
 
     private static final int LEADERBOARD_SIZE=15;
 
     private Database() {}
+
+
+    /**
+     * Singleton getter method to either instantiate or forward a reference to the Database instance
+     * @return a reference to the DB instance
+     */
+    public static Database getInstance()
+    {
+        if(instance==null)
+        {
+            instance = new Database();
+        }
+        return instance;
+    }
 
     /**
      * Returns the singleton database connection.<p>
      * If the connection has not been initialized yet, it will created by invoke {@link #connect()}.
      * @return the active {@link Connection} to the database
      */
-    public static Connection getConnection()
+    public Connection getConnection()
     {
-        if(connection==null) connect();
+        if(connection==null)
+            instance.connect();
 
         return connection;
     }
@@ -48,7 +64,7 @@ public class Database
      * The schema is then initialized if the tables aren't present yet.
      * @throws RuntimeException if a database access error occurs
      */
-    public static void connect()
+    public void connect()
     {
         try
         {
@@ -61,7 +77,7 @@ public class Database
         }
     }
 
-    private static void initSchema()
+    private void initSchema()
     {
         try(Statement stmt=connection.createStatement())
         {
@@ -69,6 +85,7 @@ public class Database
                     "CREATE TABLE IF NOT EXISTS `game` (" +
                             "`gameID` varchar(32) NOT NULL, " +
                             "`playersNumber` int(11) NOT NULL, " +
+                            "`date` DATE NOT NULL, " +
                             "PRIMARY KEY (`gameID`))");
 
             stmt.executeUpdate(
@@ -96,12 +113,13 @@ public class Database
      * @param playersNumber the number of the player participating in the game
      * @throws RuntimeException if a database access error occurs
      */
-    public static void insertNewGame(String gameID, int playersNumber)
+    public void insertNewGame(String gameID, int playersNumber)
     {
-        try(PreparedStatement stmt=connection.prepareStatement("INSERT IGNORE INTO game VALUES (?, ?)"))
+        try(PreparedStatement stmt=connection.prepareStatement("INSERT IGNORE INTO game (gameID, playersNumber, date) VALUES (?, ?, ?)"))
         {
             stmt.setString(1, gameID);
             stmt.setInt(2, playersNumber);
+            stmt.setDate(3, new java.sql.Date(System.currentTimeMillis()));
             System.out.println(stmt);
             stmt.executeUpdate();
         }
@@ -117,7 +135,7 @@ public class Database
      * @param nickname the nickname of the player
      * @throws RuntimeException if a database access error occurs
      */
-    public static void insertNewPlayer(String playerID, String nickname)
+    public void insertNewPlayer(String playerID, String nickname)
     {
         try(PreparedStatement stmt=connection.prepareStatement("INSERT IGNORE INTO player VALUES (?, ?)"))
         {
@@ -139,7 +157,7 @@ public class Database
      * @param points the score achieved by the player in the game
      * @throws RuntimeException if a database access error occurs
      */
-    public static void insertPlayerPoints(String gameID, String playerID, int points)
+    public void insertPlayerPoints(String gameID, String playerID, int points)
     {
         try(PreparedStatement stmt=connection.prepareStatement("INSERT INTO scoreboard VALUES (?, ?, ?)"))
         {
@@ -157,15 +175,14 @@ public class Database
 
     /**
      * Retrieves the leaderboard for game with a specific number of players.<p>
-     * The method return up to {@value LEADERBOARD_SIZE} players ranked by total score.
+     * The method returns players ranked by total score.
      * Each entry is formatter as {@code "position:nickname:score"}.<p>
-     * If the specified player is not in the top {@value LEADERBOARD_SIZE}, their ranking is still included as the last element of the list.
-     * @param playerID the identifier of the player to ensure the inclusion in the leaderboard
+     * @param playerID the identifier of the player
      * @param playersNumber the number of the players used to filter the games
      * @return a list of leaderboard formatted as {@code "position:nickname:score"}
      * @throws RuntimeException if a database access error occurs
      */
-    public static List<String> getLeaderBoard(String playerID, int playersNumber)
+    public List<String> getLeaderBoard(int playersNumber)
     {
         List<String> result=new ArrayList<>();
 
@@ -187,12 +204,8 @@ public class Database
                 int rank=0;
                 int prevScore=-1;
 
-                int playerRank=-1;
-                String playerEntry=null;
-
                 while(res.next())
                 {
-                    String ID=res.getString("playerID");
                     String nickname=res.getString("nickname");
                     int score=res.getInt("score");
 
@@ -203,20 +216,10 @@ public class Database
 
                     String entry=rank+":"+nickname+":"+score;
 
-                    if(position<=LEADERBOARD_SIZE)
-                        result.add(entry);
-
-                    if(playerID.equals(ID))
-                    {
-                        playerRank=rank;
-                        playerEntry=entry;
-                    }
+                    result.add(entry);
 
                     position++;
                 }
-
-                if(playerRank>LEADERBOARD_SIZE && playerEntry!=null)
-                    result.set(LEADERBOARD_SIZE-1, playerEntry);
             }
         }
         catch(SQLException e)
@@ -233,7 +236,7 @@ public class Database
      * @return {@code True} if player exist in the database, {@code False} otherwise
      * @throws RuntimeException if a database access error occurs
      */
-    public static boolean isPlayerIn(String playerID)
+    public boolean isPlayerIn(String playerID)
     {
         try(PreparedStatement stmt=connection.prepareStatement("SELECT 1 FROM player WHERE playerID=?"))
         {

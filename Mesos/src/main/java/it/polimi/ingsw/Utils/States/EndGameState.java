@@ -21,6 +21,12 @@ public class EndGameState extends State<Controller> {
         this.gameEventBroker = gameEventBroker;
     }
 
+    @Override
+    public void onEntry() {
+        context.endGame();
+        context.updateDB();
+    }
+
 
     @Override
     public boolean equals(Object o) {

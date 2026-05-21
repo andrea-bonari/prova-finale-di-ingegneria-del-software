@@ -1,5 +1,6 @@
 package it.polimi.ingsw.Database;
 
+import it.polimi.ingsw.Database.Database;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,17 +17,18 @@ public class DatabaseTest {
     private static final String GAME_ID_2="TEST_G02";
     private static final String PLAYER_ID_1="TEST_P01";
     private static final String PLAYER_ID_2="TEST_P02";
+    private static final Database db = Database.getInstance();
 
     @BeforeEach
     void setup()
     {
-        Database.connect();
+        db.connect();
     }
 
     @AfterEach
     void cleanup() throws Exception
     {
-        Connection conn=Database.getConnection();
+        Connection conn=db.getConnection();
 
         try(PreparedStatement ps=conn.prepareStatement("DELETE FROM scoreboard WHERE gameID LIKE 'TEST_%' OR playerID LIKE 'TEST_%'"))
         {
@@ -45,21 +47,21 @@ public class DatabaseTest {
     @Test
     void testGetConnectionNotNull()
     {
-        assertNotNull(Database.getConnection(), "La connessione non deve essere null");
+        assertNotNull(db.getConnection(), "La connessione non deve essere null");
     }
 
     @Test
     void testGetConnectionReturnsSameInstance()
     {
-        assertSame(Database.getConnection(), Database.getConnection(), "getConnection() deve restituire sempre la stessa istanza");
+        assertSame(db.getConnection(), db.getConnection(), "getConnection() deve restituire sempre la stessa istanza");
     }
 
     @Test
     void testInsertNewGame() throws Exception
     {
-        Database.insertNewGame(GAME_ID_1, 4);
+        db.insertNewGame(GAME_ID_1, 4);
 
-        try(PreparedStatement ps=Database.getConnection().prepareStatement("SELECT playersNumber FROM game WHERE gameID=?"))
+        try(PreparedStatement ps=db.getConnection().prepareStatement("SELECT playersNumber FROM game WHERE gameID=?"))
         {
             ps.setString(1, GAME_ID_1);
             ResultSet rs=ps.executeQuery();
@@ -71,16 +73,16 @@ public class DatabaseTest {
     @Test
     void testInsertNewGameDuplicateThrows() throws Exception
     {
-        Database.insertNewGame(GAME_ID_1, 2);
-        //assertThrows(RuntimeException.class,() -> Database.insertNewGame(GAME_ID_1, 2), "Un gameID duplicato deve lanciare RuntimeException");
+        db.insertNewGame(GAME_ID_1, 2);
+        //assertThrows(RuntimeException.class,() -> db.insertNewGame(GAME_ID_1, 2), "Un gameID duplicato deve lanciare RuntimeException");
     }
 
     @Test
     void testInsertNewPlayer() throws Exception
     {
-        Database.insertNewPlayer(PLAYER_ID_1, "Alice");
+        db.insertNewPlayer(PLAYER_ID_1, "Alice");
 
-        try(PreparedStatement ps=Database.getConnection().prepareStatement("SELECT nickname FROM player WHERE playerID=?"))
+        try(PreparedStatement ps=db.getConnection().prepareStatement("SELECT nickname FROM player WHERE playerID=?"))
         {
             ps.setString(1, PLAYER_ID_1);
             ResultSet rs=ps.executeQuery();
@@ -92,19 +94,19 @@ public class DatabaseTest {
     @Test
     void testInsertNewPlayerDuplicateThrows() throws Exception
     {
-        Database.insertNewPlayer(PLAYER_ID_1, "Alice");
-        //assertThrows(RuntimeException.class,() -> Database.insertNewPlayer(PLAYER_ID_1, "Alice2"), "Un playerID duplicato deve lanciare RuntimeException");
+        db.insertNewPlayer(PLAYER_ID_1, "Alice");
+        //assertThrows(RuntimeException.class,() -> db.insertNewPlayer(PLAYER_ID_1, "Alice2"), "Un playerID duplicato deve lanciare RuntimeException");
     }
 
     @Test
     void testInsertPlayerPoints() throws Exception
     {
-        Database.insertNewGame(GAME_ID_1, 4);
-        Database.insertNewPlayer(PLAYER_ID_1, "Carlo");
+        db.insertNewGame(GAME_ID_1, 4);
+        db.insertNewPlayer(PLAYER_ID_1, "Carlo");
 
-        Database.insertPlayerPoints(GAME_ID_1, PLAYER_ID_1, 42);
+        db.insertPlayerPoints(GAME_ID_1, PLAYER_ID_1, 42);
 
-        try(PreparedStatement ps=Database.getConnection().prepareStatement("SELECT points FROM scoreboard WHERE gameID=? AND playerID=?"))
+        try(PreparedStatement ps=db.getConnection().prepareStatement("SELECT points FROM scoreboard WHERE gameID=? AND playerID=?"))
         {
             ps.setString(1, GAME_ID_1);
             ps.setString(2, PLAYER_ID_1);
@@ -117,50 +119,50 @@ public class DatabaseTest {
     @Test
     void testInsertPlayerPointsDuplicateThrows() throws Exception
     {
-        Database.insertNewGame(GAME_ID_1, 4);
-        Database.insertNewPlayer(PLAYER_ID_1, "Diana");
-        Database.insertPlayerPoints(GAME_ID_1, PLAYER_ID_1, 10);
+        db.insertNewGame(GAME_ID_1, 4);
+        db.insertNewPlayer(PLAYER_ID_1, "Diana");
+        db.insertPlayerPoints(GAME_ID_1, PLAYER_ID_1, 10);
 
-        assertThrows(RuntimeException.class,() -> Database.insertPlayerPoints(GAME_ID_1, PLAYER_ID_1, 20), "Un punteggio duplicato deve lanciare RuntimeException");
+        assertThrows(RuntimeException.class,() -> db.insertPlayerPoints(GAME_ID_1, PLAYER_ID_1, 20), "Un punteggio duplicato deve lanciare RuntimeException");
     }
 
     @Test
     void testInsertPlayerPointsMissingGameThrows() throws Exception
     {
-        Database.insertNewPlayer(PLAYER_ID_1, "Elia");
-        assertThrows(RuntimeException.class,() -> Database.insertPlayerPoints("TEST_GHOST", PLAYER_ID_1, 5), "Partita inesistente deve lanciare RuntimeException per violazione FK");
+        db.insertNewPlayer(PLAYER_ID_1, "Elia");
+        assertThrows(RuntimeException.class,() -> db.insertPlayerPoints("TEST_GHOST", PLAYER_ID_1, 5), "Partita inesistente deve lanciare RuntimeException per violazione FK");
     }
 
     @Test
     void testInsertPlayerPointsMissingPlayerThrows() throws Exception
     {
-        Database.insertNewGame(GAME_ID_1, 2);
-        assertThrows(RuntimeException.class,() -> Database.insertPlayerPoints(GAME_ID_1, "TEST_GHOST", 5), "Giocatore inesistente deve lanciare RuntimeException per violazione FK");
+        db.insertNewGame(GAME_ID_1, 2);
+        assertThrows(RuntimeException.class,() -> db.insertPlayerPoints(GAME_ID_1, "TEST_GHOST", 5), "Giocatore inesistente deve lanciare RuntimeException per violazione FK");
     }
 
     @Test
     void testIsPlayerInReturnsTrueWhenPresent() throws Exception
     {
-        Database.insertNewPlayer(PLAYER_ID_1, "Fabio");
-        assertTrue(Database.isPlayerIn(PLAYER_ID_1), "Deve restituire true per un giocatore esistente");
+        db.insertNewPlayer(PLAYER_ID_1, "Fabio");
+        assertTrue(db.isPlayerIn(PLAYER_ID_1), "Deve restituire true per un giocatore esistente");
     }
 
     @Test
     void testIsPlayerInReturnsFalseWhenAbsent()
     {
-        assertFalse(Database.isPlayerIn("TEST_NON_ESISTE"), "Deve restituire false per un giocatore assente");
+        assertFalse(db.isPlayerIn("TEST_NON_ESISTE"), "Deve restituire false per un giocatore assente");
     }
 
     @Test
     void testGetLeaderBoardFormat() throws Exception
     {
-        Database.insertNewGame(GAME_ID_1, 4);
-        Database.insertNewPlayer(PLAYER_ID_1, "Alice");
-        Database.insertNewPlayer(PLAYER_ID_2, "Bob");
-        Database.insertPlayerPoints(GAME_ID_1, PLAYER_ID_1, 100);
-        Database.insertPlayerPoints(GAME_ID_1, PLAYER_ID_2, 200);
+        db.insertNewGame(GAME_ID_1, 4);
+        db.insertNewPlayer(PLAYER_ID_1, "Alice");
+        db.insertNewPlayer(PLAYER_ID_2, "Bob");
+        db.insertPlayerPoints(GAME_ID_1, PLAYER_ID_1, 100);
+        db.insertPlayerPoints(GAME_ID_1, PLAYER_ID_2, 200);
 
-        List<String> board=Database.getLeaderBoard(PLAYER_ID_1, 4);
+        List<String> board=db.getLeaderBoard(4);
 
         assertNotNull(board, "Il leaderboard non deve essere null");
         assertEquals(2, board.size(), "Il leaderboard deve contenere 2 voci");
@@ -171,11 +173,11 @@ public class DatabaseTest {
     @Test
     void testGetLeaderBoardPlayerInTopReturnsOnlyTopList() throws Exception
     {
-        Database.insertNewGame(GAME_ID_1, 2);
-        Database.insertNewPlayer(PLAYER_ID_1, "Giulia");
-        Database.insertPlayerPoints(GAME_ID_1, PLAYER_ID_1, 50);
+        db.insertNewGame(GAME_ID_1, 2);
+        db.insertNewPlayer(PLAYER_ID_1, "Giulia");
+        db.insertPlayerPoints(GAME_ID_1, PLAYER_ID_1, 50);
 
-        List<String> board=Database.getLeaderBoard(PLAYER_ID_1, 2);
+        List<String> board=db.getLeaderBoard(2);
 
         assertEquals(1, board.size(), "Deve esserci una sola voce");
         assertEquals("1:Giulia:50", board.get(0));
@@ -184,13 +186,13 @@ public class DatabaseTest {
     @Test
     void testGetLeaderBoardAggregatesScoresAcrossGames() throws Exception
     {
-        Database.insertNewPlayer(PLAYER_ID_1, "Anna");
-        Database.insertNewGame(GAME_ID_1, 2);
-        Database.insertNewGame(GAME_ID_2, 2);
-        Database.insertPlayerPoints(GAME_ID_1, PLAYER_ID_1, 30);
-        Database.insertPlayerPoints(GAME_ID_2, PLAYER_ID_1, 70);
+        db.insertNewPlayer(PLAYER_ID_1, "Anna");
+        db.insertNewGame(GAME_ID_1, 2);
+        db.insertNewGame(GAME_ID_2, 2);
+        db.insertPlayerPoints(GAME_ID_1, PLAYER_ID_1, 30);
+        db.insertPlayerPoints(GAME_ID_2, PLAYER_ID_1, 70);
 
-        List<String> board=Database.getLeaderBoard(PLAYER_ID_1, 2);
+        List<String> board=db.getLeaderBoard(2);
 
         assertEquals(1, board.size(), "Deve esserci una sola voce");
         assertEquals("1:Anna:100", board.getFirst(), "Il punteggio deve essere la somma delle due partite");
@@ -199,35 +201,12 @@ public class DatabaseTest {
     @Test
     void testGetLeaderBoardEmptyForUnknownPlayersNumber() throws Exception
     {
-        Database.insertNewPlayer(PLAYER_ID_1, "Bruno");
-        Database.insertNewGame(GAME_ID_1, 2);
-        Database.insertPlayerPoints(GAME_ID_1, PLAYER_ID_1, 50);
+        db.insertNewPlayer(PLAYER_ID_1, "Bruno");
+        db.insertNewGame(GAME_ID_1, 2);
+        db.insertPlayerPoints(GAME_ID_1, PLAYER_ID_1, 50);
 
-        List<String> board=Database.getLeaderBoard(PLAYER_ID_1, 5);
+        List<String> board=db.getLeaderBoard(5);
 
         assertTrue(board.isEmpty(), "Nessuna partita a 5 giocatori: il leaderboard deve essere vuoto");
-    }
-
-    @Test
-    void testGetLeaderBoardPlayerIncludedWhenOutOfTop15() throws Exception
-    {
-        Database.insertNewGame(GAME_ID_1, 4);
-
-        for(int i=1; i<=15; i++)
-        {
-            Database.insertNewPlayer("TEST_PL"+i, "Player"+i);
-            Database.insertPlayerPoints(GAME_ID_1, "TEST_PL"+i, 1000-i);
-        }
-
-        Database.insertNewPlayer("TEST_PL16", "Player16");
-        Database.insertPlayerPoints(GAME_ID_1, "TEST_PL16", 1);
-
-        List<String> board=Database.getLeaderBoard("TEST_PL16", 4);
-
-        System.out.println(board);
-
-        assertEquals(15, board.size(), "Leader board must contain 15 rows");
-        assertTrue(board.get(14).startsWith("16:"), "L'ultima voce deve essere la posizione 16");
-        assertTrue(board.get(14).endsWith(":1"), "Il punteggio dell'ultima voce deve essere 1");
     }
 }

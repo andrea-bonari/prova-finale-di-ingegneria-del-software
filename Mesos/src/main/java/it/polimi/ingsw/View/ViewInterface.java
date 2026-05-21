@@ -2,6 +2,7 @@ package it.polimi.ingsw.View;
 
 import it.polimi.ingsw.Client.ClientController;
 import it.polimi.ingsw.Client.ClientPlayer;
+import it.polimi.ingsw.DTOs.DatabaseDTO;
 import it.polimi.ingsw.DTOs.GameDTO;
 import it.polimi.ingsw.DTOs.LeaderBoardDTO;
 import it.polimi.ingsw.DTOs.LobbyStatusDTO;
@@ -79,6 +80,8 @@ public interface ViewInterface
 	void updateLobbyStatus(LobbyStatusDTO dto);
 
 	void setPlayer(ClientPlayer me);
+
+    void showGlobalLeaderBoard(DatabaseDTO winners);
 
 	void intro();
 }

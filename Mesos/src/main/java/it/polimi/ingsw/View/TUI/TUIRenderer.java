@@ -290,4 +290,24 @@ public class TUIRenderer
 		System.out.println("\u001B[2J\u001B[H");
 		System.out.flush();
 	}
+
+    public void showGlobalLeaderBoard(DatabaseDTO dto, ClientPlayer me) {
+        System.out.println("===================================================");
+        System.out.println("                     LEADERBOARD                   ");
+        System.out.println("===================================================");
+        System.out.printf("%-5s | %-15s | %-10s %n", "POS", "PLAYER", "PRESTIGE");
+        System.out.println("---------------------------------------------------");
+
+        for(DatabaseDTO.DatabaseEntryDTO entry: dto.entries())
+        {
+            System.out.printf("%s%-5d | %-15s | %-10d %s%n",
+                    entry.nickname().equals(me.getNickname()) ? ANSI.BOLD : "",
+                    entry.position(),
+                    entry.nickname(),
+                    entry.prestige(),
+                    ANSI.RESET);
+        }
+
+        System.out.println("===================================================");
+    }
 }

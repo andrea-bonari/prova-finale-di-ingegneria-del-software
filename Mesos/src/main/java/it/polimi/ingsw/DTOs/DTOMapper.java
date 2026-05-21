@@ -1,5 +1,6 @@
 package it.polimi.ingsw.DTOs;
 
+import it.polimi.ingsw.Database.Database;
 import it.polimi.ingsw.Events.Handlers.GameFSM;
 import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Cards.Card;
@@ -181,4 +182,18 @@ public class DTOMapper
 
 		return new LeaderBoardDTO(entries);
 	}
+
+
+    // Vararg because the JVM does type erasure and doesn't like it
+    public static DatabaseDTO toDTO(String... elems)
+    {
+        List<DatabaseDTO.DatabaseEntryDTO> entries=new ArrayList<>();
+
+        for (String elem : elems) {
+            String[] elemArr = elem.split(":");
+            entries.add(new DatabaseDTO.DatabaseEntryDTO(Integer.parseInt(elemArr[0]), elemArr[1], Integer.parseInt(elemArr[2])));
+        };
+
+        return new DatabaseDTO(entries);
+    }
 }

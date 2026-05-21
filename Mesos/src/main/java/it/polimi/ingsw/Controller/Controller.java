@@ -1,6 +1,7 @@
 package it.polimi.ingsw.Controller;
 
 import it.polimi.ingsw.DTOs.*;
+import it.polimi.ingsw.Database.Database;
 import it.polimi.ingsw.Events.*;
 import it.polimi.ingsw.Events.Handlers.GameEventBroker;
 import it.polimi.ingsw.Events.Handlers.GameFSM;
@@ -12,9 +13,12 @@ import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Utils.States.*;
 
+import javax.xml.crypto.Data;
+import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Mediates all interaction between the View/Network layer and the Game model.
@@ -169,6 +173,25 @@ public class Controller
 
 		return game.getWinners();
 	}
+
+    public void updateDB() {
+
+        validateState(EndGameState.class);
+
+        Database db = Database.getInstance();
+        db.connect();
+
+        String gameUUID = UUID.randomUUID().toString();
+
+        db.insertNewGame(gameUUID, maxPlayers);
+
+        for (Player player : game.getPlayers()) {
+            db.insertNewPlayer(player.getId(), player.getNickname());
+            db.insertPlayerPoints(gameUUID, player.getId(), player.getPrestigePoint() + player.getFood());
+
+            db.getLeaderBoard(maxPlayers);
+        }
+    }
 
 	/**
 	 * Returns the DTO containing the game leaderboard.
@@ -365,4 +388,8 @@ public class Controller
 	{
 		return DTOMapper.toDTO(getLeaderBoard());
 	}
+
+    public DatabaseDTO databaseDTO(List<String> elems) {
+        return DTOMapper.toDTO(elems.toArray(new String[0]));
+    }
 }
