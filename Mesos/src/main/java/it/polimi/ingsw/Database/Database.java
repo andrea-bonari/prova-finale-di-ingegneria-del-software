@@ -1,5 +1,7 @@
 package it.polimi.ingsw.Database;
 
+import it.polimi.ingsw.DTOs.DatabaseDTO;
+
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,10 +29,7 @@ public class Database
     private static final String password="";
     private static Database instance = null;
 
-    private static final int LEADERBOARD_SIZE=15;
-
     private Database() {}
-
 
     /**
      * Singleton getter method to either instantiate or forward a reference to the Database instance
@@ -177,14 +176,13 @@ public class Database
      * Retrieves the leaderboard for game with a specific number of players.<p>
      * The method returns players ranked by total score.
      * Each entry is formatter as {@code "position:nickname:score"}.<p>
-     * @param playerID the identifier of the player
      * @param playersNumber the number of the players used to filter the games
      * @return a list of leaderboard formatted as {@code "position:nickname:score"}
      * @throws RuntimeException if a database access error occurs
      */
-    public List<String> getLeaderBoard(int playersNumber)
+    public List<DatabaseDTO.DatabaseEntryDTO> getLeaderBoard(int playersNumber)
     {
-        List<String> result=new ArrayList<>();
+        List<DatabaseDTO.DatabaseEntryDTO> result=new ArrayList<>();
 
         String query="SELECT player.playerID, nickname, SUM(points) as score " +
                 "FROM game " +
@@ -214,9 +212,7 @@ public class Database
 
                     prevScore=score;
 
-                    String entry=rank+":"+nickname+":"+score;
-
-                    result.add(entry);
+                    result.add(new DatabaseDTO.DatabaseEntryDTO(rank, nickname, score));
 
                     position++;
                 }

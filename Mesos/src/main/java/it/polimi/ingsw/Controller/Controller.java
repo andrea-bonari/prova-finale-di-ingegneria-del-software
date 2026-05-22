@@ -13,8 +13,6 @@ import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Utils.States.*;
 
-import javax.xml.crypto.Data;
-import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -388,8 +386,4 @@ public class Controller
 	{
 		return DTOMapper.toDTO(getLeaderBoard());
 	}
-
-    public DatabaseDTO databaseDTO(List<String> elems) {
-        return DTOMapper.toDTO(elems.toArray(new String[0]));
-    }
 }

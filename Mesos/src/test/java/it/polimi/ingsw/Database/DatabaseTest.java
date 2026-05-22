@@ -1,12 +1,13 @@
 package it.polimi.ingsw.Database;
 
-import it.polimi.ingsw.Database.Database;
+import it.polimi.ingsw.DTOs.DatabaseDTO;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import java.lang.reflect.Field;
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -162,12 +163,12 @@ public class DatabaseTest {
         db.insertPlayerPoints(GAME_ID_1, PLAYER_ID_1, 100);
         db.insertPlayerPoints(GAME_ID_1, PLAYER_ID_2, 200);
 
-        List<String> board=db.getLeaderBoard(4);
+        List<DatabaseDTO.DatabaseEntryDTO> board=db.getLeaderBoard(4);
 
         assertNotNull(board, "Il leaderboard non deve essere null");
         assertEquals(2, board.size(), "Il leaderboard deve contenere 2 voci");
-        assertEquals("1:Bob:200", board.get(0), "Il primo deve essere Bob con 200 punti");
-        assertEquals("2:Alice:100", board.get(1), "Il secondo deve essere Alice con 100 punti");
+        assertEquals(new DatabaseDTO.DatabaseEntryDTO(1, "Bob", 200), board.get(0), "Il primo deve essere Bob con 200 punti");
+        assertEquals(new DatabaseDTO.DatabaseEntryDTO(2, "Alice", 100), board.get(1), "Il secondo deve essere Alice con 100 punti");
     }
 
     @Test
@@ -177,10 +178,10 @@ public class DatabaseTest {
         db.insertNewPlayer(PLAYER_ID_1, "Giulia");
         db.insertPlayerPoints(GAME_ID_1, PLAYER_ID_1, 50);
 
-        List<String> board=db.getLeaderBoard(2);
+        List<DatabaseDTO.DatabaseEntryDTO> board=db.getLeaderBoard(2);
 
         assertEquals(1, board.size(), "Deve esserci una sola voce");
-        assertEquals("1:Giulia:50", board.get(0));
+        assertEquals(new DatabaseDTO.DatabaseEntryDTO(1, "Giulia", 50), board.get(0));
     }
 
     @Test
@@ -192,10 +193,10 @@ public class DatabaseTest {
         db.insertPlayerPoints(GAME_ID_1, PLAYER_ID_1, 30);
         db.insertPlayerPoints(GAME_ID_2, PLAYER_ID_1, 70);
 
-        List<String> board=db.getLeaderBoard(2);
+        List<DatabaseDTO.DatabaseEntryDTO> board=db.getLeaderBoard(2);
 
         assertEquals(1, board.size(), "Deve esserci una sola voce");
-        assertEquals("1:Anna:100", board.getFirst(), "Il punteggio deve essere la somma delle due partite");
+        assertEquals(new DatabaseDTO.DatabaseEntryDTO(1, "Alice", 100), board.getFirst(), "Il punteggio deve essere la somma delle due partite");
     }
 
     @Test
@@ -205,7 +206,7 @@ public class DatabaseTest {
         db.insertNewGame(GAME_ID_1, 2);
         db.insertPlayerPoints(GAME_ID_1, PLAYER_ID_1, 50);
 
-        List<String> board=db.getLeaderBoard(5);
+        List<DatabaseDTO.DatabaseEntryDTO> board=db.getLeaderBoard(5);
 
         assertTrue(board.isEmpty(), "Nessuna partita a 5 giocatori: il leaderboard deve essere vuoto");
     }
