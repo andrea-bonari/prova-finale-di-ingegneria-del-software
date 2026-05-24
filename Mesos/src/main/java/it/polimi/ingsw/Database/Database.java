@@ -82,21 +82,21 @@ public class Database
         {
             stmt.executeUpdate(
                     "CREATE TABLE IF NOT EXISTS `game` (" +
-                            "`gameID` varchar(32) NOT NULL, " +
+                            "`gameID` varchar(64) NOT NULL, " +
                             "`playersNumber` int(11) NOT NULL, " +
                             "`date` DATE NOT NULL, " +
                             "PRIMARY KEY (`gameID`))");
 
             stmt.executeUpdate(
                     "CREATE TABLE IF NOT EXISTS `player` (" +
-                            "`playerID` varchar(32) NOT NULL, " +
+                            "`playerID` varchar(64) NOT NULL, " +
                             "`nickname` varchar(64) NOT NULL, " +
                             "PRIMARY KEY (`playerID`))");
 
             stmt.executeUpdate(
                     "CREATE TABLE IF NOT EXISTS `scoreboard` (" +
-                            "`gameID` varchar(32) NOT NULL REFERENCES `game` (`gameID`) ON UPDATE CASCADE, " +
-                            "`playerID` varchar(32) NOT NULL REFERENCES `player` (`playerID`) ON UPDATE CASCADE, " +
+                            "`gameID` varchar(64) NOT NULL REFERENCES `game` (`gameID`) ON UPDATE CASCADE, " +
+                            "`playerID` varchar(64) NOT NULL REFERENCES `player` (`playerID`) ON UPDATE CASCADE, " +
                             "`points` int NOT NULL, " +
                             "PRIMARY KEY (`gameID`,`playerID`))");
         }
@@ -119,7 +119,6 @@ public class Database
             stmt.setString(1, gameID);
             stmt.setInt(2, playersNumber);
             stmt.setDate(3, new java.sql.Date(System.currentTimeMillis()));
-            System.out.println(stmt);
             stmt.executeUpdate();
         }
         catch(SQLException e)
@@ -163,7 +162,6 @@ public class Database
             stmt.setString(1, gameID);
             stmt.setString(2, playerID);
             stmt.setInt(3, points);
-            System.out.println(stmt);
             stmt.executeUpdate();
         }
         catch(SQLException e)

@@ -65,7 +65,7 @@ public class Controller
         validateState(SolveEventsState.class);
         game.nextRound();
 
-        if (game.getCurrentRound() == 10)
+        if (game.getCurrentRound() > 10)
             gameEventBroker.publish(new EndGameEvent("Controller"));
         else
             gameEventBroker.publish(new PlaceTotemEvent("Controller"));
