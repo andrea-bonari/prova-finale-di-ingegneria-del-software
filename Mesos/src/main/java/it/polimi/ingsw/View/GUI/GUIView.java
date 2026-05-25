@@ -3,8 +3,11 @@ package it.polimi.ingsw.View.GUI;
 import java.util.HashMap;
 import java.util.List;
 
+import it.polimi.ingsw.Client.ClientController;
 import it.polimi.ingsw.Client.ClientPlayer;
+import it.polimi.ingsw.DTOs.DatabaseDTO;
 import it.polimi.ingsw.DTOs.GameDTO;
+import it.polimi.ingsw.DTOs.LeaderBoardDTO;
 import it.polimi.ingsw.DTOs.LobbyStatusDTO;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.OfferCard;
@@ -14,10 +17,10 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
-public class GUI extends Application implements ViewInterface {
+public class GUIView extends Application implements ViewInterface {
     private StartScreen startScreen;
 
-    public GUI() {
+    public GUIView() {
         instance = this;
     }
 
@@ -29,9 +32,9 @@ public class GUI extends Application implements ViewInterface {
         primaryStage.show();
     }
 
-    private static GUI instance;
+    private static GUIView instance;
 
-    public static GUI getInstance() {
+    public static GUIView getInstance() {
         if (instance == null) {
             new Thread(() -> launch()).start();
             while(instance == null) {
@@ -43,12 +46,6 @@ public class GUI extends Application implements ViewInterface {
             }
         }
         return instance;
-    }
-
-    @Override
-    public String requirePlayerUsername(boolean retry) {
-        // TODO Auto-generated method stub
-        return "";
     }
 
     @Override
@@ -92,7 +89,27 @@ public class GUI extends Application implements ViewInterface {
     }
 
     @Override
-    public void setLocalPlayer(ClientPlayer me) {
+    public void askPlayerUsername(Session session, ClientController controller, boolean retry) {
+        // TODO Auto-generated method stub
+    }
+
+    @Override
+    public void showLeaderBoard(LeaderBoardDTO winners) {
+        // TODO Auto-generated method stub
+    }
+
+    @Override
+    public void setPlayer(ClientPlayer me) {
+        // TODO Auto-generated method stub
+    }
+
+    @Override
+    public void showGlobalLeaderBoard(DatabaseDTO winners) {
+        // TODO Auto-generated method stub
+    }
+
+    @Override
+    public void intro() {
         // TODO Auto-generated method stub
     }
 }
