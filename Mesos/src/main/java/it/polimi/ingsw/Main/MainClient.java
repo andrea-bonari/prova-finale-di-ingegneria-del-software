@@ -4,6 +4,7 @@ import it.polimi.ingsw.Client.ClientConfig;
 import it.polimi.ingsw.Client.ClientController;
 import it.polimi.ingsw.View.TUIView;
 import it.polimi.ingsw.View.ViewInterface;
+import it.polimi.ingsw.View.GUI.GUI;
 
 import java.io.IOException;
 
@@ -38,7 +39,7 @@ public class MainClient
 	private static ClientConfig parseArgs(String[] args)
 	{
 		String connectionType="rmi";
-		String host="192.168.1.10";
+		String host="127.0.0.1";
 		int port=1099;
 		String UI="tui";
 

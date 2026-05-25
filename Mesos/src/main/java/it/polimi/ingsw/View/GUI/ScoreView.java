@@ -32,27 +32,27 @@ public class ScoreView extends VBox{
         getChildren().add(creteHeader(playerName,avatarPath));
         getChildren().add(createSeparator());
         getChildren().add(createResoureRow(
-                new ResourceForScore("Food","file:/C:/Users/alefu/Desktop/MesosIMG/Food.png", 2),
-                new ResourceForScore("Characters","file:/C:/Users/alefu/Desktop/MesosIMG/Chars.png", 2),
-                new ResourceForScore("DiscountSust","file:/C:/Users/alefu/Desktop/MesosIMG/DiscountSost.png", 2)
+            new ResourceForScore("Food",GuiAssets.url("Food.png"), 2),
+            new ResourceForScore("Characters",GuiAssets.url("Chars.png"), 2),
+            new ResourceForScore("DiscountSust",GuiAssets.url("DiscountSost.png"), 2)
         ));
         getChildren().add(createSeparator());
         getChildren().add(createResoureRow(
-                new ResourceForScore("SciamanStars","file:/C:/Users/alefu/Desktop/MesosIMG/Stars.png", 2),
-                new ResourceForScore("DiscountBuilders","file:/C:/Users/alefu/Desktop/MesosIMG/Hammer.png", 2),
-                new ResourceForScore("InventorsIcons","file:/C:/Users/alefu/Desktop/MesosIMG/Hands.png", 2)
+            new ResourceForScore("SciamanStars",GuiAssets.url("Stars.png"), 2),
+            new ResourceForScore("DiscountBuilders",GuiAssets.url("Hammer.png"), 2),
+            new ResourceForScore("InventorsIcons",GuiAssets.url("Hands.png"), 2)
         ));
         getChildren().add(createSeparator());
         getChildren().add(createResoureRow(
-                new ResourceForScore("Raccs","file:/C:/Users/alefu/Desktop/MesosIMG/Icon1.png", 2),
-                new ResourceForScore("Hunters","file:/C:/Users/alefu/Desktop/MesosIMG/HunterIcon.png", 2),
-                new ResourceForScore("Builders","file:/C:/Users/alefu/Desktop/MesosIMG/HammerBorder.png", 2)
+            new ResourceForScore("Raccs",GuiAssets.url("Icon1.png"), 2),
+            new ResourceForScore("Hunters",GuiAssets.url("HunterIcon.png"), 2),
+            new ResourceForScore("Builders",GuiAssets.url("HammerBorder.png"), 2)
         ));
         getChildren().add(createSeparator());
         getChildren().add(createResoureRow(
-                new ResourceForScore("Sciamans","file:/C:/Users/alefu/Desktop/MesosIMG/Sciamans.png", 2),
-                new ResourceForScore("Artist","file:/C:/Users/alefu/Desktop/MesosIMG/HunterPoint.png", 2),
-                new ResourceForScore("Inventors","file:/C:/Users/alefu/Desktop/MesosIMG/HandBorder.png", 2)
+            new ResourceForScore("Sciamans",GuiAssets.url("Sciamans.png"), 2),
+            new ResourceForScore("Artist",GuiAssets.url("HunterPoint.png"), 2),
+            new ResourceForScore("Inventors",GuiAssets.url("HandBorder.png"), 2)
         ));
 
     }
@@ -78,7 +78,7 @@ public class ScoreView extends VBox{
         points.setStyle("-fx-text-fill: white;" +
                 "-fx-font-size: 15;" +
                 "-fx-font-weight: bold;");
-        ImageView star = new ImageView(new Image("file:/Users/fumarson/Desktop/MesosIMG/Stars.png"));
+        ImageView star = new ImageView(new Image(GuiAssets.url("Stars.png")));
         star.setFitWidth(18);
         star.setFitHeight(18);
         star.setPreserveRatio(true);

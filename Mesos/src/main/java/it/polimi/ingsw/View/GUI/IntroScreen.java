@@ -13,9 +13,9 @@ public class IntroScreen extends StackPane {
 
     private final Stage stage;
     private final String[] images={
-            "file:/C:/Users/alefu/Desktop/MesosIMG/CranioLogo.png",
-            "file:/C:/Users/alefu/Desktop/MesosIMG/Name.png",
-            "file:/C:/Users/alefu/Desktop/MesosIMG/Title.png"
+            GuiAssets.url("CranioLogo.png"),
+            GuiAssets.url("Name.png"),
+            GuiAssets.url("Title.png")
     };
     private int currentIndex=0;
     private final ImageView imageView;

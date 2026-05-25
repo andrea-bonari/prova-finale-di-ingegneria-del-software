@@ -12,7 +12,6 @@ import javafx.scene.media.MediaPlayer;
 import javafx.scene.media.MediaView;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
-import java.io.File;
 
 public class StartScreen extends Pane {
 
@@ -36,7 +35,7 @@ public class StartScreen extends Pane {
         background.setFitWidth(1500);
         background.setFitHeight(820);
         background.setPreserveRatio(false);
-        background.setImage(new Image("file:/C:/Users/alefu/Desktop/MesosIMG/animated_background.gif"));
+        background.setImage(new Image(GuiAssets.url("animated_background.gif")));
 
         getChildren().add(background);
 
@@ -47,16 +46,16 @@ public class StartScreen extends Pane {
     private void buildLayout(){
 
 
-        ImageView logo=new ImageView(new Image("file:/C:/Users/alefu/Desktop/MesosIMG/Title.png"));
+        ImageView logo=new ImageView(new Image(GuiAssets.url("Title.png")));
         logo.setFitHeight(110);
         logo.setPreserveRatio(true);
         logo.relocate(120,100);
 
-        playButton=new GameButton("file:/C:/Users/alefu/Desktop/MesosIMG/ButtonGioca.png");
-        replayButton=new GameButton("file:/C:/Users/alefu/Desktop/MesosIMG/ButtonGioca.png");
-        rulesButton=new GameButton("file:/C:/Users/alefu/Desktop/MesosIMG/ButtonGioca.png");
-        tutorialButton=new GameButton("file:/C:/Users/alefu/Desktop/MesosIMG/ButtonGioca.png");
-        exitButton=new GameButton("file:/C:/Users/alefu/Desktop/MesosIMG/ButtonGioca.png");
+        playButton=new GameButton(GuiAssets.url("ButtonGioca.png"));
+        replayButton=new GameButton(GuiAssets.url("ButtonGioca.png"));
+        rulesButton=new GameButton(GuiAssets.url("ButtonGioca.png"));
+        tutorialButton=new GameButton(GuiAssets.url("ButtonGioca.png"));
+        exitButton=new GameButton(GuiAssets.url("ButtonGioca.png"));
 
         playButton.setOnAction(e->startGame());
         replayButton.setOnAction(e->System.out.println("replay"));
@@ -84,7 +83,7 @@ public class StartScreen extends Pane {
                 "-fx-border-radius: 18;"
         );
 
-        MediaView videoView=createLoopVideo("C:/Users/alefu/Desktop/MesosIMG/video.mp4",
+        MediaView videoView=createLoopVideo(GuiAssets.url("video.mp4"),
                 760,
                 430
         );
@@ -107,46 +106,52 @@ public class StartScreen extends Pane {
     }
 
     private void startMusic(){
-        String musicPath="C:/Users/alefu/Desktop/MesosIMG/Sound.mp3";
-        Media media=new Media(new File(musicPath).toURI().toString());
-        musicPlayer=new MediaPlayer(media);
+        try{
+            Media media=new Media(GuiAssets.url("Sound.mp3"));
+            musicPlayer=new MediaPlayer(media);
 
-        musicPlayer.setCycleCount(MediaPlayer.INDEFINITE);
-        musicPlayer.setVolume(0.35);
-        musicPlayer.play();
+            musicPlayer.setCycleCount(MediaPlayer.INDEFINITE);
+            musicPlayer.setVolume(0.35);
+            musicPlayer.play();
+        }
+        catch(RuntimeException e){
+            System.out.println("Audio unavailable: "+e.getMessage());
+            musicPlayer=null;
+        }
     }
 
     private MediaView createLoopVideo(String path,double width,double height){
-        File file=new File(path);
+        try{
+            Media media=new Media(path);
+            videoPlayer=new MediaPlayer(media);
 
-        if(!file.exists()){
-            System.out.println("video not found"+file.getAbsolutePath());
+            MediaView mediaView=new MediaView(videoPlayer);
+            mediaView.setFitWidth(width);
+            mediaView.setFitHeight(height);
+            mediaView.setPreserveRatio(false);
+
+            videoPlayer.setMute(true);
+            videoPlayer.setCycleCount(MediaPlayer.INDEFINITE);
+
+            videoPlayer.setOnReady(()->{
+                System.out.println("Video Ready");
+                videoPlayer.play();
+            });
+
+            videoPlayer.setOnError(()->{
+                System.out.println("Video Error"+videoPlayer.getError());
+            });
+
+            media.setOnError(()->{
+                System.out.println("Media Error"+media.getError());
+            });
+            return mediaView;
+        }
+        catch(RuntimeException e){
+            System.out.println("Video unavailable: "+e.getMessage());
+            videoPlayer=null;
             return new MediaView();
         }
-        Media media=new Media(file.toURI().toString());
-        videoPlayer=new MediaPlayer(media);
-
-        MediaView mediaView=new MediaView(videoPlayer);
-        mediaView.setFitWidth(width);
-        mediaView.setFitHeight(height);
-        mediaView.setPreserveRatio(false);
-
-        videoPlayer.setMute(true);
-        videoPlayer.setCycleCount(MediaPlayer.INDEFINITE);
-
-        videoPlayer.setOnReady(()->{
-            System.out.println("Video Ready");
-            videoPlayer.play();
-        });
-
-        videoPlayer.setOnError(()->{
-            System.out.println("Video Error"+videoPlayer.getError());
-        });
-
-        media.setOnError(()->{
-            System.out.println("Media Error"+media.getError());
-        });
-        return mediaView;
     }
 
     private void startGame(){
