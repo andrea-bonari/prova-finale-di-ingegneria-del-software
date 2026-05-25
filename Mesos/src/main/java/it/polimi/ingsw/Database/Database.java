@@ -49,7 +49,7 @@ public class Database
      * If the connection has not been initialized yet, it will created by invoke {@link #connect()}.
      * @return the active {@link Connection} to the database
      */
-    public Connection getConnection()
+    public synchronized Connection getConnection()
     {
         if(connection==null)
             instance.connect();
@@ -63,7 +63,7 @@ public class Database
      * The schema is then initialized if the tables aren't present yet.
      * @throws RuntimeException if a database access error occurs
      */
-    public void connect()
+    public synchronized void connect()
     {
         try
         {
@@ -76,7 +76,7 @@ public class Database
         }
     }
 
-    private void initSchema()
+    private synchronized void initSchema()
     {
         try(Statement stmt=connection.createStatement())
         {
@@ -112,7 +112,7 @@ public class Database
      * @param playersNumber the number of the player participating in the game
      * @throws RuntimeException if a database access error occurs
      */
-    public void insertNewGame(String gameID, int playersNumber)
+    public synchronized void insertNewGame(String gameID, int playersNumber)
     {
         try(PreparedStatement stmt=connection.prepareStatement("INSERT IGNORE INTO game (gameID, playersNumber, date) VALUES (?, ?, ?)"))
         {
@@ -133,7 +133,7 @@ public class Database
      * @param nickname the nickname of the player
      * @throws RuntimeException if a database access error occurs
      */
-    public void insertNewPlayer(String playerID, String nickname)
+    public synchronized void insertNewPlayer(String playerID, String nickname)
     {
         try(PreparedStatement stmt=connection.prepareStatement("INSERT IGNORE INTO player VALUES (?, ?)"))
         {
@@ -155,7 +155,7 @@ public class Database
      * @param points the score achieved by the player in the game
      * @throws RuntimeException if a database access error occurs
      */
-    public void insertPlayerPoints(String gameID, String playerID, int points)
+    public synchronized void insertPlayerPoints(String gameID, String playerID, int points)
     {
         try(PreparedStatement stmt=connection.prepareStatement("INSERT INTO scoreboard VALUES (?, ?, ?)"))
         {
@@ -178,7 +178,7 @@ public class Database
      * @return a list of leaderboard formatted as {@code "position:nickname:score"}
      * @throws RuntimeException if a database access error occurs
      */
-    public List<DatabaseDTO.DatabaseEntryDTO> getLeaderBoard(int playersNumber)
+    public synchronized List<DatabaseDTO.DatabaseEntryDTO> getLeaderBoard(int playersNumber)
     {
         List<DatabaseDTO.DatabaseEntryDTO> result=new ArrayList<>();
 
@@ -230,7 +230,7 @@ public class Database
      * @return {@code True} if player exist in the database, {@code False} otherwise
      * @throws RuntimeException if a database access error occurs
      */
-    public boolean isPlayerIn(String playerID)
+    public synchronized boolean isPlayerIn(String playerID)
     {
         try(PreparedStatement stmt=connection.prepareStatement("SELECT 1 FROM player WHERE playerID=?"))
         {

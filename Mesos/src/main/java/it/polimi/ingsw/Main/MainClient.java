@@ -37,9 +37,9 @@ public class MainClient
 
 	private static ClientConfig parseArgs(String[] args)
 	{
-		String connectionType="rmi";
-		String host="192.168.1.10";
-		int port=1099;
+		String connectionType="socket";
+		String host="127.0.0.1";
+		int port=56789;
 		String UI="tui";
 
 		for(int i=0; i<args.length; i++)

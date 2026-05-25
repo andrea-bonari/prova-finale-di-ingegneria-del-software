@@ -21,9 +21,24 @@ public class DatabaseTest {
     private static final Database db = Database.getInstance();
 
     @BeforeEach
-    void setup()
+    void setup() throws Exception
     {
         db.connect();
+
+        Connection conn=db.getConnection();
+
+        try(PreparedStatement ps=conn.prepareStatement("DELETE FROM scoreboard WHERE gameID LIKE 'TEST_%' OR playerID LIKE 'TEST_%'"))
+        {
+            ps.executeUpdate();
+        }
+        try(PreparedStatement ps=conn.prepareStatement("DELETE FROM player WHERE playerID LIKE 'TEST_%'"))
+        {
+            ps.executeUpdate();
+        }
+        try(PreparedStatement ps=conn.prepareStatement("DELETE FROM game WHERE gameID LIKE 'TEST_%'"))
+        {
+            ps.executeUpdate();
+        }
     }
 
     @AfterEach
@@ -72,13 +87,6 @@ public class DatabaseTest {
     }
 
     @Test
-    void testInsertNewGameDuplicateThrows() throws Exception
-    {
-        db.insertNewGame(GAME_ID_1, 2);
-        //assertThrows(RuntimeException.class,() -> db.insertNewGame(GAME_ID_1, 2), "Un gameID duplicato deve lanciare RuntimeException");
-    }
-
-    @Test
     void testInsertNewPlayer() throws Exception
     {
         db.insertNewPlayer(PLAYER_ID_1, "Alice");
@@ -90,13 +98,6 @@ public class DatabaseTest {
             assertTrue(rs.next(), "Il giocatore deve essere presente nel DB");
             //assertEquals("Alice", rs.getString("nickname"), "Il nickname deve essere Alice");
         }
-    }
-
-    @Test
-    void testInsertNewPlayerDuplicateThrows() throws Exception
-    {
-        db.insertNewPlayer(PLAYER_ID_1, "Alice");
-        //assertThrows(RuntimeException.class,() -> db.insertNewPlayer(PLAYER_ID_1, "Alice2"), "Un playerID duplicato deve lanciare RuntimeException");
     }
 
     @Test
@@ -196,7 +197,7 @@ public class DatabaseTest {
         List<DatabaseDTO.DatabaseEntryDTO> board=db.getLeaderBoard(2);
 
         assertEquals(1, board.size(), "Deve esserci una sola voce");
-        assertEquals(new DatabaseDTO.DatabaseEntryDTO(1, "Alice", 100), board.getFirst(), "Il punteggio deve essere la somma delle due partite");
+        assertEquals(new DatabaseDTO.DatabaseEntryDTO(1, "Anna", 100), board.getFirst(), "Il punteggio deve essere la somma delle due partite");
     }
 
     @Test
@@ -207,6 +208,7 @@ public class DatabaseTest {
         db.insertPlayerPoints(GAME_ID_1, PLAYER_ID_1, 50);
 
         List<DatabaseDTO.DatabaseEntryDTO> board=db.getLeaderBoard(5);
+        System.out.println(board);
 
         assertTrue(board.isEmpty(), "Nessuna partita a 5 giocatori: il leaderboard deve essere vuoto");
     }
