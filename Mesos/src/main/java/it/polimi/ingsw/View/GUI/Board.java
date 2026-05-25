@@ -25,7 +25,7 @@ public class Board extends Pane {
         background.setFitWidth(1500);
         background.setFitHeight(820);
         background.setPreserveRatio(false);
-        Image img=new Image("file:/C:/Users/alefu/Desktop/MesosIMG/animated_background.gif");
+        Image img=new Image(GuiAssets.url("animated_background.gif"));
         background.setImage(img);
         getChildren().add(background);
         buildLayout();
@@ -54,27 +54,27 @@ public class Board extends Pane {
         bottomWrap.relocate(340,500);
 
         DeckView deck=new DeckView(160,260,"");
-        deck.setImg("file:/C:/Users/alefu/Desktop/MesosIMG/BackEra1.png");
+        deck.setImg(GuiAssets.url("BackEra1.png"));
         deck.relocate(200,210);
 
         OrderView order=new OrderView(160,260,5);
-        order.setImage("file:/C:/Users/alefu/Desktop/MesosIMG/Order.png");
+        order.setImage(GuiAssets.url("Order.png"));
         order.relocate(400,210);
 
         PieceView piece1=new PieceView(160,260);
-        piece1.setImage("file:/C:/Users/alefu/Desktop/MesosIMG/Piece1.png");
+        piece1.setImage(GuiAssets.url("Piece1.png"));
         piece1.relocate(575,210);
 
         PieceView piece2=new PieceView(160,260);
-        piece2.setImage("file:/C:/Users/alefu/Desktop/MesosIMG/Piece2.png");
+        piece2.setImage(GuiAssets.url("Piece2.png"));
         piece2.relocate(750,210);
 
         PieceView piece3=new PieceView(160,260);
-        piece3.setImage("file:/C:/Users/alefu/Desktop/MesosIMG/Piece3.png");
+        piece3.setImage(GuiAssets.url("Piece3.png"));
         piece3.relocate(925,210);
 
         PieceView piece4=new PieceView(160,260);
-        piece4.setImage("file:/C:/Users/alefu/Desktop/MesosIMG/Piece4.png");
+        piece4.setImage(GuiAssets.url("Piece4.png"));
         piece4.relocate(1100,210);
 
         this.order=order;
@@ -82,7 +82,7 @@ public class Board extends Pane {
 
         player=new PlayerView(
                 50,
-                "file:/C:/Users/alefu/Desktop/MesosIMG/Pedina.png"
+            GuiAssets.url("Pedina.png")
         );
 
         movePlayerToOrderPoint(0,false);
@@ -93,15 +93,15 @@ public class Board extends Pane {
             showPieceTargets();
         });
 
-        GameButton buttonAddUp=new GameButton("file:/C:/Users/alefu/Desktop/MesosIMG/ButtonAddUp.png");
+        GameButton buttonAddUp=new GameButton(GuiAssets.url("ButtonAddUp.png"));
         buttonAddUp.relocate(380,730);
         buttonAddUp.setOnActionListener(this::addUpper);
 
-        GameButton buttonAddBottom=new GameButton("file:/C:/Users/alefu/Desktop/MesosIMG/ButtonAddLow.png");
+        GameButton buttonAddBottom=new GameButton(GuiAssets.url("ButtonAddLow.png"));
         buttonAddBottom.relocate(590,730);
         buttonAddBottom.setOnActionListener(this::addLower);
 
-        RemoveButton=new GameButton("file:/C:/Users/alefu/Desktop/MesosIMG/ButtonRemove.png");
+        RemoveButton=new GameButton(GuiAssets.url("ButtonRemove.png"));
         RemoveButton.relocate(1060,730);
         RemoveButton.setVisible(false);
         RemoveButton.setOnActionListener(this::RemoveSelected);
@@ -137,7 +137,7 @@ public class Board extends Pane {
     }
 
     private void addUpper(){
-        CardSlot CardtoAdd=new CardSlot(100,160,"file:/C:/Users/alefu/Desktop/MesosIMG/Hunter.png","hunter");
+        CardSlot CardtoAdd=new CardSlot(100,160,GuiAssets.url("Hunter.png"),"hunter");
         double startX=180;
         double startY=180;
         double endX=380+UpperRow.getChildren().size()*128;
@@ -150,7 +150,7 @@ public class Board extends Pane {
         transl.setToY(endY-startY);
         transl.setOnFinished(e->{
             getChildren().remove(CardtoAdd);
-            CardSlot RealCard=new CardSlot(100,160,"file:/C:/Users/alefu/Desktop/MesosIMG/Hunter.png","hunter");
+            CardSlot RealCard=new CardSlot(100,160,GuiAssets.url("Hunter.png"),"hunter");
             RealCard.setOnMouseClicked(ev->{
                 ev.consume();
                 selectedCard(RealCard);
@@ -164,7 +164,7 @@ public class Board extends Pane {
     }
 
     private void addLower(){
-        CardSlot CardtoAdd=new CardSlot(100,160,"file:/C:/Users/alefu/Desktop/MesosIMG/Hunter.png","hunter");
+        CardSlot CardtoAdd=new CardSlot(100,160,GuiAssets.url("Hunter.png"),"hunter");
         double startX=180;
         double startY=180;
         double endX=340+LowerRow.getChildren().size()*128;
@@ -177,7 +177,7 @@ public class Board extends Pane {
         transl.setToY(endY-startY);
         transl.setOnFinished(e->{
             getChildren().remove(CardtoAdd);
-            CardSlot RealCard=new CardSlot(100,160,"file:/C:/Users/alefu/Desktop/MesosIMG/Hunter.png","hunter");
+            CardSlot RealCard=new CardSlot(100,160,GuiAssets.url("Hunter.png"),"hunter");
             RealCard.setOnMouseClicked(ev->{
                 ev.consume();
                 selectedCard(RealCard);
