@@ -242,8 +242,8 @@ public class NetworkTest {
         Assertions.assertFalse(packet instanceof ErrorPacket);
     }
 
-    private void assertErrors(Packet packet) {
-        Assertions.assertTrue(packet instanceof ErrorPacket);
+    private void assertErrors(Class<Packet> packet) {
+        Assertions.assertInstanceOf(ErrorPacket.class, packet);
     }
 
     private void assertEventually(long timeoutMs, Runnable assertion) throws Exception {

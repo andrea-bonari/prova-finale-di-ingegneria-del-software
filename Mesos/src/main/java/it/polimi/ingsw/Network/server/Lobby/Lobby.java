@@ -1,16 +1,16 @@
 package it.polimi.ingsw.Network.server.Lobby;
 
-import java.util.HashMap;
-import java.util.UUID;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.function.Consumer;
-
 import it.polimi.ingsw.Network.common.events.Event;
 import it.polimi.ingsw.Network.common.events.Event.EventSender;
 import it.polimi.ingsw.Network.common.packets.Packet;
 import it.polimi.ingsw.Network.server.ConnectionManager;
 import it.polimi.ingsw.Utils.Logger;
+
+import java.util.HashMap;
+import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 
 public class Lobby implements AutoCloseable {
     private final String lobbyId;
@@ -64,6 +64,11 @@ public class Lobby implements AutoCloseable {
     public int getPlayerCount() {
         return handlers.size();
     }
+
+	public synchronized boolean hasPlayer(String username)
+	{
+		return handlers.containsKey(username);
+	}
 
     @Override
     public void close() throws Exception {

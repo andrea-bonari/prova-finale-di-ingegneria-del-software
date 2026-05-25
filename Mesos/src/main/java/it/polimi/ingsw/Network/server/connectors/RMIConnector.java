@@ -94,7 +94,7 @@ public class RMIConnector implements AutoCloseable {
 
         @Override
         public void setUsername(String username) throws RemoteException {
-            connectionManager.handleEvent(uuid, new SendUsernameEvent(username));
+            uuid=connectionManager.handleEvent(uuid, new SendUsernameEvent(username));
         }
 
         @Override
