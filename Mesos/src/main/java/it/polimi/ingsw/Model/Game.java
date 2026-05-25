@@ -113,8 +113,7 @@ public class Game
 		board.moveToLowerRow();
 		refillUpperRow();
 
-        if (currentRound != 10)
-		    currentRound++;
+		currentRound++;
 	}
 
 	/**

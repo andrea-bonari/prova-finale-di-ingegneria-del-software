@@ -1,9 +1,6 @@
 package it.polimi.ingsw.Client;
 
-import it.polimi.ingsw.DTOs.GameDTO;
-import it.polimi.ingsw.DTOs.LeaderBoardDTO;
-import it.polimi.ingsw.DTOs.LobbyStatusDTO;
-import it.polimi.ingsw.DTOs.PlayerDTO;
+import it.polimi.ingsw.DTOs.*;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.TribeCard;
 import it.polimi.ingsw.Network.client.Session;
@@ -269,5 +266,10 @@ public class ClientController implements PacketHandlerContext
     @Override
     public void onEndGame(LeaderBoardDTO dto) {
         view.showLeaderBoard(dto);
+    }
+
+    public void sendLeaderBoard(DatabaseDTO dto)
+    {
+        view.showGlobalLeaderBoard(dto);
     }
 }

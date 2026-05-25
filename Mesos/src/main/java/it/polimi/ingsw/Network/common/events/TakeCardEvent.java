@@ -1,7 +1,10 @@
 package it.polimi.ingsw.Network.common.events;
 
 import it.polimi.ingsw.Controller.Controller;
+import it.polimi.ingsw.DTOs.DatabaseDTO;
+import it.polimi.ingsw.Database.Database;
 import it.polimi.ingsw.Model.Player;
+import it.polimi.ingsw.Network.common.packets.DBPacket;
 import it.polimi.ingsw.Network.common.packets.EndGamePacket;
 import it.polimi.ingsw.Network.common.packets.ErrorPacket;
 import it.polimi.ingsw.Network.common.packets.GamePacket;
@@ -35,8 +38,10 @@ public class TakeCardEvent implements Event {
             controller.takeCards(player, cardIds);
 
 			if(controller.isGameOver())
-				lobby.broadcast(new EndGamePacket(controller.leaderBoardDTO()));
-			else
+            {
+                lobby.broadcast(new EndGamePacket(controller.leaderBoardDTO()));
+                lobby.broadcast(new DBPacket(new DatabaseDTO(Database.getInstance().getLeaderBoard(lobby.getPlayerCount())))); // This looks like SPASS
+            } else                                                                                                             // APPROVED BY ACHILLE FRIGERI
             	lobby.broadcast(new GamePacket(controller.gameSnapshot()));
 
         } catch (Exception e) {

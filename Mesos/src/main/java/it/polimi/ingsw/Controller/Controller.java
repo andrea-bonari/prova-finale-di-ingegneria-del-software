@@ -1,6 +1,7 @@
 package it.polimi.ingsw.Controller;
 
 import it.polimi.ingsw.DTOs.*;
+import it.polimi.ingsw.Database.Database;
 import it.polimi.ingsw.Events.*;
 import it.polimi.ingsw.Events.Handlers.GameEventBroker;
 import it.polimi.ingsw.Events.Handlers.GameFSM;
@@ -15,6 +16,7 @@ import it.polimi.ingsw.Utils.States.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Mediates all interaction between the View/Network layer and the Game model.
@@ -63,7 +65,7 @@ public class Controller
         validateState(SolveEventsState.class);
         game.nextRound();
 
-        if (game.getCurrentRound() == 10)
+        if (game.getCurrentRound() > 10)
             gameEventBroker.publish(new EndGameEvent("Controller"));
         else
             gameEventBroker.publish(new PlaceTotemEvent("Controller"));
@@ -169,6 +171,25 @@ public class Controller
 
 		return game.getWinners();
 	}
+
+    public void updateDB() {
+
+        validateState(EndGameState.class);
+
+        Database db = Database.getInstance();
+        db.connect();
+
+        String gameUUID = UUID.randomUUID().toString();
+
+        db.insertNewGame(gameUUID, maxPlayers);
+
+        for (Player player : game.getPlayers()) {
+            db.insertNewPlayer(player.getId(), player.getNickname());
+            db.insertPlayerPoints(gameUUID, player.getId(), player.getPrestigePoint() + player.getFood());
+
+            db.getLeaderBoard(maxPlayers);
+        }
+    }
 
 	/**
 	 * Returns the DTO containing the game leaderboard.
