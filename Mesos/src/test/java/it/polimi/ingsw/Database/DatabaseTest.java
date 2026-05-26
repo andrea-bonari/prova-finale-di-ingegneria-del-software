@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -61,14 +62,14 @@ public class DatabaseTest {
     }
 
     @Test
-    void testGetConnectionNotNull()
-    {
+    void testGetConnectionNotNull() throws SQLException
+	{
         assertNotNull(db.getConnection(), "La connessione non deve essere null");
     }
 
     @Test
-    void testGetConnectionReturnsSameInstance()
-    {
+    void testGetConnectionReturnsSameInstance() throws SQLException
+	{
         assertSame(db.getConnection(), db.getConnection(), "getConnection() deve restituire sempre la stessa istanza");
     }
 
@@ -182,7 +183,7 @@ public class DatabaseTest {
         List<DatabaseDTO.DatabaseEntryDTO> board=db.getLeaderBoard(2);
 
         assertEquals(1, board.size(), "Deve esserci una sola voce");
-        assertEquals(new DatabaseDTO.DatabaseEntryDTO(1, "Giulia", 50), board.get(0));
+        assertEquals(new DatabaseDTO.DatabaseEntryDTO(1, "Giulia", 50), board.getFirst());
     }
 
     @Test

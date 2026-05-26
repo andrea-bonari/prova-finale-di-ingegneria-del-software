@@ -164,12 +164,8 @@ public class ClientController implements PacketHandlerContext
 			case PickCardState.STATE_NAME -> pendingAction=() ->view.askPickCards(session, getRequestAmount());
 			default -> pendingAction=null;
 		}
-        if(pendingAction!=null) {
-            lastAction = pendingAction;
+        if(pendingAction!=null)
             pendingAction.run();
-            pendingAction=null;
-        }
-
 	}
 
 	/**
@@ -260,6 +256,8 @@ public class ClientController implements PacketHandlerContext
 
     @Override
     public void onGameUpdate(GameDTO dto) {
+		pendingAction=null;
+
         updateLocalPlayer(dto);
         lastState = dto;
         view.update(dto);
@@ -269,10 +267,9 @@ public class ClientController implements PacketHandlerContext
     @Override
     public void showError(String error) {
         view.showError(error);
-        if(lastAction!=null) {
-            lastAction.run();
-            lastAction = null;
-        }
+
+		if(pendingAction!=null)
+			pendingAction.run();
     }
 
     @Override
