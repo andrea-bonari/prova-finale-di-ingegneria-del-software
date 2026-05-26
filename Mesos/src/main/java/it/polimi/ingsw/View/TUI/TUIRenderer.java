@@ -58,21 +58,21 @@ public class TUIRenderer
 
 		printHeader(state);
 
-		System.out.println(ANSI.BOLD+"TURN ORDER CARD:"+ANSI.RESET);
+		System.out.println(ANSI.BOLD+"\nTURN ORDER CARD:"+ANSI.RESET);
 		printTurnOrderCard(state);
 
-		System.out.println(ANSI.BOLD+"UPPER ROW:"+ANSI.RESET);
+		System.out.println(ANSI.BOLD+"\nUPPER ROW:"+ANSI.RESET);
 		printRow(state.upperRow(), "U");
 		System.out.println(ANSI.BOLD+"LOWER ROW:"+ANSI.RESET);
 		printRow(state.lowerRow(), "L");
 
-		System.out.println(ANSI.BOLD+"PATH:"+ANSI.RESET);
+		System.out.println(ANSI.BOLD+"\nPATH:"+ANSI.RESET);
 		printPath(state, state.path());
 
-		System.out.print(ANSI.BOLD+"MY HAND: "+ANSI.RESET);
+		System.out.print(ANSI.BOLD+"\nMY HAND: "+ANSI.RESET);
 		printMyHand(me);
 
-		System.out.println(ANSI.BOLD+"OTHERS PLAYER:"+ANSI.RESET);
+		System.out.println(ANSI.BOLD+"\nOTHERS PLAYER:"+ANSI.RESET);
 		printOthersHand(state, me);
 	}
 
