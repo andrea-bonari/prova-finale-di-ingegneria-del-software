@@ -9,10 +9,10 @@ public class SixDifferentCharacterSetPPEffect implements BuildingEffect
 	@Override
 	public void onEndGame(Player player)
 	{
-		int sets=0;
-
-		for(int i=0; i<CharacterTypeCollector.ALL.size(); i++)
-			sets+=(player.countCharacter(CharacterTypeCollector.ALL.get(i).get())/6);
+		int sets=CharacterTypeCollector.ALL.stream()
+				.mapToInt(c -> player.countCharacter(c.get()))
+				.min()
+				.orElse(0);
 
 		player.addPrestige(sets*6);
 	}

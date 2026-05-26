@@ -5,7 +5,6 @@ import it.polimi.ingsw.Model.Cards.Event.SustenanceEventCard;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterTypeCollector;
 import it.polimi.ingsw.Model.Player;
 
-// TODO FIX THIS STUFF
 public class onSustenanceEventEffect implements BuildingEffect
 {
 	private final CharacterTypeCollector type;
