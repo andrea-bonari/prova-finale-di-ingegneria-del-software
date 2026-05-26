@@ -7,6 +7,7 @@ import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.Network.client.SessionFactory;
 import it.polimi.ingsw.Network.common.packets.PacketHandlerContext;
+import it.polimi.ingsw.Network.server.Heartbeat;
 import it.polimi.ingsw.Utils.CardLoader;
 import it.polimi.ingsw.Utils.States.PickCardState;
 import it.polimi.ingsw.Utils.States.TotemPlacingState;
@@ -83,15 +84,19 @@ public class ClientController implements PacketHandlerContext
 		Thread pingThread = new Thread(() -> {
 			while (true) {
 				try {
-					if(!session.isConnected()) {
-						// TODO: handle disconnection
-					}
 					Thread.sleep(5000);
 					session.sendPing();
 				} catch (Exception _) { }
 			}
 		});
+
+        pingThread.setDaemon(true);
 		pingThread.start();
+
+        Heartbeat heartbeat = new Heartbeat(() -> view.showError("Lost connection to server"));
+        Thread heartbeatThread = new Thread(heartbeat);
+        heartbeatThread.setDaemon(true);
+        heartbeatThread.start();
 
 		view.intro();
 		view.askPlayerUsername(session, this, false);

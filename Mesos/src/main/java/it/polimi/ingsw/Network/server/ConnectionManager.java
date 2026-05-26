@@ -40,12 +40,11 @@ public class ConnectionManager {
 		Logger.info("Server is running on ip:"+Inet4Address.getLocalHost().getHostAddress()+", socket port:"+socketPort+", RMI port:"+rmiPort);
 	}
 
-	public void refreshPlayerConnection(UUID netUUID) {
-		Timer timer = disconnectionTimers.get(netUUID);
-		if (timer != null) {
-			timer.cancel();
-		}
-
+    public synchronized void refreshPlayerConnection(UUID netUUID) {
+        Timer timer = disconnectionTimers.get(netUUID);
+        if (timer != null) {
+            timer.cancel();
+        }
 		Timer newTimer = new Timer();
 		newTimer.schedule(new TimerTask() {
 			@Override
@@ -171,6 +170,28 @@ public class ConnectionManager {
 
 	public Boolean hasPlayer(UUID id) {
 		return handlers.containsKey(id);
+	}
+
+	/**
+	 * Checks if username is already taken in any lobby, including the initial lobby.
+	 * @param username the username to checks
+	 * @return {@code true} if the username is taken, {@code false} otherwise
+	 */
+	public synchronized boolean isUsernameTaken(String username)
+	{
+		if(tempLobby.hasPlayer(username)) return true;
+
+		return lobbyMap.values().stream().anyMatch(lobby -> lobby.hasPlayer(username));
+	}
+
+	/**
+	 * Generate a deterministic UUID from the username using MD5.
+	 * @param username
+	 * @return the deterministic UUID
+	 */
+	public static UUID uuidFromUsername(String username)
+	{
+		return UUID.nameUUIDFromBytes(username.getBytes());
 	}
 
 	/**
