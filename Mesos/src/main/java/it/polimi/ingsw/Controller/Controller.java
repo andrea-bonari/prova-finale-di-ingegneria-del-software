@@ -13,6 +13,7 @@ import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Utils.States.*;
 
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -177,9 +178,15 @@ public class Controller
         validateState(EndGameState.class);
 
         Database db = Database.getInstance();
-        db.connect();
+		try
+		{
+			db.connect();
+		} catch(SQLException e)
+		{
+			throw new RuntimeException(e);
+		}
 
-        String gameUUID = UUID.randomUUID().toString();
+		String gameUUID = UUID.randomUUID().toString();
 
         db.insertNewGame(gameUUID, maxPlayers);
 
