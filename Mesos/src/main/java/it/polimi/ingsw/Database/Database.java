@@ -1,6 +1,7 @@
 package it.polimi.ingsw.Database;
 
 import it.polimi.ingsw.DTOs.DatabaseDTO;
+import it.polimi.ingsw.Exceptions.DatabaseConnectionFailureException;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -21,9 +22,9 @@ import java.util.List;
 public class Database
 {
     private static Connection connection;
-    private static String DBName="mesosdb";
-    private static String HOST="localhost";
-    private static String PORT="3306";
+    private static final String DBName="mesosdb";
+    private static final String HOST="localhost";
+    private static final String PORT="3306";
     private static final String URL="jdbc:mysql://"+HOST+":"+PORT+"/"+DBName+"?createDatabaseIfNotExist=true";
     private static final String user="root";
     private static final String password="";
@@ -49,8 +50,8 @@ public class Database
      * If the connection has not been initialized yet, it will created by invoke {@link #connect()}.
      * @return the active {@link Connection} to the database
      */
-    public Connection getConnection()
-    {
+    public synchronized Connection getConnection() throws SQLException
+	{
         if(connection==null)
             instance.connect();
 
@@ -61,22 +62,28 @@ public class Database
      * Establishes a connection to the database using the configured connection parameters.
      * If the database doesn't exist yet, it is automatically create by the MySQL driver.
      * The schema is then initialized if the tables aren't present yet.
-     * @throws RuntimeException if a database access error occurs
+     * @throws DatabaseConnectionFailureException if a database access error occurs
      */
-    public void connect()
-    {
+    public synchronized void connect() throws SQLException
+	{
         try
         {
             connection=DriverManager.getConnection(URL, user, password);
+
+			try(Statement stmt=connection.createStatement())
+			{
+				stmt.execute("SET default_storage_engine=InnoDB");
+			}
+
             initSchema();
         }
         catch(SQLException e)
         {
-            throw new RuntimeException(e);
+            throw new DatabaseConnectionFailureException("Failed to connect to the database: "+e.getMessage());
         }
     }
 
-    private void initSchema()
+    private synchronized void initSchema()
     {
         try(Statement stmt=connection.createStatement())
         {
@@ -95,14 +102,16 @@ public class Database
 
             stmt.executeUpdate(
                     "CREATE TABLE IF NOT EXISTS `scoreboard` (" +
-                            "`gameID` varchar(64) NOT NULL REFERENCES `game` (`gameID`) ON UPDATE CASCADE, " +
-                            "`playerID` varchar(64) NOT NULL REFERENCES `player` (`playerID`) ON UPDATE CASCADE, " +
+                            "`gameID` varchar(64) NOT NULL, " +
+                            "`playerID` varchar(64) NOT NULL, " +
                             "`points` int NOT NULL, " +
-                            "PRIMARY KEY (`gameID`,`playerID`))");
+                            "PRIMARY KEY (`gameID`,`playerID`), " +
+							"FOREIGN KEY (`gameID`) REFERENCES `game`(`gameID`) ON UPDATE CASCADE ON DELETE NO ACTION, " +
+							"FOREIGN KEY (`playerID`) REFERENCES `player`(`playerID`) ON UPDATE CASCADE ON DELETE NO ACTION)");
         }
         catch(SQLException e)
         {
-            throw new RuntimeException(e);
+            throw new DatabaseConnectionFailureException("Failed to initialized database schema.");
         }
     }
 
@@ -112,7 +121,7 @@ public class Database
      * @param playersNumber the number of the player participating in the game
      * @throws RuntimeException if a database access error occurs
      */
-    public void insertNewGame(String gameID, int playersNumber)
+    public synchronized void insertNewGame(String gameID, int playersNumber)
     {
         try(PreparedStatement stmt=connection.prepareStatement("INSERT IGNORE INTO game (gameID, playersNumber, date) VALUES (?, ?, ?)"))
         {
@@ -133,7 +142,7 @@ public class Database
      * @param nickname the nickname of the player
      * @throws RuntimeException if a database access error occurs
      */
-    public void insertNewPlayer(String playerID, String nickname)
+    public synchronized void insertNewPlayer(String playerID, String nickname)
     {
         try(PreparedStatement stmt=connection.prepareStatement("INSERT IGNORE INTO player VALUES (?, ?)"))
         {
@@ -155,7 +164,7 @@ public class Database
      * @param points the score achieved by the player in the game
      * @throws RuntimeException if a database access error occurs
      */
-    public void insertPlayerPoints(String gameID, String playerID, int points)
+    public synchronized void insertPlayerPoints(String gameID, String playerID, int points)
     {
         try(PreparedStatement stmt=connection.prepareStatement("INSERT INTO scoreboard VALUES (?, ?, ?)"))
         {
@@ -178,7 +187,7 @@ public class Database
      * @return a list of leaderboard formatted as {@code "position:nickname:score"}
      * @throws RuntimeException if a database access error occurs
      */
-    public List<DatabaseDTO.DatabaseEntryDTO> getLeaderBoard(int playersNumber)
+    public synchronized List<DatabaseDTO.DatabaseEntryDTO> getLeaderBoard(int playersNumber)
     {
         List<DatabaseDTO.DatabaseEntryDTO> result=new ArrayList<>();
 
@@ -230,7 +239,7 @@ public class Database
      * @return {@code True} if player exist in the database, {@code False} otherwise
      * @throws RuntimeException if a database access error occurs
      */
-    public boolean isPlayerIn(String playerID)
+    public synchronized boolean isPlayerIn(String playerID)
     {
         try(PreparedStatement stmt=connection.prepareStatement("SELECT 1 FROM player WHERE playerID=?"))
         {

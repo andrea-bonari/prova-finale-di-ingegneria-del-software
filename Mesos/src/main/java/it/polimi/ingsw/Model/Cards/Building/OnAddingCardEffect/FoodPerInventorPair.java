@@ -1,7 +1,7 @@
 package it.polimi.ingsw.Model.Cards.Building.OnAddingCardEffect;
 
-import it.polimi.ingsw.Enums.InventorIconType;
 import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
+import it.polimi.ingsw.Model.Cards.Character.InventorCard;
 import it.polimi.ingsw.Model.Cards.CharacterCard;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.InventorCollector;
 import it.polimi.ingsw.Model.Player;
@@ -11,7 +11,7 @@ import java.util.Map;
 
 public class FoodPerInventorPair implements BuildingEffect
 {
-	private final Map<InventorIconType, Integer> iconsPair= new HashMap<>();
+	private final Map<InventorCard.InventorIconType, Integer> iconsPair= new HashMap<>();
 
 	@Override
 	public void onCharacterAdded(Player player, CharacterCard card)
@@ -20,7 +20,7 @@ public class FoodPerInventorPair implements BuildingEffect
 		card.accept(check);
 		if(check.getCollected().isEmpty()) return;
 
-		InventorIconType icon=card.getInventionIcon();
+		InventorCard.InventorIconType icon=card.getInventionIcon();
 
 		int pairNow=player.countCharacter(new InventorCollector())/2;
 		int pairBefore=iconsPair.getOrDefault(icon, 0);
@@ -35,7 +35,7 @@ public class FoodPerInventorPair implements BuildingEffect
 	@Override
 	public void onAcquire(Player player)
 	{
-		for(InventorIconType type:InventorIconType.values())
+		for(InventorCard.InventorIconType type:InventorCard.InventorIconType.values())
 		{
 			int pairs=player.countCharacter(new InventorCollector());
 			iconsPair.put(type, pairs/2);
