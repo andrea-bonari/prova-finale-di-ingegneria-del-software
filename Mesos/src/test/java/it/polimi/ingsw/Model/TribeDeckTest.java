@@ -1,6 +1,5 @@
 package it.polimi.ingsw.Model;
 
-import it.polimi.ingsw.Enums.InventorIconType;
 import it.polimi.ingsw.Model.Cards.Building.OnEndGameEffect.AddPPType;
 import it.polimi.ingsw.Model.Cards.Building.onEndRound;
 import it.polimi.ingsw.Model.Cards.BuildingCard;
@@ -32,7 +31,7 @@ public class TribeDeckTest
 		cards.add(new ShamanCard(1, "c1", 2, 3));
 		cards.add(new HunterCard(1, "c2", 2, true));
 		cards.add(new BuildingCard(1, "b1", 2, 3, new onEndRound(new OfferCard(' ', 5, 0, 10, 0))));
-		cards.add(new InventorCard(2, "c3", 2, InventorIconType.NECKLACE));
+		cards.add(new InventorCard(2, "c3", 2, InventorCard.InventorIconType.NECKLACE));
 		cards.add(new GathererCard(2, "c4", 2));
 		cards.add(new BuildingCard(2, "b2", 1, 2, new AddPPType(1, new InventorCollector())));
 		cards.add(new BuilderCard(3, "c4", 2, 1, 0));

@@ -1,7 +1,6 @@
 package it.polimi.ingsw.Model.Cards.Character;
 
-import it.polimi.ingsw.Enums.InventorIconType;
-import it.polimi.ingsw.Model.Cards.*;
+import it.polimi.ingsw.Model.Cards.CharacterCard;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterCardVisitor;
 
 /**
@@ -11,6 +10,20 @@ import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterCardVisitor;
 public class InventorCard extends CharacterCard
 {
 	private final InventorIconType inventionIcon;
+
+	public enum InventorIconType
+	{
+		BOAT,
+		ARROW,
+		HOOK,
+		NECKLACE,
+		BOWL,
+		ROPE,
+		DOLL,
+		FLUTE,
+		LEATHER,
+		BREAD
+	}
 
     /**
      * Class constructor
@@ -25,7 +38,7 @@ public class InventorCard extends CharacterCard
         this.inventionIcon=inventionIcon;
     }
 
-    public InventorIconType getInventionIcon() {return inventionIcon;}
+    public InventorCard.InventorIconType getInventionIcon() {return inventionIcon;}
 
 	@Override
 	public String toString()

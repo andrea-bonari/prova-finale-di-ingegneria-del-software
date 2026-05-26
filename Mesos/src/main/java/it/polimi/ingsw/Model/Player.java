@@ -213,13 +213,14 @@ public class Player
 	 */
 	public void addToTribe(TribeCard card)
 	{
-		tribe.addCard(card);
 		card.onAcquire(this);
 
 		if(card.isBuilding())
 			spendFood(Math.max(0, card.getCost()-getTotalBuilderDiscount()));
 		else
 			tribe.getBuildings().forEach(b -> b.getEffect().onCharacterAdded(this, card.asCharacter().getFirst()));
+
+        tribe.addCard(card);
 	}
 
 	/**

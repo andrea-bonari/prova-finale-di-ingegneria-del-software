@@ -50,6 +50,8 @@ public class ClientController implements PacketHandlerContext
 	private GameDTO lastState;
 
 	private String pendingUsername;
+    public Runnable pendingAction=null;
+    public Runnable lastAction=null;
 
 	public ClientController(ClientConfig config, ViewInterface view) throws IOException
 	{
@@ -158,10 +160,12 @@ public class ClientController implements PacketHandlerContext
 	{
 		switch(lastState.gameState())
 		{
-			case TotemPlacingState.STATE_NAME -> view.askPlaceTotem(session);
-			case PickCardState.STATE_NAME -> view.askPickCards(session, getRequestAmount());
-			default -> {}
+			case TotemPlacingState.STATE_NAME -> pendingAction=() -> view.askPlaceTotem(session);
+			case PickCardState.STATE_NAME -> pendingAction=() ->view.askPickCards(session, getRequestAmount());
+			default -> pendingAction=null;
 		}
+        if(pendingAction!=null)
+            pendingAction.run();
 	}
 
 	/**
@@ -252,6 +256,8 @@ public class ClientController implements PacketHandlerContext
 
     @Override
     public void onGameUpdate(GameDTO dto) {
+		pendingAction=null;
+
         updateLocalPlayer(dto);
         lastState = dto;
         view.update(dto);
@@ -261,6 +267,9 @@ public class ClientController implements PacketHandlerContext
     @Override
     public void showError(String error) {
         view.showError(error);
+
+		if(pendingAction!=null)
+			pendingAction.run();
     }
 
     @Override
