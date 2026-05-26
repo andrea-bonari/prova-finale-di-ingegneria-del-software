@@ -242,7 +242,7 @@ public class NetworkTest {
         Assertions.assertFalse(packet instanceof ErrorPacket);
     }
 
-    private void assertErrors(Class<Packet> packet) {
+    private void assertErrors(Packet packet) {
         Assertions.assertInstanceOf(ErrorPacket.class, packet);
     }
 

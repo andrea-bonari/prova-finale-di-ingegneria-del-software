@@ -128,4 +128,9 @@ public class SocketSession implements Session, AutoCloseable {
     public void setLobby(String lobbyId, int maxPlayers) throws RemoteException {
         sendEvent(new SelectLobbyEvent(lobbyId, maxPlayers));
     }
+
+    @Override
+    public void requestLobbyList() throws RemoteException {
+        sendEvent(new RequestLobbyListEvent());
+    }
 }

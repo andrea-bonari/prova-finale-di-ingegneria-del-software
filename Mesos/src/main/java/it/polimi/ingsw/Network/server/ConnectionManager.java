@@ -257,8 +257,17 @@ public class ConnectionManager {
 		newLobby.getController().setMaxPlayers(maxPlayer);
 		lobbyMap.put(lobbyID, newLobby);
 
+        broadcastLobbyListToWaitingPlayers();
+
 		return newLobby;
 	}
+
+    public synchronized void broadcastLobbyListToWaitingPlayers() {
+        List<String> availableLobbies = getAvailableLobbies();
+        handlers.entrySet().stream()
+                .filter(entry -> entry.getValue().getKey() == null)
+                .forEach(entry -> sendToPlayer(entry.getKey(), new it.polimi.ingsw.Network.common.packets.InitLobbyPacket(availableLobbies, entry.getKey())));
+    }
 
     /**
      * Closes network connectors and releases resources.

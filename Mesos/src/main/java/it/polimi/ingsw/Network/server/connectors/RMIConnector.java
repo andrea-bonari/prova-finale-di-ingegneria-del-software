@@ -101,6 +101,11 @@ public class RMIConnector implements AutoCloseable {
         public void setLobby(String lobbyId, int maxPlayers) throws RemoteException {
             connectionManager.handleEvent(uuid, new SelectLobbyEvent(lobbyId, maxPlayers));
         }
+
+        @Override
+        public void requestLobbyList() throws RemoteException {
+            connectionManager.handleEvent(uuid, new RequestLobbyListEvent());
+        }
     }
 
     /**

@@ -29,7 +29,7 @@ public class MainClient
 
 		ViewInterface view = switch (config.UI) {
 			case "tui" -> new TUIView();
-			case "gui" -> new GUIView();
+			case "gui" -> GUIView.getInstance();
 			default -> throw new IllegalStateException("Unexpected UI type: " + config.UI);
 		};
 
