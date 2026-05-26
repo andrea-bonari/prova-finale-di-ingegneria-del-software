@@ -150,12 +150,11 @@ public class Controller
 
 	/**
 	 * Checks if the lobby can start the game.
-	 * @return true if minimum players joined and all are ready
+	 * @return true if the lobby reached its configured player limit
 	 */
 	public boolean canStartGame()
 	{
-		return game.getPlayers().size()>= MIN_PLAYERS
-				&& game.getPlayers().size()<= maxPlayers;
+		return game.getPlayers().size() == maxPlayers;
 	}
 
 	/**

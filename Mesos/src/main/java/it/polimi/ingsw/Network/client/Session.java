@@ -52,4 +52,6 @@ public interface Session extends Remote {
     void setUsername(String username) throws RemoteException;
 
     void setLobby(String lobbyId, int maxPlayers) throws RemoteException;
+
+    void requestLobbyList() throws RemoteException;
 }

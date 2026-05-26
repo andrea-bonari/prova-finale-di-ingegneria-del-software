@@ -14,11 +14,17 @@ import it.polimi.ingsw.Model.Cards.OfferCard;
 import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.View.ViewInterface;
 import javafx.application.Application;
-import javafx.scene.Scene;
+import javafx.application.Platform;
+import javafx.scene.control.Alert;
+import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 
 public class GUIView extends Application implements ViewInterface {
-    private StartScreen startScreen;
+    private Pane currentScreen;
+    private Stage primaryStage;
+	private ClientPlayer me;
+    private HashMap<String, Card> cards;
+    private List<OfferCard> path;
 
     public GUIView() {
         instance = this;
@@ -26,10 +32,13 @@ public class GUIView extends Application implements ViewInterface {
 
     @Override
     public void start(Stage primaryStage) {
-        startScreen = new StartScreen(primaryStage);
-        primaryStage.setScene(new Scene(startScreen));
+        this.primaryStage = primaryStage;
         primaryStage.setTitle("Mesos");
-        primaryStage.show();
+
+        primaryStage.setOnCloseRequest(e -> {
+            Platform.exit();
+            System.exit(0);
+        });
     }
 
     private static GUIView instance;
@@ -55,17 +64,30 @@ public class GUIView extends Application implements ViewInterface {
 
     @Override
     public void showMessage(String message) {
-        // TODO Auto-generated method stub
+        runOnFxThread(() -> {
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("Message");
+            alert.setHeaderText(null);
+            alert.setContentText(message);
+            alert.showAndWait();
+        });
     }
 
     @Override
     public void showError(String error) {
-        // TODO Auto-generated method stub
+        runOnFxThread(() -> {
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Error");
+            alert.setHeaderText(null);
+            alert.setContentText(error);
+            alert.showAndWait();
+        });
     }
 
     @Override
     public void setDependencies(HashMap<String, Card> cards, List<OfferCard> path) {
-        // TODO Auto-generated method stub
+        this.cards = cards;
+        this.path = path;
     }
 
     @Override
@@ -80,17 +102,38 @@ public class GUIView extends Application implements ViewInterface {
 
     @Override
     public void askLobbySelection(Session session, List<String> availableLobbies) {
-        // TODO Auto-generated method stub
+        runOnFxThread(() -> {
+            currentScreen = new LobbySelectScreen(availableLobbies, session);
+            primaryStage.setScene(GUICommons.createScene(currentScreen));
+        });
     }
 
     @Override
     public void updateLobbyStatus(LobbyStatusDTO dto) {
-        // TODO Auto-generated method stub
+        runOnFxThread(() -> {
+            currentScreen = new LobbyStatusScreen(dto, me);
+            primaryStage.setScene(GUICommons.createScene(currentScreen));
+        });
     }
 
     @Override
     public void askPlayerUsername(Session session, ClientController controller, boolean retry) {
-        // TODO Auto-generated method stub
+        runOnFxThread(() -> {
+            if (retry) {
+                ((LoginScreen) currentScreen).retry(session, controller);
+            } else {
+                currentScreen = new LoginScreen(session, controller);
+                primaryStage.setScene(GUICommons.createScene(currentScreen));
+            }
+        });
+    }
+
+    private void runOnFxThread(Runnable action) {
+        if (Platform.isFxApplicationThread()) {
+            action.run();
+        } else {
+            Platform.runLater(action);
+        }
     }
 
     @Override
@@ -100,7 +143,7 @@ public class GUIView extends Application implements ViewInterface {
 
     @Override
     public void setPlayer(ClientPlayer me) {
-        // TODO Auto-generated method stub
+        this.me = me;
     }
 
     @Override
@@ -110,6 +153,18 @@ public class GUIView extends Application implements ViewInterface {
 
     @Override
     public void intro() {
-        // TODO Auto-generated method stub
+        runOnFxThread(() -> {
+            currentScreen = new IntroScreen();
+            primaryStage.setScene(GUICommons.createScene(currentScreen));
+            primaryStage.show();
+        });
+        
+        while (currentScreen == null || !((IntroScreen) currentScreen).hasFinished()) {
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
     }
 }

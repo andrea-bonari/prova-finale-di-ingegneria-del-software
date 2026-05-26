@@ -77,37 +77,37 @@ public class ConnectionManager {
 			lobbyMap.put(lobbyId, lobby);
 		}
 
-		Consumer<Packet> sendHandler = tempLobby.getSendHandler(username);
-		tempLobby.removePlayer(username);
+        Consumer<Packet> sendHandler = tempLobby.getSendHandler(username);
+        tempLobby.removePlayer(username);
 
-		lobby.registerPlayer(username, sendHandler);
-		handlers.put(playerID, new Pair<>(lobbyId, username));
+        lobby.registerPlayer(username, sendHandler);
+        handlers.put(playerID, new Pair<>(lobbyId, username));
 
-		return lobby;
-	}
+        return lobby;
+    }
 
-	public void sendToPlayer(UUID id, Packet packet) {
-		Pair<String, String> info = handlers.get(id);
+    public void sendToPlayer(UUID id, Packet packet) {
+        Pair<String, String> info = handlers.get(id);
 
-		if(info != null) {
-			String lobbyId = info.getKey();
+        if(info != null) {
+            String lobbyId = info.getKey();
 			String username=info.getValue();
 
-			if(lobbyId != null) {
-				GameLobby lobby = lobbyMap.get(lobbyId);
+            if(lobbyId != null) {
+                GameLobby lobby = lobbyMap.get(lobbyId);
 
-				if(lobby != null) {
-					lobby.sendToPlayer(username, packet);
-				} else {
-					Logger.warn("Attempted to send packet to non-existent lobby: " + lobbyId);
-				}
-			} else {
-				tempLobby.sendToPlayer(username, packet);
-			}
-		} else {
-			Logger.warn("Attempted to send packet to non-existent player with id: " + id);
-		}
-	}
+                if(lobby != null) {
+                    lobby.sendToPlayer(username, packet);
+                } else {
+                    Logger.warn("Attempted to send packet to non-existent lobby: " + lobbyId);
+                }
+            } else {
+                tempLobby.sendToPlayer(username, packet);
+            }
+        } else {
+            Logger.warn("Attempted to send packet to non-existent player with id: " + id);
+        }
+    }
 
 	public void removePlayer(UUID id) {
 		Pair<String, String> info = handlers.remove(id);
@@ -211,6 +211,8 @@ public class ConnectionManager {
 		newLobby.getController().setMaxPlayers(maxPlayer);
 		lobbyMap.put(lobbyID, newLobby);
 
+        broadcastLobbyListToWaitingPlayers();
+
 		return newLobby;
 	}
 
@@ -245,6 +247,13 @@ public class ConnectionManager {
 		rmiConnector.close();
 		handlers.clear();
 	}
+
+    public synchronized void broadcastLobbyListToWaitingPlayers() {
+        List<String> availableLobbies = getAvailableLobbies();
+        handlers.entrySet().stream()
+                .filter(entry -> entry.getValue().getKey() == null)
+                .forEach(entry -> sendToPlayer(entry.getKey(), new it.polimi.ingsw.Network.common.packets.InitLobbyPacket(availableLobbies, entry.getKey())));
+    }
 
 	/**
 	 * Singleton pattern: creates or retrieves the single instance of ConnectionManager.

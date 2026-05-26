@@ -2,55 +2,83 @@ package it.polimi.ingsw.View.GUI;
 
 import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
-import javafx.scene.Scene;
+import javafx.animation.Animation;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
-import javafx.stage.Stage;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.application.Platform;
 import javafx.util.Duration;
 
 public class IntroScreen extends StackPane {
-
-    private final Stage stage;
     private final String[] images={
-            GuiAssets.url("CranioLogo.png"),
-            GuiAssets.url("Name.png"),
-            GuiAssets.url("Title.png")
+        GuiAssets.url("proprietary/CranioLogo.png"),
+        GuiAssets.url("proprietary/Name.png"),
+        GuiAssets.url("proprietary/Title.png")
     };
+
     private int currentIndex=0;
     private final ImageView imageView;
 
-    public IntroScreen(Stage stage){
-        this.stage=stage;
+    private boolean hasFinished = false;
 
+    private FadeTransition fadeIn;
+    private PauseTransition wait;
+    private FadeTransition fadeOut;
+
+    public boolean hasFinished() {
+        return hasFinished;
+    }
+
+    public IntroScreen() {
         setPrefSize(1920,1080);
         setStyle("-fx-background-color: black;");
+        setFocusTraversable(true);
         imageView=new ImageView();
         imageView.setFitWidth(500);
         imageView.setPreserveRatio(true);
         imageView.setOpacity(0);
         getChildren().add(imageView);
+        // ensure this pane can receive key events for skipping once added to a Scene
+        sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (newScene != null) {
+                newScene.addEventHandler(KeyEvent.KEY_PRESSED, e -> {
+                    if (e.getCode() == KeyCode.SPACE && !hasFinished) {
+                        e.consume();
+                        skipCurrent();
+                    }
+                });
+                Platform.runLater(this::requestFocus);
+            }
+        });
+
         playNextImage();
     }
-    private void playNextImage(){
+
+    private void playNextImage() {
         if(currentIndex>= images.length){
-            goToStartScreen();
+            hasFinished = true;
             return;
         }
+
         imageView.setImage(new Image(images[currentIndex]));
         imageView.setOpacity(0);
-        FadeTransition fadeIn=new FadeTransition(Duration.seconds(1),imageView);
+
+        // create and keep references so skipCurrent() can stop them
+        fadeIn = new FadeTransition(Duration.seconds(1), imageView);
         fadeIn.setFromValue(0);
         fadeIn.setToValue(1);
-        PauseTransition wait=new PauseTransition(Duration.seconds(3));
-        FadeTransition fadeOut=new FadeTransition(Duration.seconds(1),imageView);
 
+        wait = new PauseTransition(Duration.seconds(3));
+
+        fadeOut = new FadeTransition(Duration.seconds(1), imageView);
         fadeOut.setFromValue(1);
         fadeOut.setToValue(0);
 
-        fadeIn.setOnFinished(e->wait.play());
-        wait.setOnFinished(e->fadeOut.play());
-        fadeOut.setOnFinished(e->{
+        fadeIn.setOnFinished(e -> wait.play());
+        wait.setOnFinished(e -> fadeOut.play());
+        fadeOut.setOnFinished(e -> {
             currentIndex++;
             playNextImage();
         });
@@ -58,11 +86,16 @@ public class IntroScreen extends StackPane {
         fadeIn.play();
 
     }
-    private void goToStartScreen(){
-        StartScreen startScreen=new StartScreen(stage);
 
-        Scene scene=new Scene(startScreen,1500,820);
+    private void skipCurrent() {
+        // stop any running animations and proceed to next image
+        try {
+            if (fadeIn != null && fadeIn.getStatus() == Animation.Status.RUNNING) fadeIn.stop();
+            if (wait != null && wait.getStatus() == Animation.Status.RUNNING) wait.stop();
+            if (fadeOut != null && fadeOut.getStatus() == Animation.Status.RUNNING) fadeOut.stop();
+        } catch (Exception ignored) {}
 
-        stage.setScene(scene);
+        currentIndex++;
+        playNextImage();
     }
 }
