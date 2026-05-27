@@ -96,6 +96,12 @@ public class ClientController implements PacketHandlerContext
 		view.intro();
 		view.askPlayerUsername(session, this, false);
 
+		Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+			try {
+				session.disconnect();
+			} catch (Exception e) { }
+		}));
+
 		//game loop
 		while(true)
 		{

@@ -39,6 +39,9 @@ public class GUIView extends Application implements ViewInterface {
             Platform.exit();
             System.exit(0);
         });
+
+        // set java application icon
+        primaryStage.getIcons().add(new javafx.scene.image.Image(GuiAssets.url("proprietary/Icon.png")));
     }
 
     private static GUIView instance;
@@ -59,7 +62,7 @@ public class GUIView extends Application implements ViewInterface {
 
     @Override
     public void update(GameDTO gameDTO) {
-        // TODO Auto-generated method stub
+
     }
 
     @Override
