@@ -2,7 +2,7 @@ package it.polimi.ingsw.Network.client;
 
 import java.rmi.Remote;
 import java.rmi.RemoteException;
-import java.util.Set;
+import java.util.List;
 
 /**
  * Client-side session abstraction for sending events to the server and receiving packets.
@@ -31,7 +31,7 @@ public interface Session extends Remote {
      * @param cardIds
      * @throws RemoteException
      */
-    void takeCard(Set<String> cardIds) throws RemoteException;
+    void takeCard(List<String> cardIds) throws RemoteException;
 
     /**
      * Closes the session and releases related resources.

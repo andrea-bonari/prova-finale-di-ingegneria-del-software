@@ -7,7 +7,7 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
 import java.rmi.RemoteException;
-import java.util.Set;
+import java.util.List;
 import java.util.function.Consumer;
 
 /**
@@ -115,7 +115,7 @@ public class SocketSession implements Session, AutoCloseable {
     }
 
     @Override
-    public void takeCard(Set<String> cardIds) throws RemoteException {
+    public void takeCard(List<String> cardIds) throws RemoteException {
         sendEvent(new TakeCardEvent(cardIds));
     }
 

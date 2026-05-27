@@ -12,12 +12,12 @@ import it.polimi.ingsw.Network.server.ConnectionManager;
 import it.polimi.ingsw.Network.server.Lobby.GameLobby;
 import it.polimi.ingsw.Network.server.Lobby.Lobby;
 
-import java.util.Set;
+import java.util.List;
 
 public class TakeCardEvent implements Event {
-    private final Set<String> cardIds;
+    private final List<String> cardIds;
 
-    public TakeCardEvent(Set<String> cardIds) {
+    public TakeCardEvent(List<String> cardIds) {
         this.cardIds = cardIds;
     }
 

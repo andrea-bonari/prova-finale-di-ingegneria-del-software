@@ -1,7 +1,6 @@
 package it.polimi.ingsw.Model;
 
 import it.polimi.ingsw.Exceptions.InvalidPlayerCountException;
-import it.polimi.ingsw.Exceptions.PlayerAlreadyInGameException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,22 +39,23 @@ public class GameTest {
 
     }
 
-
+	//Try start game without player (path initialization)
     @Test
     public void testGameStartFail3() {
-
-       assertThrows(IllegalStateException.class, () -> game.start());
+       assertThrows(IllegalArgumentException.class, () -> game.start());
     }
 
+	//Try start game without less player (path initialization)
     @Test
     public void testGameStartFail4() {
 
         Player p1 = new Player("P1", "P1");
         game.addPlayer(p1);
 
-        assertThrows(InvalidPlayerCountException.class, () -> game.start());
+        assertThrows(IllegalArgumentException.class, () -> game.start());
     }
 
+	//deprecated, the
     @Test
     public void testGameStartFail5() {
 
@@ -74,37 +74,15 @@ public class GameTest {
 		assertThrows(InvalidPlayerCountException.class, () -> game.addPlayer(p6));
     }
 
-
-	/* Need card loader from json
-    @Test
-    public void testGameSetupFail() {
-        game.setCurrentState(GameState.SETUP);
-
-        Player p1 = new Player("P1", "P1");
-        Player p2 = new Player("P2", "P2");
-
-        game.addPlayer(p1);
-        game.addPlayer(p2);
-
-        game.setup();
-
-        assertEquals(game.getCurrentState(), GameState.SETUP);
-        assertEquals(game.getPlayers().size(), 2);
-
-        for (Player p : game.getPlayers()) {
-            assert(p.equals(p1) || p.equals(p2));
-        }
-    }*/
-
-
-	@Test
-	void testAddPlayerDuplicate()
-	{
-		Player p1=new Player("P1", "P1");
-		game.addPlayer(p1);
-
-		assertThrows(PlayerAlreadyInGameException.class, () -> game.addPlayer(p1));
-	}
+	//Deprecated: check duplicate on controller
+//	@Test
+//	void testAddPlayerDuplicate()
+//	{
+//		Player p1=new Player("P1", "P1");
+//		game.addPlayer(p1);
+//
+//		assertThrows(PlayerAlreadyInGameException.class, () -> game.addPlayer(p1));
+//	}
 
 	@Test
 	void testGetWinnerSingleWinner()

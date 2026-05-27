@@ -10,7 +10,7 @@ import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
-import java.util.Set;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -88,7 +88,7 @@ public class RMIConnector implements AutoCloseable {
         }
 
         @Override
-        public void takeCard(Set<String> cardIds) throws RemoteException {
+        public void takeCard(List<String> cardIds) throws RemoteException {
             connectionManager.handleEvent(uuid, new TakeCardEvent(cardIds));
         }
 

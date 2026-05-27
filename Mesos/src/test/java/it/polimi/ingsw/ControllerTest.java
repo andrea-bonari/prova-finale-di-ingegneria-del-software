@@ -8,10 +8,7 @@ import it.polimi.ingsw.Events.Handlers.GameFSM;
 import it.polimi.ingsw.Events.ResolveEvent;
 import it.polimi.ingsw.Events.StartGameEvent;
 import it.polimi.ingsw.Events.TakeCardsEvent;
-import it.polimi.ingsw.Exceptions.InvalidCardSelectionException;
-import it.polimi.ingsw.Exceptions.InvalidGameStateException;
-import it.polimi.ingsw.Exceptions.InvalidPlayerCountException;
-import it.polimi.ingsw.Exceptions.PlayerAlreadyInGameException;
+import it.polimi.ingsw.Exceptions.*;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
@@ -22,7 +19,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
-import java.util.Set;
 
 import static junit.framework.Assert.*;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -111,7 +107,7 @@ public class ControllerTest
 	@Test
 	void startGameNoPlayerTest()
 	{
-		assertThrows(IllegalStateException.class, () -> gameEventBroker.publish(new StartGameEvent("test")));
+		assertThrows(NotEnoughPlayersException.class, () -> gameEventBroker.publish(new StartGameEvent("test")));
 	}
 
 	@Test
@@ -317,7 +313,7 @@ public class ControllerTest
         gameEventBroker.publish(new TakeCardsEvent("test"));
 		controller.executeActions(first);
 
-		controller.takeCards(first, Set.of());
+		controller.takeCards(first, List.of());
 
 		assertNotEquals(first, controller.getCurrentPlayer());
 	}
@@ -343,10 +339,12 @@ public class ControllerTest
 				.findFirst()
 				.orElse(null);
 
+        gameEventBroker.publish(new TakeCardsEvent("test"));
+
+		player = controller.getCurrentPlayer();
 		int tribeBefore=player.getTribe().getCards().size();
 
-        gameEventBroker.publish(new TakeCardsEvent("test"));
-		controller.takeCards(player, Set.of(cardID));
+		controller.takeCards(player, List.of(cardID));
 
 		assertEquals(tribeBefore+1, player.getTribe().getCards().size());
 	}
@@ -372,8 +370,12 @@ public class ControllerTest
 				.findFirst()
 				.orElse(null);
 
+		gameEventBroker.publish(new TakeCardsEvent("test"));
+
+		player = controller.getCurrentPlayer();
 		int tribeBefore=player.getTribe().getCards().size();
-		controller.takeCards(player, Set.of(cardID));
+
+		controller.takeCards(player, List.of(cardID));
 
 		assertEquals(tribeBefore+1, player.getTribe().getCards().size());
 	}
@@ -387,7 +389,7 @@ public class ControllerTest
 		Player player=controller.getCurrentPlayer();
         gameEventBroker.publish(new TakeCardsEvent("test"));
 
-		assertThrows(IndexOutOfBoundsException.class, () -> controller.takeCards(player, Set.of("CARD_0")));
+		assertThrows(IndexOutOfBoundsException.class, () -> controller.takeCards(player, List.of("CARD_0")));
 	}
 
 	@Test
@@ -406,7 +408,7 @@ public class ControllerTest
 
         gameEventBroker.publish(new TakeCardsEvent("test"));
 
-		assertThrows(InvalidCardSelectionException.class, () -> controller.takeCards(player, Set.of(cardID)));
+		assertThrows(InvalidCardSelectionException.class, () -> controller.takeCards(player, List.of(cardID)));
 	}
 
     @Test

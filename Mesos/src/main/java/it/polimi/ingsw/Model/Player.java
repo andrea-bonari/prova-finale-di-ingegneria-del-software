@@ -1,5 +1,6 @@
 package it.polimi.ingsw.Model;
 
+import it.polimi.ingsw.Exceptions.NotEnoughFoodException;
 import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Cards.CharacterCard;
 import it.polimi.ingsw.Model.Cards.TribeCard;
@@ -112,7 +113,7 @@ public class Player
 		if(amount<0)
 			throw new IllegalArgumentException("Food amount must be a positive number");
 		if(food<amount)
-			throw new IllegalArgumentException("Not enough food");
+			throw new NotEnoughFoodException("Not enough food");
 		food-=amount;
 	}
 
@@ -238,5 +239,21 @@ public class Player
 	public boolean equals(Player player)
 	{
 		return this.id.equals(player.getId()) && this.nickname.equals(player.getNickname());
+	}
+
+	/**
+	 * Copy constructor for input validation
+	 */
+	public Player(Player source)
+	{
+		this.id=source.id;
+		this.nickname=source.nickname;
+		this.food=source.food;
+		this.prestigePoint=source.prestigePoint;
+		this.sustenanceDiscount=source.sustenanceDiscount;
+		this.shamanPenaltyImmune=source.shamanPenaltyImmune;
+		this.shamanDoublePP=source.shamanDoublePP;
+		this.bonusShamanIcons=source.bonusShamanIcons;
+		this.tribe=new Tribe(source.tribe);
 	}
 }

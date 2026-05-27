@@ -1,6 +1,8 @@
 package it.polimi.ingsw.Model;
 
-import it.polimi.ingsw.Model.Cards.*;
+import it.polimi.ingsw.Model.Cards.BuildingCard;
+import it.polimi.ingsw.Model.Cards.CharacterCard;
+import it.polimi.ingsw.Model.Cards.TribeCard;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.ArtistCollector;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterTypeCollector;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.InventorCollector;
@@ -129,5 +131,13 @@ public class Tribe
 				.count();
 
 		return inventors.size()*distinctIcons;
+	}
+
+	/**
+	 * Copy constructor
+	 */
+	public Tribe(Tribe source)
+	{
+		this.cards=new ArrayList<>(source.getCards());
 	}
 }

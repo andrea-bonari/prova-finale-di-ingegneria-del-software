@@ -3,6 +3,7 @@ package it.polimi.ingsw.Client;
 import it.polimi.ingsw.DTOs.*;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.TribeCard;
+import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.Network.client.SessionFactory;
 import it.polimi.ingsw.Network.common.packets.PacketHandlerContext;
@@ -44,14 +45,13 @@ public class ClientController implements PacketHandlerContext
 	private final EventBus bus=new EventBus();
 
 	//local resource for view
-	private ClientPlayer me;
+	private Player me;
 	private final HashMap<String, Card> cards=new HashMap<>(initializeLocalCard(CardLoader.loadTribeCard()));
 
 	private GameDTO lastState;
 
 	private String pendingUsername;
     public Runnable pendingAction=null;
-    public Runnable lastAction=null;
 
 	public ClientController(ClientConfig config, ViewInterface view) throws IOException
 	{
@@ -198,14 +198,14 @@ public class ClientController implements PacketHandlerContext
 				.findFirst()
 				.orElseThrow();
 
-		me.setFood(meDTO.food());
-		me.setPrestigePoint(meDTO.prestige());
-
 		List<String> localCardsIDs=me.getTribe().getCards().stream().map(Card::getId).toList();
 
 		meDTO.tribe().stream()
 				.filter(id -> !localCardsIDs.contains(id))
 				.forEach(id -> me.addToTribe((TribeCard)cards.get(id)));
+
+		me.setFood(meDTO.food());
+		me.setPrestigePoint(meDTO.prestige());
 	}
 
 	/**
@@ -243,7 +243,7 @@ public class ClientController implements PacketHandlerContext
     {
 		if(this.me==null)
 		{
-			this.me=new ClientPlayer(id.toString(), this.pendingUsername);
+			this.me=new Player(id.toString(), this.pendingUsername);
 			view.setPlayer(me);
 		}
         view.askLobbySelection(session, lobbies);

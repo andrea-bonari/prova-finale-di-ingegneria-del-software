@@ -75,16 +75,18 @@ public class Path
 	/**
 	 * Places the player's totem on the offer card at the specified index.
 	 * @param player the player placing totem
-	 * @param index the position in the path
+	 * @param pathID the id of the offer card in the path
 	 * @throws IndexOutOfBoundsException if the index is invalid
 	 * @throws IllegalStateException if the card is already occupied
 	 */
-	public void placeTotem(Player player, int index)
+	public void placeTotem(Player player, char pathID)
 	{
-		if(index<0 || index>path.size())
-			throw new IndexOutOfBoundsException();
+		OfferCard card=path.stream()
+				.filter(c -> c.getId()==pathID)
+				.findFirst()
+				.orElseThrow(() -> new IndexOutOfBoundsException(""));
 
-		getAt(index).placeTotem(player);
+		card.placeTotem(player);
 	}
 
 	/**

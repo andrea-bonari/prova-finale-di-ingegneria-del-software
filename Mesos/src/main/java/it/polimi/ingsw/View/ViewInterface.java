@@ -1,13 +1,13 @@
 package it.polimi.ingsw.View;
 
 import it.polimi.ingsw.Client.ClientController;
-import it.polimi.ingsw.Client.ClientPlayer;
 import it.polimi.ingsw.DTOs.DatabaseDTO;
 import it.polimi.ingsw.DTOs.GameDTO;
 import it.polimi.ingsw.DTOs.LeaderBoardDTO;
 import it.polimi.ingsw.DTOs.LobbyStatusDTO;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.OfferCard;
+import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Network.client.Session;
 
 import java.util.HashMap;
@@ -79,7 +79,7 @@ public interface ViewInterface
 
 	void updateLobbyStatus(LobbyStatusDTO dto);
 
-	void setPlayer(ClientPlayer me);
+	void setPlayer(Player me);
 
     void showGlobalLeaderBoard(DatabaseDTO winners);
 
