@@ -153,7 +153,9 @@ public class ConnectionManager {
                 GameLobby lobby = lobbyMap.get(lobbyId);
 
                 if(lobby != null) {
-                    lobby.handleEvent(username, event, id);
+                    synchronized (lobby.getController()) {
+                        lobby.handleEvent(username, event, id);
+                    }
                 } else {
                     Logger.warn("Attempted to handle event for non-existent lobby: " + lobbyId);
                 }
@@ -263,10 +265,32 @@ public class ConnectionManager {
     /**
      * Closes network connectors and releases resources.
      */
-    public synchronized void close() throws Exception {
+    public synchronized void close() {
         Logger.info("Shutting down ConnectionManager...");
-        rmiConnector.close();
+        try {
+            for (Timer timer : disconnectionTimers.values()) {
+                timer.cancel();
+            }
+        } catch (Exception e) {
+            Logger.error("Error while cancelling disconnection timers: " + e.getMessage());
+        }
+
+        try {
+            for (GameLobby lobby : lobbyMap.values()) {
+                lobby.close();
+            }
+        } catch (Exception e) {
+            Logger.error("Error while closing lobbies: " + e.getMessage());
+        }
+
+        try {
+            tempLobby.close();
+        } catch (Exception e) {
+            Logger.error("Error while closing temporary lobby: " + e.getMessage());
+        }
+
         socketConnector.close();
+        rmiConnector.close();
         handlers.clear();
     }
 

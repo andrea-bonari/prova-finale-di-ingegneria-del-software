@@ -6,6 +6,7 @@ import it.polimi.ingsw.Network.server.ConnectionManager;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
+import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.Set;
@@ -13,6 +14,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Accepts incoming socket connections and dispatches events to the controller.
@@ -31,7 +33,9 @@ public class SocketConnector extends Thread implements AutoCloseable {
      * @throws IOException when binding fails
      */
     public SocketConnector(int port, ConnectionManager connectionManager) throws IOException {
-        this.serverSocket = new ServerSocket(port);
+        this.serverSocket = new ServerSocket();
+        this.serverSocket.setReuseAddress(true);
+        this.serverSocket.bind(new InetSocketAddress(port));
         this.connectionManager = connectionManager;
         this.threadPool = Executors.newCachedThreadPool();
         this.clientSockets = ConcurrentHashMap.newKeySet();
@@ -64,15 +68,11 @@ public class SocketConnector extends Thread implements AutoCloseable {
                             } catch (Exception _) { }
                         });
 
-//                        out.writeObject(uuid);
-//                        out.flush();
-
                         Event event;
                         while ((event = (Event) in.readObject()) != null) {
                             uuid=connectionManager.handleEvent(uuid, event);
                         }
-                    } catch (Exception e) {
-                        e.printStackTrace();
+                    } catch (Exception _) {
                     } finally {
                         connectionManager.removePlayer(uuid);
                         clientSockets.remove(socket);
@@ -86,24 +86,18 @@ public class SocketConnector extends Thread implements AutoCloseable {
     /**
      * Stops accepting new connections and shuts down worker threads.
      */
-    public void close() throws Exception {
-        try {
-            serverSocket.close();
-        } catch (IOException _) { }
+    public void close() {
+        try { serverSocket.close(); } catch (IOException _) { }
 
         for (Socket socket : clientSockets) {
-            try {
-                try {
-                    socket.shutdownOutput();
-                } catch (IOException _) { }
-                try {
-                    socket.shutdownInput();
-                } catch (IOException _) { }
-                socket.close();
-            } catch (IOException _) { }
+            try { socket.shutdownOutput(); } catch (IOException _) { }
+            try { socket.shutdownInput();  } catch (IOException _) { }
+            try { socket.close();          } catch (IOException _) { }
         }
 
         threadPool.shutdownNow();
-        interrupt();
+        try {
+            threadPool.awaitTermination(5, TimeUnit.SECONDS);
+        } catch (InterruptedException _) { }
     }
 }
