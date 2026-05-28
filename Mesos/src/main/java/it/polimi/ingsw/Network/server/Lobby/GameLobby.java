@@ -1,9 +1,11 @@
 package it.polimi.ingsw.Network.server.Lobby;
 
 import it.polimi.ingsw.Controller.Controller;
+import it.polimi.ingsw.DTOs.LobbyStatusDTO;
 import it.polimi.ingsw.Events.Handlers.GameEventBroker;
 import it.polimi.ingsw.Events.Handlers.GameFSM;
 import it.polimi.ingsw.Model.Game;
+import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Network.common.events.Event;
 import it.polimi.ingsw.Network.common.events.Event.EventSender;
 import it.polimi.ingsw.Network.common.packets.Packet;
@@ -23,6 +25,15 @@ public class GameLobby extends Lobby {
         this.controller = new Controller(game, eventBroker);
         this.controller.setGameFSM(new GameFSM(this.controller, eventBroker));
     }
+
+	public LobbyStatusDTO.LobbyEntryDTO getStatus()
+	{
+		return new LobbyStatusDTO.LobbyEntryDTO(
+				this.getLobbyId(),
+				this.controller.getPlayers().stream().map(Player::getNickname).toList(),
+				this.controller.getMaxPlayers()
+		);
+	}
 
     @Override
     public synchronized void registerPlayer(String username, Consumer<Packet> sendHandler) throws IllegalStateException {

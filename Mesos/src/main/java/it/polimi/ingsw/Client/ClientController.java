@@ -51,7 +51,9 @@ public class ClientController implements PacketHandlerContext
 	private GameDTO lastState;
 
 	private String pendingUsername;
-    public Runnable pendingAction=null;
+    private Runnable pendingAction=null;
+
+	private boolean lobbySelectionActive=false;
 
 	public ClientController(ClientConfig config, ViewInterface view) throws IOException
 	{
@@ -246,24 +248,32 @@ public class ClientController implements PacketHandlerContext
     }
 
     @Override
-    public void askLobbySelection(List<String> lobbies, UUID id)
+    public void askLobbySelection(LobbyStatusDTO dto, UUID id)
     {
 		if(this.me==null)
 		{
 			this.me=new Player(id.toString(), this.pendingUsername);
 			view.setPlayer(me);
 		}
-        view.askLobbySelection(session, lobbies);
+
+		if(!lobbySelectionActive)
+		{
+			lobbySelectionActive=true;
+			view.askLobbySelection(session, dto);
+		}
+		else
+			view.updateLobbyStatus(dto.entries().getFirst());
     }
 
     @Override
-    public void updateLobbyStatus(LobbyStatusDTO dto) {
+    public void updateLobbyStatus(LobbyStatusDTO.LobbyEntryDTO dto) {
         view.updateLobbyStatus(dto);
     }
 
     @Override
     public void onGameUpdate(GameDTO dto) {
 		pendingAction=null;
+		lobbySelectionActive=false;
 
         updateLocalPlayer(dto);
         lastState = dto;

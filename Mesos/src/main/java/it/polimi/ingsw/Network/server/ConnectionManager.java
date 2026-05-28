@@ -1,6 +1,8 @@
 package it.polimi.ingsw.Network.server;
 
+import it.polimi.ingsw.DTOs.LobbyStatusDTO;
 import it.polimi.ingsw.Network.common.events.Event;
+import it.polimi.ingsw.Network.common.packets.InitLobbyPacket;
 import it.polimi.ingsw.Network.common.packets.Packet;
 import it.polimi.ingsw.Network.server.Lobby.GameLobby;
 import it.polimi.ingsw.Network.server.Lobby.Lobby;
@@ -210,24 +212,30 @@ public class ConnectionManager {
 
 		newLobby.getController().setMaxPlayers(maxPlayer);
 		lobbyMap.put(lobbyID, newLobby);
-
-        broadcastLobbyListToWaitingPlayers();
+		newLobby.getController().setMaxPlayers(maxPlayer);
 
 		return newLobby;
 	}
 
-	/**
-	 * Closes network connectors and releases resources.
-	 */
-	public synchronized void close() {
-		Logger.info("Shutting down ConnectionManager...");
-		try {
-			for (Timer timer : disconnectionTimers.values()) {
-				timer.cancel();
-			}
-		} catch (Exception e) {
-			Logger.error("Error while cancelling disconnection timers: " + e.getMessage());
-		}
+    public synchronized void broadcastLobbyListToWaitingPlayers() {
+        List<String> availableLobbies = getAvailableLobbies();
+        handlers.entrySet().stream()
+                .filter(entry -> entry.getValue().getKey() == null)
+                .forEach(entry -> sendToPlayer(entry.getKey(), new it.polimi.ingsw.Network.common.packets.InitLobbyPacket(availableLobbies, entry.getKey())));
+    }
+
+    /**
+     * Closes network connectors and releases resources.
+     */
+    public synchronized void close() {
+        Logger.info("Shutting down ConnectionManager...");
+        try {
+            for (Timer timer : disconnectionTimers.values()) {
+                timer.cancel();
+            }
+        } catch (Exception e) {
+            Logger.error("Error while cancelling disconnection timers: " + e.getMessage());
+        }
 
 		try {
 			for (GameLobby lobby : lobbyMap.values()) {

@@ -416,6 +416,10 @@ public class Controller
 		if(!getCurrentPlayer().equals(player))
 			throw new InvalidPlayerTurnException("");
 	}
+	public List<Player> getPlayers()
+	{
+		return game.getPlayers();
+	}
 
     public Player getCurrentPlayer()
     {
@@ -436,11 +440,6 @@ public class Controller
 	public GameDTO gameSnapshot()
 	{
 		return DTOMapper.toDTO(game, gameFSM, getPlayerOrder());
-	}
-
-	public LobbyStatusDTO lobbyStatusSnapshot()
-	{
-		return DTOMapper.toDTO(game.getPlayers(), maxPlayers);
 	}
 
 	public LeaderBoardDTO leaderBoardDTO()

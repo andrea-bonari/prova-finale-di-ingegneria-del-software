@@ -143,18 +143,6 @@ public class DTOMapper
 		return new TurnOrderCardDTO(slots, bonus);
 	}
 
-	public static LobbyStatusDTO toDTO(List<Player> players, int maxPlayers)
-	{
-		if(players==null)
-			throw new NullPointerException("Players list can't be null");
-
-		List<String> lobbyPlayers=players.stream()
-				.map(Player::getNickname)
-				.toList();
-
-		return new LobbyStatusDTO("", lobbyPlayers, maxPlayers);
-	}
-
 	public static LeaderBoardDTO toDTO(List<Player> players)
 	{
 		List<LeaderBoardDTO.LeaderBoardEntryDTO> entries=new ArrayList<>();

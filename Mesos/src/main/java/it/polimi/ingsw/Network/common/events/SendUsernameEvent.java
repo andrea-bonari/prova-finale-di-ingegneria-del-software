@@ -22,7 +22,7 @@ public class SendUsernameEvent implements Event {
             }
 
 			connectionManager.setUsername(sender.uuid(), this.username);
-			connectionManager.sendToPlayer(sender.uuid(), new InitLobbyPacket(connectionManager.getAvailableLobbies(), sender.uuid()));
+			connectionManager.sendToPlayer(sender.uuid(), new InitLobbyPacket(connectionManager.lobbiesStatus(), sender.uuid()));
         }
 		catch (Exception e) {
             connectionManager.sendToPlayer(sender.uuid(),
