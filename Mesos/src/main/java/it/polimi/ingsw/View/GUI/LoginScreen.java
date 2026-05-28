@@ -3,11 +3,9 @@ package it.polimi.ingsw.View.GUI;
 import it.polimi.ingsw.Client.ClientController;
 import it.polimi.ingsw.Network.client.Session;
 import javafx.scene.control.TextField;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 
 public class LoginScreen extends Pane {
-    private final ImageView background;
     private final TextField usernameField;
     private final GameButton loginButton;
     private Session session;
@@ -17,8 +15,6 @@ public class LoginScreen extends Pane {
         this.session = session;
         this.controller = controller;
         setPrefSize(800, 600);
-        background = GUICommons.createBackground("proprietary/animated_background.gif", 800, 600);
-        getChildren().add(background);
 
         usernameField = GUICommons.createTextField("Enter your username", 200);
         usernameField.setLayoutX(300);
@@ -31,15 +27,13 @@ public class LoginScreen extends Pane {
         getChildren().add(loginButton);
 
         //make screen responsive
-        GUICommons.makeGuiResponsive(this, background, usernameField, loginButton);
+        GUICommons.makeGuiResponsive(this, usernameField, loginButton);
         widthProperty().addListener((obs, oldVal, newVal) -> {
-            background.setFitWidth(newVal.doubleValue());
             usernameField.setLayoutX(newVal.doubleValue() / 2 - usernameField.getWidth() / 2);
             loginButton.setLayoutX(newVal.doubleValue() / 2 - loginButton.getWidth() / 2);
         });
 
         heightProperty().addListener((obs, oldVal, newVal) -> {
-            background.setFitHeight(newVal.doubleValue());
             usernameField.setLayoutY(newVal.doubleValue() / 2 - usernameField.getHeight() / 2);
             loginButton.setLayoutY(newVal.doubleValue() / 2 + 20);
         });

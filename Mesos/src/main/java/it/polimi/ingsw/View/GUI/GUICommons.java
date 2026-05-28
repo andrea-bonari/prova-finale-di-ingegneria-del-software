@@ -26,8 +26,8 @@ public class GUICommons {
         return textField;
     }
 
-    public static Scene createScene(Pane root) {
-        Scene scene = new Scene(root);
+    public static Scene createScene(Pane root, double width, double height) {
+        Scene scene = new Scene(root, width, height);
         scene.getStylesheets().add(GuiAssets.url("fonts.css"));
         return scene;
     }

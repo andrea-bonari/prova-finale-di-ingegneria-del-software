@@ -13,7 +13,6 @@ import javafx.scene.control.Separator;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.control.TextField;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
@@ -24,7 +23,6 @@ public class LobbySelectScreen extends Pane {
 
     private final Pane contentLayer = new Pane();
 
-    private ImageView background;
     private VBox leftPanel;
     private VBox middlePanel;
     private VBox rightPanel;
@@ -36,9 +34,6 @@ public class LobbySelectScreen extends Pane {
 
     public LobbySelectScreen(List<String> lobbyNames, Session session) {
         setPrefSize(800, 600);
-
-        background = GUICommons.createBackground("proprietary/animated_background.gif", 800, 600);
-        getChildren().add(background);
 
         getChildren().add(contentLayer);
 
@@ -142,11 +137,6 @@ public class LobbySelectScreen extends Pane {
         rightPanel.getChildren().addAll(lobbyNameField, playersSpinner, createButton);
 
         widthProperty().addListener((obs, oldVal, newVal) -> updateResponsiveLayout());
-        heightProperty().addListener((obs, oldVal, newVal) -> {
-            background.setFitWidth(getWidth());
-            background.setFitHeight(newVal.doubleValue());
-            updateResponsiveLayout();
-        });
 
         updateResponsiveLayout();
     }
@@ -155,9 +145,6 @@ public class LobbySelectScreen extends Pane {
         double width = Math.max(getPrefWidth(), getWidth());
         double height = Math.max(getPrefHeight(), getHeight());
         boolean compact = width < COMPACT_LAYOUT_BREAKPOINT;
-
-        background.setFitWidth(width);
-        background.setFitHeight(height);
 
         Node activeLayout = compact ? createCompactLayout() : createWideLayout();
         if (contentLayer.getChildren().isEmpty() || contentLayer.getChildren().get(0) != activeLayout) {

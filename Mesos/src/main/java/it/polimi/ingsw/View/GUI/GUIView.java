@@ -16,11 +16,15 @@ import it.polimi.ingsw.View.ViewInterface;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.control.Alert;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
 public class GUIView extends Application implements ViewInterface {
     private Pane currentScreen;
+    private Pane content;
     private Stage primaryStage;
 	private ClientPlayer me;
     private HashMap<String, Card> cards;
@@ -35,13 +39,23 @@ public class GUIView extends Application implements ViewInterface {
         this.primaryStage = primaryStage;
         primaryStage.setTitle("Mesos");
 
+        content = new StackPane();
+        StackPane root = new StackPane();
+        ImageView background = GUICommons.createBackground("proprietary/animated_background.gif", 1280, 720);
+        
+        background.fitWidthProperty().bind(root.widthProperty());
+        background.fitHeightProperty().bind(root.heightProperty());
+
+        root.getChildren().addAll(background, content);
+
+        primaryStage.setScene(GUICommons.createScene(root, 1280, 720));
+
         primaryStage.setOnCloseRequest(e -> {
             Platform.exit();
             System.exit(0);
         });
 
-        // set java application icon
-        primaryStage.getIcons().add(new javafx.scene.image.Image(GuiAssets.url("proprietary/Icon.png")));
+        primaryStage.getIcons().add(new Image(GuiAssets.url("proprietary/Icon.png")));
     }
 
     private static GUIView instance;
@@ -62,7 +76,7 @@ public class GUIView extends Application implements ViewInterface {
 
     @Override
     public void update(GameDTO gameDTO) {
-
+        
     }
 
     @Override
@@ -106,16 +120,14 @@ public class GUIView extends Application implements ViewInterface {
     @Override
     public void askLobbySelection(Session session, List<String> availableLobbies) {
         runOnFxThread(() -> {
-            currentScreen = new LobbySelectScreen(availableLobbies, session);
-            primaryStage.setScene(GUICommons.createScene(currentScreen));
+            showScreen(new LobbySelectScreen(availableLobbies, session));
         });
     }
 
     @Override
     public void updateLobbyStatus(LobbyStatusDTO dto) {
         runOnFxThread(() -> {
-            currentScreen = new LobbyStatusScreen(dto, me);
-            primaryStage.setScene(GUICommons.createScene(currentScreen));
+            showScreen(new LobbyStatusScreen(dto, me));
         });
     }
 
@@ -125,8 +137,7 @@ public class GUIView extends Application implements ViewInterface {
             if (retry) {
                 ((LoginScreen) currentScreen).retry(session, controller);
             } else {
-                currentScreen = new LoginScreen(session, controller);
-                primaryStage.setScene(GUICommons.createScene(currentScreen));
+                showScreen(new LoginScreen(session, controller));
             }
         });
     }
@@ -157,8 +168,7 @@ public class GUIView extends Application implements ViewInterface {
     @Override
     public void intro() {
         runOnFxThread(() -> {
-            currentScreen = new IntroScreen();
-            primaryStage.setScene(GUICommons.createScene(currentScreen));
+            showScreen(new IntroScreen());
             primaryStage.show();
         });
         
@@ -169,5 +179,12 @@ public class GUIView extends Application implements ViewInterface {
                 e.printStackTrace();
             }
         }
+    }
+
+    public void showScreen(Pane screen) {
+        runOnFxThread(() -> {
+            content.getChildren().setAll(screen);
+            currentScreen = screen;
+        });
     }
 }
