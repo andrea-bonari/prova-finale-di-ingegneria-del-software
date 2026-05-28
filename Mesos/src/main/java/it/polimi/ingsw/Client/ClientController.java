@@ -199,6 +199,7 @@ public class ClientController implements PacketHandlerContext
 	 */
 	private void updateLocalPlayer(GameDTO dto)
 	{
+		System.out.println(dto);
 		PlayerDTO meDTO=dto.players().stream()
 				.filter(p -> p.id().equals(me.getId()))
 				.findFirst()

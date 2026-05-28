@@ -190,8 +190,9 @@ public class Controller
         db.insertNewGame(gameUUID, maxPlayers);
 
         for (Player player : game.getPlayers()) {
-            db.insertNewPlayer(player.getId(), player.getNickname());
-            db.insertPlayerPoints(gameUUID, player.getId(), player.getPrestigePoint() + player.getFood());
+			String playerID=UUID.nameUUIDFromBytes(player.getNickname().getBytes()).toString();
+            db.insertNewPlayer(playerID, player.getNickname());
+            db.insertPlayerPoints(gameUUID, playerID, player.getPrestigePoint() + player.getFood());
 
             db.getLeaderBoard(maxPlayers);
         }
