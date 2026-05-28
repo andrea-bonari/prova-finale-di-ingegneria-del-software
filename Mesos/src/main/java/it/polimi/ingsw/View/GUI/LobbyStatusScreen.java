@@ -1,7 +1,5 @@
 package it.polimi.ingsw.View.GUI;
 
-import java.util.List;
-
 import it.polimi.ingsw.Client.ClientPlayer;
 import it.polimi.ingsw.DTOs.LobbyStatusDTO;
 import javafx.geometry.Insets;
@@ -10,11 +8,13 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 
+import java.util.List;
+
 public class LobbyStatusScreen extends Pane {
 
 	private final VBox contentBox;
 
-	public LobbyStatusScreen(LobbyStatusDTO dto, ClientPlayer me) {
+	public LobbyStatusScreen(LobbyStatusDTO.LobbyEntryDTO dto, ClientPlayer me) {
 		setPrefSize(800, 600);
 
 		contentBox = new VBox(16);

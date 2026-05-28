@@ -1,8 +1,5 @@
 package it.polimi.ingsw.View.GUI;
 
-import java.util.HashMap;
-import java.util.List;
-
 import it.polimi.ingsw.Client.ClientController;
 import it.polimi.ingsw.Client.ClientPlayer;
 import it.polimi.ingsw.DTOs.DatabaseDTO;
@@ -21,6 +18,9 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
+
+import java.util.HashMap;
+import java.util.List;
 
 public class GUIView extends Application implements ViewInterface {
     private Pane currentScreen;
@@ -118,14 +118,14 @@ public class GUIView extends Application implements ViewInterface {
     }
 
     @Override
-    public void askLobbySelection(Session session, List<String> availableLobbies) {
+    public void askLobbySelection(Session session, LobbyStatusDTO dto) {
         runOnFxThread(() -> {
-            showScreen(new LobbySelectScreen(availableLobbies, session));
+            showScreen(new LobbySelectScreen(dto, session));
         });
     }
 
     @Override
-    public void updateLobbyStatus(LobbyStatusDTO dto) {
+    public void updateLobbyStatus(LobbyStatusDTO.LobbyEntryDTO dto) {
         runOnFxThread(() -> {
             showScreen(new LobbyStatusScreen(dto, me));
         });

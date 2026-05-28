@@ -1,18 +1,11 @@
 package it.polimi.ingsw.View.GUI;
 
-import java.util.List;
-
+import it.polimi.ingsw.DTOs.LobbyStatusDTO;
 import it.polimi.ingsw.Network.client.Session;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.Separator;
-import javafx.scene.control.Spinner;
-import javafx.scene.control.SpinnerValueFactory;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
@@ -32,7 +25,7 @@ public class LobbySelectScreen extends Pane {
     private Spinner<Integer> playersSpinner;
     private Button createButton;
 
-    public LobbySelectScreen(List<String> lobbyNames, Session session) {
+    public LobbySelectScreen(LobbyStatusDTO dto, Session session) {
         setPrefSize(800, 600);
 
         getChildren().add(contentLayer);
@@ -50,15 +43,15 @@ public class LobbySelectScreen extends Pane {
         lobbyList.setAlignment(Pos.TOP_CENTER);
         lobbyList.setFillWidth(true);
 
-        if (lobbyNames == null || lobbyNames.isEmpty()) {
+        if (dto == null) {
             lobbyList.getChildren().add(createInfoLabel("No lobbies available"));
         } else {
-            for (String lobbyName : lobbyNames) {
-                Button joinButton = createActionButton(lobbyName);
+            for (LobbyStatusDTO.LobbyEntryDTO lobby : dto.entries()) {
+                Button joinButton = createActionButton(lobby.lobbyName());
                 joinButton.setMaxWidth(Double.MAX_VALUE);
                 joinButton.setOnAction(e -> {
                     try {
-                        session.setLobby(lobbyName, 0);
+                        session.setLobby(lobby.lobbyName(), 0);
                     } catch (Exception ex) {
                         ex.printStackTrace();
                     }

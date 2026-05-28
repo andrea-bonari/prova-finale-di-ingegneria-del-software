@@ -1,6 +1,8 @@
 package it.polimi.ingsw.Network.server;
 
+import it.polimi.ingsw.DTOs.LobbyStatusDTO;
 import it.polimi.ingsw.Network.common.events.Event;
+import it.polimi.ingsw.Network.common.packets.InitLobbyPacket;
 import it.polimi.ingsw.Network.common.packets.Packet;
 import it.polimi.ingsw.Network.server.Lobby.GameLobby;
 import it.polimi.ingsw.Network.server.Lobby.Lobby;
@@ -208,20 +210,26 @@ public class ConnectionManager {
 	public synchronized GameLobby createNewLobby(String lobbyID, int maxPlayer) {
 		GameLobby newLobby=new GameLobby(lobbyID, this);
 
-		newLobby.getController().setMaxPlayers(maxPlayer);
 		lobbyMap.put(lobbyID, newLobby);
-
-        broadcastLobbyListToWaitingPlayers();
+		newLobby.getController().setMaxPlayers(maxPlayer);
 
 		return newLobby;
 	}
 
     public synchronized void broadcastLobbyListToWaitingPlayers() {
-        List<String> availableLobbies = getAvailableLobbies();
         handlers.entrySet().stream()
                 .filter(entry -> entry.getValue().getKey() == null)
-                .forEach(entry -> sendToPlayer(entry.getKey(), new it.polimi.ingsw.Network.common.packets.InitLobbyPacket(availableLobbies, entry.getKey())));
+                .forEach(entry -> sendToPlayer(entry.getKey(), new InitLobbyPacket(lobbiesStatus(), entry.getKey())));
     }
+
+	public LobbyStatusDTO lobbiesStatus()
+	{
+		List<LobbyStatusDTO.LobbyEntryDTO> entries=lobbyMap.values().stream()
+				.map(GameLobby::getStatus)
+				.toList();
+
+		return new LobbyStatusDTO(entries);
+	}
 
     /**
      * Closes network connectors and releases resources.

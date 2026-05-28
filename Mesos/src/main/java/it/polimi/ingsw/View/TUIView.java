@@ -29,6 +29,7 @@ import java.util.concurrent.Executors;
 public class TUIView implements ViewInterface
 {
 	//Shared state
+	private LobbyStatusDTO lastLobbyState;
 	private GameDTO lastState;
 	private ClientPlayer me;
 
@@ -84,7 +85,7 @@ public class TUIView implements ViewInterface
 	}
 
 	@Override
-	public synchronized void updateLobbyStatus(LobbyStatusDTO dto)
+	public synchronized void updateLobbyStatus(LobbyStatusDTO.LobbyEntryDTO dto)
 	{
 		renderer.showLobby(dto, me);
 	}
@@ -126,14 +127,16 @@ public class TUIView implements ViewInterface
 	}
 
 	@Override
-	public void askLobbySelection(Session session, List<String> availableLobbies)
+	public void askLobbySelection(Session session, LobbyStatusDTO dto)
 	{
+		this.lastLobbyState=dto;
+
 		inputExecutor.submit(() -> {
 			try
 			{
-				renderer.showLobbySelectionMenu(availableLobbies);
+				renderer.showLobbySelectionMenu(lastLobbyState);
 
-				System.out.println("1) Create a new game\n2) Join an existing lobby");
+				System.out.println("\n1) Create a new game\n2) Join an existing lobby");
 				char choice=input.readValidChar(List.of('1', '2'));
 
 				System.out.println("Enter lobby ID");

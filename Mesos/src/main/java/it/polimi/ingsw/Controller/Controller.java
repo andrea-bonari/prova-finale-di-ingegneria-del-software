@@ -1,6 +1,9 @@
 package it.polimi.ingsw.Controller;
 
-import it.polimi.ingsw.DTOs.*;
+import it.polimi.ingsw.DTOs.DTOMapper;
+import it.polimi.ingsw.DTOs.GameDTO;
+import it.polimi.ingsw.DTOs.LeaderBoardDTO;
+import it.polimi.ingsw.DTOs.OfferCardDTO;
 import it.polimi.ingsw.Database.Database;
 import it.polimi.ingsw.Events.*;
 import it.polimi.ingsw.Events.Handlers.GameEventBroker;
@@ -362,6 +365,10 @@ public class Controller
         }
     }
 
+	public List<Player> getPlayers()
+	{
+		return game.getPlayers();
+	}
 
     public Player getCurrentPlayer()
     {
@@ -382,11 +389,6 @@ public class Controller
 	public GameDTO gameSnapshot()
 	{
 		return DTOMapper.toDTO(game, gameFSM, getPlayerOrder());
-	}
-
-	public LobbyStatusDTO lobbyStatusSnapshot()
-	{
-		return DTOMapper.toDTO(game.getPlayers(), maxPlayers);
 	}
 
 	public LeaderBoardDTO leaderBoardDTO()

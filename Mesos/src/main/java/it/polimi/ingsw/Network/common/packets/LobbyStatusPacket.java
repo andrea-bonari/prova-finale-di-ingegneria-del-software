@@ -4,9 +4,9 @@ import it.polimi.ingsw.DTOs.LobbyStatusDTO;
 
 public class LobbyStatusPacket implements Packet {
 
-    private final LobbyStatusDTO dto;
+    private final LobbyStatusDTO.LobbyEntryDTO dto;
 
-    public LobbyStatusPacket(LobbyStatusDTO dto) {
+    public LobbyStatusPacket(LobbyStatusDTO.LobbyEntryDTO dto) {
         this.dto = dto;
     }
 

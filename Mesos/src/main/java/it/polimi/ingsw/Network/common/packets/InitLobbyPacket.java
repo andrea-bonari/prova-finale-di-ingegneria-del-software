@@ -1,22 +1,23 @@
 package it.polimi.ingsw.Network.common.packets;
 
-import java.util.List;
+import it.polimi.ingsw.DTOs.LobbyStatusDTO;
+
 import java.util.UUID;
 
 public class InitLobbyPacket implements Packet {
 
-    private final List<String> lobbies;
+    private final LobbyStatusDTO dto;
     private final UUID id;
 
 
-    public InitLobbyPacket(List<String> lobbies, UUID id) {
-        this.lobbies = lobbies;
+    public InitLobbyPacket(LobbyStatusDTO lobbies, UUID id) {
+        this.dto = lobbies;
         this.id = id;
     }
 
     @Override
     public void execute(PacketHandlerContext context) {
-        context.askLobbySelection(lobbies, id);
+        context.askLobbySelection(dto, id);
     }
 
 }

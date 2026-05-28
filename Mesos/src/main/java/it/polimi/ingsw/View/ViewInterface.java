@@ -75,9 +75,9 @@ public interface ViewInterface
 
 	void askPlaceTotem(Session session);
 
-	void askLobbySelection(Session session, List<String> availableLobbies);
+	void askLobbySelection(Session session, LobbyStatusDTO dto);
 
-	void updateLobbyStatus(LobbyStatusDTO dto);
+	void updateLobbyStatus(LobbyStatusDTO.LobbyEntryDTO dto);
 
 	void setPlayer(ClientPlayer me);
 

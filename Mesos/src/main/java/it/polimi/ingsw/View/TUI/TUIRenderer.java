@@ -76,7 +76,7 @@ public class TUIRenderer
 		printOthersHand(state, me);
 	}
 
-	public void showLobby(LobbyStatusDTO dto, ClientPlayer me)
+	public void showLobby(LobbyStatusDTO.LobbyEntryDTO dto, ClientPlayer me)
 	{
 		clear();
 		System.out.println(ANSI.BOLD+"Lobby: "+dto.lobbyName()+ANSI.RESET);
@@ -90,6 +90,19 @@ public class TUIRenderer
 		}
 
 		System.out.println("\n"+ANSI.YELLOW+"Waiting for others player..."+ANSI.RESET);
+	}
+
+	private void showAvailableLobby(LobbyStatusDTO dto)
+	{
+		dto.entries().stream()
+				.filter(entry -> entry.playerNames().size()!=entry.maxPlayers())
+				.forEach(entry ->
+						System.out.printf("- %s%s%s (%d/%d players)%n",
+								ANSI.GREEN,
+								entry.lobbyName(),
+								ANSI.RESET,
+								entry.playerNames().size(),
+								entry.maxPlayers()));
 	}
 
 	public void showLeaderBoard(LeaderBoardDTO dto)
@@ -130,17 +143,22 @@ public class TUIRenderer
 		System.out.println(retry?ANSI.RED+"Username taken. "+ANSI.RESET+"Enter username: ":"Enter username: ");
 	}
 
-	public void showLobbySelectionMenu(List<String> availableLobbies)
+	public void showLobbySelectionMenu(LobbyStatusDTO dto)
 	{
 		clear();
+
+		int numberOfNotStartedGame=(int)dto.entries().stream()
+				.filter(l -> l.playerNames().size()!=l.maxPlayers())
+				.count();
+
 		System.out.print(ANSI.CYAN+"Games waiting for players: "+ANSI.RESET);
 
-		if(availableLobbies==null || availableLobbies.isEmpty())
+		if(numberOfNotStartedGame==0)
 			System.out.println(ANSI.RED+"No game found."+ANSI.RESET);
 		else
 		{
-			System.out.println();
-			availableLobbies.forEach(name -> System.out.println("- "+ANSI.GREEN+name+ANSI.RESET));
+			System.out.println(numberOfNotStartedGame);
+			showAvailableLobby(dto);
 		}
 	}
 
