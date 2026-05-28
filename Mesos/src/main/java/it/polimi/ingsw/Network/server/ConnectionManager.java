@@ -45,14 +45,23 @@ public class ConnectionManager {
         if (timer != null) {
             timer.cancel();
         }
-		Timer newTimer = new Timer();
-		newTimer.schedule(new TimerTask() {
-			@Override
-			public void run() {
-				Logger.warn("Player with UUID " + netUUID + " disconnected due to timeout.");
-				removePlayer(netUUID);
-			}
-		}, 30000);
+
+        Timer newTimer = new Timer();
+        newTimer.schedule(new TimerTask() {
+            @Override
+            public void run() {
+
+                String username = getUsername(netUUID);
+                GameLobby lobby = getGameLobby(netUUID.toString());
+
+                if (lobby != null && username != null) {
+                    lobby.handleDisconnection(username);
+                }
+
+                Logger.warn("Player with UUID " + netUUID + " disconnected due to timeout.");
+                removePlayer(netUUID);
+            }
+        }, 30000);
 
 		disconnectionTimers.put(netUUID, newTimer);
 	}
@@ -108,6 +117,11 @@ public class ConnectionManager {
 		}
 	}
 
+    /**
+     * Removes a player from the lobby, if the lobby is empty after the player's removal,
+     * the lobby is destroyed.
+     * @param id UUID of the Player
+     */
 	public void removePlayer(UUID id) {
 		Pair<String, String> info = handlers.remove(id);
 
@@ -135,8 +149,9 @@ public class ConnectionManager {
 
 	/**
 	 * Handles an event for the player identified by {@code id}.
-	 * @param id
-	 * @param event
+	 * @param id UUID of the player
+	 * @param event Event to handle
+	 * @return the UUID used for subsequent calls or the new deterministic UUID if the event caused a remapping
 	 */
 	public void handleEvent(UUID id, Event event) {
 		Pair<String, String> info = handlers.get(id);
@@ -272,24 +287,24 @@ public class ConnectionManager {
 	 */
 	private static ConnectionManager instance;
 
-	/**
-	 * Initializes the ConnectionManager with specified ports and controller, starting network services.
-	 *
-	 * @param socketPort
-	 * @param rmiPort
-	 * @return
-	 * @throws IOException
-	 */
-	public static ConnectionManager create(int socketPort, int rmiPort) throws IOException {
-		instance = new ConnectionManager(socketPort, rmiPort);
-		return instance;
-	}
+    /**
+     * Initializes the ConnectionManager with specified ports and controller, starting network services.
+     * 
+     * @param socketPort Port for socket connection
+     * @param rmiPort Port for RMI connection
+     * @return The instance of the connection manager
+     * @throws IOException
+     */
+    public static ConnectionManager create(int socketPort, int rmiPort) throws IOException {
+        instance = new ConnectionManager(socketPort, rmiPort);
+        return instance;
+    }
 
-	/**
-	 * Retrieves the singleton instance of ConnectionManager.
-	 * @return
-	 */
-	public static ConnectionManager getInstance() {
-		return instance;
-	}
+    /**
+     * Retrieves the singleton instance of ConnectionManager.
+     * @return Instance of the connection manager
+     */
+    public static ConnectionManager getInstance() {
+        return instance;
+    }
 }

@@ -449,4 +449,18 @@ public class Controller
 	{
 		return DTOMapper.toDTO(getLeaderBoard());
 	}
+
+
+    /**
+     * Get all players in the game
+     * @return
+     */
+    public List<Player> getPlayers()
+    {
+        List<Player> players = new ArrayList<>();
+        game.getPlayers().forEach(player -> players.add(player));
+
+        return players;
+
+    }
 }
