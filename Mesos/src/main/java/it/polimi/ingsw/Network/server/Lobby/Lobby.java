@@ -65,11 +65,6 @@ public class Lobby implements AutoCloseable {
         return handlers.size();
     }
 
-	public synchronized boolean hasPlayer(String username)
-	{
-		return handlers.containsKey(username);
-	}
-
     @Override
     public void close() throws Exception {
         threadPoolExecutor.shutdownNow();

@@ -13,6 +13,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.net.Socket;
 
 public class NetworkTest {
     private ConnectionManager connectionManager;
@@ -28,10 +29,23 @@ public class NetworkTest {
 
     @AfterEach
     public void tearDown() throws Exception {
-        try {
-            connectionManager.close();
-        } catch (Exception _) { }
+        connectionManager.close();
         connectionManager = null;
+        waitForPortRelease(SOCKET_PORT, 1000);
+        waitForPortRelease(RMI_PORT, 1000);
+    }
+
+    private void waitForPortRelease(int port, long timeoutMs) throws Exception {
+        long deadline = System.currentTimeMillis() + timeoutMs;
+        while (System.currentTimeMillis() < deadline) {
+            try (Socket _ = new Socket(LOCALHOST, port)) {
+            } catch (IOException _) {
+                return;
+            }
+            Thread.sleep(10);
+        }
+
+        throw new Exception("Port " + port + " was not released within the timeout");
     }
 
     @Test
@@ -214,7 +228,7 @@ public class NetworkTest {
         Session s3 = SessionFactory.createSocketSession(LOCALHOST, SOCKET_PORT, this::assertErrors);
         Assertions.assertNotNull(s3);
 
-        s3.setUsername("mario");
+        s3.setUsername("lorenzo");
         s3.setLobby("test", 2);
     }
 

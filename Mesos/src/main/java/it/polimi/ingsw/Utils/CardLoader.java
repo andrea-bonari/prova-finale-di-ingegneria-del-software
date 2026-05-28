@@ -2,7 +2,6 @@ package it.polimi.ingsw.Utils;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import it.polimi.ingsw.Enums.InventorIconType;
 import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
 import it.polimi.ingsw.Model.Cards.Building.OnAddingCardEffect.FoodPerInventorPair;
 import it.polimi.ingsw.Model.Cards.Building.OnAddingCardEffect.SixDifferentCharacterSetFoodEffect;
@@ -114,7 +113,7 @@ public class CardLoader
 			case "HUNTER" -> new HunterCard(era, id, players, node.get("food").asBoolean(false));
 			case "GATHERER" -> new GathererCard(era, id, players);
 			case "ARTIST" -> new ArtistCard(era, id , players);
-			case "INVENTOR" -> new InventorCard(era, id, players, InventorIconType.valueOf(node.get("icon").asText()));
+			case "INVENTOR" -> new InventorCard(era, id, players, InventorCard.InventorIconType.valueOf(node.get("icon").asText()));
 			case "SHAMAN" -> new ShamanCard(era, id, players, node.get("stars").asInt());
 			case "BUILDER" -> new BuilderCard(era, id, players, node.get("discount").asInt(), node.get("points").asInt());
 			default -> throw new IllegalStateException("Unexpected value: " + type);
