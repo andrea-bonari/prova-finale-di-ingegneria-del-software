@@ -1,4 +1,4 @@
-package it.polimi.ingsw.View.GUI;
+package it.polimi.ingsw.View;
 
 import it.polimi.ingsw.Client.ClientController;
 import it.polimi.ingsw.Client.ClientPlayer;
@@ -9,11 +9,10 @@ import it.polimi.ingsw.DTOs.LobbyStatusDTO;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.OfferCard;
 import it.polimi.ingsw.Network.client.Session;
-import it.polimi.ingsw.View.ViewInterface;
+import it.polimi.ingsw.View.GUI.*;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.control.Alert;
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
@@ -55,7 +54,7 @@ public class GUIView extends Application implements ViewInterface {
             System.exit(0);
         });
 
-        primaryStage.getIcons().add(new Image(GuiAssets.url("proprietary/Icon.png")));
+        //primaryStage.getIcons().add(new Image(GuiAssets.url("proprietary/Icon.png")));
     }
 
     private static GUIView instance;

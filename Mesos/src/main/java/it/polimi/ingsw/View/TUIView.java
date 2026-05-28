@@ -140,8 +140,14 @@ public class TUIView implements ViewInterface
 			{
 				renderer.showLobbySelectionMenu(lastLobbyState);
 
-				System.out.println("\n1) Create a new game\n2) Join an existing lobby");
-				char choice=input.readValidChar(List.of('1', '2'));
+				System.out.println("\n1) Create a new game\n2) Join an existing lobby\n3) Refresh list");
+				char choice=input.readValidChar(List.of('1', '2', '3'));
+
+				if(choice=='3')
+				{
+					session.requestLobbyList();
+					return;
+				}
 
 				System.out.println("Enter lobby ID");
 				String lobbyID=input.readNonBlankLine("Lobby ID cannot be empty!");

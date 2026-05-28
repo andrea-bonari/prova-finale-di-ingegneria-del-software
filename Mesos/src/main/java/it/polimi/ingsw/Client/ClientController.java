@@ -187,6 +187,9 @@ public class ClientController implements PacketHandlerContext
 	 */
 	private int[] getRequestAmount()
 	{
+		if(me==null || lastState==null)
+			return new int[] {0,0};
+
 		return lastState.path().stream()
 				.filter(c -> (c.occupantID()!=null && c.occupantID().equals(me.getId())))
 				.findFirst()
@@ -201,7 +204,8 @@ public class ClientController implements PacketHandlerContext
 	 */
 	private void updateLocalPlayer(GameDTO dto)
 	{
-		System.out.println(dto);
+		if(me==null) return;
+
 		PlayerDTO meDTO=dto.players().stream()
 				.filter(p -> p.id().equals(me.getId()))
 				.findFirst()
@@ -232,23 +236,28 @@ public class ClientController implements PacketHandlerContext
 		return table;
 	}
 
-	public void setPendingUsername(String username)
-	{
-		this.pendingUsername=username;
-	}
+	/**
+	 * Sets the temporary username chosen by the user during the initial handshake phase,
+	 * pending availability confirmation and official registration from the server.
+	 * @param username the username requested by the local player
+	 */
+	public void setPendingUsername(String username) {this.pendingUsername=username;}
 
-	public String getPendingUsername()
-	{
-		return pendingUsername;
-	}
-
-    public Session  getSession()
+    public Session getSession()
     {
         return session;
     }
 
+	/**
+	 * Requests user interaction to select or create a game lobby.<p>
+	 * If the local {@link ClientPlayer} has not been initialised yet, this method initialises it
+	 * by binding the unique UUID assigned by the server to the previously registered username, and then
+	 * registers it within the view.
+	 * @param dto the dto containing the current state of all available lobbies
+	 * @param id the UUID assigned by the server to this client
+	 */
     @Override
-    public void askLobbySelection(LobbyStatusDTO dto, UUID id)
+    public synchronized void askLobbySelection(LobbyStatusDTO dto, UUID id)
     {
 		if(this.me==null)
 		{
@@ -261,26 +270,58 @@ public class ClientController implements PacketHandlerContext
 			lobbySelectionActive=true;
 			view.askLobbySelection(session, dto);
 		}
-		else
-			view.updateLobbyStatus(dto.entries().getFirst());
     }
 
+	/**
+	 * Notifies the view of a state change within a specific lobby, allowing a real-time
+	 * graphical updates of the waiting room.
+	 * @param dto the update information regarding the single modified entry
+	 */
     @Override
-    public void updateLobbyStatus(LobbyStatusDTO.LobbyEntryDTO dto) {
+    public void updateLobbyStatus(LobbyStatusDTO.LobbyEntryDTO dto)
+	{
         view.updateLobbyStatus(dto);
     }
 
+	/**
+	 * Forces a complete refresh and redraw of the available lobbies list within the view,
+	 * typically in response to an explicit refresh command or a global list structural change on the server.
+	 * @param dto the update list containing all currently active lobbies on the server
+	 */
+	@Override
+	public void lobbyListRefresh(LobbyStatusDTO dto)
+	{
+		view.askLobbySelection(session, dto);
+	}
+
+	/**
+	 * Handles the reception of a global game state update from the server.<p>
+	 * The execution flow consist of:
+	 * <ol>
+	 *     <li>Resetting any active pending actions and disabling lobby selection</li>
+	 *     <li>Synchronizing the local player</li>
+	 *     <li>Updating the local copy of the full game state</li>
+	 *     <li>Delegating the visual redraw to the view and executing turn actions if it is this player's turn</li>
+	 * </ol>
+	 * @param dto the latest {@link GameDTO} containing the full game state of the match
+	 */
     @Override
-    public void onGameUpdate(GameDTO dto) {
+    public synchronized void onGameUpdate(GameDTO dto) {
 		pendingAction=null;
 		lobbySelectionActive=false;
 
+		lastState = dto;
         updateLocalPlayer(dto);
-        lastState = dto;
         view.update(dto);
         if (isMyTurn()) performAction();
     }
 
+	/**
+	 * Handles an error packet or sent by the server (e.g., an invalid move).<p>
+	 * Display the error message via the view and, if previously requested action was interrupted
+	 * and marked as pending, automatically re-runs it to allow the user to retry their interaction.
+	 * @param error the descriptive message of the error to be displayed
+	 */
     @Override
     public void showError(String error) {
         view.showError(error);
@@ -289,11 +330,24 @@ public class ClientController implements PacketHandlerContext
 			pendingAction.run();
     }
 
+	/**
+	 * Handles the end of the current game, instructing the view to display the final
+	 * match standings and the global player rankings.
+	 * @param dto the leaderboard containing finals scores and placements af all participants
+	 * @param DBdto the database DTO containing global player rankings
+	 */
     @Override
-    public void onEndGame(LeaderBoardDTO dto) {
+    public void onEndGame(LeaderBoardDTO dto, DatabaseDTO DBdto) {
         view.showLeaderBoard(dto);
+		view.showGlobalLeaderBoard(DBdto);
     }
 
+	/**
+	 * Dispatches the global leaderboard data retrieved from the server's database
+	 * to the view presentation.
+	 * @param dto the database DTO containing global player rankings
+	 */
+	@Override
     public void sendLeaderBoard(DatabaseDTO dto)
     {
         view.showGlobalLeaderBoard(dto);
