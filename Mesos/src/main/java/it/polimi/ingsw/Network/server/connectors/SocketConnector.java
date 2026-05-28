@@ -70,7 +70,7 @@ public class SocketConnector extends Thread implements AutoCloseable {
 
                         Event event;
                         while ((event = (Event) in.readObject()) != null) {
-                            uuid=connectionManager.handleEvent(uuid, event);
+                            connectionManager.handleEvent(uuid, event);
                         }
                     } catch (Exception _) {
                     } finally {

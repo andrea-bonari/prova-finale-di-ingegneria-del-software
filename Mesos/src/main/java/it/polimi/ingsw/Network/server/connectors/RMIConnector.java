@@ -10,9 +10,9 @@ import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Sets up the RMI registry and exposes a factory for creating remote sessions.
@@ -99,7 +99,7 @@ public class RMIConnector implements AutoCloseable {
 
         @Override
         public void setUsername(String username) throws RemoteException {
-            uuid=connectionManager.handleEvent(uuid, new SendUsernameEvent(username));
+            connectionManager.handleEvent(uuid, new SendUsernameEvent(username));
         }
 
         @Override
