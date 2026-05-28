@@ -7,20 +7,15 @@ import it.polimi.ingsw.DTOs.LobbyStatusDTO;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 
 public class LobbyStatusScreen extends Pane {
 
-	private final ImageView background;
 	private final VBox contentBox;
 
 	public LobbyStatusScreen(LobbyStatusDTO dto, ClientPlayer me) {
 		setPrefSize(800, 600);
-
-		background = GUICommons.createBackground("proprietary/animated_background.gif", 800, 600);
-		getChildren().add(background);
 
 		contentBox = new VBox(16);
 		contentBox.setAlignment(Pos.TOP_CENTER);
@@ -59,9 +54,6 @@ public class LobbyStatusScreen extends Pane {
 	private void updateLayout() {
 		double width = Math.max(getPrefWidth(), getWidth());
 		double height = Math.max(getPrefHeight(), getHeight());
-
-		background.setFitWidth(width);
-		background.setFitHeight(height);
 
 		double cardWidth = Math.min(560, Math.max(320, width - 80));
 		contentBox.setPrefWidth(cardWidth);
