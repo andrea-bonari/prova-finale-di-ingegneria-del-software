@@ -14,31 +14,24 @@ public class LoginScreen extends Pane {
     public LoginScreen(Session session, ClientController controller) {
         this.session = session;
         this.controller = controller;
-        setPrefSize(800, 600);
+		setPrefSize(1920,1080);
 
         usernameField = GUICommons.createTextField("Enter your username", 200);
-        usernameField.setLayoutX(300);
-        usernameField.setLayoutY(250);
         getChildren().add(usernameField);
 
         loginButton = new GameButton(GuiAssets.url("proprietary/Start.png"));
-        loginButton.setLayoutX(350);
-        loginButton.setLayoutY(300);
         getChildren().add(loginButton);
 
         //make screen responsive
-        GUICommons.makeGuiResponsive(this, usernameField, loginButton);
-        widthProperty().addListener((obs, oldVal, newVal) -> {
-            usernameField.setLayoutX(newVal.doubleValue() / 2 - usernameField.getWidth() / 2);
-            loginButton.setLayoutX(newVal.doubleValue() / 2 - loginButton.getWidth() / 2);
-        });
+		GUICommons.makeGuiResponsive(this, usernameField, loginButton);
 
-        heightProperty().addListener((obs, oldVal, newVal) -> {
-            usernameField.setLayoutY(newVal.doubleValue() / 2 - usernameField.getHeight() / 2);
-            loginButton.setLayoutY(newVal.doubleValue() / 2 + 20);
-        });
+		usernameField.layoutXProperty().bind(widthProperty().divide(2).subtract(usernameField.widthProperty().divide(2)));
+		usernameField.layoutYProperty().bind(heightProperty().divide(2).add(-50));
 
-        // set action for login button
+		loginButton.layoutXProperty().bind(widthProperty().divide(2).subtract(loginButton.widthProperty().divide(2)));
+		loginButton.layoutYProperty().bind(heightProperty().divide(2).add(0));
+
+		// set action for login button
         loginButton.setOnAction(e -> {
             try {
                 String username = usernameField.getText();
