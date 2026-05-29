@@ -24,7 +24,6 @@ public class ConnectionManager {
     private final SocketConnector socketConnector;
     private final RMIConnector rmiConnector;
     private final HashMap<UUID, Timer> disconnectionTimers = new HashMap<>();
-	private final HashMap<UUID, UUID> uuidRemap=new HashMap<>();
 
     /**
      * Starts socket and RMI connectors and prepares the routing table.
@@ -111,7 +110,6 @@ public class ConnectionManager {
     }
 
     public void removePlayer(UUID id) {
-		uuidRemap.values().remove(id);
         Pair<String, String> info = handlers.remove(id);
 
         if(info != null) {
@@ -140,9 +138,8 @@ public class ConnectionManager {
 	 * Handles an event for the player identified by {@code id}.
 	 * @param id
 	 * @param event
-	 * @return the UUID used for subsequent calls or the new deterministic UUID if the event caused a remapping
 	 */
-	public UUID handleEvent(UUID id, Event event) {
+	public void handleEvent(UUID id, Event event) {
 		Pair<String, String> info = handlers.get(id);
 
 		if(info != null) {
@@ -162,11 +159,8 @@ public class ConnectionManager {
 			} else {
 				tempLobby.handleEvent(username, event, id);
 			}
-
-			return uuidRemap.getOrDefault(id, id);
 		} else {
 			Logger.warn("Attempted to handle event for non-existent player with id: " + id);
-			return id;
 		}
 	}
     
@@ -178,18 +172,6 @@ public class ConnectionManager {
     public Boolean hasPlayer(UUID id) {
         return handlers.containsKey(id);
     }
-
-	/**
-	 * Checks if username is already taken in any lobby, including the initial lobby.
-	 * @param username the username to checks
-	 * @return {@code true} if the username is taken, {@code false} otherwise
-	 */
-	public synchronized boolean isUsernameTaken(String username)
-	{
-		if(tempLobby.hasPlayer(username)) return true;
-
-		return lobbyMap.values().stream().anyMatch(lobby -> lobby.hasPlayer(username));
-	}
 
 	/**
 	 * Generate a deterministic UUID from the username using MD5.
@@ -206,18 +188,11 @@ public class ConnectionManager {
 	 * from the username, and updates all internal mappings.
 	 * @param netID the temporary UUID assigned at connection time
 	 * @param username the chosen username
-	 * @return the new deterministic UUID, or {@code null} if netID was not found
 	 */
-    public synchronized UUID setUsername(UUID netID, String username) {
+    public synchronized void setUsername(UUID netID, String username) {
         Pair<String, String> info = handlers.get(netID);
 
         if(info != null) {
-			if(isUsernameTaken(username))
-			{
-				Logger.warn("Username already taken.");
-				return null;
-			}
-
 			UUID userID=uuidFromUsername(username);
 
 			Consumer<Packet> sendHandler=tempLobby.getSendHandler(netID.toString());
@@ -230,14 +205,11 @@ public class ConnectionManager {
 
 			handlers.remove(netID);
 			handlers.put(userID, new Pair<>(info.getKey(), username));
-			uuidRemap.put(netID, userID);
 			refreshPlayerConnection(userID);
 
 			Logger.info("UUID remapped: "+netID+" -> "+userID);
-			return userID;
         } else {
             Logger.warn("Attempted to set username for non-existent player with id: " + username);
-			return null;
         }
     }
 
