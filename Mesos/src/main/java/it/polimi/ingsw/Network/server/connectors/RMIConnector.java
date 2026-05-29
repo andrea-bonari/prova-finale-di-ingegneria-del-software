@@ -38,7 +38,7 @@ public class RMIConnector implements AutoCloseable {
      */
     private static class RMISessionImpl extends UnicastRemoteObject implements Session {
         private final ConnectionManager connectionManager;
-		private final Set<RMISessionImpl> sessions;
+        private final Set<RMISessionImpl> sessions;
 
         public UUID uuid;
 
@@ -49,8 +49,8 @@ public class RMIConnector implements AutoCloseable {
          * @param handler remote callback for server-to-client packets
          * @throws RemoteException when RMI export fails
          */
-		protected RMISessionImpl(ConnectionManager connectionManager, RMIPacketWrapper handler, Set<RMISessionImpl> sessions) throws RemoteException {
-			this.connectionManager = connectionManager;
+        protected RMISessionImpl(ConnectionManager connectionManager, RMIPacketWrapper handler, Set<RMISessionImpl> sessions) throws RemoteException {
+            this.connectionManager = connectionManager;
 			this.sessions = sessions;
 			this.uuid=UUID.randomUUID();
 			connectionManager.registerNewPlayer(uuid, packet -> {
