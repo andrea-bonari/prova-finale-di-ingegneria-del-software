@@ -220,7 +220,7 @@ public class TUIRenderer
 		System.out.println(ANSI.YELLOW+ANSI.BOLD+"=========================================================="+ANSI.RESET);
 
 	}
-	
+
 	//PRINT HELPERS
 	private void printHeader(GameDTO state)
 	{

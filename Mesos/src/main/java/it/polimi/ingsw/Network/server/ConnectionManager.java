@@ -210,7 +210,6 @@ public class ConnectionManager {
 	public synchronized GameLobby createNewLobby(String lobbyID, int maxPlayer) {
 		GameLobby newLobby=new GameLobby(lobbyID, this);
 
-		newLobby.getController().setMaxPlayers(maxPlayer);
 		lobbyMap.put(lobbyID, newLobby);
 		newLobby.getController().setMaxPlayers(maxPlayer);
 
@@ -218,11 +217,19 @@ public class ConnectionManager {
 	}
 
     public synchronized void broadcastLobbyListToWaitingPlayers() {
-        List<String> availableLobbies = getAvailableLobbies();
         handlers.entrySet().stream()
                 .filter(entry -> entry.getValue().getKey() == null)
-                .forEach(entry -> sendToPlayer(entry.getKey(), new it.polimi.ingsw.Network.common.packets.InitLobbyPacket(availableLobbies, entry.getKey())));
+                .forEach(entry -> sendToPlayer(entry.getKey(), new InitLobbyPacket(lobbiesStatus(), entry.getKey())));
     }
+
+	public LobbyStatusDTO lobbiesStatus()
+	{
+		List<LobbyStatusDTO.LobbyEntryDTO> entries=lobbyMap.values().stream()
+				.map(GameLobby::getStatus)
+				.toList();
+
+		return new LobbyStatusDTO(entries);
+	}
 
     /**
      * Closes network connectors and releases resources.
@@ -255,13 +262,6 @@ public class ConnectionManager {
 		rmiConnector.close();
 		handlers.clear();
 	}
-
-    public synchronized void broadcastLobbyListToWaitingPlayers() {
-        List<String> availableLobbies = getAvailableLobbies();
-        handlers.entrySet().stream()
-                .filter(entry -> entry.getValue().getKey() == null)
-                .forEach(entry -> sendToPlayer(entry.getKey(), new it.polimi.ingsw.Network.common.packets.InitLobbyPacket(availableLobbies, entry.getKey())));
-    }
 
 	/**
 	 * Singleton pattern: creates or retrieves the single instance of ConnectionManager.
