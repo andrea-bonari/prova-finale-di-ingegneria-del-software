@@ -107,15 +107,15 @@ public class TUIRenderer
 
 	public void showLeaderBoard(LeaderBoardDTO dto)
 	{
-		System.out.println("===================================================");
+		System.out.println("=========================================================");
 		System.out.println("                     LEADERBOARD                   ");
-		System.out.println("===================================================");
-		System.out.printf("%-5s | %-15s | %-10s | %-5s%n", "POS", "PLAYER", "PRESTIGE", "FOOD");
-		System.out.println("---------------------------------------------------");
+		System.out.println("=========================================================");
+		System.out.printf("%-5s | %-20s | %-10s | %-5s%n", "POS", "PLAYER", "PRESTIGE", "FOOD");
+		System.out.println("---------------------------------------------------------");
 
 		for(LeaderBoardDTO.LeaderBoardEntryDTO entry: dto.entries())
 		{
-			System.out.printf("%s%-5d | %-15s | %-10d | %-5d%s%n",
+			System.out.printf("%s%-5d | %-20s | %-10d | %-5d%s%n",
 					entry.position()==1?ANSI.YELLOW:"",
 					entry.position(),
 					entry.nickname(),
@@ -124,7 +124,27 @@ public class TUIRenderer
 					ANSI.RESET);
 		}
 
-		System.out.println("===================================================");
+		System.out.println("=========================================================");
+	}
+
+	public void showGlobalLeaderBoard(DatabaseDTO dto, ClientPlayer me) {
+		System.out.println("=========================================================");
+		System.out.println("                   GLOBAL LEADERBOARD                    ");
+		System.out.println("=========================================================");
+		System.out.printf("%-5s | %-20s | %-10s %n", "POS", "PLAYER", "PRESTIGE");
+		System.out.println("---------------------------------------------------------");
+
+		for(DatabaseDTO.DatabaseEntryDTO entry: dto.entries())
+		{
+			System.out.printf("%s%-5d | %-20s | %-10d %s%n",
+					entry.nickname().equals(me.getNickname()) ? ANSI.BOLD : "",
+					entry.position(),
+					entry.nickname(),
+					entry.prestige(),
+					ANSI.RESET);
+		}
+
+		System.out.println("=========================================================");
 	}
 
 	public void showMessage(String msg)
@@ -316,24 +336,4 @@ public class TUIRenderer
 		System.out.println("\u001B[2J\u001B[H");
 		System.out.flush();
 	}
-
-    public void showGlobalLeaderBoard(DatabaseDTO dto, Player me) {
-        System.out.println("===================================================");
-        System.out.println("                     LEADERBOARD                   ");
-        System.out.println("===================================================");
-        System.out.printf("%-5s | %-15s | %-10s %n", "POS", "PLAYER", "PRESTIGE");
-        System.out.println("---------------------------------------------------");
-
-        for(DatabaseDTO.DatabaseEntryDTO entry: dto.entries())
-        {
-            System.out.printf("%s%-5d | %-15s | %-10d %s%n",
-                    entry.nickname().equals(me.getNickname()) ? ANSI.BOLD : "",
-                    entry.position(),
-                    entry.nickname(),
-                    entry.prestige(),
-                    ANSI.RESET);
-        }
-
-        System.out.println("===================================================");
-    }
 }
