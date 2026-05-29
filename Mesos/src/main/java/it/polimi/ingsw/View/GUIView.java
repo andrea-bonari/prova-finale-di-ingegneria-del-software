@@ -1,13 +1,13 @@
 package it.polimi.ingsw.View;
 
 import it.polimi.ingsw.Client.ClientController;
-import it.polimi.ingsw.Client.ClientPlayer;
 import it.polimi.ingsw.DTOs.DatabaseDTO;
 import it.polimi.ingsw.DTOs.GameDTO;
 import it.polimi.ingsw.DTOs.LeaderBoardDTO;
 import it.polimi.ingsw.DTOs.LobbyStatusDTO;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.OfferCard;
+import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.View.GUI.*;
 import javafx.application.Application;
@@ -25,7 +25,7 @@ public class GUIView extends Application implements ViewInterface {
     private Pane currentScreen;
     private Pane content;
     private Stage primaryStage;
-	private ClientPlayer me;
+	private Player me;
     private HashMap<String, Card> cards;
     private List<OfferCard> path;
 
@@ -161,7 +161,7 @@ public class GUIView extends Application implements ViewInterface {
     }
 
     @Override
-    public void setPlayer(ClientPlayer me) {
+    public void setPlayer(Player me) {
         this.me = me;
     }
 

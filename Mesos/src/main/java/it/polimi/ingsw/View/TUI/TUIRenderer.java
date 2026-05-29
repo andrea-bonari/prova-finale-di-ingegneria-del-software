@@ -127,7 +127,7 @@ public class TUIRenderer
 		System.out.println("=========================================================");
 	}
 
-	public void showGlobalLeaderBoard(DatabaseDTO dto, ClientPlayer me) {
+	public void showGlobalLeaderBoard(DatabaseDTO dto, Player me) {
 		System.out.println("=========================================================");
 		System.out.println("                   GLOBAL LEADERBOARD                    ");
 		System.out.println("=========================================================");

@@ -31,7 +31,7 @@ import java.util.UUID;
  * The controller maintains a local copy of:
  * <ul>
  *     <li>The current {@link GameDTO}</li>
- *     <li>The local {@link ClientPlayer}</li>
+ *     <li>The local {@link Player}</li>
  *     <li>All available cards loaded from resources</li>
  * </ul>
  * Communication with the server is event-driven and relies on packets received
@@ -199,7 +199,7 @@ public class ClientController implements PacketHandlerContext
 
 	//LOCAL STATE SYNC
 	/**
-	 * Syncs the local {@link ClientPlayer} (food, prestige, new tribe cards)
+	 * Syncs the local {@link Player} (food, prestige, new tribe cards)
 	 * @param dto the latest {@link GameDTO} to sync
 	 */
 	private void updateLocalPlayer(GameDTO dto)
@@ -250,7 +250,7 @@ public class ClientController implements PacketHandlerContext
 
 	/**
 	 * Requests user interaction to select or create a game lobby.<p>
-	 * If the local {@link ClientPlayer} has not been initialised yet, this method initialises it
+	 * If the local {@link Player} has not been initialised yet, this method initialises it
 	 * by binding the unique UUID assigned by the server to the previously registered username, and then
 	 * registers it within the view.
 	 * @param dto the dto containing the current state of all available lobbies
