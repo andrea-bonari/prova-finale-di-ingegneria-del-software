@@ -84,5 +84,9 @@ public class CardSlot extends StackPane {
 
         };
     }
+    public String getCardType(){
+        return cardType;
+    }
+    public Image GetCardImage(){return CardImage.getImage();}
 
 }
