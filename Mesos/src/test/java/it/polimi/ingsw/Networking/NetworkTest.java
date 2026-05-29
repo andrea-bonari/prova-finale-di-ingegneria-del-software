@@ -3,10 +3,10 @@ package it.polimi.ingsw.Networking;
 import it.polimi.ingsw.Controller.Controller;
 import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.Network.client.SessionFactory;
-import it.polimi.ingsw.Network.common.packets.*;
+import it.polimi.ingsw.Network.common.packets.ErrorPacket;
+import it.polimi.ingsw.Network.common.packets.Packet;
 import it.polimi.ingsw.Network.server.ConnectionManager;
 import it.polimi.ingsw.Network.server.Lobby.GameLobby;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,26 +27,26 @@ public class NetworkTest {
         connectionManager = ConnectionManager.create(SOCKET_PORT, RMI_PORT);
     }
 
-    @AfterEach
-    public void tearDown() throws Exception {
-        connectionManager.close();
-        connectionManager = null;
-        waitForPortRelease(SOCKET_PORT, 1000);
-        waitForPortRelease(RMI_PORT, 1000);
-    }
+	@AfterEach
+	public void tearDown() throws Exception {
+		connectionManager.close();
+		connectionManager = null;
+		waitForPortRelease(SOCKET_PORT, 1000);
+		waitForPortRelease(RMI_PORT, 1000);
+	}
 
-    private void waitForPortRelease(int port, long timeoutMs) throws Exception {
-        long deadline = System.currentTimeMillis() + timeoutMs;
-        while (System.currentTimeMillis() < deadline) {
-            try (Socket _ = new Socket(LOCALHOST, port)) {
-            } catch (IOException _) {
-                return;
-            }
-            Thread.sleep(10);
-        }
+	private void waitForPortRelease(int port, long timeoutMs) throws Exception {
+		long deadline = System.currentTimeMillis() + timeoutMs;
+		while (System.currentTimeMillis() < deadline) {
+			try (Socket _ = new Socket(LOCALHOST, port)) {
+			} catch (IOException _) {
+				return;
+			}
+			Thread.sleep(10);
+		}
 
-        throw new Exception("Port " + port + " was not released within the timeout");
-    }
+		throw new Exception("Port " + port + " was not released within the timeout");
+	}
 
     @Test
     public void tryConnection() throws Exception {
