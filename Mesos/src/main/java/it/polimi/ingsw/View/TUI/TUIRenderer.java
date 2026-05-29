@@ -192,6 +192,14 @@ public class TUIRenderer
 	{
 		System.out.print(ANSI.RED+"Invalid input! "+ANSI.RESET+"Try again\n"+ANSI.BOLD+"> "+ANSI.RESET);
 	}
+
+	public void showEndGamePrompt()
+	{
+		System.out.println("\n"+ANSI.YELLOW+ANSI.BOLD+"=========================================================="+ANSI.RESET);
+		System.out.println(ANSI.BOLD+">> Press ENTER to return to the lobby selection menu... <<"+ANSI.RESET);
+		System.out.println(ANSI.YELLOW+ANSI.BOLD+"=========================================================="+ANSI.RESET);
+
+	}
 	
 	//PRINT HELPERS
 	private void printHeader(GameDTO state)

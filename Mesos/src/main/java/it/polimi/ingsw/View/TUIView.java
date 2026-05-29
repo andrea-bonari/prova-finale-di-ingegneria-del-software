@@ -136,13 +136,27 @@ public class TUIView implements ViewInterface
 			{
 				renderer.showLobbySelectionMenu(lastLobbyState);
 
-				System.out.println("\n1) Create a new game\n2) Join an existing lobby\n3) Refresh list");
-				char choice=input.readValidChar(List.of('1', '2', '3'));
+				System.out.println("""
+						
+						1) Create a new game\
+						
+						2) Join an existing lobby\
+						
+						3) Refresh list\
+						
+						4) Exit game""");
+				char choice=input.readValidChar(List.of('1', '2', '3', '4'));
 
 				if(choice=='3')
 				{
 					session.requestLobbyList();
 					return;
+				}
+
+				if(choice=='4')
+				{
+					System.out.println("Exiting game... Goodbye!");
+					System.exit(0);
 				}
 
 				System.out.println("Enter lobby ID");
@@ -198,4 +212,22 @@ public class TUIView implements ViewInterface
     public void showGlobalLeaderBoard(DatabaseDTO dto) {
         renderer.showGlobalLeaderBoard(dto, me);
     }
+
+	@Override
+	public void askReturnToLobby(Session session)
+	{
+		inputExecutor.submit(() -> {
+			try
+			{
+				renderer.showEndGamePrompt();
+				input.readReturn();
+
+				session.requestLobbyList();
+			}
+			catch(Exception e)
+			{
+				renderer.showError("Failed to request lobby list: "+e.getMessage());
+			}
+		});
+	}
 }

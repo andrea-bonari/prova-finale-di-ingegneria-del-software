@@ -336,10 +336,14 @@ public class ClientController implements PacketHandlerContext
 	 * @param DBdto the database DTO containing global player rankings
 	 */
     @Override
-    public void onEndGame(LeaderBoardDTO dto, DatabaseDTO DBdto) {
+    public synchronized void onEndGame(LeaderBoardDTO dto, DatabaseDTO DBdto) {
+		lobbySelectionActive=false;
+		lastState=null;
+
         view.showLeaderBoard(dto);
 		view.showGlobalLeaderBoard(DBdto);
-    }
+		view.askReturnToLobby(session);
+	}
 
 	/**
 	 * Dispatches the global leaderboard data retrieved from the server's database

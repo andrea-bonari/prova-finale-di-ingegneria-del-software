@@ -10,7 +10,7 @@ import java.util.*;
  * Handles all console input reading for the TUI.<p>
  * This class know nothing about networking on rendering: it read raw input
  * from {@link Scanner}, validates it and returns typed results.
- * Error message are delegating to {@link TUIRenderer} so that formatting stays contralised.
+ * Error message are delegating to {@link TUIRenderer} so that formatting stays centralised.
  */
 public class InputHandler 
 {
@@ -25,7 +25,7 @@ public class InputHandler
 
 	//GENERIC INPUT
 	/**
-	 * Blocks untill the user types exactly one character that belongs to {@code valid}.
+	 * Blocks until the user types exactly one character that belongs to {@code valid}.
 	 * @param valid list of valid characters
 	 * @return the chosen character
 	 */
@@ -58,6 +58,15 @@ public class InputHandler
 
 			renderer.showError(errorMessage);
 		}
+	}
+
+	/**
+	 * Blocks until the user presses Enter.
+	 */
+	public void readReturn()
+	{
+		renderer.showPrompt();
+		scanner.nextLine();
 	}
 
 	//DOMAIN SPECIFIC INPUT

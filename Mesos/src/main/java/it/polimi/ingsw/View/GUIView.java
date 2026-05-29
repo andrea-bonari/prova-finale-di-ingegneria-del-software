@@ -123,7 +123,13 @@ public class GUIView extends Application implements ViewInterface {
         });
     }
 
-    @Override
+	@Override
+	public void askReturnToLobby(Session session)
+	{
+
+	}
+
+	@Override
     public void updateLobbyStatus(LobbyStatusDTO.LobbyEntryDTO dto) {
         runOnFxThread(() -> {
             showScreen(new LobbyStatusScreen(dto, me));

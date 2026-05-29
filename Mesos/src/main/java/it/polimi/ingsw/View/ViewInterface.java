@@ -77,6 +77,8 @@ public interface ViewInterface
 
 	void askLobbySelection(Session session, LobbyStatusDTO dto);
 
+	void askReturnToLobby(Session session);
+
 	void updateLobbyStatus(LobbyStatusDTO.LobbyEntryDTO dto);
 
 	void setPlayer(ClientPlayer me);
