@@ -11,7 +11,9 @@ import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Sets up the RMI registry and exposes a factory for creating remote sessions.
@@ -36,6 +38,7 @@ public class RMIConnector implements AutoCloseable {
      */
     private static class RMISessionImpl extends UnicastRemoteObject implements Session {
         private final ConnectionManager connectionManager;
+		private final Set<RMISessionImpl> sessions;
 
         public UUID uuid;
 
@@ -46,10 +49,11 @@ public class RMIConnector implements AutoCloseable {
          * @param handler remote callback for server-to-client packets
          * @throws RemoteException when RMI export fails
          */
-        protected RMISessionImpl(ConnectionManager connectionManager, RMIPacketWrapper handler) throws RemoteException {
-            this.connectionManager = connectionManager;
+		protected RMISessionImpl(ConnectionManager connectionManager, RMIPacketWrapper handler, Set<RMISessionImpl> sessions) throws RemoteException {
+			this.connectionManager = connectionManager;
+			this.sessions = sessions;
 			this.uuid=UUID.randomUUID();
-            connectionManager.registerNewPlayer(uuid, packet -> {
+			connectionManager.registerNewPlayer(uuid, packet -> {
                 try {
                     handler.handlePacket(packet);
                 } catch (RemoteException _) { }
@@ -62,16 +66,19 @@ public class RMIConnector implements AutoCloseable {
          * @throws RemoteException when the remote call fails
          */
         @Override
-        public void disconnect() throws RemoteException {
-            connectionManager.removePlayer(uuid);
-        }
+        public void disconnect() throws RemoteException
+		{
+			connectionManager.removePlayer(uuid);
+			sessions.remove(this);
+			try {UnicastRemoteObject.unexportObject(this, true);} catch(java.rmi.NoSuchObjectException _) {}
+		}
 
-        /**
-         * Checks if the session is still registered.
-         *
-         * @return true if connected, false otherwise
-         * @throws RemoteException when the remote call fails
-         */
+			/**
+			 * Checks if the session is still registered.
+			 *
+			 * @return true if connected, false otherwise
+			 * @throws RemoteException when the remote call fails
+			 */
         @Override
         public Boolean isConnected() throws RemoteException {
             return connectionManager.hasPlayer(uuid);
@@ -106,8 +113,10 @@ public class RMIConnector implements AutoCloseable {
     /**
      * Factory implementation bound into the RMI registry.
      */
-    private static class RMIFactoryImpl extends UnicastRemoteObject implements RMIFactory {
-        private final ConnectionManager connectionManager;
+	private static class RMIFactoryImpl extends UnicastRemoteObject implements RMIFactory {
+		private final ConnectionManager connectionManager;
+		private final Set<RMISessionImpl> sessions;
+
 
         /**
          * Creates the factory with access to the controller and connections.
@@ -115,9 +124,10 @@ public class RMIConnector implements AutoCloseable {
          * @param connectionManager connection registry
          * @throws RemoteException when RMI export fails
          */
-        protected RMIFactoryImpl(ConnectionManager connectionManager) throws RemoteException {
-            this.connectionManager = connectionManager;
-        }
+		protected RMIFactoryImpl(ConnectionManager connectionManager, Set<RMISessionImpl> sessions) throws RemoteException {
+			this.connectionManager = connectionManager;
+			this.sessions = sessions;
+		}
 
         /**
          * Creates a new session if the username is valid and free.
@@ -126,43 +136,48 @@ public class RMIConnector implements AutoCloseable {
          * @return a session or null if the username is invalid or in use
          * @throws RemoteException when the remote call fails
          */
-        @Override
-        public Session createSession(RMIPacketWrapper handler) throws RemoteException {
-            Session session = new RMISessionImpl(connectionManager, handler);
+		@Override
+		public Session createSession(RMIPacketWrapper handler) throws RemoteException {
+			Session session = new RMISessionImpl(connectionManager, handler, sessions);
+			sessions.add((RMISessionImpl) session);
 
-            return session;
-        }
+			return session;
+		}
     }
 
-    private final Registry registry;
-    private final RMIFactory factory;
+	private final Registry registry;
+	private final RMIFactory factory;
+	private final Set<RMISessionImpl> sessions = ConcurrentHashMap.newKeySet();
 
-    /**
+	/**
      * Creates the registry and binds the session factory.
      *
      * @param port registry port
      * @param connectionManager connection registry
      * @throws RemoteException when the registry or binding fails
      */
-    public RMIConnector(int port, ConnectionManager connectionManager) throws RemoteException {
-        registry = LocateRegistry.createRegistry(port);
+	public RMIConnector(int port, ConnectionManager connectionManager) throws RemoteException {
+		registry = LocateRegistry.createRegistry(port);
 
-        factory = new RMIFactoryImpl(connectionManager);
-        registry.rebind("RMIFactory", factory);
-    }
+		factory = new RMIFactoryImpl(connectionManager, sessions);
+		registry.rebind("RMIFactory", factory);
+	}
 
     /**
      * Unbinds the factory from the registry.
      */
-    public void close() throws Exception {
-        try {
-            UnicastRemoteObject.unexportObject(factory, true);
-        } catch (java.rmi.NoSuchObjectException _) {
-        }
+	public void close() {
+		for(RMISessionImpl session : sessions) {
+			try { UnicastRemoteObject.unexportObject(session, true); } catch (java.rmi.NoSuchObjectException _) { }
+		}
+		sessions.clear();
 
-        try {
-            UnicastRemoteObject.unexportObject(registry, true);
-        } catch (java.rmi.NoSuchObjectException _) {
-        }
-    }
+		try {
+			UnicastRemoteObject.unexportObject(factory, true);
+		} catch (java.rmi.NoSuchObjectException _) { }
+
+		try {
+			UnicastRemoteObject.unexportObject(registry, true);
+		} catch (java.rmi.NoSuchObjectException _) { }
+	}
 }

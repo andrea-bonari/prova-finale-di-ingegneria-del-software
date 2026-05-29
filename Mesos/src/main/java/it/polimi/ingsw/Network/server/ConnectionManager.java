@@ -142,31 +142,33 @@ public class ConnectionManager {
 	 * @param event
 	 * @return the UUID used for subsequent calls or the new deterministic UUID if the event caused a remapping
 	 */
-    public UUID handleEvent(UUID id, Event event) {
-        Pair<String, String> info = handlers.get(id);
+	public UUID handleEvent(UUID id, Event event) {
+		Pair<String, String> info = handlers.get(id);
 
-        if(info != null) {
-            String lobbyId = info.getKey();
-            String username = info.getValue();
+		if(info != null) {
+			String lobbyId = info.getKey();
+			String username = info.getValue();
 
-            if(lobbyId != null) {
-                GameLobby lobby = lobbyMap.get(lobbyId);
+			if(lobbyId != null) {
+				GameLobby lobby = lobbyMap.get(lobbyId);
 
-                if(lobby != null) {
-                    lobby.handleEvent(username, event, id);
-                } else {
-                    Logger.warn("Attempted to handle event for non-existent lobby: " + lobbyId);
-                }
-            } else {
-                tempLobby.handleEvent(username, event, id);
-            }
+				if(lobby != null) {
+					synchronized (lobby.getController()) {
+						lobby.handleEvent(username, event, id);
+					}
+				} else {
+					Logger.warn("Attempted to handle event for non-existent lobby: " + lobbyId);
+				}
+			} else {
+				tempLobby.handleEvent(username, event, id);
+			}
 
 			return uuidRemap.getOrDefault(id, id);
-        } else {
-            Logger.warn("Attempted to handle event for non-existent player with id: " + id);
+		} else {
+			Logger.warn("Attempted to handle event for non-existent player with id: " + id);
 			return id;
-        }
-    }
+		}
+	}
     
     public synchronized String getUsername(UUID id) {
         Pair<String, String> info = handlers.get(id);
@@ -260,15 +262,37 @@ public class ConnectionManager {
 		return newLobby;
 	}
 
-    /**
-     * Closes network connectors and releases resources.
-     */
-    public synchronized void close() throws Exception {
-        Logger.info("Shutting down ConnectionManager...");
-        rmiConnector.close();
-        socketConnector.close();
-        handlers.clear();
-    }
+	/**
+	 * Closes network connectors and releases resources.
+	 */
+	public synchronized void close() {
+		Logger.info("Shutting down ConnectionManager...");
+		try {
+			for (Timer timer : disconnectionTimers.values()) {
+				timer.cancel();
+			}
+		} catch (Exception e) {
+			Logger.error("Error while cancelling disconnection timers: " + e.getMessage());
+		}
+
+		try {
+			for (GameLobby lobby : lobbyMap.values()) {
+				lobby.close();
+			}
+		} catch (Exception e) {
+			Logger.error("Error while closing lobbies: " + e.getMessage());
+		}
+
+		try {
+			tempLobby.close();
+		} catch (Exception e) {
+			Logger.error("Error while closing temporary lobby: " + e.getMessage());
+		}
+
+		socketConnector.close();
+		rmiConnector.close();
+		handlers.clear();
+	}
 
     /**
      * Singleton pattern: creates or retrieves the single instance of ConnectionManager.
