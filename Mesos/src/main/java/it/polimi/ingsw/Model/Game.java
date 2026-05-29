@@ -2,7 +2,10 @@ package it.polimi.ingsw.Model;
 
 import it.polimi.ingsw.DTOs.DTOMapper;
 import it.polimi.ingsw.DTOs.OfferCardDTO;
-import it.polimi.ingsw.Exceptions.*;
+import it.polimi.ingsw.Exceptions.InvalidCardSelectionException;
+import it.polimi.ingsw.Exceptions.InvalidGameStateException;
+import it.polimi.ingsw.Exceptions.InvalidPlayerCountException;
+import it.polimi.ingsw.Exceptions.SlotAlreadyOccupiedException;
 import it.polimi.ingsw.Model.Cards.*;
 import it.polimi.ingsw.Utils.CardLoader;
 
@@ -17,6 +20,8 @@ import java.util.List;
  */
 public class Game
 {
+	public static final int MAX_ROUND=10;
+
 	private final List<Player> players;
 	private Board board;
 	private TribeDeck tribeDeck;
@@ -49,18 +54,9 @@ public class Game
 	/**
 	 * Initialises the game by setting up the board, tribe deck, path and turn order card.<p>
 	 * Distributes starting food to all players and fills the board with the initial cards.
-	 * @throws IllegalStateException if no players have been added
-	 * @throws InvalidPlayerCountException if the player count is outside [2, 5]
 	 */
 	public void start()
 	{
-
-		if(players.isEmpty())
-			throw new IllegalStateException("Need players to start the game");
-
-		if(players.size()<2 || players.size()>5)
-			throw new InvalidPlayerCountException("Player number must be between 2 and 5");
-
 		Collections.shuffle(players);
 
 		this.board=new Board();
@@ -320,9 +316,6 @@ public class Game
 
 		Card c=row.get(index);
 
-		if(c.isEvent())
-			throw new InvalidCardSelectionException("You can't choose this card, is an event");
-
 		player.addToTribe((TribeCard)c);
 		board.removeFromUpperRow(index);
 	}
@@ -343,9 +336,6 @@ public class Game
 
 		Card c=row.get(index);
 
-		if(c.isEvent())
-			throw new InvalidCardSelectionException("You can't choose this card, is an event");
-
 		player.addToTribe((TribeCard)c);
 		board.removeFromLowerRow(index);
 	}
@@ -361,24 +351,7 @@ public class Game
 	 */
 	public void placeTotem(Player player, char pathID)
 	{
-
-		int index=-1;
-		List<OfferCard> currentPath=path.getPath();
-
-		for(int i=0; i<currentPath.size(); i++)
-			if(currentPath.get(i).getId()==pathID)
-			{
-				index=i;
-				break;
-			}
-
-		if(index<0 || index>=currentPath.size())
-			throw new IndexOutOfBoundsException(index);
-
-		if(path.getAt(index).isOccupied())
-			throw new SlotAlreadyOccupiedException(index);
-
-		path.placeTotem(player, index);
+		path.placeTotem(player, pathID);
 		turnOrder.removeTotem(player);
 	}
 
@@ -386,20 +359,11 @@ public class Game
 	/**
 	 * Registers a new player before the game starts.
 	 * @param player the player to add
-	 * @throws PlayerAlreadyInGameException if the player is already registered
-	 * @throws InvalidPlayerCountException if the 5-player cap is already reached
 	 */
 	public void addPlayer(Player player)
 	{
-		if(players.contains(player))
-			throw new PlayerAlreadyInGameException("Player already exist in this game.");
-
-		if(players.size()==5)
+		if(players.size()>=5)
 			throw new InvalidPlayerCountException("Maximum player number reached");
-
-		// check for duplicate nickname
-		if(players.stream().anyMatch(p -> p.getNickname().equals(player.getNickname())))
-			throw new PlayerAlreadyInGameException("Nickname already taken in this game.");
 
 		players.add(player);
 	}

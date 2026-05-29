@@ -7,28 +7,30 @@ import it.polimi.ingsw.Model.Player;
 
 public class SixDifferentCharacterSetFoodEffect implements BuildingEffect
 {
-	private final int[] completedSet=new int[CharacterTypeCollector.ALL.size()];
+	private int completedSet=0;
 
 	@Override
 	public void onCharacterAdded(Player player, CharacterCard card)
 	{
-		for(int i=0; i<CharacterTypeCollector.ALL.size(); i++)
-		{
-			int setsNow=player.countCharacter(CharacterTypeCollector.ALL.get(i).get())/6;
+		int setsNow=CharacterTypeCollector.ALL.stream()
+				.mapToInt(c -> player.countCharacter(c.get()))
+				.min()
+				.orElse(0);
 
-			if(setsNow>completedSet[i])
-			{
-				player.addFood(5*(setsNow-completedSet[i]));
-				completedSet[i]=setsNow;
-			}
+		if(setsNow>completedSet)
+		{
+			player.addFood(5*(setsNow-completedSet));
+			completedSet=setsNow;
 		}
 	}
 
 	@Override
 	public void onAcquire(Player player)
 	{
-		for(int i=0; i<CharacterTypeCollector.ALL.size(); i++)
-			completedSet[i]=player.countCharacter(CharacterTypeCollector.ALL.get(i).get())/6;
+		completedSet=CharacterTypeCollector.ALL.stream()
+				.mapToInt(c -> player.countCharacter(c.get()))
+				.min()
+				.orElse(0);
 	}
 
 	@Override

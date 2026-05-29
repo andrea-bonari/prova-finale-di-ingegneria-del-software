@@ -46,8 +46,8 @@ public class PathTest
 	@Test
 	void testIfGetOrderIsInOrder()
 	{
-		path.placeTotem(player1, 0);
-		path.placeTotem(player2, 2);
+		path.placeTotem(player1, 'B');
+		path.placeTotem(player2, 'C');
 
 		List<Player> res=path.getTurnOrder();
 
@@ -58,27 +58,27 @@ public class PathTest
 	@Test
 	void placeTotemFailTest()
 	{
-		assertThrows(IndexOutOfBoundsException.class, () -> path.placeTotem(player1, 6));
+		assertThrows(IndexOutOfBoundsException.class, () -> path.placeTotem(player1, 'F'));
 	}
 
 	@Test
 	void placeTotemOnOccupiedCardTest()
 	{
-		path.placeTotem(player2, 1);
-		assertThrows(IllegalStateException.class, () -> path.placeTotem(player1, 1));
+		path.placeTotem(player2, 'B');
+		assertThrows(IllegalStateException.class, () -> path.placeTotem(player1, 'B'));
 	}
 
 	@Test
 	void getFirstOccupantTest()
 	{
-		path.placeTotem(player1, 1);
+		path.placeTotem(player1, 'B');
 		assertEquals(player1, path.getFirstOccupiedCard().getOccupant());
 	}
 
 	@Test
 	void removeTotemTest()
 	{
-		path.placeTotem(player1, 1);
+		path.placeTotem(player1, 'B');
 		path.removeTotem(player1);
 
 		assertEquals(0, path.getTurnOrder().size());
@@ -87,7 +87,7 @@ public class PathTest
 	@Test
 	void removeUnplacedTotem()
 	{
-		path.placeTotem(player1, 1);
+		path.placeTotem(player1, 'B');
 		path.removeTotem(player2);
 		assertEquals(1, path.getTurnOrder().size());
 	}

@@ -81,21 +81,20 @@ public class InputHandler
 	}
 
 	/**
-	 * Asks a player to choose cards from the upper/lower rowa.
+	 * Asks a player to choose cards from the upper/lower row.
 	 * @param state current game state (used to read the rows)
 	 * @param cards full card catalogue (used to filter out event cards)
-	 * @param upperAmount how many cards must be picked from the upper row
-	 * @param lowerAmount how many cards must be picked from the lower row
-	 * @return the set of chosen card IDs
+	 * @param amount how many cards must be picked from the rows, index 0: upper, index 1: lower
+	 * @return the list of chosen card IDs
 	 */
-	public Set<String> readCardPicks(GameDTO state, HashMap<String, Card> cards ,int upperAmount, int lowerAmount)
+	public List<String> readCardPicks(GameDTO state, HashMap<String, Card> cards ,int[] amount)
 	{
-		Map<Integer, String> pickableUpper=buildPickable(state.upperRow(), cards, upperAmount>0);
-		Map<Integer, String> pickableLower=buildPickable(state.lowerRow(), cards, lowerAmount>0);
+		Map<Integer, String> pickableUpper=buildPickable(state.upperRow(), cards, amount[0]>0);
+		Map<Integer, String> pickableLower=buildPickable(state.lowerRow(), cards, amount[1]>0);
 
-		renderer.showPickCardsPrompt(upperAmount, lowerAmount, pickableUpper, pickableLower);
+		renderer.showPickCardsPrompt(amount[0], amount[1], pickableUpper, pickableLower);
 
-		return pickCards(pickableUpper, pickableLower, upperAmount, lowerAmount);
+		return pickCards(pickableUpper, pickableLower, amount[0], amount[1]);
 	}
 
 	/**
@@ -106,9 +105,9 @@ public class InputHandler
 	 * @param lowerAmount
 	 * @return
 	 */
-	private Set<String> pickCards(Map<Integer, String> upperRow, Map<Integer, String> lowerRow, int upperAmount, int lowerAmount)
+	private List<String> pickCards(Map<Integer, String> upperRow, Map<Integer, String> lowerRow, int upperAmount, int lowerAmount)
 	{
-		Set<String> chosen=new HashSet<>();
+		List<String> chosen=new ArrayList<>();
 		int pickedUpper=0, pickedLower=0;
 
 		while(pickedUpper<upperAmount || pickedLower<lowerAmount)

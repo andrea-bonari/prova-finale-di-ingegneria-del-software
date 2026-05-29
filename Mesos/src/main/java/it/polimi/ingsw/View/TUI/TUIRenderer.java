@@ -1,9 +1,9 @@
 package it.polimi.ingsw.View.TUI;
 
-import it.polimi.ingsw.Client.ClientPlayer;
 import it.polimi.ingsw.DTOs.*;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.OfferCard;
+import it.polimi.ingsw.Model.Player;
 
 import java.util.HashMap;
 import java.util.List;
@@ -52,7 +52,7 @@ public class TUIRenderer
 				 ▀             ▀     ▀████████▌  ▀▀▀▀                             ▀▀▀▀   \s""");
 	}
 
-	public void showGame(GameDTO state, ClientPlayer me)
+	public void showGame(GameDTO state, Player me)
 	{
 		clear();
 
@@ -76,7 +76,7 @@ public class TUIRenderer
 		printOthersHand(state, me);
 	}
 
-	public void showLobby(LobbyStatusDTO dto, ClientPlayer me)
+	public void showLobby(LobbyStatusDTO dto, Player me)
 	{
 		clear();
 		System.out.println(ANSI.BOLD+"Lobby: "+dto.lobbyName()+ANSI.RESET);
@@ -208,7 +208,7 @@ public class TUIRenderer
 		}
 	}
 
-	private void printMyHand(ClientPlayer me)
+	private void printMyHand(Player me)
 	{
 		System.out.printf("%sPRESTIGE: %d | FOOD: %d%s%n",
 				ANSI.BOLD, me.getPrestigePoint(), me.getFood(), ANSI.RESET);
@@ -218,7 +218,7 @@ public class TUIRenderer
 		printRow(cardsID, "");
 	}
 
-	private void printOthersHand(GameDTO state, ClientPlayer me)
+	private void printOthersHand(GameDTO state, Player me)
 	{
 		for(PlayerDTO p: state.players())
 		{
@@ -291,7 +291,7 @@ public class TUIRenderer
 		System.out.flush();
 	}
 
-    public void showGlobalLeaderBoard(DatabaseDTO dto, ClientPlayer me) {
+    public void showGlobalLeaderBoard(DatabaseDTO dto, Player me) {
         System.out.println("===================================================");
         System.out.println("                     LEADERBOARD                   ");
         System.out.println("===================================================");

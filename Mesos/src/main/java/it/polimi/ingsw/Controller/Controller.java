@@ -8,15 +8,16 @@ import it.polimi.ingsw.Events.Handlers.GameFSM;
 import it.polimi.ingsw.Exceptions.*;
 import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Cards.Card;
+import it.polimi.ingsw.Model.Cards.OfferCard;
 import it.polimi.ingsw.Model.Cards.TurnOrderCard;
 import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
+import it.polimi.ingsw.Utils.InputValidator;
 import it.polimi.ingsw.Utils.States.*;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -52,6 +53,13 @@ public class Controller
 	public void startGame()
 	{
         validateState(SetupState.class);
+
+		if(game.getPlayers().isEmpty())
+			throw new NotEnoughPlayersException("Need players to start the game");
+
+		if(!canStartGame())
+			throw new InvalidPlayerCountException("Player number must be between 2 and "+maxPlayers);
+
         game.start();
         gameEventBroker.publish(new PlaceTotemEvent("Controller"));
 	}
@@ -66,7 +74,7 @@ public class Controller
         validateState(SolveEventsState.class);
         game.nextRound();
 
-        if (game.getCurrentRound() > 10)
+        if (game.getCurrentRound() > Game.MAX_ROUND)
             gameEventBroker.publish(new EndGameEvent("Controller"));
         else
             gameEventBroker.publish(new PlaceTotemEvent("Controller"));
@@ -114,6 +122,17 @@ public class Controller
 	public void addPlayer(Player player)
 	{
         validateState(WaitingForPlayersState.class);
+
+		if(game.getPlayers().contains(player))
+			throw new PlayerAlreadyInGameException("Player already exist in this game.");
+
+		if(game.getPlayers().size()>=maxPlayers)
+			throw new InvalidPlayerCountException("Maximum player number reached");
+
+		// check for duplicate nickname
+		if(game.getPlayers().stream().anyMatch(p -> p.getNickname().equals(player.getNickname())))
+			throw new PlayerAlreadyInGameException("Nickname already taken in this game.");
+
 		game.addPlayer(player);
         gameEventBroker.publish(new AddPlayerEvent("Controller", player.getNickname()));
 	}
@@ -216,14 +235,21 @@ public class Controller
 	 * Each ID is looked up first in the upper row, then in the lower row.
 	 * Once all cards have been taken, the player's path action is completed.
 	 * @param player the acting player
-	 * @param cardIDs set of cardIDs chosen by the player
+	 * @param cardIDs list of cardIDs chosen by the player
 	 * @throws InvalidCardSelectionException if a chosen card is an event card
      * @throws InvalidGameStateException if the game is not in {@link PickCardState}
 	 * @throws IndexOutOfBoundsException if a card isn't found on the board
 	 */
-	public void takeCards(Player player, Set<String> cardIDs)
+	public void takeCards(Player player, List<String> cardIDs)
 	{
         validateState(PickCardState.class);
+
+		validateTurn(player);
+
+		List<Card> currentRows=new ArrayList<>(game.getBoard().getUpperRow());
+		currentRows.addAll(game.getBoard().getLowerRow());
+
+		InputValidator.validate(new Player(player), cardIDs, currentRows);
 
 		for(String cardID: cardIDs)
 		{
@@ -254,7 +280,26 @@ public class Controller
 	{
         validateState(TotemPlacingState.class);
 
-		game.placeTotem(player, pathID);
+		validateTurn(player);
+
+		int index=-1;
+		List<OfferCard> path=game.getPath();
+
+		for(int i=0; i<path.size(); i++)
+			if(path.get(i).getId()==pathID)
+			{
+				index=i;
+				break;
+			}
+
+		if(index<0 || index>=path.size())
+			throw new IndexOutOfBoundsException(index);
+
+		if(path.get(index).isOccupied())
+			throw new SlotAlreadyOccupiedException(index);
+
+
+		game.placeTotem(player, path.get(index).getId());
 
 		if(game.getTotemOrder().isEmpty())
 			gameEventBroker.publish(new TakeCardsEvent("Controller"));
@@ -362,6 +407,16 @@ public class Controller
         }
     }
 
+	/**
+	 * Validates that the current player matches the expected player.
+	 * @param player the expected player
+	 * @throws InvalidPlayerTurnException if the expected player isn't the current one
+	 */
+	private void validateTurn(Player player)
+	{
+		if(!getCurrentPlayer().equals(player))
+			throw new InvalidPlayerTurnException("");
+	}
 
     public Player getCurrentPlayer()
     {

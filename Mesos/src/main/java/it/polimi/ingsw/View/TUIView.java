@@ -1,14 +1,17 @@
 package it.polimi.ingsw.View;
 
 import it.polimi.ingsw.Client.ClientController;
-import it.polimi.ingsw.Client.ClientPlayer;
 import it.polimi.ingsw.DTOs.DatabaseDTO;
 import it.polimi.ingsw.DTOs.GameDTO;
 import it.polimi.ingsw.DTOs.LeaderBoardDTO;
 import it.polimi.ingsw.DTOs.LobbyStatusDTO;
+import it.polimi.ingsw.Exceptions.InvalidCardSelectionException;
+import it.polimi.ingsw.Exceptions.NotEnoughFoodException;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.OfferCard;
+import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Network.client.Session;
+import it.polimi.ingsw.Utils.InputValidator;
 import it.polimi.ingsw.View.TUI.InputHandler;
 import it.polimi.ingsw.View.TUI.TUIRenderer;
 
@@ -18,6 +21,7 @@ import java.util.List;
 import java.util.Scanner;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.stream.Stream;
 
 /**
  * Orchestrator for the text-based user interface.<p>
@@ -30,7 +34,7 @@ public class TUIView implements ViewInterface
 {
 	//Shared state
 	private GameDTO lastState;
-	private ClientPlayer me;
+	private Player me;
 
 	//Collaborators
 	private TUIRenderer renderer;
@@ -71,7 +75,7 @@ public class TUIView implements ViewInterface
 	}
 
 	@Override
-	public void setPlayer(ClientPlayer me)
+	public void setPlayer(Player me)
 	{
 		this.me=me;
 	}
@@ -176,7 +180,23 @@ public class TUIView implements ViewInterface
 		inputExecutor.submit(() -> {
 			try
 			{
-				session.takeCard(input.readCardPicks(lastState, cards, cardsAmount[0], cardsAmount[1]));
+				List<String> selected=input.readCardPicks(lastState, cards, cardsAmount);
+				List<Card> rows=Stream.concat(lastState.lowerRow().stream(), lastState.upperRow().stream())
+						.map(id -> cards.get(id))
+						.toList();
+
+				Player dummy=new Player(me);
+
+				try
+				{
+					InputValidator.validate(dummy, selected, rows);
+					session.takeCard(selected);
+				}
+				catch(IllegalArgumentException | NotEnoughFoodException | InvalidCardSelectionException e)
+				{
+					renderer.showError("Invalid move: "+e.getMessage());
+					askPickCards(session, cardsAmount);
+				}
 			}
 			catch(Exception e)
 			{

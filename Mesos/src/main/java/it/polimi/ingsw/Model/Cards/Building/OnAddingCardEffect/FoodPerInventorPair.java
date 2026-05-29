@@ -22,7 +22,7 @@ public class FoodPerInventorPair implements BuildingEffect
 
 		InventorCard.InventorIconType icon=card.getInventionIcon();
 
-		int pairNow=player.countCharacter(new InventorCollector())/2;
+		int pairNow=countPairsForIcons(player, icon);
 		int pairBefore=iconsPair.getOrDefault(icon, 0);
 
 		if(pairNow>pairBefore)
@@ -36,10 +36,15 @@ public class FoodPerInventorPair implements BuildingEffect
 	public void onAcquire(Player player)
 	{
 		for(InventorCard.InventorIconType type:InventorCard.InventorIconType.values())
-		{
-			int pairs=player.countCharacter(new InventorCollector());
-			iconsPair.put(type, pairs/2);
-		}
+			iconsPair.put(type, countPairsForIcons(player, type));
+	}
+
+	private int countPairsForIcons(Player player, InventorCard.InventorIconType icon)
+	{
+		InventorCollector collector=new InventorCollector();
+		player.getTribe().getCharacters().forEach(c -> c.accept(collector));
+
+		return (int)collector.getCollected().stream().filter(c -> c.getInventionIcon()==icon).count()/2;
 	}
 
 	@Override

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.Model;
 
+import it.polimi.ingsw.Exceptions.NotEnoughFoodException;
 import it.polimi.ingsw.Model.Cards.Building.OnAddingCardEffect.SixDifferentCharacterSetFoodEffect;
 import it.polimi.ingsw.Model.Cards.Building.OnEndGameEffect.Add25Points;
 import it.polimi.ingsw.Model.Cards.Building.OnEndGameEffect.AddPPType;
@@ -86,7 +87,7 @@ public class PlayerTest
 	{
 		player.setFood(0);
 
-		assertThrows(IllegalArgumentException.class, () -> player.addToTribe(new BuildingCard(1, "b1", 1, 1, new Add25Points())));
+		assertThrows(NotEnoughFoodException.class, () -> player.addToTribe(new BuildingCard(1, "b1", 1, 1, new Add25Points())));
 	}
 
 	@Test
