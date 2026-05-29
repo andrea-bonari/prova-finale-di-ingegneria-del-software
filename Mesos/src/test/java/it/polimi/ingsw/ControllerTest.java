@@ -88,6 +88,8 @@ public class ControllerTest
 	@Test
 	void addPlayerAfterGameStartTest()
 	{
+		controller.setMaxPlayers(2);
+
 		addPlayers(2);
         gameEventBroker.publish(new StartGameEvent("test"));
 
@@ -97,7 +99,8 @@ public class ControllerTest
 	@Test
 	void startGameTest()
 	{
-        // Parla di questo
+
+		controller.setMaxPlayers(2);
 		addPlayers(2);
 		gameEventBroker.publish(new StartGameEvent("test"));
 
@@ -120,6 +123,7 @@ public class ControllerTest
 	@Test
 	void startGameTwiceTest()
 	{
+		controller.setMaxPlayers(2);
 		addPlayers(2);
         gameEventBroker.publish(new StartGameEvent("test"));
 
@@ -129,6 +133,7 @@ public class ControllerTest
 	@Test
 	void nextRoundTest()
 	{
+		controller.setMaxPlayers(2);
 		addPlayers(2);
 		gameEventBroker.publish(new StartGameEvent("test"));
         gameEventBroker.publish(new TakeCardsEvent("test"));
@@ -148,6 +153,7 @@ public class ControllerTest
 	@Test
 	void endGameTest()
 	{
+		controller.setMaxPlayers(2);
 		addPlayers(2);
         gameEventBroker.publish(new StartGameEvent("test"));
         gameEventBroker.publish(new TakeCardsEvent("test"));
@@ -160,6 +166,7 @@ public class ControllerTest
 	@Test
 	void endGameBeforeStartTest()
 	{
+		controller.setMaxPlayers(2);
 		addPlayers(2);
 
 		assertThrows(InvalidGameStateException.class, () -> controller.endGame());
@@ -168,6 +175,8 @@ public class ControllerTest
 	@Test
 	void singleWinnerTest()
 	{
+		controller.setMaxPlayers(2);
+
 		Player p1=new Player("P1", "P1");
 		Player p2=new Player("P2", "P2");
 
@@ -190,6 +199,8 @@ public class ControllerTest
 	@Test
 	void winnersWithTieTest()
 	{
+		controller.setMaxPlayers(2);
+
 		Player p1=new Player("P1", "P1");
 		Player p2=new Player("P2", "P2");
 
@@ -213,6 +224,8 @@ public class ControllerTest
 	@Test
 	void multipleWinnerTest()
 	{
+		controller.setMaxPlayers(3);
+
 		Player p1=new Player("P1", "P1");
 		Player p2=new Player("P2", "P2");
 		Player p3=new Player("P3", "P3");
@@ -241,6 +254,8 @@ public class ControllerTest
 	@Test
 	void getWinnersBeforeGameEndTest()
 	{
+		controller.setMaxPlayers(2);
+
 		Player p1=new Player("P1", "P1");
 		Player p2=new Player("P2", "P2");
 
@@ -258,6 +273,8 @@ public class ControllerTest
 	@Test
 	void placeTotemTest()
 	{
+		controller.setMaxPlayers(2);
+
 		addPlayers(2);
 		gameEventBroker.publish(new StartGameEvent("test"));
 
@@ -270,6 +287,8 @@ public class ControllerTest
 	@Test
 	void placeTotemOutOfRangeTest()
 	{
+		controller.setMaxPlayers(2);
+
 		addPlayers(2);
         gameEventBroker.publish(new StartGameEvent("test"));
 
@@ -280,6 +299,8 @@ public class ControllerTest
 	@Test
 	void executeActionTest()
 	{
+		controller.setMaxPlayers(2);
+
 		addPlayers(2);
         gameEventBroker.publish(new StartGameEvent("test"));
 		reachPhaseOne(2);
@@ -294,6 +315,8 @@ public class ControllerTest
 	@Test
 	void executeActionWrongPhase()
 	{
+		controller.setMaxPlayers(2);
+
 		addPlayers(2);
         gameEventBroker.publish(new StartGameEvent("test"));
 
@@ -305,6 +328,8 @@ public class ControllerTest
 	@Test
 	void completeActionTest()
 	{
+		controller.setMaxPlayers(2);
+
 		addPlayers(2);
         gameEventBroker.publish(new StartGameEvent("test"));
 		reachPhaseOne(2);
@@ -321,6 +346,8 @@ public class ControllerTest
 	@Test
 	void takeFromUpperTest()
 	{
+		controller.setMaxPlayers(2);
+
 		addPlayers(2);
         gameEventBroker.publish(new StartGameEvent("test"));
 
@@ -352,6 +379,8 @@ public class ControllerTest
 	@Test
 	void takeFromLowerTest()
 	{
+		controller.setMaxPlayers(2);
+
 		addPlayers(2);
         gameEventBroker.publish(new StartGameEvent("test"));
 
@@ -383,6 +412,8 @@ public class ControllerTest
 	@Test
 	void takeUnknownCardTest()
 	{
+		controller.setMaxPlayers(2);
+
 		addPlayers(2);
         gameEventBroker.publish(new StartGameEvent("test"));
 
@@ -395,6 +426,8 @@ public class ControllerTest
 	@Test
 	void takeEventCard()
 	{
+		controller.setMaxPlayers(2);
+
 		addPlayers(2);
         gameEventBroker.publish(new StartGameEvent("test"));
 
@@ -412,7 +445,9 @@ public class ControllerTest
 	}
 
     @Test
-    void getDTOTest1() {
+    void getDTOTest1()
+	{
+		controller.setMaxPlayers(2);
 
         addPlayers(2);
         gameEventBroker.publish(new StartGameEvent("test"));
@@ -424,7 +459,9 @@ public class ControllerTest
 
 
     @Test
-    void getDTOTest2() {
+    void getDTOTest2()
+	{
+		controller.setMaxPlayers(2);
 
         addPlayers(2);
         gameEventBroker.publish(new StartGameEvent("test"));
