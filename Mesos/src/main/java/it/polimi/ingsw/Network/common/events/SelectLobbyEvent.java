@@ -6,18 +6,20 @@ import it.polimi.ingsw.Network.server.ConnectionManager;
 import it.polimi.ingsw.Network.server.Lobby.GameLobby;
 import it.polimi.ingsw.Network.server.Lobby.Lobby;
 
+import java.util.UUID;
+
 public class SelectLobbyEvent implements Event {
-    public final String selectedLobbyId;
+	public final String selectedLobbyId;
 	public final int maxPlayers;
 
-    public SelectLobbyEvent(String selectedLobbyId, int maxPlayers) {
-        this.selectedLobbyId = selectedLobbyId;
+	public SelectLobbyEvent(String selectedLobbyId, int maxPlayers) {
+		this.selectedLobbyId = selectedLobbyId;
 		this.maxPlayers = maxPlayers;
-    }
+	}
 
-    @Override
-    public void execute(ConnectionManager connectionManager, Lobby lobby, EventSender sender) {
-        try {
+	@Override
+	public void execute(ConnectionManager connectionManager, Lobby lobby, EventSender sender) {
+		try {
 			String playerUsername=connectionManager.getUsername(sender.uuid());
 			GameLobby gameLobby = connectionManager.getGameLobby(selectedLobbyId);
 
@@ -34,7 +36,7 @@ public class SelectLobbyEvent implements Event {
 
 			//adding player to the lobby
 			connectionManager.addPlayerToLobby(sender.uuid(), selectedLobbyId, playerUsername);
-			gameLobby.getController().addPlayer(new Player(sender.uuid().toString(), playerUsername));
+			gameLobby.getController().addPlayer(new Player(UUID.nameUUIDFromBytes(playerUsername.getBytes()).toString(), playerUsername));
 
 			connectionManager.sendToPlayer(sender.uuid(), new LobbySelectedPacket(gameLobby.getPlayerCount()==1));
 
@@ -48,9 +50,9 @@ public class SelectLobbyEvent implements Event {
 				gameLobby.broadcast(new LobbyStatusPacket(gameLobby.getController().lobbyStatusSnapshot()));
 
 		} catch (Exception e) {
-            connectionManager.sendToPlayer(sender.uuid(),
-                    new ErrorPacket("Failed to select lobby: " + e.getMessage()));
-            return;
-        }
-    }
+			connectionManager.sendToPlayer(sender.uuid(),
+					new ErrorPacket("Failed to select lobby: " + e.getMessage()));
+			return;
+		}
+	}
 }
