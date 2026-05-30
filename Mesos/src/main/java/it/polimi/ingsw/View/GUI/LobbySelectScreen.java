@@ -30,6 +30,9 @@ public class LobbySelectScreen extends Pane {
 
         getChildren().add(contentLayer);
 
+		contentLayer.layoutXProperty().bind(widthProperty().divide(2).subtract(contentLayer.widthProperty().divide(2)));
+		contentLayer.layoutYProperty().bind(heightProperty().divide(2).subtract(contentLayer.heightProperty().divide(2)));
+
         leftPanel = new VBox(14);
         leftPanel.setAlignment(Pos.TOP_CENTER);
         leftPanel.setPadding(new Insets(30, 20, 30, 20));
@@ -177,9 +180,9 @@ public class LobbySelectScreen extends Pane {
         activeLayout.applyCss();
         activeLayout.autosize();
 
-        double layoutX = Math.max(0, (width - activeLayout.prefWidth(-1)) / 2);
-        double layoutY = Math.max(0, (height - activeLayout.prefHeight(-1)) / 2);
-        activeLayout.relocate(layoutX, layoutY);
+//        double layoutX = Math.max(0, (width - activeLayout.prefWidth(-1)) / 2);
+//        double layoutY = Math.max(0, (height - activeLayout.prefHeight(-1)) / 2);
+//        activeLayout.relocate(layoutX, layoutY);
     }
 
     private Node createWideLayout() {

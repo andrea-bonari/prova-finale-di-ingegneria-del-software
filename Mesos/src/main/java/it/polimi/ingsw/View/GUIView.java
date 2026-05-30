@@ -12,8 +12,12 @@ import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.View.GUI.*;
 import javafx.application.Application;
 import javafx.application.Platform;
+import javafx.scene.Cursor;
+import javafx.scene.ImageCursor;
 import javafx.scene.control.Alert;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.KeyCode;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
@@ -48,6 +52,16 @@ public class GUIView extends Application implements ViewInterface {
         root.getChildren().addAll(background, content);
 
         primaryStage.setScene(GUICommons.createScene(root, 1280, 720));
+
+		primaryStage.setFullScreen(true);
+		primaryStage.setFullScreenExitHint("");
+
+		root.setOnKeyPressed(e -> {
+			if(e.getCode()==KeyCode.ESCAPE && primaryStage.isFullScreen())
+				primaryStage.setFullScreen(false);
+			else if(e.getCode()==KeyCode.F11 && !primaryStage.isFullScreen())
+				primaryStage.setFullScreen(true);
+		});
 
         primaryStage.setOnCloseRequest(e -> {
             Platform.exit();
@@ -184,6 +198,18 @@ public class GUIView extends Application implements ViewInterface {
                 e.printStackTrace();
             }
         }
+
+		runOnFxThread(() -> {
+			try
+			{
+				Image cursorImage=new Image(GuiAssets.url("proprietary/cursor.png"), 32, 32, true, true);
+				ImageCursor customCursor=new ImageCursor(cursorImage, 0, 0);
+				primaryStage.getScene().setCursor(customCursor);
+			} catch(Exception e)
+			{
+				primaryStage.getScene().setCursor(Cursor.DEFAULT);
+			}
+		});
     }
 
     public void showScreen(Pane screen) {

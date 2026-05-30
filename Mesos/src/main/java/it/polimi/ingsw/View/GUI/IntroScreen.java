@@ -1,14 +1,17 @@
 package it.polimi.ingsw.View.GUI;
 
+import javafx.animation.Animation;
 import javafx.animation.FadeTransition;
 import javafx.animation.PauseTransition;
-import javafx.animation.Animation;
+import javafx.application.Platform;
+import javafx.geometry.Pos;
+import javafx.scene.Cursor;
+import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.StackPane;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
-import javafx.application.Platform;
+import javafx.scene.layout.StackPane;
 import javafx.util.Duration;
 
 public class IntroScreen extends StackPane {
@@ -40,9 +43,18 @@ public class IntroScreen extends StackPane {
         imageView.setPreserveRatio(true);
         imageView.setOpacity(0);
         getChildren().add(imageView);
+
+		Label skipLabel=new Label("Press SPACE to skip");
+		skipLabel.setStyle("-fx-text-fill: rgba(255, 255, 255, 0.3);");
+
+		StackPane.setAlignment(skipLabel, Pos.BOTTOM_CENTER);
+		StackPane.setMargin(skipLabel, new javafx.geometry.Insets(20));
+		getChildren().add(skipLabel);
+
         // ensure this pane can receive key events for skipping once added to a Scene
         sceneProperty().addListener((obs, oldScene, newScene) -> {
             if (newScene != null) {
+				newScene.setCursor(Cursor.NONE);
                 newScene.addEventHandler(KeyEvent.KEY_PRESSED, e -> {
                     if (e.getCode() == KeyCode.SPACE && !hasFinished) {
                         e.consume();
