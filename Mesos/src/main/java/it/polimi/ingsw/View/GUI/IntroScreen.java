@@ -1,10 +1,9 @@
 package it.polimi.ingsw.View.GUI;
 
-import javafx.animation.Animation;
-import javafx.animation.FadeTransition;
-import javafx.animation.PauseTransition;
+import javafx.animation.*;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
+import javafx.scene.CacheHint;
 import javafx.scene.Cursor;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
@@ -30,6 +29,8 @@ public class IntroScreen extends StackPane {
     private PauseTransition wait;
     private FadeTransition fadeOut;
 
+	private Animation currentAnimation;
+
     public boolean hasFinished() {
         return hasFinished;
     }
@@ -42,6 +43,10 @@ public class IntroScreen extends StackPane {
         imageView.setFitWidth(500);
         imageView.setPreserveRatio(true);
         imageView.setOpacity(0);
+
+		imageView.setCache(true);
+		imageView.setCacheHint(CacheHint.SPEED);
+
         getChildren().add(imageView);
 
 		Label skipLabel=new Label("Press SPACE to skip");
@@ -82,30 +87,53 @@ public class IntroScreen extends StackPane {
         fadeIn.setFromValue(0);
         fadeIn.setToValue(1);
 
-        wait = new PauseTransition(Duration.seconds(3));
+        wait = new PauseTransition(Duration.seconds(2));
 
         fadeOut = new FadeTransition(Duration.seconds(1), imageView);
         fadeOut.setFromValue(1);
         fadeOut.setToValue(0);
 
-        fadeIn.setOnFinished(e -> wait.play());
-        wait.setOnFinished(e -> fadeOut.play());
-        fadeOut.setOnFinished(e -> {
-            currentIndex++;
-            playNextImage();
-        });
+		if(currentIndex==images.length-1)
+		{
+			ScaleTransition zoomOut=new ScaleTransition(Duration.seconds(5), imageView);
+			zoomOut.setFromX(1.20);
+			zoomOut.setFromY(1.20);
+			zoomOut.setToX(1.0);
+			zoomOut.setToY(1.0);
+			zoomOut.setCycleCount(1);
+			zoomOut.setInterpolator(Interpolator.SPLINE(0.0, 0.5, 0.0, 0.8));
 
-        fadeIn.play();
+			ParallelTransition transition=new ParallelTransition(
+					new SequentialTransition(
+							fadeIn,
+							new PauseTransition(Duration.seconds(3)),
+							fadeOut),
+					zoomOut);
 
+			currentAnimation=transition;
+			transition.setOnFinished(_ -> {
+				currentIndex++;
+				playNextImage();
+			});
+			transition.play();
+		}
+		else
+		{
+			SequentialTransition standardSequence=new SequentialTransition(fadeIn, wait, fadeOut);
+			currentAnimation=standardSequence;
+
+			standardSequence.setOnFinished(_ -> {
+				currentIndex++;
+				playNextImage();
+			});
+			standardSequence.play();
+		}
     }
 
     private void skipCurrent() {
         // stop any running animations and proceed to next image
-        try {
-            if (fadeIn != null && fadeIn.getStatus() == Animation.Status.RUNNING) fadeIn.stop();
-            if (wait != null && wait.getStatus() == Animation.Status.RUNNING) wait.stop();
-            if (fadeOut != null && fadeOut.getStatus() == Animation.Status.RUNNING) fadeOut.stop();
-        } catch (Exception ignored) {}
+        if(currentAnimation!=null && currentAnimation.getStatus()==Animation.Status.RUNNING)
+			currentAnimation.stop();
 
         currentIndex++;
         playNextImage();
