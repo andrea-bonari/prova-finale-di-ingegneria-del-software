@@ -109,13 +109,42 @@ public class LobbySelectScreen extends Pane {
         rightPanel.getChildren().add(createLabel);
 
         lobbyNameField = GUICommons.createTextField("Lobby name", 220);
+
         playersSpinner = new Spinner<>();
+		playersSpinner.getStyleClass().add(Spinner.STYLE_CLASS_SPLIT_ARROWS_HORIZONTAL);
         playersSpinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(2, 5, 2));
         playersSpinner.setPrefWidth(220);
         playersSpinner.setEditable(false);
-        playersSpinner.setStyle("-fx-font-size: 16px; -fx-font-family: 'kranky';");
+        playersSpinner.setStyle("-fx-background-color: black;" +
+				"-fx-background-radius: 10px;" +
+				"-fx-border-radius: 10px;" +
+				"-fx-border-color: black" +
+				"-fx-border-width: 1px;" +
+				"-fx-font-weight: bold;" +
+				"-fx-font-size: 16px;" +
+				"-fx-font-family: 'kranky';");
 
-        createButton = createActionButton("Create");
+		playersSpinner.getEditor().setStyle("-fx-background-color: transparent;" +
+				"-fx-text-fill: white;" +
+				"-fx-alignment: center;");
+
+		playersSpinner.getStylesheets().add("data:text/css," +
+				".spinner .increment-arrow-button, .spinner .decrement-arrow-button {"+
+				"    -fx-background-color: transparent;"+
+				"    -fx-background-inset: 0;"+
+				"}" +
+				".spinner .increment-arrow-button:hover, .spinner .decrement-arrow-button:hover {"+
+				"    -fx-background-color: rgba(255, 255, 255, 0.15);"+
+				"}" +
+				".spinner .decrement-arrow-button {" +
+				"	-fx-background-radius: 10 0 0 10" +
+				"}" +
+				".spinner .increment-arrow-button {" +
+				"	-fx-background-radius: 0 10 10 0" +
+				"}");
+
+
+		createButton = createActionButton("Create");
         createButton.setMaxWidth(220);
         createButton.setOnAction(e -> {
             String lobbyName = lobbyNameField.getText() == null ? "" : lobbyNameField.getText().trim();
