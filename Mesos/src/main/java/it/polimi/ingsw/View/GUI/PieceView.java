@@ -1,54 +1,65 @@
 package it.polimi.ingsw.View.GUI;
 
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
+import it.polimi.ingsw.View.GUI.BoardComponents.CardComponent;
+import it.polimi.ingsw.View.GUI.Utils.Constants;
+import it.polimi.ingsw.View.GUI.Utils.Vector2;
+import javafx.scene.Cursor;
 import javafx.scene.layout.Pane;
-import javafx.scene.paint.Color;
-import javafx.scene.shape.Rectangle;
-public class PieceView extends Pane {
 
-    private final ImageView background;
-    private final Rectangle targetArea;
-    private PlayerView pedina;
+public class PieceView extends CardComponent {
+    private static final int centerY = 280;
 
-    public PieceView(double width,double height){
-        setPrefSize(width,height);
-        setMinSize(width,height);
-        setMaxSize(width,height);
+    private Vector2 topLeft;
+    private Vector2 bottomRight;
+    private Vector2 centerPoint;
 
-        background=new ImageView();
-        background.setFitWidth(width);
-        background.setFitHeight(height);
-        background.setPreserveRatio(false);
+    private final Pane highlight;
 
-        targetArea=new Rectangle(65,40);
-        targetArea.setFill(Color.TRANSPARENT);
-        targetArea.setStroke(Color.TRANSPARENT);
-        targetArea.setStrokeWidth(3);
-        targetArea.setLayoutX((width-62)/2);
-        targetArea.setLayoutY(50);
+    public PieceView(String imagePath, double size) {
+        super(imagePath, size, false);
 
-        getChildren().addAll(background,targetArea);
+        int centerX = switch(imagePath.charAt(imagePath.length() - 5)) {
+            case 'a' -> 340;
+            case 'b' -> 315;
+            case 'c' -> 290;
+            case 'd' -> 325;
+            case 'e' -> 340;
+            case 'f' -> 325;
+            case 'g' -> 315;
+            default -> throw new IllegalArgumentException("Invalid image path: " + imagePath);
+        };
+
+        centerPoint = new Vector2(centerX, centerY);
+        topLeft = centerPoint.add(new Vector2(-130, -80));
+        bottomRight = centerPoint.add(new Vector2(130, 80));
+
+        highlight = new Pane();
+        highlight.setStyle("-fx-border-color: blue; -fx-border-width: 2px; -fx-background-color: rgba(0, 0, 255, 0.2);");
+        highlight.setLayoutX(topLeft.normalizeTo(Constants.TurnOrderCardSize, getSize()).x());
+        highlight.setLayoutY(topLeft.normalizeTo(Constants.TurnOrderCardSize, getSize()).y());
+        highlight.setPrefWidth(bottomRight.normalizeTo(Constants.TurnOrderCardSize, getSize()).x() - topLeft.normalizeTo(Constants.TurnOrderCardSize, getSize()).x());
+        highlight.setPrefHeight(bottomRight.normalizeTo(Constants.TurnOrderCardSize, getSize()).y() - topLeft.normalizeTo(Constants.TurnOrderCardSize, getSize()).y());
+        highlight.setCursor(Cursor.HAND);
+        highlight.setVisible(false);
+
+        getChildren().add(highlight);
     }
-    public void setImage(String path){
-        background.setImage(new Image(path));
-    }
-    public void showTarget(){
-        targetArea.setStroke(Color.DODGERBLUE);
-    }
-    public void hideTarget(){
-        targetArea.setStroke(Color.TRANSPARENT);
-    }
-    public double[] getTargetScenePosition(Pane parent){
-        double x=getLayoutX()+targetArea.getLayoutX()+targetArea.getWidth()/2-25;
-        double y=getLayoutY()+targetArea.getLayoutY()+targetArea.getHeight()/2-25;
 
-        return new double[]{x,y};
+    public boolean isInOfferArea(Vector2 point) {
+        Vector2 cardPosition = new Vector2((int) getLayoutX(), (int) getLayoutY());
+
+        return point.isWithin(
+            topLeft.normalizeTo(Constants.TurnOrderCardSize, getSize()).add(cardPosition),
+            bottomRight.normalizeTo(Constants.TurnOrderCardSize, getSize()).add(cardPosition)
+        );
     }
-    public void setTargetAction(Runnable action){
-        targetArea.setOnMouseClicked(e->{
-            e.consume();
-            action.run();
-        });
+
+    public Vector2 getCenter() {
+        Vector2 cardPosition = new Vector2((int) getLayoutX(), (int) getLayoutY());
+        return centerPoint.normalizeTo(Constants.TurnOrderCardSize, getSize()).add(cardPosition);
+    }
+
+    public void setHighlighted(boolean highlighted) {
+        highlight.setVisible(highlighted);
     }
 }

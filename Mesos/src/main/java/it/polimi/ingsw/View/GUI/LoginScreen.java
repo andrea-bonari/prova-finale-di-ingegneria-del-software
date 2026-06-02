@@ -2,10 +2,11 @@ package it.polimi.ingsw.View.GUI;
 
 import it.polimi.ingsw.Client.ClientController;
 import it.polimi.ingsw.Network.client.Session;
+import javafx.geometry.Pos;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.Pane;
+import javafx.scene.layout.VBox;
 
-public class LoginScreen extends Pane {
+public class LoginScreen extends VBox {
     private final TextField usernameField;
     private final GameButton loginButton;
     private Session session;
@@ -14,13 +15,14 @@ public class LoginScreen extends Pane {
     public LoginScreen(Session session, ClientController controller) {
         this.session = session;
         this.controller = controller;
-		setPrefSize(1920,1080);
+
+        setAlignment(Pos.CENTER);
 
         usernameField = GUICommons.createTextField("Enter your username", 200);
-        getChildren().add(usernameField);
+        usernameField.setMaxWidth(300);
 
-        loginButton = new GameButton(GuiAssets.url("proprietary/Start.png"));
-        getChildren().add(loginButton);
+        loginButton = new GameButton(GUICommons.url("proprietary/Start.png"));
+        getChildren().addAll(usernameField, loginButton);
 
         //make screen responsive
 		GUICommons.makeGuiResponsive(this, usernameField, loginButton);
@@ -60,8 +62,6 @@ public class LoginScreen extends Pane {
 
         TextField errorField = new TextField("Username already taken, please choose another one");
         errorField.setEditable(false);
-        errorField.setLayoutX(300);
-        errorField.setLayoutY(200);
         getChildren().add(errorField);
     }
 }

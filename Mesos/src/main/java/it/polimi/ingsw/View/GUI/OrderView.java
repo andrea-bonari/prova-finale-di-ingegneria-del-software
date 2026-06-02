@@ -1,66 +1,40 @@
 package it.polimi.ingsw.View.GUI;
 
-
-import javafx.scene.layout.Pane;
-import javafx.scene.paint.Color;
-import javafx.scene.shape.Circle;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-
-
-
-import java.util.ArrayList;
 import java.util.List;
-public class OrderView extends Pane {
+import java.util.stream.Collectors;
 
-    private final ImageView background;
-    private final List<Circle> points=new ArrayList<>();
-    private PlayerView player;
+import it.polimi.ingsw.View.GUI.BoardComponents.CardComponent;
+import it.polimi.ingsw.View.GUI.Utils.Constants;
+import it.polimi.ingsw.View.GUI.Utils.Vector2;
+public class OrderView extends CardComponent {
 
-    public OrderView(double width,double height,int NumPoints) {
-        setMinSize(width, height);
-        setMaxSize(width, height);
-        setPrefSize(width, height);
-        background = new ImageView();
-        background.setPreserveRatio(false);
-        background.setFitHeight(height);
-        background.setFitWidth(width);
-        setStyle("-fx-border-color:black;"+
-                "-fx-border-width: 3;"+
-                "-fx-background-color:white;"
-        );
-        double XCentr = 47;
-        double Ystart = 35;
-        double spacing = 45;
-        for (int i = 0; i < NumPoints; i++) {
-            Circle point = new Circle(8);
-            point.setStroke(Color.WHITE);
-            point.setFill(Color.BLACK);
-            point.setStrokeWidth(3);
-            point.setCenterX(XCentr);
-            point.setCenterY(Ystart + (i * spacing));
-            points.add(point);
-            getChildren().add(point);
-        }
-        getChildren().add(background);
-    }
-    public void setImage(String path){
-        Image img=new Image(path);
-        background.setImage(img);
-    }
-    public int getNumPoints(){
-        return points.size();
+    private List<Vector2> relativePositions;
+
+    private final static double xCord = 325 / Constants.TurnOrderCardSize.x();
+
+    public OrderView(String imagePath, double size, int playerCount) {
+        super(imagePath, size, false, null);
+
+        List<Integer> yPositions = switch (playerCount) {
+            case 2 -> List.of(220, 390);
+            case 3 -> List.of(180, 350, 520);
+            case 4 -> List.of(140, 310, 480, 650);
+            case 5 -> List.of(70, 240, 410, 580, 750);
+            default -> throw new IllegalArgumentException("Invalid player count: " + playerCount);
+        };
+
+        relativePositions = yPositions.stream()
+            .map(y -> y / Constants.TurnOrderCardSize.y())
+            .map(y -> new Vector2(xCord, y)).collect(Collectors.toList());
     }
 
-    public double[] getPointsScenePosition(int index,Pane parent){
-        Circle point=points.get(index);
+    public List<Vector2> getAbsolutePositions() {
+        // get absolute current position
+        Vector2 currentPosition = GUICommons.getAbsoluteLocation(this);
+        Vector2 currentSize = new Vector2((int) getPrefWidth(), (int) getPrefHeight());
 
-        double localX=point.getCenterX()-25;
-        double localY=point.getCenterY()-25;
-        double x= getLayoutX()+localX;
-        double y=getLayoutY()+localY;
-
-        return new double[]{x,y};
+        return relativePositions.stream()
+            .map(pos -> pos.linearCombination(currentPosition, currentSize))
+            .collect(Collectors.toList());
     }
-
 }

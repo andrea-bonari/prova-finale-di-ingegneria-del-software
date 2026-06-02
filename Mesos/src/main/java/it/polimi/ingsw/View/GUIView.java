@@ -5,6 +5,9 @@ import it.polimi.ingsw.DTOs.DatabaseDTO;
 import it.polimi.ingsw.DTOs.GameDTO;
 import it.polimi.ingsw.DTOs.LeaderBoardDTO;
 import it.polimi.ingsw.DTOs.LobbyStatusDTO;
+import it.polimi.ingsw.DTOs.OfferCardDTO;
+import it.polimi.ingsw.DTOs.PlayerDTO;
+import it.polimi.ingsw.DTOs.TurnOrderCardDTO;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.OfferCard;
 import it.polimi.ingsw.Model.Player;
@@ -27,7 +30,7 @@ import java.util.List;
 
 public class GUIView extends Application implements ViewInterface {
     private Pane currentScreen;
-    private Pane content;
+    private StackPane content;
     private Stage primaryStage;
 	private Player me;
     private HashMap<String, Card> cards;
@@ -68,7 +71,7 @@ public class GUIView extends Application implements ViewInterface {
             System.exit(0);
         });
 
-        //primaryStage.getIcons().add(new Image(GuiAssets.url("proprietary/Icon.png")));
+        primaryStage.getIcons().add(new Image(GUICommons.url("proprietary/Icon.png")));
     }
 
     private static GUIView instance;
@@ -89,7 +92,13 @@ public class GUIView extends Application implements ViewInterface {
 
     @Override
     public void update(GameDTO gameDTO) {
-        
+        runOnFxThread(() -> {
+            if (!(currentScreen instanceof Board)) {
+                showScreen(new Board(gameDTO));
+            }
+
+            ((Board) currentScreen).update(gameDTO);
+        });
     }
 
     @Override
@@ -187,9 +196,40 @@ public class GUIView extends Application implements ViewInterface {
     @Override
     public void intro() {
         runOnFxThread(() -> {
+            // Fully-populated sample GameDTO for GUI testing
+            // showScreen(new Board(new GameDTO(
+            //     "PLAYING",
+            //     3,
+            //     2,
+            //     new TurnOrderCardDTO(List.of("p1", "p2"), List.of(2, 1)),
+            //     List.of(
+            //         new OfferCardDTO('a', null, 1, 0, 0),
+            //         new OfferCardDTO('b', null, 1, 0, 0),
+            //         new OfferCardDTO('c', null, 1, 0, 0),
+            //         new OfferCardDTO('d', null, 1, 0, 0),
+            //         new OfferCardDTO('e', null, 1, 0, 0),
+            //         new OfferCardDTO('f', null, 1, 0, 0),
+            //         new OfferCardDTO('g', null, 1, 0, 0)
+            //     ),
+            //     List.of("UR1", "UR2", "UR3"),
+            //     List.of("LR1", "LR2"),
+            //     List.of("p1", "p2"),
+            //     List.of(
+            //         new PlayerDTO("p1", "Andrea", 5, 12, List.of("c1", "c2")),
+            //         new PlayerDTO("p2", "Tommaso", 3, 8, List.of("c3"))
+            //     )
+            // )));
             showScreen(new IntroScreen());
             primaryStage.show();
         });
+
+        // while(true)  {
+        //     try {
+        //         Thread.sleep(100);
+        //     } catch (InterruptedException e) {
+        //         e.printStackTrace();
+        //     }
+        // }
         
         while (currentScreen == null || !((IntroScreen) currentScreen).hasFinished()) {
             try {
@@ -202,7 +242,7 @@ public class GUIView extends Application implements ViewInterface {
 		runOnFxThread(() -> {
 			try
 			{
-				Image cursorImage=new Image(GuiAssets.url("proprietary/cursor.png"), 32, 32, true, true);
+				Image cursorImage=new Image(GUICommons.url("proprietary/cursor.png"), 32, 32, true, true);
 				ImageCursor customCursor=new ImageCursor(cursorImage, 0, 0);
 				primaryStage.getScene().setCursor(customCursor);
 			} catch(Exception e)
@@ -213,9 +253,7 @@ public class GUIView extends Application implements ViewInterface {
     }
 
     public void showScreen(Pane screen) {
-        runOnFxThread(() -> {
-            content.getChildren().setAll(screen);
-            currentScreen = screen;
-        });
+        content.getChildren().setAll(screen);
+        currentScreen = screen;
     }
 }

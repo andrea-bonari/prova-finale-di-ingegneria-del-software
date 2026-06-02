@@ -1,19 +1,44 @@
 package it.polimi.ingsw.View.GUI;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import it.polimi.ingsw.View.GUI.Utils.Vector2;
+import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
+import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontPosture;
+import javafx.scene.text.FontWeight;
+import javafx.scene.text.Text;
+import javafx.scene.text.TextFlow;
 
-public class GUICommons {
+public final class GUICommons {
+    private GUICommons() { }
+
+    public static String url(String fileName) {
+        return Objects.requireNonNull(GUICommons.class.getResource("/gui/" + fileName), "Missing GUI asset: " + fileName)
+                .toExternalForm();
+    }
+
+    public static String url(String fileName, Object... args) {
+        return url(String.format(fileName, args));
+    }
+
     public static ImageView createBackground(String imageName, double width, double height) {
         ImageView background = new ImageView();
         background.setFitWidth(width);
         background.setFitHeight(height);
         background.setPreserveRatio(false);
-        background.setImage(new Image(GuiAssets.url(imageName)));
+        background.setImage(new Image(GUICommons.url(imageName)));
         return background;
     }
 
@@ -21,18 +46,16 @@ public class GUICommons {
         TextField textField = new TextField();
         textField.setPromptText(prompt);
         textField.setPrefWidth(width);
-        // color
-        textField.setStyle("-fx-text-fill: white; -fx-background-color: black; -fx-font-size: 16px; -fx-border-radius: 10px; -fx-padding: 5px; -fx-text-alignment: center; -fx-background-radius: 10px; -fx-border-color: black; -fx-border-width: 1px; -fx-alignment: center; -fx-font-family: 'kranky'; -fx-font-weight: bold;");
+        textField.setStyle("-fx-text-fill: white; -fx-background-color: black; -fx-font-size: 16px; -fx-border-radius: 10px; -fx-padding: 5px; -fx-text-alignment: center; -fx-background-radius: 10px; -fx-border-color: black; -fx-border-width: 1px; -fx-alignment: center; -fx-font-family: 'SFTTR'; -fx-font-weight: bold;");
         return textField;
     }
 
     public static Scene createScene(Pane root, double width, double height) {
         Scene scene = new Scene(root, width, height);
-        scene.getStylesheets().add(GuiAssets.url("fonts.css"));
+        scene.getStylesheets().add(GUICommons.url("fonts.css"));
         return scene;
     }
 
-    // varang nodes
     public static void makeGuiResponsive(Pane root, Node... nodes) {
         root.widthProperty().addListener((obs, oldVal, newVal) -> {
             for (Node node : nodes) {
@@ -49,5 +72,47 @@ public class GUICommons {
                 }
             }
         });
+    }
+
+    public static TextFlow parseRichText(String input) {
+        List<Text> nodes = new ArrayList<>();
+        Pattern pattern = Pattern.compile("\\*\\*(.*?)\\*\\*|__(.*?)__|([^*_]+|[*_])");
+        Matcher matcher = pattern.matcher(input);
+
+        while (matcher.find()) {
+            Text text;
+            if (matcher.group(1) != null) {
+                text = new Text(matcher.group(1));
+                text.setFont(Font.font("System", FontWeight.BOLD, FontPosture.REGULAR, 13.0));
+            } else if (matcher.group(2) != null) {
+                text = new Text(matcher.group(2));
+                text.setFont(Font.font("System", FontWeight.NORMAL, FontPosture.ITALIC, 13.0));
+            } else {
+                text = new Text(matcher.group(3));
+                text.setFont(Font.font("System", FontWeight.NORMAL, FontPosture.REGULAR, 13.0));
+            }
+            nodes.add(text);
+        }
+
+        TextFlow flow = new TextFlow();
+        flow.getChildren().addAll(nodes);
+        return flow;
+    }
+
+    public static void debugPoint(Pane parent, Vector2 pos, Color color) {
+        javafx.scene.shape.Circle debugPoint = new javafx.scene.shape.Circle(5);
+        debugPoint.setFill(color);
+        debugPoint.setLayoutX(pos.x() - 5);
+        debugPoint.setLayoutY(pos.y() - 5);
+        debugPoint.toFront();
+        parent.getChildren().add(debugPoint);
+    }
+
+    public static Vector2 getAbsoluteLocation(Node node) {
+        Bounds bounds = node.localToScreen(node.getBoundsInLocal());
+        return new Vector2(
+            bounds.getMinX() - node.getScene().getWindow().getX(),
+            bounds.getMinY() - node.getScene().getWindow().getY()
+        );
     }
 }

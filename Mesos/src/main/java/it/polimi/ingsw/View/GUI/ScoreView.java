@@ -32,27 +32,27 @@ public class ScoreView extends VBox{
         getChildren().add(creteHeader(playerName,avatarPath));
         getChildren().add(createSeparator());
         getChildren().add(createResoureRow(
-            new ResourceForScore("Food",GuiAssets.url("Food.png"), 2),
-            new ResourceForScore("Characters",GuiAssets.url("Chars.png"), 2),
-            new ResourceForScore("DiscountSust",GuiAssets.url("DiscountSost.png"), 2)
+            new ResourceForScore("Food",GUICommons.url("Food.png"), 2),
+            new ResourceForScore("Characters",GUICommons.url("Chars.png"), 2),
+            new ResourceForScore("DiscountSust",GUICommons.url("DiscountSost.png"), 2)
         ));
         getChildren().add(createSeparator());
         getChildren().add(createResoureRow(
-            new ResourceForScore("SciamanStars",GuiAssets.url("Stars.png"), 2),
-            new ResourceForScore("DiscountBuilders",GuiAssets.url("Hammer.png"), 2),
-            new ResourceForScore("InventorsIcons",GuiAssets.url("Hands.png"), 2)
+            new ResourceForScore("SciamanStars",GUICommons.url("Stars.png"), 2),
+            new ResourceForScore("DiscountBuilders",GUICommons.url("Hammer.png"), 2),
+            new ResourceForScore("InventorsIcons",GUICommons.url("Hands.png"), 2)
         ));
         getChildren().add(createSeparator());
         getChildren().add(createResoureRow(
-            new ResourceForScore("Raccs",GuiAssets.url("Icon1.png"), 2),
-            new ResourceForScore("Hunters",GuiAssets.url("HunterIcon.png"), 2),
-            new ResourceForScore("Builders",GuiAssets.url("HammerBorder.png"), 2)
+            new ResourceForScore("Raccs",GUICommons.url("Icon1.png"), 2),
+            new ResourceForScore("Hunters",GUICommons.url("HunterIcon.png"), 2),
+            new ResourceForScore("Builders",GUICommons.url("HammerBorder.png"), 2)
         ));
         getChildren().add(createSeparator());
         getChildren().add(createResoureRow(
-            new ResourceForScore("Sciamans",GuiAssets.url("Sciamans.png"), 2),
-            new ResourceForScore("Artist",GuiAssets.url("HunterPoint.png"), 2),
-            new ResourceForScore("Inventors",GuiAssets.url("HandBorder.png"), 2)
+            new ResourceForScore("Sciamans",GUICommons.url("Sciamans.png"), 2),
+            new ResourceForScore("Artist",GUICommons.url("HunterPoint.png"), 2),
+            new ResourceForScore("Inventors",GUICommons.url("HandBorder.png"), 2)
         ));
 
     }
@@ -78,7 +78,7 @@ public class ScoreView extends VBox{
         points.setStyle("-fx-text-fill: white;" +
                 "-fx-font-size: 15;" +
                 "-fx-font-weight: bold;");
-        ImageView star = new ImageView(new Image(GuiAssets.url("Stars.png")));
+        ImageView star = new ImageView(new Image(GUICommons.url("Stars.png")));
         star.setFitWidth(18);
         star.setFitHeight(18);
         star.setPreserveRatio(true);

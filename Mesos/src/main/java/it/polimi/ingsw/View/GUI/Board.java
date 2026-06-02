@@ -1,278 +1,214 @@
 package it.polimi.ingsw.View.GUI;
-import javafx.scene.image.Image;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
-import javafx.animation.TranslateTransition;
-import javafx.util.Duration;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+
 import java.util.List;
+import java.util.ArrayList;
+import java.util.stream.Collectors;
+
+import it.polimi.ingsw.DTOs.GameDTO;
+import it.polimi.ingsw.DTOs.PlayerDTO;
+import it.polimi.ingsw.View.GUI.BoardComponents.CardComponent;
+import it.polimi.ingsw.View.GUI.BoardComponents.PlayerComponent;
+import it.polimi.ingsw.View.GUI.Popup.CardModal;
+import it.polimi.ingsw.View.GUI.Popup.Modal;
+import it.polimi.ingsw.View.GUI.TexturedAssets.TutorialCards;
+import it.polimi.ingsw.View.GUI.Utils.Vector2;
 
 public class Board extends Pane {
-    private final ImageView background;
-    private HBox UpperRow;
-    private HBox LowerRow;
-    private CardSlot selectedCard;
-    private GameButton RemoveButton;
-    private PlayerView player;
-    private List<PieceView> pieces;
-    private OrderView order;
-    public Board(){
-        setPrefSize(1920,1080);
-        setStyle("-fx-background-color: #efefef;");
-        background=new ImageView();
-        background.setFitWidth(1500);
-        background.setFitHeight(820);
-        background.setPreserveRatio(false);
-        Image img=new Image(GuiAssets.url("animated_background.gif"));
-        background.setImage(img);
-        getChildren().add(background);
-        buildLayout();
+    private List<PlayerComponent> playerComponents;
+    private CardComponent deckCard;
+    private List<PieceView> offerCards;
+    private OrderView turnOrderCard;
+    private List<PlayerView> totems;
+    private GameDTO previousDTO;
+
+    public Board(GameDTO gameDTO) {
+        setPrefSize(1920, 1080);
+        buildLayout(gameDTO);
     }
-    private void buildLayout(){
-        UpperRow=new HBox(28);
-        UpperRow.setAlignment(Pos.CENTER_LEFT);
-        ScrollPane topWrap=new ScrollPane(UpperRow);
-        topWrap.setPrefSize(700,180);
-        topWrap.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
-        topWrap.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        topWrap.setPannable(true);
-        topWrap.setFitToHeight(true);
-        topWrap.setStyle("-fx-background: transparent; -fx-background-color: transparent;");
-        topWrap.relocate(380,10);
 
-        LowerRow=new HBox(28);
-        LowerRow.setAlignment(Pos.CENTER_LEFT);
-        ScrollPane bottomWrap=new ScrollPane(LowerRow);
-        bottomWrap.setPrefSize(700,180);
-        bottomWrap.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
-        bottomWrap.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        bottomWrap.setPannable(true);
-        bottomWrap.setFitToHeight(true);
-        bottomWrap.setStyle("-fx-background: transparent; -fx-background-color: transparent;");
-        bottomWrap.relocate(340,500);
+    private void buildLayout(GameDTO gameDTO) {
+        // --- Layers ---
+        VBox uiLayer = new VBox(0);
+        uiLayer.setAlignment(Pos.TOP_LEFT);
+        uiLayer.setPadding(new Insets(10, 0, 10, 20));
+        uiLayer.prefWidthProperty().bind(widthProperty());
+        uiLayer.prefHeightProperty().bind(heightProperty());
 
-        DeckView deck=new DeckView(160,260,"");
-        deck.setImg(GuiAssets.url("BackEra1.png"));
-        deck.relocate(200,210);
+        Pane overlayLayer = new Pane();
+        overlayLayer.setMouseTransparent(true); // clicks pass through to UI
+        overlayLayer.prefWidthProperty().bind(widthProperty());
+        overlayLayer.prefHeightProperty().bind(heightProperty());
 
-        OrderView order=new OrderView(160,260,5);
-        order.setImage(GuiAssets.url("Order.png"));
-        order.relocate(400,210);
+        getChildren().addAll(uiLayer, overlayLayer);
 
-        PieceView piece1=new PieceView(160,260);
-        piece1.setImage(GuiAssets.url("Piece1.png"));
-        piece1.relocate(575,210);
+        // --- Structure ---
+        HBox topPart = new HBox(20);
+        topPart.setFillHeight(false);
+        HBox gameBoard = new HBox(20);
+        VBox deck = new VBox(0);
 
-        PieceView piece2=new PieceView(160,260);
-        piece2.setImage(GuiAssets.url("Piece2.png"));
-        piece2.relocate(750,210);
+        VBox pathContainer = new VBox(20);
+        HBox topRow = new HBox(10);
+        HBox bottomRow = new HBox(10);
+        HBox path = new HBox(0);
+        pathContainer.getChildren().addAll(topRow, path, bottomRow);
+        gameBoard.getChildren().addAll(deck, pathContainer);
 
-        PieceView piece3=new PieceView(160,260);
-        piece3.setImage(GuiAssets.url("Piece3.png"));
-        piece3.relocate(925,210);
+        VBox playerInfo = new VBox(0);
+        playerInfo.setAlignment(Pos.TOP_RIGHT);
+        playerInfo.setPadding(new Insets(10));
+        playerInfo.setMinHeight(Region.USE_PREF_SIZE);
+        playerInfo.setMaxHeight(Region.USE_PREF_SIZE);
+        playerInfo.setMaxWidth(Region.USE_PREF_SIZE);
+        playerInfo.setStyle("-fx-background-color: rgba(0, 0, 0, 0.42); -fx-background-radius: 20 0 0 20; -fx-border-radius: 20 0 0 20; -fx-border-color: rgba(255, 255, 255, 0.16); -fx-border-width: 1;");
+        playerInfo.setSpacing(10);
 
-        PieceView piece4=new PieceView(160,260);
-        piece4.setImage(GuiAssets.url("Piece4.png"));
-        piece4.relocate(1100,210);
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        HBox.setMargin(playerInfo, new Insets(70, 0, 0, 0));
+        topPart.getChildren().addAll(gameBoard, spacer, playerInfo);
 
-        this.order=order;
-        this.pieces=List.of(piece1,piece2,piece3,piece4);
+        HBox deckRow = new HBox(0);
+        HBox cardRow = new HBox(4);
+        HBox tutorialCards = new HBox(20);
+        deckRow.getChildren().addAll(cardRow, tutorialCards);
 
-        player=new PlayerView(
-                50,
-            GuiAssets.url("Pedina.png")
+        uiLayer.getChildren().addAll(topPart, deckRow);
+
+        // deck
+        deckCard = new CardComponent(GUICommons.url("proprietary/card_backs/card_back_1.png"), 0.2, false);
+        deck.getChildren().add(deckCard);
+        deck.setAlignment(Pos.CENTER);
+
+        // Track
+        int turnOrderCount = gameDTO.turnOrderCard().slots().size();
+        turnOrderCard = new OrderView(
+            GUICommons.url("proprietary/turn_order_cards/turn_order_card_%d.jpeg", turnOrderCount),
+            0.2,
+            turnOrderCount
         );
 
-        movePlayerToOrderPoint(0,false);
-        player.startPulse();
+        offerCards = gameDTO.path().stream()
+            .map(offerCardDTO -> new PieceView(
+                GUICommons.url("proprietary/offer_cards/offer_card_%c.png", offerCardDTO.id()),
+                0.2
+            ))
+            .collect(Collectors.toList());
 
-        player.setOnMouseClicked(h->{
-            h.consume();
-            showPieceTargets();
-        });
+        path.getChildren().add(turnOrderCard);
+        path.getChildren().addAll(offerCards);
 
-        GameButton buttonAddUp=new GameButton(GuiAssets.url("ButtonAddUp.png"));
-        buttonAddUp.relocate(380,730);
-        buttonAddUp.setOnActionListener(this::addUpper);
+        // top and bottom rows
+        topRow.getChildren().add(new CardComponent("", 0.2, false));
+        bottomRow.getChildren().add(new CardComponent("", 0.2, false));
 
-        GameButton buttonAddBottom=new GameButton(GuiAssets.url("ButtonAddLow.png"));
-        buttonAddBottom.relocate(590,730);
-        buttonAddBottom.setOnActionListener(this::addLower);
+        // players
+        playerComponents = gameDTO.players().stream()
+            .map(playerDTO -> new PlayerComponent(playerDTO, null))
+            .collect(Collectors.toList());
 
-        RemoveButton=new GameButton(GuiAssets.url("ButtonRemove.png"));
-        RemoveButton.relocate(1060,730);
-        RemoveButton.setVisible(false);
-        RemoveButton.setOnActionListener(this::RemoveSelected);
-        piece1.setTargetAction(()->movePlayerToPieceByClick(piece1));
-        piece2.setTargetAction(()->movePlayerToPieceByClick(piece2));
-        piece3.setTargetAction(()->movePlayerToPieceByClick(piece3));
-        piece4.setTargetAction(()->movePlayerToPieceByClick(piece4));
+        playerInfo.getChildren().addAll(playerComponents);
 
-        getChildren().addAll(
-                topWrap,
-                bottomWrap,
-                deck,
-                order,
-                piece1,
-                piece2,
-                piece3,
-                piece4,
-                buttonAddBottom,
-                buttonAddUp,
-                RemoveButton,
-                player
+        // tutorials 
+        tutorialCards.getChildren().addAll(
+            new CardComponent(GUICommons.url("proprietary/tutorial_cards/tutorial_card_1.png"), 0.2, true,
+                () -> Modal.show(this, new CardModal(new TutorialCards.TutorialCardEvents()))
+            ),
+            new CardComponent(GUICommons.url("proprietary/tutorial_cards/tutorial_card_2.png"), 0.2, true,
+                () -> Modal.show(this, new CardModal(new TutorialCards.TutorialCardEnd()))
+            )
         );
-    }
 
-    private void selectedCard(CardSlot Card){
-        if(selectedCard!=null && selectedCard!=Card)
-        {
-            selectedCard.setSelected(false);
+        // totems
+        totems = new ArrayList<>();
+        for (int i = 0; i < turnOrderCount; i++) {
+            final int positionIndex = gameDTO.turnOrderCard().slots().indexOf(
+                gameDTO.players().get(i).id()
+            );
+
+            String color = switch (i) {
+                case 0 -> "blue";
+                case 1 -> "orange";
+                case 2 -> "yellow";
+                case 3 -> "purple";
+                case 4 -> "white";
+                default -> throw new IllegalArgumentException("Invalid player index: " + i);
+            };
+
+            PlayerView totem = new PlayerView(
+                GUICommons.url("proprietary/totems/totem_%s.png", color), 
+                0.1,
+                () -> turnOrderCard.getAbsolutePositions().get(positionIndex)
+            );
+
+            overlayLayer.getChildren().add(totem);
+            totems.add(totem);
         }
-        selectedCard=Card;
-        selectedCard.setSelected(true);
-        RemoveButton.setVisible(true);
+
+        update(gameDTO);
     }
 
-    private void addUpper(){
-        CardSlot CardtoAdd=new CardSlot(100,160,GuiAssets.url("Hunter.png"),"hunter");
-        double startX=180;
-        double startY=180;
-        double endX=380+UpperRow.getChildren().size()*128;
-        double endY=10;
-        CardtoAdd.setLayoutX(startX);
-        CardtoAdd.setLayoutY(startY);
-        getChildren().add(CardtoAdd);
-        TranslateTransition transl=new TranslateTransition(Duration.millis(600),CardtoAdd);
-        transl.setToX(endX-startX);
-        transl.setToY(endY-startY);
-        transl.setOnFinished(e->{
-            getChildren().remove(CardtoAdd);
-            CardSlot RealCard=new CardSlot(100,160,GuiAssets.url("Hunter.png"),"hunter");
-            RealCard.setOnMouseClicked(ev->{
-                ev.consume();
-                selectedCard(RealCard);
-            });
-            UpperRow.getChildren().add(RealCard);
+    public void update(GameDTO gameDTO) {
+        playerComponents.forEach(playerComponent -> {
+            PlayerDTO updatedDTO = gameDTO.players().stream()
+                .filter(p -> p.id().equals(playerComponent.getPlayerId()))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Player not found: " + playerComponent.getPlayerId()));
+
+            playerComponent.update(updatedDTO);
         });
 
-        transl.play();
 
-
-    }
-
-    private void addLower(){
-        CardSlot CardtoAdd=new CardSlot(100,160,GuiAssets.url("Hunter.png"),"hunter");
-        double startX=180;
-        double startY=180;
-        double endX=340+LowerRow.getChildren().size()*128;
-        double endY=500;
-        CardtoAdd.setLayoutX(startX);
-        CardtoAdd.setLayoutY(startY);
-        getChildren().add(CardtoAdd);
-        TranslateTransition transl=new TranslateTransition(Duration.millis(600),CardtoAdd);
-        transl.setToX(endX-startX);
-        transl.setToY(endY-startY);
-        transl.setOnFinished(e->{
-            getChildren().remove(CardtoAdd);
-            CardSlot RealCard=new CardSlot(100,160,GuiAssets.url("Hunter.png"),"hunter");
-            RealCard.setOnMouseClicked(ev->{
-                ev.consume();
-                selectedCard(RealCard);
-            });
-            LowerRow.getChildren().add(RealCard);
-        });
-
-        transl.play();
-
-
-    }
-
-    private void RemoveSelected(){
-        if(selectedCard==null)
-            return;
-        if(UpperRow.getChildren().contains(selectedCard)){
-            UpperRow.getChildren().remove(selectedCard);
-        }else if(LowerRow.getChildren().contains(selectedCard)){
-            LowerRow.getChildren().remove(selectedCard);
-        }
-        selectedCard=null;
-        RemoveButton.setVisible(false);
-    }
-    private int playerPosition=0;
-
-    private void movePlayerForward(){
-        playerPosition++;
-
-        int totalPosition=order.getNumPoints()+pieces.size();
-
-        if(playerPosition>=totalPosition){
-            playerPosition=0;
-        }
-
-        moveplayerToCurrentPositon(true);
-    }
-
-    private void moveplayerToCurrentPositon(boolean animated){
-        int orderPoints=order.getNumPoints();
-
-        if(playerPosition<orderPoints){
-            movePlayerToOrderPoint(playerPosition,animated);
-        }else{
-            int pieceIndex=playerPosition-orderPoints;
-            movePlayerToPiece(pieceIndex,animated);
-        }
-    }
-
-    private void movePlayerToOrderPoint(int index,boolean animated){
-        double[] pos=order.getPointsScenePosition(index,this);
-
-        if(animated){
-            player.moveAnimated(pos[0],pos[1]);
-        }else{
-            player.moveInstant(pos[0],pos[1]);
-        }
-    }
-
-    private void movePlayerToPiece(int index,boolean animated){
-        PieceView piece=pieces.get(index);
-        double[] pos=piece.getTargetScenePosition(this);
-
-        if(animated){
-            player.moveAnimated(pos[0],pos[1]);
-        }else{
-            player.moveInstant(pos[0],pos[1]);
-        }
-    }
-
-    private void showPieceTargets(){
-        for(PieceView piece : pieces){
-            piece.showTarget();
-        }
-    }
-
-    private void hidePieceTargets(){
-        for(PieceView piece : pieces){
-            piece.hideTarget();
-        }
-    }
-
-    private void movePlayerToPieceByClick(PieceView piece){
-        int index=pieces.indexOf(piece);
-
-        if(index==-1){
+        if (previousDTO == null) {
+            previousDTO = gameDTO;
             return;
         }
 
-        playerPosition=order.getNumPoints()+index;
-        movePlayerToPiece(index,true);
-        hidePieceTargets();
+        int millis = 300;
+
+        // This is quite dirty, i'll fix it later
+        for (int i = 0; i < totems.size(); i++) {
+            PlayerView totem = totems.get(i);
+
+            String playerId;
+            try {
+                playerId = previousDTO.players().get(i).id();
+            } catch (IndexOutOfBoundsException e) {
+                continue;
+            }
+
+            int slotIndex = gameDTO.turnOrderCard().slots().indexOf(playerId);
+            if (slotIndex >= 0) {
+                Vector2 target = turnOrderCard.getAbsolutePositions().get(slotIndex);
+                int turnCount = turnOrderCard.getAbsolutePositions().size();
+                totem.setViewOrder((double) (turnCount - slotIndex));
+                totem.MoveTo(target, millis);
+                continue;
+            }
+
+            int offerIndex = -1;
+            for (int k = 0; k < gameDTO.path().size(); k++) {
+                if (playerId.equals(gameDTO.path().get(k).occupantID())) {
+                    offerIndex = k;
+                    break;
+                }
+            }
+
+            if (offerIndex >= 0 && offerIndex < offerCards.size()) {
+                Vector2 target = offerCards.get(offerIndex).getCenter();
+                totem.setViewOrder(0);
+                totem.MoveTo(target, millis);
+                continue;
+            }
+        }
+
+        previousDTO = gameDTO;
     }
-
-
-
-
-
 }

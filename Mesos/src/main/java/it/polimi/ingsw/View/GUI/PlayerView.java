@@ -2,56 +2,76 @@ package it.polimi.ingsw.View.GUI;
 
 
 import javafx.animation.TranslateTransition;
+import javafx.application.Platform;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 import javafx.util.Duration;
 import javafx.animation.ScaleTransition;
+
+import java.util.function.Supplier;
+
+import it.polimi.ingsw.View.GUI.Utils.Constants;
+import it.polimi.ingsw.View.GUI.Utils.Vector2;
 import javafx.animation.Animation;
+import javafx.animation.AnimationTimer;
 
 public class PlayerView extends StackPane {
-    private ScaleTransition pulseAnimation;
+    private static final Vector2 imageAnchor = new Vector2(200, 455).divide(Constants.TotemSize).opposite();
+
     private final ImageView imageView;
+    private ScaleTransition pulseAnimation;
 
-    public PlayerView(double size,String imagePath){
-        setPrefSize(size,size);
-        setMaxSize(size,size);
-        setMinSize(size,size);
+    public PlayerView(String imagePath, double size, Supplier<Vector2> positionSupplier) {
+        imageView = new ImageView(new Image(imagePath));
 
-        imageView=new ImageView(new Image(imagePath));
-        imageView.setFitHeight(size);
-        imageView.setFitWidth(size);
+        Constants.TotemSize.multiply(size).setImageViewSize(imageView);
+
         imageView.setPreserveRatio(true);
         imageView.setSmooth(true);
 
         getChildren().add(imageView);
-    }
+        imageView.toFront();
 
-    public void moveInstant(double x,double y){
-        setLayoutX(x);
-        setLayoutY(y);
-        setTranslateX(0);
-        setTranslateY(0);
-    }
-    public void moveAnimated(double x,double y){
-        stopPulse();
-        double currentY=getLayoutY()+getTranslateY();
-        double currentX=getLayoutX()+getTranslateX();
-
-        TranslateTransition transition=new TranslateTransition(Duration.millis(500),this);
-        transition.setToX(x-currentX);
-        transition.setToY(y-currentY);
-
-        transition.setOnFinished(e->{
-            setLayoutY(y);
-            setLayoutX(x);
-            setTranslateX(0);
-            setTranslateY(0);
-            startPulse();
+        sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if(newScene != null) {
+                Platform.runLater(() -> {
+                    setAbsolutePosition(positionSupplier.get());
+                });
+            }
         });
-
-        transition.play();
     }
+
+    public void setAbsolutePosition(Vector2 position) {
+        Vector2 currentSize = new Vector2((int) imageView.getFitWidth(), (int) imageView.getFitHeight());
+        Vector2 setAnchored = imageAnchor.linearCombination(position, currentSize);
+
+        setLayoutX(setAnchored.x());
+        setLayoutY(setAnchored.y());
+    }
+
+    public void MoveTo(Vector2 position, int millis) {
+        Vector2 startPos = new Vector2(getLayoutX(), getLayoutY());
+        Vector2 currentSize = new Vector2((int) imageView.getFitWidth(), (int) imageView.getFitHeight());
+        Vector2 targetPos = imageAnchor.linearCombination(position, currentSize);
+        Vector2 delta = targetPos.subtract(startPos);
+        final long startTime = System.nanoTime();
+
+        new AnimationTimer() {
+            @Override
+            public void handle(long now) {
+                double t = Math.min(1.0, (double)(now - startTime) / (millis * 1_000_000L));
+                t = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+                Vector2 newPos = startPos.add(delta.multiply(t));
+                setLayoutX(newPos.x());
+                setLayoutY(newPos.y());
+
+                if (t >= 1.0) stop();
+            }
+        }.start();
+    }
+
     public void startPulse(){
         pulseAnimation=new ScaleTransition(Duration.millis(900),this);
         pulseAnimation.setFromX(1.0);

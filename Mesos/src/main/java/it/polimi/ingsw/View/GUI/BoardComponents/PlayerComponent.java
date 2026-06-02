@@ -1,0 +1,65 @@
+package it.polimi.ingsw.View.GUI.BoardComponents;
+
+import it.polimi.ingsw.DTOs.PlayerDTO;
+import javafx.geometry.Pos;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+
+public class PlayerComponent extends HBox {
+    private PlayerDTO playerDTO;
+    private PointIndicator pointIndicator;
+
+    public PlayerComponent(PlayerDTO playerDTO, Runnable onNameClick) {
+        this.playerDTO = playerDTO;
+        buildLayout(onNameClick);
+    }
+
+    private void buildLayout(Runnable onNameClick) {
+        HBox nameBox = new HBox();
+        nameBox.setAlignment(Pos.CENTER_LEFT);
+        Label nameLabel = new Label(playerDTO.nickname());
+        nameLabel.setFont(Font.font("Arial", FontWeight.BOLD, 25));
+        nameLabel.setStyle("-fx-text-fill: white;");
+
+        // namelabel on hover grows by 10% and changes color to light gray, and on click it runs onNameClick
+        nameLabel.setOnMouseEntered(e -> {
+            nameLabel.setScaleX(1.1);
+            nameLabel.setScaleY(1.1);
+            nameLabel.setStyle("-fx-text-fill: lightgray;");
+        });
+        nameLabel.setOnMouseExited(e -> {
+            nameLabel.setScaleX(1.0);
+            nameLabel.setScaleY(1.0);
+            nameLabel.setStyle("-fx-text-fill: white;");
+        });
+        nameLabel.setOnMouseClicked(e -> onNameClick.run());
+
+        nameBox.getChildren().add(nameLabel);
+
+        pointIndicator = new PointIndicator(playerDTO.food(), playerDTO.prestige(), 50, 16);
+
+        HBox pointsBox = new HBox();
+        pointsBox.setAlignment(Pos.CENTER_LEFT);
+        pointsBox.getChildren().add(pointIndicator);
+
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+
+        setAlignment(Pos.CENTER_LEFT);
+        setSpacing(20);
+        getChildren().addAll(nameBox, spacer, pointsBox);
+    }
+
+    public void update(PlayerDTO playerDTO) {
+        this.playerDTO = playerDTO;
+        this.pointIndicator.update(playerDTO.food(), playerDTO.prestige());
+    }
+
+    public String getPlayerId() {
+        return playerDTO.id();
+    }
+}
