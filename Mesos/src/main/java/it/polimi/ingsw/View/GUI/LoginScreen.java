@@ -3,16 +3,18 @@ package it.polimi.ingsw.View.GUI;
 import it.polimi.ingsw.Client.ClientController;
 import it.polimi.ingsw.Network.client.Session;
 import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 
 public class LoginScreen extends VBox {
     private final TextField usernameField;
-    private final GameButton loginButton;
+    private final Button loginButton;
     private Session session;
     private ClientController controller;
 
     public LoginScreen(Session session, ClientController controller) {
+        super(20);
         this.session = session;
         this.controller = controller;
 
@@ -21,17 +23,8 @@ public class LoginScreen extends VBox {
         usernameField = GUICommons.createTextField("Enter your username", 200);
         usernameField.setMaxWidth(300);
 
-        loginButton = new GameButton(GUICommons.url("proprietary/Start.png"));
+        loginButton = GUICommons.createActionButton("Login");
         getChildren().addAll(usernameField, loginButton);
-
-        //make screen responsive
-		GUICommons.makeGuiResponsive(this, usernameField, loginButton);
-
-		usernameField.layoutXProperty().bind(widthProperty().divide(2).subtract(usernameField.widthProperty().divide(2)));
-		usernameField.layoutYProperty().bind(heightProperty().divide(2).add(-50));
-
-		loginButton.layoutXProperty().bind(widthProperty().divide(2).subtract(loginButton.widthProperty().divide(2)));
-		loginButton.layoutYProperty().bind(heightProperty().divide(2).add(0));
 
 		// set action for login button
         loginButton.setOnAction(e -> {

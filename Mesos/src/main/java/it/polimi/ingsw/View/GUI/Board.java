@@ -9,10 +9,13 @@ import javafx.scene.layout.VBox;
 
 import java.util.List;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.stream.Collectors;
 
 import it.polimi.ingsw.DTOs.GameDTO;
 import it.polimi.ingsw.DTOs.PlayerDTO;
+import it.polimi.ingsw.Model.Cards.Card;
+import it.polimi.ingsw.Model.Cards.OfferCard;
 import it.polimi.ingsw.View.GUI.BoardComponents.CardComponent;
 import it.polimi.ingsw.View.GUI.BoardComponents.PlayerComponent;
 import it.polimi.ingsw.View.GUI.Popup.CardModal;
@@ -27,8 +30,13 @@ public class Board extends Pane {
     private OrderView turnOrderCard;
     private List<PlayerView> totems;
     private GameDTO previousDTO;
+    private HashMap<String, Card> cards;
+    private List<OfferCard> path;
 
-    public Board(GameDTO gameDTO) {
+    public Board(GameDTO gameDTO, HashMap<String, Card> cards, List<OfferCard> path) {
+        this.cards = cards;
+        this.path = path;
+
         setPrefSize(1920, 1080);
         buildLayout(gameDTO);
     }

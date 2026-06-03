@@ -70,7 +70,7 @@ public class LobbyStatusScreen extends Pane {
 
 	private Label createInfoLabel(String text) {
 		Label label = new Label(text);
-		label.setStyle("-fx-text-fill: white; -fx-font-size: 18px; -fx-font-family: 'kranky';");
+		label.setStyle("-fx-text-fill: white; -fx-font-size: 18px; -fx-font-family: 'SFTTR';");
 		return label;
 	}
 
@@ -80,9 +80,9 @@ public class LobbyStatusScreen extends Pane {
 		label.setAlignment(Pos.CENTER_LEFT);
 		label.setPadding(new Insets(10, 14, 10, 14));
 		if (currentPlayer) {
-			label.setStyle("-fx-text-fill: #fff4b8; -fx-font-size: 18px; -fx-font-family: 'kranky'; -fx-font-weight: bold; -fx-background-color: rgba(255, 215, 0, 0.18); -fx-background-radius: 12; -fx-border-color: rgba(255, 215, 0, 0.7); -fx-border-radius: 12; -fx-border-width: 1;");
+			label.setStyle("-fx-text-fill: #fff4b8; -fx-font-size: 18px; -fx-font-family: 'SFTTR'; -fx-font-weight: bold; -fx-background-color: rgba(255, 215, 0, 0.18); -fx-background-radius: 12; -fx-border-color: rgba(255, 215, 0, 0.7); -fx-border-radius: 12; -fx-border-width: 1;");
 		} else {
-			label.setStyle("-fx-text-fill: white; -fx-font-size: 18px; -fx-font-family: 'kranky'; -fx-background-color: rgba(0, 0, 0, 0.32); -fx-background-radius: 12; -fx-border-color: rgba(255, 255, 255, 0.15); -fx-border-radius: 12; -fx-border-width: 1;");
+			label.setStyle("-fx-text-fill: white; -fx-font-size: 18px; -fx-font-family: 'SFTTR'; -fx-background-color: rgba(0, 0, 0, 0.32); -fx-background-radius: 12; -fx-border-color: rgba(255, 255, 255, 0.15); -fx-border-radius: 12; -fx-border-width: 1;");
 		}
 		return label;
 	}

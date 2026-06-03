@@ -15,9 +15,9 @@ import javafx.util.Duration;
 
 public class IntroScreen extends StackPane {
     private final String[] images={
-        GUICommons.url("proprietary/CranioLogo.png"),
-        GUICommons.url("proprietary/Name.png"),
-        GUICommons.url("proprietary/Title.png")
+        GUICommons.url("proprietary/ui/cranio_logo.png"),
+        GUICommons.url("proprietary/ui/authors.png"),
+        GUICommons.url("proprietary/ui/title.png")
     };
 
     private int currentIndex=0;

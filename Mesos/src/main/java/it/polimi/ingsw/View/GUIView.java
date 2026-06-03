@@ -5,9 +5,6 @@ import it.polimi.ingsw.DTOs.DatabaseDTO;
 import it.polimi.ingsw.DTOs.GameDTO;
 import it.polimi.ingsw.DTOs.LeaderBoardDTO;
 import it.polimi.ingsw.DTOs.LobbyStatusDTO;
-import it.polimi.ingsw.DTOs.OfferCardDTO;
-import it.polimi.ingsw.DTOs.PlayerDTO;
-import it.polimi.ingsw.DTOs.TurnOrderCardDTO;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.OfferCard;
 import it.polimi.ingsw.Model.Player;
@@ -33,6 +30,7 @@ public class GUIView extends Application implements ViewInterface {
     private StackPane content;
     private Stage primaryStage;
 	private Player me;
+    
     private HashMap<String, Card> cards;
     private List<OfferCard> path;
 
@@ -47,7 +45,7 @@ public class GUIView extends Application implements ViewInterface {
 
         content = new StackPane();
         StackPane root = new StackPane();
-        ImageView background = GUICommons.createBackground("proprietary/animated_background.gif", 1280, 720);
+        ImageView background = GUICommons.createBackground("proprietary/ui/animated_background.gif", 1280, 720);
         
         background.fitWidthProperty().bind(root.widthProperty());
         background.fitHeightProperty().bind(root.heightProperty());
@@ -71,7 +69,7 @@ public class GUIView extends Application implements ViewInterface {
             System.exit(0);
         });
 
-        primaryStage.getIcons().add(new Image(GUICommons.url("proprietary/Icon.png")));
+        primaryStage.getIcons().add(new Image(GUICommons.url("proprietary/ui/icon.png")));
     }
 
     private static GUIView instance;
@@ -94,7 +92,7 @@ public class GUIView extends Application implements ViewInterface {
     public void update(GameDTO gameDTO) {
         runOnFxThread(() -> {
             if (!(currentScreen instanceof Board)) {
-                showScreen(new Board(gameDTO));
+                showScreen(new Board(gameDTO, cards, path));
             }
 
             ((Board) currentScreen).update(gameDTO);

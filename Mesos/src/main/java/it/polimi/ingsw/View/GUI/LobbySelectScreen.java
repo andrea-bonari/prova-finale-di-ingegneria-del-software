@@ -50,7 +50,7 @@ public class LobbySelectScreen extends Pane {
             lobbyList.getChildren().add(createInfoLabel("No lobbies available"));
         } else {
             for (LobbyStatusDTO.LobbyEntryDTO lobby : dto.entries()) {
-                Button joinButton = createActionButton(lobby.lobbyName());
+                Button joinButton = GUICommons.createActionButton(lobby.lobbyName());
                 joinButton.setMaxWidth(Double.MAX_VALUE);
                 joinButton.setOnAction(e -> {
                     try {
@@ -71,7 +71,7 @@ public class LobbySelectScreen extends Pane {
         lobbyScroll.setMaxWidth(260);
         leftPanel.getChildren().add(lobbyScroll);
 
-        refreshButton = createActionButton("Refresh");
+        refreshButton = GUICommons.createActionButton("Refresh");
         refreshButton.setMaxWidth(260);
         refreshButton.setOnAction(e -> {
             try {
@@ -144,7 +144,7 @@ public class LobbySelectScreen extends Pane {
 				"}");
 
 
-		createButton = createActionButton("Create");
+		createButton = GUICommons.createActionButton("Create");
         createButton.setMaxWidth(220);
         createButton.setOnAction(e -> {
             String lobbyName = lobbyNameField.getText() == null ? "" : lobbyNameField.getText().trim();
@@ -244,14 +244,5 @@ public class LobbySelectScreen extends Pane {
         Label label = new Label(text);
         label.setStyle("-fx-text-fill: white; -fx-font-size: 18px; -fx-font-family: 'kranky';");
         return label;
-    }
-
-    private Button createActionButton(String text) {
-        Button button = new Button(text);
-        button.setPrefHeight(44);
-        button.setStyle("-fx-background-color: rgba(0, 0, 0, 0.75); -fx-text-fill: white; -fx-font-size: 16px; -fx-font-family: 'kranky'; -fx-font-weight: bold; -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: rgba(255, 255, 255, 0.2); -fx-border-width: 1;");
-        button.setOnMouseEntered(e -> button.setStyle("-fx-background-color: rgba(255, 255, 255, 0.15); -fx-text-fill: white; -fx-font-size: 16px; -fx-font-family: 'kranky'; -fx-font-weight: bold; -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: rgba(255, 255, 255, 0.4); -fx-border-width: 1;"));
-        button.setOnMouseExited(e -> button.setStyle("-fx-background-color: rgba(0, 0, 0, 0.75); -fx-text-fill: white; -fx-font-size: 16px; -fx-font-family: 'kranky'; -fx-font-weight: bold; -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: rgba(255, 255, 255, 0.2); -fx-border-width: 1;"));
-        return button;
     }
 }
