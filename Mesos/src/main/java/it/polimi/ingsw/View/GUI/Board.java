@@ -391,4 +391,107 @@ public class Board extends Pane {
 
         previousDTO = gameDTO;
     }
+    public void askPickCards(Session session,int[] cardsAmount){
+        new thread(()->{
+            try{
+                takeCardsInput(cardsAmount[0],cardsAmount[1]);
+            }
+            catch (Exception e){
+                showError("failed to send action");
+
+
+            }
+        }).start();
+    }
+    public void askPlaceTotem(Session session){
+        new thread(()->{
+            try{
+                pedina.setMouseTransparent(false);
+                setSession(session);
+            }
+            catch (Exception e){
+                showError("failed to send action");
+            }
+        }).start();
+
+
+    }
+    private void takeCardsInput(int upperAmount, int lowerAmount){
+        Set<String> selectedCards=new HashSet<>();
+        int[]upperPick={0};
+        int[]lowerPick={0};
+        boolean[] completed={false};
+        Runnable checkCompleted=()->{
+            if(completed[0]){
+                return;
+            }
+            if(upperPick[0]>=upperAmount && lowerPick[0]>=lowerAmount){
+                completed[0]=true;
+                for(var n:UpperRow.getChildren()){
+                    n.setMouseTransparent(true);
+                }
+                for(var n: LowerRow.getChildren()){
+                    n.setMouseTransparent(true);
+                }
+                session.TakeCard(selectedCards);
+            }
+        };
+        for(var node: UpperRow.getChildren()){
+            CardSlot card=(CardSlot) node;
+            card.setMouseTransparent(false);
+            card.setOnMouseClicked(e->{
+                e.consume();
+                if(completed[0]){
+                    return;
+                }
+                if(upperPick[0]>=upperAmount){
+                    return;
+                }
+                if(selectedCards.contains(card.getCardID())){
+                    return;
+                }
+                upperPick[0]++;
+                selectedCards.add(card.getCardID());
+                selectedCard=card;
+                moveSelectedToHand();
+                if(upperPick[0]>=upperAmount){
+                    for(var n:UpperRow.getChildren()){
+                        n.setMouseTransparent(true);
+                    }
+                }
+                checkCompleted.run();
+
+
+            });
+        }
+        for(var node: LowerRow.getChildren()){
+            CardSlot card=(CardSlot) node;
+            card.setMouseTransparent(false);
+            card.setOnMouseClicked(e->{
+                e.consume();
+                if(completed[0]){
+                    return;
+                }
+                if(lowerPick[0]>=lowerAmount){
+                    return;
+                }
+                if(selectedCards.contains(card.getCardID())){
+                    return;
+                }
+                lowerPick[0]++;
+                selectedCards.add(card.getCardID());
+                selectedCard=card;
+                moveSelectedToHand();
+                if(lowerPick[0]>=lowerAmount){
+                    for(var n:LowerRow.getChildren()){
+                        n.setMouseTransparent(true);
+                    }
+                }
+                checkCompleted.run();
+
+
+            });
+        }
+    }
+
 }
