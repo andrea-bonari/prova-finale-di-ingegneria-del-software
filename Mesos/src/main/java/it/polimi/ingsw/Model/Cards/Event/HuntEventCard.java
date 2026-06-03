@@ -2,6 +2,10 @@ package it.polimi.ingsw.Model.Cards.Event;
 
 import it.polimi.ingsw.Model.Cards.EventCard;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.HunterCollector;
+import it.polimi.ingsw.View.GUI.GUICommons;
+
+import java.util.List;
+
 import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
 
@@ -48,4 +52,26 @@ public class HuntEventCard extends EventCard {
 	{
 		return "EVENT, hunt: take 1 Food token and gain the amount of "+prestigePerHunter+" Prestige Points for each Hunter in your tribe.";
 	}
+
+    @Override
+    public List<String> getTexturePaths() {
+        return List.of(
+            GUICommons.url("proprietary/cards_fronts/hunt.png"),
+            GUICommons.url("proprietary/cards_details/hunt_icons_1_%d.png", prestigePerHunter)
+        );
+    }
+
+    @Override
+    public String getName() {
+        return "Hunt";
+    }
+
+    @Override
+    public String getDescription() {
+        return """
+Take 1 Food token and gain the amount of Prestige Points indicated on the card for each Hunter in your tribe.
+
+In this case, you would gain %d Prestige Points for each Hunter in your tribe.
+""".formatted(prestigePerHunter);
+    }
 }

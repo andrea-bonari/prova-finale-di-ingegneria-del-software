@@ -3,8 +3,8 @@ package it.polimi.ingsw.View.GUI.Popup;
 import java.util.stream.Collectors;
 
 import it.polimi.ingsw.View.GUI.GUICommons;
-import it.polimi.ingsw.View.GUI.TexturedAsset;
 import it.polimi.ingsw.View.GUI.BoardComponents.CardComponent;
+import it.polimi.ingsw.View.GUI.Utils.TexturedAsset;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;

@@ -50,6 +50,6 @@ public class FoodPerInventorPair implements BuildingEffect
 	@Override
 	public String toString()
 	{
-		return "Every time you obtain a pair of identical Inventors (same Invention icon), you take 3 food. Not applied on the pairs you already own.";
+		return "Starting from when you have this Building, every time you obtain a pair of identical Inventors (with the same Invention icon), you take 3 Food tokens. You do not take Food for pairs already owned at the time of acquiring the Building.";
 	}
 }

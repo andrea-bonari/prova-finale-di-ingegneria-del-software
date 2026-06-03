@@ -36,6 +36,6 @@ public class SixDifferentCharacterSetFoodEffect implements BuildingEffect
 	@Override
 	public String toString()
 	{
-		return "Every time you complete a set of 6 different character cards, you take 5 food. Not applied on the sets you already own.";
+		return "Starting from when you have this Building, every time you complete a set of 6 different Character cards, you take 5 Food tokens. You do not receive Food tokens for sets already completed at the time of acquiring the Building.";
 	}
 }

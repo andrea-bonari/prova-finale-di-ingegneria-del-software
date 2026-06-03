@@ -14,6 +14,6 @@ public class Add25Points implements BuildingEffect
 	@Override
 	public String toString()
 	{
-		return "At the end of the game, you gain 25 PP.";
+		return "At the end of the game, you gain 25 Prestige Points.";
 	}
 }

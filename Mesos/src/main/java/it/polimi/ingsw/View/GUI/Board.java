@@ -18,7 +18,7 @@ import it.polimi.ingsw.View.GUI.BoardComponents.PlayerComponent;
 import it.polimi.ingsw.View.GUI.Popup.CardModal;
 import it.polimi.ingsw.View.GUI.Popup.Modal;
 import it.polimi.ingsw.View.GUI.TexturedAssets.TutorialCards;
-import it.polimi.ingsw.View.GUI.Utils.Vector2;
+import it.polimi.ingsw.View.GUI.Utils.GameDTODiff;
 
 public class Board extends Pane {
     private List<PlayerComponent> playerComponents;
@@ -83,7 +83,7 @@ public class Board extends Pane {
         uiLayer.getChildren().addAll(topPart, deckRow);
 
         // deck
-        deckCard = new CardComponent(GUICommons.url("proprietary/card_backs/card_back_1.png"), 0.2, false);
+        deckCard = new CardComponent(GUICommons.url("proprietary/cards_backs/cards_back_1.png"), 0.2, false);
         deck.getChildren().add(deckCard);
         deck.setAlignment(Pos.CENTER);
 
@@ -156,58 +156,16 @@ public class Board extends Pane {
     }
 
     public void update(GameDTO gameDTO) {
+        GameDTODiff diff = new GameDTODiff(previousDTO, gameDTO);
+
         playerComponents.forEach(playerComponent -> {
-            PlayerDTO updatedDTO = gameDTO.players().stream()
+            PlayerDTO updatedDTO = diff.getPlayerDTO().stream()
                 .filter(p -> p.id().equals(playerComponent.getPlayerId()))
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("Player not found: " + playerComponent.getPlayerId()));
 
             playerComponent.update(updatedDTO);
         });
-
-
-        if (previousDTO == null) {
-            previousDTO = gameDTO;
-            return;
-        }
-
-        int millis = 300;
-
-        // This is quite dirty, i'll fix it later
-        for (int i = 0; i < totems.size(); i++) {
-            PlayerView totem = totems.get(i);
-
-            String playerId;
-            try {
-                playerId = previousDTO.players().get(i).id();
-            } catch (IndexOutOfBoundsException e) {
-                continue;
-            }
-
-            int slotIndex = gameDTO.turnOrderCard().slots().indexOf(playerId);
-            if (slotIndex >= 0) {
-                Vector2 target = turnOrderCard.getAbsolutePositions().get(slotIndex);
-                int turnCount = turnOrderCard.getAbsolutePositions().size();
-                totem.setViewOrder((double) (turnCount - slotIndex));
-                totem.MoveTo(target, millis);
-                continue;
-            }
-
-            int offerIndex = -1;
-            for (int k = 0; k < gameDTO.path().size(); k++) {
-                if (playerId.equals(gameDTO.path().get(k).occupantID())) {
-                    offerIndex = k;
-                    break;
-                }
-            }
-
-            if (offerIndex >= 0 && offerIndex < offerCards.size()) {
-                Vector2 target = offerCards.get(offerIndex).getCenter();
-                totem.setViewOrder(0);
-                totem.MoveTo(target, millis);
-                continue;
-            }
-        }
 
         previousDTO = gameDTO;
     }

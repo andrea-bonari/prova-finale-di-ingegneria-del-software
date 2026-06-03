@@ -18,6 +18,6 @@ public class onHuntingEventEffect implements BuildingEffect
 	@Override
 	public String toString()
 	{
-		return "During the Hunt Event, you take 1 food and 1 PP for each Hunter in your tribe.";
+		return "During the Hunt Event, you take 1 Food token and gain 1 additional Prestige Point for each Hunter in your tribe.";
 	}
 }

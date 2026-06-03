@@ -29,6 +29,6 @@ public class onEndRound implements BuildingEffect
 	@Override
 	public String toString()
 	{
-		return "After resolving all actions (once all Totems have been moved back to the Turn Order tile) and before the End of the Round phase, you can take 1 Character or 1 Building card from the top row.";
+		return "After resolving all actions (once all Totems have been moved back to the Turn Order tile) and before the End of the Round phase, you can take 1 Character or 1 Building card (paying its cost) from the top row.";
 	}
 }

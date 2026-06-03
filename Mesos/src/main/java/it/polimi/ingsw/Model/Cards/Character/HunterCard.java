@@ -3,6 +3,11 @@ package it.polimi.ingsw.Model.Cards.Character;
 import it.polimi.ingsw.Model.Cards.*;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterCardVisitor;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.HunterCollector;
+import it.polimi.ingsw.View.GUI.GUICommons;
+
+import java.util.List;
+import java.util.Random;
+
 import it.polimi.ingsw.Model.Player;
 
 public class HunterCard extends CharacterCard
@@ -35,4 +40,36 @@ public class HunterCard extends CharacterCard
     public void accept(CharacterCardVisitor visitor) {
         visitor.visit(this);
     }
+
+	@Override
+	public List<String> getTexturePaths() {
+		int variant = new Random(getId().hashCode()).nextInt(2) + 1;
+
+		if(hasImmediateFoodBonus) {
+			return List.of(
+				GUICommons.url("proprietary/cards_fronts/hunter_%d.png", variant),
+				GUICommons.url("proprietary/cards_fronts/card_wrapper_bls_trl.png"),
+				GUICommons.url("proprietary/cards_details/hunter_icons_marked.png")
+			);
+		} else {
+			return List.of(
+				GUICommons.url("proprietary/cards_fronts/hunter_%d.png", variant),
+				GUICommons.url("proprietary/cards_fronts/card_wrapper_bls_trs.png"),
+				GUICommons.url("proprietary/cards_details/character_icons.png")
+			);
+		}
+	}
+
+	@Override
+	public String getName() {
+		return "Hunter";
+	}
+
+	@Override
+	public String getDescription() {
+		return """
+Whenever you add a Hunter without a Food icon to your tribe, you get nothing. Whenever you add a Hunter with a food icon to your tribe, immediately take 1 Food token for each Huner in your tribe (with or without a Food icon).
+
+During the Hunt Event, you take Food and gain Prestige Points based on the number of Hunters in your tribe (see __Event tutorial__).""";
+	}
 }

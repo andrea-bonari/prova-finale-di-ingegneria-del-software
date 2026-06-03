@@ -1,6 +1,7 @@
 package it.polimi.ingsw.Model.Cards;
 
 import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
+import it.polimi.ingsw.View.GUI.GUICommons;
 import it.polimi.ingsw.Model.Player;
 
 import java.util.List;
@@ -44,5 +45,26 @@ public class BuildingCard extends TribeCard
 	public String toString()
 	{
 		return "BUILDING, cost: "+cost+" foods, prestige point: "+prestigePoint+", effect: "+effect.toString();
+	}
+
+	@Override
+	public List<String> getTexturePaths() {
+		List<String> paths = List.of(
+			GUICommons.url("proprietary/cards_fronts/building_%d.png", getEra())
+		);
+
+		paths.addAll(effect.getTexturePaths());
+		
+		return paths;
+	}
+
+	@Override
+	public String getName() {
+		return "Building Card";
+	}
+
+	@Override
+	public String getDescription() {
+		return effect.toString();
 	}
 }

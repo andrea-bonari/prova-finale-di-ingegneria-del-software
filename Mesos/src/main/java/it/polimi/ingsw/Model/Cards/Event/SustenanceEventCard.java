@@ -2,6 +2,10 @@ package it.polimi.ingsw.Model.Cards.Event;
 
 import it.polimi.ingsw.Model.Cards.EventCard;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.GathererCollector;
+import it.polimi.ingsw.View.GUI.GUICommons;
+
+import java.util.List;
+
 import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
 
@@ -59,4 +63,34 @@ public class SustenanceEventCard extends EventCard {
 	{
 		return "EVENT, sustenance: you have to pay food for every character in your tribe. If you don't have enough food, you will pay "+penaltyPerUnfed+" PP for each unfed character.";
 	}
+
+    @Override
+    public List<String> getTexturePaths() {
+        return List.of(
+            GUICommons.url("proprietary/cards_fronts/sustenance.png"),
+            GUICommons.url("proprietary/cards_details/sustenance_icons_1_%d.png", penaltyPerUnfed)
+        );
+    }
+
+    @Override
+    public String getName() {
+        return "Sustenance";
+    }
+
+    @Override
+    public String getDescription() {
+        return """
+Pay 1 Food token for each Character card in your tribe (Building cards do not count). If, after paying all the Food you have, you couldn't feed all your Characters, you lose the amount of Prestige Points indicated on the Event card for each Character you couldn't feed.
+
+You cannot choose to lose Prestige Points to avoid paying Food
+
+In any case, keep all your Characters, even if you don't have enough Food to feed them all.
+
+__Remember: each Gatherer gives you a discount of 3 Food.__
+
+If there are multiple Events to resolve, Sustenance must be resolved last.
+
+In this case, you would have to pay 1 Food token for each Character in your tribe. If you don't have enough Food tokens to feed all your Characters, you would lose %d Prestige Points for each unfed Character.
+""".formatted(penaltyPerUnfed);
+    }
 }

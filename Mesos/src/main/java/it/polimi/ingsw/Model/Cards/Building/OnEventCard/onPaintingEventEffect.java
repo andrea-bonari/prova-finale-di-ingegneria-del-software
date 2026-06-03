@@ -16,6 +16,6 @@ public class onPaintingEventEffect implements BuildingEffect
 	@Override
 	public String toString()
 	{
-		return "During the Cave Paintings Event, you take 1 food for each Artist in your tribe.";
+		return "During the Cave Paintings Event, you take 1 Food token for each Artist in your tribe.";
 	}
 }

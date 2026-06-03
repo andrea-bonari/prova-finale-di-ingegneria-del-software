@@ -2,7 +2,7 @@ package it.polimi.ingsw.View.GUI.TexturedAssets;
 
 import java.util.List;
 
-import it.polimi.ingsw.View.GUI.TexturedAsset;
+import it.polimi.ingsw.View.GUI.Utils.TexturedAsset;
 
 public interface TutorialCards {
     public final class TutorialCardEvents implements TexturedAsset {

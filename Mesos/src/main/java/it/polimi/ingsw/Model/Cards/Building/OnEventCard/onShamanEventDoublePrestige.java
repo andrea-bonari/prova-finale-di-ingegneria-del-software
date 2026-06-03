@@ -16,6 +16,6 @@ public class onShamanEventDoublePrestige implements BuildingEffect
 	@Override
 	public String toString()
 	{
-		return "During the Shamanic Ritual Event, if you have more icons than any of the other players, you gain double the indicated PP. You still gain PP in case of a tie.";
+		return "During the Shamanic Ritual Event, if you have more star icons than any of the other players, you gain double the indicated Prestige Points. You still gain Prestige Points in case of a tie.";
 	}
 }
