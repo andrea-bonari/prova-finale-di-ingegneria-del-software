@@ -11,7 +11,9 @@ import javafx.scene.layout.VBox;
 
 import java.util.List;
 import java.util.ArrayList;
+import java.util.ArrayDeque;
 import java.util.HashMap;
+import java.util.Deque;
 import java.util.stream.Collectors;
 
 import it.polimi.ingsw.DTOs.GameDTO;
@@ -45,20 +47,19 @@ public class Board extends Pane {
     private StackPane overlayLayer;
 
     private HashMap<String, Card> cards;
-    private List<OfferCard> path;
-    private Player me;
+    private final Object updateLock = new Object();
+    private boolean updateRunning;
+    private final Deque<GameDTO> queuedUpdates = new ArrayDeque<>();
 
     public Board(GameDTO gameDTO, HashMap<String, Card> cards, List<OfferCard> path, Player me) {
         this.cards = cards;
-        this.path = path;
-        this.me = me;
 
         setPrefSize(1920, 1080);
         buildLayout(gameDTO);
     }
 
     private void buildLayout(GameDTO gameDTO) {
-        // --- Layers ---
+        // Layers
         VBox uiLayer = new VBox(0);
         uiLayer.setAlignment(Pos.TOP_LEFT);
         uiLayer.setPadding(new Insets(10, 0, 10, 20));
@@ -72,7 +73,7 @@ public class Board extends Pane {
 
         getChildren().addAll(uiLayer, overlayLayer);
 
-        // --- Structure ---
+        // Structure
         HBox topPart = new HBox(20);
         topPart.setFillHeight(false);
         HBox gameBoard = new HBox(20);
@@ -179,171 +180,201 @@ public class Board extends Pane {
             totems.add(totem);
         }
 
-        update(gameDTO);
     }
 
     // THIS NEEDS TO BE TESTED
     public void update(GameDTO gameDTO) {
-        new Thread(() -> {
-            GameDTODiff diff = new GameDTODiff(previousDTO, gameDTO);
-            
-            // Update UI and player data
-            Platform.runLater(() -> {
-                playerComponents.forEach(playerComponent -> {
-                    PlayerDTO updatedDTO = diff.getPlayerDTO().stream()
-                        .filter(p -> p.id().equals(playerComponent.getPlayerId()))
-                        .findFirst()
-                        .orElseThrow(() -> new IllegalStateException("Player not found: " + playerComponent.getPlayerId()));
+        synchronized (updateLock) {
+            queuedUpdates.addLast(gameDTO);
 
-                    playerComponent.update(updatedDTO);
-                });
-            });
-
-            int totemPositionTimeout = TRANSITION_DURATION + 50;
-            
-            // Update totem positions
-            Platform.runLater(() -> {
-                diff.getTotemMovesToOfferCard().forEach((playerId, offerCardIndex) -> {
-                    PlayerView totem = totems.stream()
-                        .filter(t -> t.getPlayerId().equals(playerId))
-                        .findFirst()
-                        .orElseThrow(() -> new IllegalStateException("Totem not found for player: " + playerId));
-
-                    PieceView offerCard = offerCards.get(offerCardIndex);
-
-                    totem.MoveTo(offerCard.getCenter(), TRANSITION_DURATION);
-                });
-
-                diff.getTotemMovesToTurnOrderCard().forEach((playerId, turnOrderIndex) -> {
-                    PlayerView totem = totems.stream()
-                        .filter(t -> t.getPlayerId().equals(playerId))
-                        .findFirst()
-                        .orElseThrow(() -> new IllegalStateException("Totem not found for player: " + playerId));
-
-                    totem.MoveTo(turnOrderCard.getAbsolutePositions().get(turnOrderIndex), TRANSITION_DURATION);
-
-                    totem.toFront();
-                    totem.setViewOrder(gameDTO.turnOrderCard().slots().size() - turnOrderIndex);
-                });
-            });
-
-            try {
-                Thread.sleep(totemPositionTimeout);
-            } catch (InterruptedException e) {
-                e.printStackTrace();
+            if (updateRunning) {
+                return;
             }
 
-            // TODO: move cards from offer to players
-            // for now, just remove them from the track
-            Platform.runLater(() -> {
-                diff.getCardsTakenFromOffer().forEach((card, playerId) -> {
-                    topRowCards.forEach(c -> {
-                        if (c.getCardId().equals(card)) {
-                            c.destroy();
-                        }
-                    });
+            updateRunning = true;
+        }
 
-                    topRowCards.removeIf(c -> c.getCardId().equals(card));
+        new Thread(() -> {
+            try {
+                while (true) {
+                    GameDTO currentDTO;
 
-                    bottomRowCards.forEach(c -> {
-                        if (c.getCardId().equals(card)) {
-                            c.destroy();
-                        }
-                    });
+                    synchronized (updateLock) {
+                        currentDTO = queuedUpdates.pollFirst();
+                    }
 
-                    bottomRowCards.removeIf(c -> c.getCardId().equals(card));
-                });
-            });
+                    if (currentDTO == null) {
+                        break;
+                    }
 
-            // TODO: animate cards being discarded from lower row
-            // for now, just destroy them
-            Platform.runLater(() -> {
-                diff.getDiscardedCards().forEach(cardId -> {
-                    bottomRowCards.forEach(c -> {
-                        if (c.getCardId().equals(cardId)) {
-                            c.destroy();
-                        }
-                    });
-
-                    bottomRowCards.removeIf(c -> c.getCardId().equals(cardId));
-                });
-            });
-
-            // For each card added to the lower row, animate it moving from the deck to the lower row
-            diff.getCardsAddedToLower().forEach(cardId -> {
-                Card card = cards.get(cardId);
-                PickableCardComponent cardComponent = new PickableCardComponent(
-                    card.getTexturePaths(),
-                    normalCardScale,
-                    true,
-                    () -> { Modal.show(this, new CardModal(card)); },
-                    () -> { },
-                    cardId
-                );
-
-                Platform.runLater(() -> {
-                    deckCard.getChildren().add(cardComponent);
-                    cardComponent.moveToHbox(bottomRow, overlayLayer, TRANSITION_DURATION);
-                });
-
-                bottomRowCards.add(cardComponent);
-
-                try {
-                    Thread.sleep(TRANSITION_DURATION);
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
+                    applyUpdate(currentDTO);
                 }
-            });
-
-            // for each card added to the upper row, animate it moving from the deck to the upper row
-            diff.getCardsAddedToUpper().forEach(cardId -> {
-                Card card = cards.get(cardId);
-                PickableCardComponent cardComponent = new PickableCardComponent(
-                    card.getTexturePaths(),
-                    normalCardScale,
-                    true,
-                    () -> { Modal.show(this, new CardModal(card)); },
-                    () -> { },
-                    cardId
-                );
-
-                Platform.runLater(() -> {
-                    deckCard.getChildren().add(cardComponent);
-                    cardComponent.moveToHbox(topRow, overlayLayer, TRANSITION_DURATION);
-                });
-
-                topRowCards.add(cardComponent);
-
-                try {
-                    Thread.sleep(TRANSITION_DURATION);
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
+            } finally {
+                synchronized (updateLock) {
+                    updateRunning = false;
                 }
-            });
-
-            // for each card moved from upper to lower, animate it moving from the upper row to the lower row
-            diff.getCardsMovedToLower().forEach(cardId -> {
-                PickableCardComponent cardComponent = topRowCards.stream()
-                    .filter(c -> c.getCardId().equals(cardId))
-                    .findFirst()
-                    .orElseThrow(() -> new IllegalStateException("Card not found in upper row: " + cardId));
-
-                Platform.runLater(() -> {
-                    cardComponent.moveToHbox(bottomRow, overlayLayer, TRANSITION_DURATION);
-                });
-
-                topRowCards.removeIf(c -> c.getCardId().equals(cardId));
-                bottomRowCards.add(cardComponent);
-
-                try {
-                    Thread.sleep(TRANSITION_DURATION);
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
-                }
-            });
-
-            previousDTO = gameDTO;
-            
+            }
         }).start();
+    }
+
+    private void applyUpdate(GameDTO gameDTO) {
+        GameDTODiff diff = new GameDTODiff(previousDTO, gameDTO);
+
+        // Update UI and player data
+        Platform.runLater(() -> {
+            playerComponents.forEach(playerComponent -> {
+                PlayerDTO updatedDTO = diff.getPlayerDTO().stream()
+                    .filter(p -> p.id().equals(playerComponent.getPlayerId()))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException("Player not found: " + playerComponent.getPlayerId()));
+
+                playerComponent.update(updatedDTO);
+            });
+        });
+
+        int totemPositionTimeout = TRANSITION_DURATION + 50;
+
+        // Update totem positions
+        Platform.runLater(() -> {
+            diff.getTotemMovesToOfferCard().forEach((playerId, offerCardIndex) -> {
+                PlayerView totem = totems.stream()
+                    .filter(t -> t.getPlayerId().equals(playerId))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException("Totem not found for player: " + playerId));
+
+                PieceView offerCard = offerCards.get(offerCardIndex);
+
+                totem.MoveTo(offerCard.getCenter(), TRANSITION_DURATION);
+            });
+
+            diff.getTotemMovesToTurnOrderCard().forEach((playerId, turnOrderIndex) -> {
+                PlayerView totem = totems.stream()
+                    .filter(t -> t.getPlayerId().equals(playerId))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException("Totem not found for player: " + playerId));
+
+                totem.MoveTo(turnOrderCard.getAbsolutePositions().get(turnOrderIndex), TRANSITION_DURATION);
+
+                totem.toFront();
+                totem.setViewOrder(gameDTO.turnOrderCard().slots().size() - turnOrderIndex);
+            });
+        });
+
+        try {
+            Thread.sleep(totemPositionTimeout);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+
+        // TODO: move cards from offer to players
+        // for now, just remove them from the track
+        Platform.runLater(() -> {
+            diff.getCardsTakenFromOffer().forEach((card, playerId) -> {
+                topRowCards.forEach(c -> {
+                    if (c.getCardId().equals(card)) {
+                        c.destroy();
+                    }
+                });
+
+                topRowCards.removeIf(c -> c.getCardId().equals(card));
+
+                bottomRowCards.forEach(c -> {
+                    if (c.getCardId().equals(card)) {
+                        c.destroy();
+                    }
+                });
+
+                bottomRowCards.removeIf(c -> c.getCardId().equals(card));
+            });
+        });
+
+        // TODO: animate cards being discarded from lower row
+        // for now, just destroy them
+        Platform.runLater(() -> {
+            diff.getDiscardedCards().forEach(cardId -> {
+                bottomRowCards.forEach(c -> {
+                    if (c.getCardId().equals(cardId)) {
+                        c.destroy();
+                    }
+                });
+
+                bottomRowCards.removeIf(c -> c.getCardId().equals(cardId));
+            });
+        });
+
+        // For each card added to the lower row, animate it moving from the deck to the lower row
+        diff.getCardsAddedToLower().forEach(cardId -> {
+            Card card = cards.get(cardId);
+            PickableCardComponent cardComponent = new PickableCardComponent(
+                card.getTexturePaths(),
+                normalCardScale,
+                true,
+                () -> { Modal.show(this, new CardModal(card)); },
+                () -> { },
+                cardId
+            );
+
+            Platform.runLater(() -> {
+                deckCard.getChildren().add(cardComponent);
+                cardComponent.moveToHbox(bottomRow, overlayLayer, TRANSITION_DURATION);
+            });
+
+            bottomRowCards.add(cardComponent);
+
+            try {
+                Thread.sleep(TRANSITION_DURATION);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+
+        // for each card added to the upper row, animate it moving from the deck to the upper row
+        diff.getCardsAddedToUpper().forEach(cardId -> {
+            Card card = cards.get(cardId);
+            PickableCardComponent cardComponent = new PickableCardComponent(
+                card.getTexturePaths(),
+                normalCardScale,
+                true,
+                () -> { Modal.show(this, new CardModal(card)); },
+                () -> { },
+                cardId
+            );
+
+            Platform.runLater(() -> {
+                deckCard.getChildren().add(cardComponent);
+                cardComponent.moveToHbox(topRow, overlayLayer, TRANSITION_DURATION);
+            });
+
+            topRowCards.add(cardComponent);
+
+            try {
+                Thread.sleep(TRANSITION_DURATION);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+
+        // for each card moved from upper to lower, animate it moving from the upper row to the lower row
+        diff.getCardsMovedToLower().forEach(cardId -> {
+            PickableCardComponent cardComponent = topRowCards.stream()
+                .filter(c -> c.getCardId().equals(cardId))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Card not found in upper row: " + cardId));
+
+            Platform.runLater(() -> {
+                cardComponent.moveToHbox(bottomRow, overlayLayer, TRANSITION_DURATION);
+            });
+
+            topRowCards.removeIf(c -> c.getCardId().equals(cardId));
+            bottomRowCards.add(cardComponent);
+
+            try {
+                Thread.sleep(TRANSITION_DURATION);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
+
+        previousDTO = gameDTO;
     }
 }
