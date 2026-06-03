@@ -59,45 +59,82 @@ public class Board extends Pane {
     }
 
     private void buildLayout(GameDTO gameDTO) {
-        // Layers
-        VBox uiLayer = new VBox(0);
-        uiLayer.setAlignment(Pos.TOP_LEFT);
-        uiLayer.setPadding(new Insets(10, 0, 10, 20));
-        uiLayer.prefWidthProperty().bind(widthProperty());
-        uiLayer.prefHeightProperty().bind(heightProperty());
+        int turnOrderCount = gameDTO.turnOrderCard().slots().size();
 
-        overlayLayer = new StackPane();
-        overlayLayer.setMouseTransparent(true); // clicks pass through to UI
-        overlayLayer.prefWidthProperty().bind(widthProperty());
-        overlayLayer.prefHeightProperty().bind(heightProperty());
+        // Layers
+        VBox uiLayer = GUICommons.build(new VBox(0), box -> {
+            box.setAlignment(Pos.TOP_LEFT);
+            box.setPadding(new Insets(10, 0, 10, 20));
+            box.prefWidthProperty().bind(widthProperty());
+            box.prefHeightProperty().bind(heightProperty());
+        });
+
+        overlayLayer = GUICommons.build(new StackPane(), pane -> {
+            pane.setMouseTransparent(true); // clicks pass through to UI
+            pane.prefWidthProperty().bind(widthProperty());
+            pane.prefHeightProperty().bind(heightProperty());
+        });
 
         getChildren().addAll(uiLayer, overlayLayer);
 
         // Structure
-        HBox topPart = new HBox(20);
-        topPart.setFillHeight(false);
-        HBox gameBoard = new HBox(20);
-        VBox deck = new VBox(0);
+        HBox topPart = GUICommons.build(new HBox(20), box -> {
+            box.setFillHeight(false);
+        });
 
-        VBox pathContainer = new VBox(20);
-        topRow = new HBox(10);
-        bottomRow = new HBox(10);
-        HBox path = new HBox(0);
-        pathContainer.getChildren().addAll(topRow, path, bottomRow);
-        gameBoard.getChildren().addAll(deck, pathContainer);
+        VBox gameBoard = GUICommons.build(new VBox(20), box -> {
+            topRow = new HBox(10);
+            bottomRow = new HBox(10);
+            HBox centerRow = new HBox(20);
 
-        VBox playerInfo = new VBox(0);
-        playerInfo.setAlignment(Pos.TOP_RIGHT);
-        playerInfo.setPadding(new Insets(10));
-        playerInfo.setMinHeight(Region.USE_PREF_SIZE);
-        playerInfo.setMaxHeight(Region.USE_PREF_SIZE);
-        playerInfo.setMaxWidth(Region.USE_PREF_SIZE);
-        playerInfo.setStyle("-fx-background-color: rgba(0, 0, 0, 0.42); -fx-background-radius: 20 0 0 20; -fx-border-radius: 20 0 0 20; -fx-border-color: rgba(255, 255, 255, 0.16); -fx-border-width: 1;");
-        playerInfo.setSpacing(10);
+            VBox deck = new VBox(0);
+            HBox turnOrder = new HBox(0);
+            HBox offer = new HBox(0);
 
-        Region spacer = new Region();
-        HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox.setMargin(playerInfo, new Insets(70, 0, 0, 0));
+            centerRow.getChildren().addAll(deck, turnOrder, offer);
+            box.getChildren().addAll(topRow, centerRow, bottomRow);
+
+            // deck card
+            deckCard = GUICommons.build(new CardComponent(String.format("proprietary/cards_backs/card_back_1.png"), normalCardScale, false), card -> {
+                deck.setAlignment(Pos.CENTER);
+            });
+
+            deck.getChildren().add(deckCard);
+
+            // turn order card
+            turnOrderCard = new OrderView(
+                String.format("proprietary/turn_order_cards/turn_order_card_%d.jpeg", turnOrderCount),
+                offerCardScale,
+                turnOrderCount
+            );
+
+            turnOrder.getChildren().add(turnOrderCard);
+
+            // offer cards
+            offerCards = gameDTO.path().stream()
+                .map(offerCardDTO -> new PieceView(
+                    String.format("proprietary/offer_cards/offer_card_%c.png", Character.toLowerCase(offerCardDTO.id())),
+                    offerCardScale
+                ))
+                .collect(Collectors.toList());
+
+            offer.getChildren().addAll(offerCards);
+        });
+
+        VBox playerInfo = GUICommons.build(new VBox(10), box -> {
+            box.setAlignment(Pos.TOP_RIGHT);
+            box.setPadding(new Insets(10));
+            box.setMinHeight(Region.USE_PREF_SIZE);
+            box.setMaxHeight(Region.USE_PREF_SIZE);
+            box.setMaxWidth(Region.USE_PREF_SIZE);
+            box.setStyle("-fx-background-color: rgba(0, 0, 0, 0.42); -fx-background-radius: 20 0 0 20; -fx-border-radius: 20 0 0 20; -fx-border-color: rgba(255, 255, 255, 0.16); -fx-border-width: 1;");
+            HBox.setMargin(box, new Insets(70, 0, 0, 0));
+        });
+
+        Region spacer = GUICommons.build(new Region(), r -> {
+            HBox.setHgrow(r, Priority.ALWAYS);
+        });
+
         topPart.getChildren().addAll(gameBoard, spacer, playerInfo);
 
         HBox deckRow = new HBox(0);
@@ -106,29 +143,6 @@ public class Board extends Pane {
         deckRow.getChildren().addAll(cardRow, tutorialCards);
 
         uiLayer.getChildren().addAll(topPart, deckRow);
-
-        // deck
-        deckCard = new CardComponent(String.format("proprietary/cards_backs/card_back_1.png"), normalCardScale, false);
-        deck.getChildren().add(deckCard);
-        deck.setAlignment(Pos.CENTER);
-
-        // Track
-        int turnOrderCount = gameDTO.turnOrderCard().slots().size();
-        turnOrderCard = new OrderView(
-            String.format("proprietary/turn_order_cards/turn_order_card_%d.jpeg", turnOrderCount),
-            offerCardScale,
-            turnOrderCount
-        );
-
-        offerCards = gameDTO.path().stream()
-            .map(offerCardDTO -> new PieceView(
-                String.format("proprietary/offer_cards/offer_card_%c.png", Character.toLowerCase(offerCardDTO.id())),
-                offerCardScale
-            ))
-            .collect(Collectors.toList());
-
-        path.getChildren().add(turnOrderCard);
-        path.getChildren().addAll(offerCards);
 
         // top and bottom rows
         topRowCards = new ArrayList<>();

@@ -49,10 +49,12 @@ public class PlayerView extends StackPane {
 
         setLayoutX(setAnchored.x());
         setLayoutY(setAnchored.y());
+        setTranslateX(0);
+        setTranslateY(0);
     }
 
     public void MoveTo(Vector2 position, int millis) {
-        Vector2 startPos = new Vector2(getLayoutX(), getLayoutY());
+        Vector2 startPos = new Vector2(getLayoutX() + getTranslateX(), getLayoutY() + getTranslateY());
         Vector2 currentSize = new Vector2((int) imageView.getFitWidth(), (int) imageView.getFitHeight());
         Vector2 targetPos = imageAnchor.linearCombination(position, currentSize);
         Vector2 delta = targetPos.subtract(startPos);
@@ -65,8 +67,8 @@ public class PlayerView extends StackPane {
                 t = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
                 Vector2 newPos = startPos.add(delta.multiply(t));
-                setLayoutX(newPos.x());
-                setLayoutY(newPos.y());
+                setTranslateX(newPos.x() - getLayoutX());
+                setTranslateY(newPos.y() - getLayoutY());
 
                 if (t >= 1.0) stop();
             }

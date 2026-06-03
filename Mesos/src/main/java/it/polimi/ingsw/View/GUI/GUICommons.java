@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.function.Consumer;
 
 import it.polimi.ingsw.View.GUI.Utils.Vector2;
 import javafx.geometry.Bounds;
@@ -119,10 +120,15 @@ public final class GUICommons {
     }
 
     public static Vector2 getAbsoluteLocation(Node node) {
-        Bounds bounds = node.localToScreen(node.getBoundsInLocal());
+        Bounds bounds = node.localToScene(node.getBoundsInLocal());
         return new Vector2(
-            bounds.getMinX() - node.getScene().getWindow().getX(),
-            bounds.getMinY() - node.getScene().getWindow().getY()
+            bounds.getMinX(),
+            bounds.getMinY()
         );
+    }
+
+    public static <T> T build(T obj, Consumer<T> builder) {
+        builder.accept(obj);
+        return obj;
     }
 }

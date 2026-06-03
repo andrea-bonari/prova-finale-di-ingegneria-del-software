@@ -123,6 +123,8 @@ public class CardComponent extends Pane {
         placeholder.setVisible(true);
         placeholder.setMouseTransparent(true);
 
+        setManaged(false);
+
         Pane originalParent = (Pane) getParent();
         int originalIndex = originalParent.getChildren().indexOf(this);
 
@@ -163,6 +165,8 @@ public class CardComponent extends Pane {
         placeholder.setPrefWidth(getPrefWidth());
         placeholder.setPrefHeight(getPrefHeight());
         placeholder.setMouseTransparent(true);
+
+        setManaged(false);
 
         Pane originalParent = (Pane) getParent();
         int originalIndex = originalParent.getChildren().indexOf(this);
@@ -220,6 +224,9 @@ public class CardComponent extends Pane {
     public void moveToHbox(HBox hbox, StackPane parent, int millis) {
         Pane placeholder = null;
         Pane originalParent = getParent() instanceof Pane p ? p : null;
+        Bounds boundsInScene = localToScene(getBoundsInLocal());
+
+        setManaged(false);
         
         if (originalParent instanceof VBox || originalParent instanceof HBox) {
             placeholder = new Pane();
@@ -232,7 +239,6 @@ public class CardComponent extends Pane {
             originalParent.getChildren().remove(this);
         }
 
-        Bounds boundsInScene = localToScene(getBoundsInLocal());
         Point2D localInParent = parent.sceneToLocal(boundsInScene.getMinX(), boundsInScene.getMinY());
 
         parent.getChildren().add(this);
@@ -282,6 +288,7 @@ public class CardComponent extends Pane {
                     int slotIndex = hbox.getChildren().indexOf(hboxSlot);
                     hbox.getChildren().remove(hboxSlot);
                     parent.getChildren().remove(CardComponent.this);
+                    setManaged(true);
                     hbox.getChildren().add(slotIndex, CardComponent.this);
                 }
             }
