@@ -8,7 +8,6 @@ import it.polimi.ingsw.Model.Cards.Event.CavePaintingEventCard;
 import it.polimi.ingsw.Model.Cards.Event.HuntEventCard;
 import it.polimi.ingsw.Model.Cards.Event.ShamanRitualEventCard;
 import it.polimi.ingsw.Model.Cards.Event.SustenanceEventCard;
-import it.polimi.ingsw.View.GUI.GUICommons;
 import it.polimi.ingsw.Model.Player;
 
 //strategy pattern
@@ -27,6 +26,6 @@ public interface BuildingEffect
 	default void onEndTurn(Player player,boolean hasFoodBonus) {}
 
 	default List<String> getTexturePaths() {
-		return List.of(GUICommons.url("proprietary/cards_details/building_%s.png", getClass().getSimpleName().toLowerCase()));
+		return List.of(String.format("proprietary/cards_details/building_%s.png", getClass().getSimpleName().toLowerCase()));
 	}
 }

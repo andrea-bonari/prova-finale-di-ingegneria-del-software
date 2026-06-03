@@ -92,7 +92,7 @@ public class GUIView extends Application implements ViewInterface {
     public void update(GameDTO gameDTO) {
         runOnFxThread(() -> {
             if (!(currentScreen instanceof Board)) {
-                showScreen(new Board(gameDTO, cards, path));
+                showScreen(new Board(gameDTO, cards, path, me));
             }
 
             ((Board) currentScreen).update(gameDTO);

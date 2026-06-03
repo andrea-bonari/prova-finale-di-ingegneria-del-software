@@ -5,7 +5,6 @@ import java.util.Random;
 
 import it.polimi.ingsw.Model.Cards.CharacterCard;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterCardVisitor;
-import it.polimi.ingsw.View.GUI.GUICommons;
 
 /**
  * Class defining the builder character card
@@ -51,9 +50,9 @@ public class BuilderCard extends CharacterCard
 		int variant = new Random(getId().hashCode()).nextInt(2) + 1;
 
 		return List.of(
-			GUICommons.url("proprietary/cards_fronts/builder_%d.png", variant),
-			GUICommons.url("proprietary/cards_fronts/card_wrapper_bls_trl.png"),
-			GUICommons.url("proprietary/cards_details/builder_icons_%d_%d.png", -discount, prestigePoint)
+			String.format("proprietary/cards_fronts/builder_%d.png", variant),
+			String.format("proprietary/cards_fronts/card_wrapper_bls_trl.png"),
+			String.format("proprietary/cards_details/builder_icons_%d_%d.png", -discount, prestigePoint)
 		);
 	}
 

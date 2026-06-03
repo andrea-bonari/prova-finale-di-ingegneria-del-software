@@ -23,9 +23,7 @@ public class CardModal extends HBox {
         setStyle("-fx-background-color: rgba(0,0,0,0.46); -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: rgba(255,255,255,0.08); -fx-border-width: 1;");
 
         CardComponent card = new CardComponent(
-            asset.getTexturePaths().stream()
-                .map(GUICommons::url)
-                .collect(Collectors.toList()),
+            asset.getTexturePaths(),
             0.3
         );
 

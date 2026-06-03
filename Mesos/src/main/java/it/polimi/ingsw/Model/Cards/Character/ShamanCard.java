@@ -5,7 +5,6 @@ import java.util.Random;
 
 import it.polimi.ingsw.Model.Cards.*;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterCardVisitor;
-import it.polimi.ingsw.View.GUI.GUICommons;
 
 /**
  * Class defining the shaman character card
@@ -45,9 +44,9 @@ public class ShamanCard extends CharacterCard
 		int variant = new Random(getId().hashCode()).nextInt(2) + 1;
 
 		return List.of(
-			GUICommons.url("proprietary/cards_fronts/shaman_%d.png", variant),
-			GUICommons.url("proprietary/cards_fronts/card_wrapper_bls_trl.png"),
-			GUICommons.url("proprietary/cards_details/shaman_icons_%d.png", ritualIcons)
+			String.format("proprietary/cards_fronts/shaman_%d.png", variant),
+			String.format("proprietary/cards_fronts/card_wrapper_bls_trl.png"),
+			String.format("proprietary/cards_details/shaman_icons_%d.png", ritualIcons)
 		);
 	}
 

@@ -2,7 +2,6 @@ package it.polimi.ingsw.Model.Cards.Event;
 
 import it.polimi.ingsw.Model.Cards.EventCard;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.HunterCollector;
-import it.polimi.ingsw.View.GUI.GUICommons;
 
 import java.util.List;
 
@@ -56,8 +55,8 @@ public class HuntEventCard extends EventCard {
     @Override
     public List<String> getTexturePaths() {
         return List.of(
-            GUICommons.url("proprietary/cards_fronts/hunt.png"),
-            GUICommons.url("proprietary/cards_details/hunt_icons_1_%d.png", prestigePerHunter)
+            String.format("proprietary/cards_fronts/hunt.png"),
+            String.format("proprietary/cards_details/hunt_icons_1_%d.png", prestigePerHunter)
         );
     }
 

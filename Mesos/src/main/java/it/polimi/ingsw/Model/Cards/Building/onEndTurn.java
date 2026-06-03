@@ -1,7 +1,5 @@
 package it.polimi.ingsw.Model.Cards.Building;
 
-import java.util.List;
-
 import it.polimi.ingsw.Model.Player;
 
 public class onEndTurn implements BuildingEffect

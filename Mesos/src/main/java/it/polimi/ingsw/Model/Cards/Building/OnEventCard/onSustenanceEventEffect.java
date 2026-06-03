@@ -3,7 +3,6 @@ package it.polimi.ingsw.Model.Cards.Building.OnEventCard;
 import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
 import it.polimi.ingsw.Model.Cards.Event.SustenanceEventCard;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterTypeCollector;
-import it.polimi.ingsw.View.GUI.GUICommons;
 
 import java.util.List;
 
@@ -33,7 +32,7 @@ public class onSustenanceEventEffect implements BuildingEffect
 	@Override
 	public List<String> getTexturePaths() {
 		return List.of(
-			GUICommons.url(
+			String.format(
 				"proprietary/cards_details/building_%s_%s.png",
 				getClass().getSimpleName().toLowerCase(),
 				type.getClass().getSimpleName().toLowerCase().replace("collector", "")

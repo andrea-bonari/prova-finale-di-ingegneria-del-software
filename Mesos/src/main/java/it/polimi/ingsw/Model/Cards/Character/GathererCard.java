@@ -5,7 +5,6 @@ import java.util.Random;
 
 import it.polimi.ingsw.Model.Cards.*;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterCardVisitor;
-import it.polimi.ingsw.View.GUI.GUICommons;
 
 /**
  * Class defining the Gathered character card
@@ -39,9 +38,9 @@ public class GathererCard extends CharacterCard
 		int variant = new Random(getId().hashCode()).nextInt(2) + 1;
 
 		return List.of(
-			GUICommons.url("proprietary/cards_fronts/gatherer_%d.png", variant),
-			GUICommons.url("proprietary/cards_fronts/card_wrapper_bll_trs.png"),
-			GUICommons.url("proprietary/cards_details/gatherer_icons.png")
+			String.format("proprietary/cards_fronts/gatherer_%d.png", variant),
+			String.format("proprietary/cards_fronts/card_wrapper_bll_trs.png"),
+			String.format("proprietary/cards_details/gatherer_icons.png")
 		);
 	}
 

@@ -17,7 +17,7 @@ public class GameDTODiff {
     private final HashMap<String, Integer> totemMovesToOfferCard;
     private final HashMap<String, Integer> totemMovesToTurnOrderCard;
     private final HashMap<String, String> cardsTakenFromOffer; // card ID -> player ID
-    private final List<String> resolvedEvents;
+    private final List<String> discardedCards;
     private final List<String> cardsAddedToUpper; // list of card IDs added to offer
     private final List<String> cardsMovedToLower;
     private final List<String> cardsAddedToLower;
@@ -36,7 +36,7 @@ public class GameDTODiff {
             this.cardsAddedToUpper = newDTO.upperRow();
             this.cardsMovedToLower = List.of();
             this.cardsAddedToLower = newDTO.lowerRow();
-            this.resolvedEvents = List.of();
+            this.discardedCards = List.of();
             return;
         }
 
@@ -91,7 +91,7 @@ public class GameDTODiff {
                 ))
         );
 
-        this.resolvedEvents = cardsTakenFromOffer.entrySet().stream()
+        this.discardedCards = cardsTakenFromOffer.entrySet().stream()
             .filter(entry -> entry.getValue() == null)
             .map(Map.Entry::getKey)
             .toList();
@@ -149,10 +149,10 @@ public class GameDTODiff {
     }
 
     /**
-     * @return List of event card IDs that were resolved
+     * @return List of card IDs that were discarded
      */
-    public List<String> getResolvedEvents() {
-        return resolvedEvents;
+    public List<String> getDiscardedCards() {
+        return discardedCards;
     }
 
     /**

@@ -3,7 +3,6 @@ package it.polimi.ingsw.Model.Cards.Character;
 import it.polimi.ingsw.Model.Cards.*;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterCardVisitor;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.HunterCollector;
-import it.polimi.ingsw.View.GUI.GUICommons;
 
 import java.util.List;
 import java.util.Random;
@@ -47,15 +46,15 @@ public class HunterCard extends CharacterCard
 
 		if(hasImmediateFoodBonus) {
 			return List.of(
-				GUICommons.url("proprietary/cards_fronts/hunter_%d.png", variant),
-				GUICommons.url("proprietary/cards_fronts/card_wrapper_bls_trl.png"),
-				GUICommons.url("proprietary/cards_details/hunter_icons_marked.png")
+				String.format("proprietary/cards_fronts/hunter_%d.png", variant),
+				String.format("proprietary/cards_fronts/card_wrapper_bls_trl.png"),
+				String.format("proprietary/cards_details/hunter_icons_marked.png")
 			);
 		} else {
 			return List.of(
-				GUICommons.url("proprietary/cards_fronts/hunter_%d.png", variant),
-				GUICommons.url("proprietary/cards_fronts/card_wrapper_bls_trs.png"),
-				GUICommons.url("proprietary/cards_details/character_icons.png")
+				String.format("proprietary/cards_fronts/hunter_%d.png", variant),
+				String.format("proprietary/cards_fronts/card_wrapper_bls_trs.png"),
+				String.format("proprietary/cards_details/hunter_icons.png")
 			);
 		}
 	}

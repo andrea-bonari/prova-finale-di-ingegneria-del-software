@@ -2,7 +2,6 @@ package it.polimi.ingsw.Model.Cards.Event;
 
 import it.polimi.ingsw.Model.Cards.EventCard;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.ArtistCollector;
-import it.polimi.ingsw.View.GUI.GUICommons;
 
 import java.util.List;
 
@@ -66,8 +65,8 @@ public class CavePaintingEventCard extends EventCard {
     @Override
     public List<String> getTexturePaths() {
         return List.of(
-            GUICommons.url("proprietary/cards_fronts/cave_painting.png"),
-            GUICommons.url("proprietary/cards_details/cave_painting_icons_%d_%d.png", -penalty, prestigePerArtist)
+            String.format("proprietary/cards_fronts/cave_painting.png"),
+            String.format("proprietary/cards_details/cave_painting_icons_%d_%d.png", penalty, prestigePerArtist)
         );
     }
 

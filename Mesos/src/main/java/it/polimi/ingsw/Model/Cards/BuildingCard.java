@@ -1,9 +1,9 @@
 package it.polimi.ingsw.Model.Cards;
 
 import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
-import it.polimi.ingsw.View.GUI.GUICommons;
 import it.polimi.ingsw.Model.Player;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class BuildingCard extends TribeCard
@@ -49,9 +49,9 @@ public class BuildingCard extends TribeCard
 
 	@Override
 	public List<String> getTexturePaths() {
-		List<String> paths = List.of(
-			GUICommons.url("proprietary/cards_fronts/building_%d.png", getEra())
-		);
+		List<String> paths = new ArrayList<>(List.of(
+			String.format("proprietary/cards_fronts/building_%d.png", getEra())
+		));
 
 		paths.addAll(effect.getTexturePaths());
 		

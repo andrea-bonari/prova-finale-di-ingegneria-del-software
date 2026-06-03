@@ -2,7 +2,6 @@ package it.polimi.ingsw.Model.Cards.Event;
 
 import it.polimi.ingsw.Model.Cards.EventCard;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.GathererCollector;
-import it.polimi.ingsw.View.GUI.GUICommons;
 
 import java.util.List;
 
@@ -67,8 +66,8 @@ public class SustenanceEventCard extends EventCard {
     @Override
     public List<String> getTexturePaths() {
         return List.of(
-            GUICommons.url("proprietary/cards_fronts/sustenance.png"),
-            GUICommons.url("proprietary/cards_details/sustenance_icons_1_%d.png", penaltyPerUnfed)
+            String.format("proprietary/cards_fronts/sustenance.png"),
+            String.format("proprietary/cards_details/sustenance_icons_1_%d.png", penaltyPerUnfed)
         );
     }
 

@@ -1,7 +1,6 @@
 package it.polimi.ingsw.View.GUI;
 
 
-import javafx.animation.TranslateTransition;
 import javafx.application.Platform;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -21,8 +20,10 @@ public class PlayerView extends StackPane {
 
     private final ImageView imageView;
     private ScaleTransition pulseAnimation;
+    private final String playerId;
 
-    public PlayerView(String imagePath, double size, Supplier<Vector2> positionSupplier) {
+    public PlayerView(String imagePath, double size, String playerId, Supplier<Vector2> positionSupplier) {
+        this.playerId = playerId;
         imageView = new ImageView(new Image(imagePath));
 
         Constants.TotemSize.multiply(size).setImageViewSize(imageView);
@@ -88,5 +89,9 @@ public class PlayerView extends StackPane {
         }
         setScaleX(1.0);
         setScaleY(1.0);
+    }
+
+    public String getPlayerId() {
+        return playerId;
     }
 }

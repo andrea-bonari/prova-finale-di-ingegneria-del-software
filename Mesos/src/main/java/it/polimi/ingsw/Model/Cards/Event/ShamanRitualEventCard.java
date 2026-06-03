@@ -1,7 +1,6 @@
 package it.polimi.ingsw.Model.Cards.Event;
 
 import it.polimi.ingsw.Model.Cards.EventCard;
-import it.polimi.ingsw.View.GUI.GUICommons;
 import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
 
@@ -83,8 +82,8 @@ public class ShamanRitualEventCard extends EventCard {
     @Override
     public List<String> getTexturePaths() {
         return List.of(
-            GUICommons.url("proprietary/cards_fronts/shaman_ritual.png"),
-            GUICommons.url("proprietary/cards_details/shaman_ritual_icons_%d_%d.png", reward, -penalty)
+            String.format("proprietary/cards_fronts/shamanic_ritual.png"),
+            String.format("proprietary/cards_details/shamanic_ritual_icons_%d_%d.png", reward, penalty)
         );
     }
 
