@@ -92,7 +92,7 @@ public class CardComponent extends Pane {
         List<ImageView> overlays = new ArrayList<>();
 
         if (cardImages != null) {
-            cardImages.stream().filter(img -> img != null && !img.isBlank()).map(GUICommons::url).forEach(cardImage -> {
+            cardImages.stream().filter(img -> img != null && !img.isBlank()).map(GUICommons::resourceUrl).forEach(cardImage -> {
                 if (cardImage == null || cardImage.isBlank()) {
                     return;
                 }

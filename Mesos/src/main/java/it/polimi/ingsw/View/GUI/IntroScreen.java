@@ -2,6 +2,7 @@ package it.polimi.ingsw.View.GUI;
 
 import javafx.animation.*;
 import javafx.application.Platform;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.CacheHint;
 import javafx.scene.Cursor;
@@ -15,13 +16,13 @@ import javafx.util.Duration;
 
 public class IntroScreen extends StackPane {
     private final String[] images={
-        GUICommons.url("proprietary/ui/cranio_logo.png"),
-        GUICommons.url("proprietary/ui/authors.png"),
-        GUICommons.url("proprietary/ui/title.png")
+        GUICommons.resourceUrl("proprietary/ui/cranio_logo.png"),
+        GUICommons.resourceUrl("proprietary/ui/authors.png"),
+        GUICommons.resourceUrl("proprietary/ui/title.png")
     };
 
     private int currentIndex=0;
-    private final ImageView imageView;
+    private ImageView imageView;
 
     private boolean hasFinished = false;
 
@@ -37,23 +38,31 @@ public class IntroScreen extends StackPane {
 
     public IntroScreen() {
         setPrefSize(1920,1080);
+        
+        buildLayout();
+        playNextImage();
+    }
+
+    private void buildLayout() {
         setStyle("-fx-background-color: black;");
         setFocusTraversable(true);
-        imageView=new ImageView();
-        imageView.setFitWidth(500);
-        imageView.setPreserveRatio(true);
-        imageView.setOpacity(0);
 
-		imageView.setCache(true);
-		imageView.setCacheHint(CacheHint.SPEED);
+        imageView = GUICommons.build(new ImageView(), img -> {
+            img.setFitWidth(500);
+            img.setPreserveRatio(true);
+            img.setOpacity(0);
+            img.setCache(true);
+            img.setCacheHint(CacheHint.SPEED);
+        });
 
         getChildren().add(imageView);
 
-		Label skipLabel=new Label("Press SPACE to skip");
-		skipLabel.setStyle("-fx-text-fill: rgba(255, 255, 255, 0.3);");
+		Label skipLabel= GUICommons.build(new Label("Press SPACE to skip"), label -> {
+			label.setStyle("-fx-text-fill: rgba(255, 255, 255, 0.3);");
+            StackPane.setAlignment(label, Pos.BOTTOM_CENTER);
+            StackPane.setMargin(label, new Insets(20));
+		});
 
-		StackPane.setAlignment(skipLabel, Pos.BOTTOM_CENTER);
-		StackPane.setMargin(skipLabel, new javafx.geometry.Insets(20));
 		getChildren().add(skipLabel);
 
         // ensure this pane can receive key events for skipping once added to a Scene
@@ -69,8 +78,6 @@ public class IntroScreen extends StackPane {
                 Platform.runLater(this::requestFocus);
             }
         });
-
-        playNextImage();
     }
 
     private void playNextImage() {
@@ -83,49 +90,55 @@ public class IntroScreen extends StackPane {
         imageView.setOpacity(0);
 
         // create and keep references so skipCurrent() can stop them
-        fadeIn = new FadeTransition(Duration.seconds(1), imageView);
-        fadeIn.setFromValue(0);
-        fadeIn.setToValue(1);
+        fadeIn = GUICommons.build(new FadeTransition(Duration.seconds(1), imageView), transition -> {
+            transition.setFromValue(0);
+            transition.setToValue(1);
+        });
 
         wait = new PauseTransition(Duration.seconds(2));
 
-        fadeOut = new FadeTransition(Duration.seconds(1), imageView);
-        fadeOut.setFromValue(1);
-        fadeOut.setToValue(0);
+        fadeOut = GUICommons.build(new FadeTransition(Duration.seconds(1), imageView), transition -> {
+            transition.setFromValue(1);
+            transition.setToValue(0);
+        });
 
 		if(currentIndex==images.length-1)
 		{
-			ScaleTransition zoomOut=new ScaleTransition(Duration.seconds(5), imageView);
-			zoomOut.setFromX(1.20);
-			zoomOut.setFromY(1.20);
-			zoomOut.setToX(1.0);
-			zoomOut.setToY(1.0);
-			zoomOut.setCycleCount(1);
-			zoomOut.setInterpolator(Interpolator.SPLINE(0.0, 0.5, 0.0, 0.8));
+			ScaleTransition zoomOut = GUICommons.build(new ScaleTransition(Duration.seconds(5), imageView), transition -> {
+				transition.setFromX(1.20);
+				transition.setFromY(1.20);
+				transition.setToX(1.0);
+				transition.setToY(1.0);
+				transition.setCycleCount(1);
+                transition.setInterpolator(Interpolator.SPLINE(0.0, 0.5, 0.0, 0.8));
+			});
 
-			ParallelTransition transition=new ParallelTransition(
-					new SequentialTransition(
-							fadeIn,
-							new PauseTransition(Duration.seconds(3)),
-							fadeOut),
-					zoomOut);
+			ParallelTransition transition = GUICommons.build(new ParallelTransition(
+                new SequentialTransition(
+                    fadeIn,
+                    new PauseTransition(Duration.seconds(3)),
+                    fadeOut
+                ), zoomOut), trans -> {
+                    trans.setOnFinished(_ -> {
+                        currentIndex++;
+                        playNextImage();
+                    });
+                }
+            );
 
 			currentAnimation=transition;
-			transition.setOnFinished(_ -> {
-				currentIndex++;
-				playNextImage();
-			});
 			transition.play();
 		}
 		else
 		{
-			SequentialTransition standardSequence=new SequentialTransition(fadeIn, wait, fadeOut);
-			currentAnimation=standardSequence;
-
-			standardSequence.setOnFinished(_ -> {
-				currentIndex++;
-				playNextImage();
+			SequentialTransition standardSequence=GUICommons.build(new SequentialTransition(fadeIn, wait, fadeOut), sequence -> {
+				sequence.setOnFinished(_ -> {
+					currentIndex++;
+					playNextImage();
+				});
 			});
+            
+			currentAnimation=standardSequence;
 			standardSequence.play();
 		}
     }

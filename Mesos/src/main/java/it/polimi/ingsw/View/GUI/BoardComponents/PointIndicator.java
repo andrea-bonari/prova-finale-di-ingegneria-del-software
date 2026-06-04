@@ -6,13 +6,13 @@ import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
-import javafx.scene.text.Font;
 
 public class PointIndicator extends HBox {
     private Label foodLabel;
     private Label prestigeLabel;
 
     public PointIndicator(int food, int prestige, int sizeY, int fontSize) {
+        super(15);
         setPrefHeight(sizeY);
         buildLayout(sizeY, fontSize);
         update(food, prestige);
@@ -21,37 +21,37 @@ public class PointIndicator extends HBox {
     private void buildLayout(int sizeY, int fontSize) {
         setAlignment(Pos.CENTER_LEFT);
 
-        HBox foodPane = new HBox();
-        foodPane.setAlignment(Pos.CENTER_LEFT);
-        foodPane.setSpacing(5);
+        HBox foodPane = GUICommons.build(new HBox(), box -> {
+            box.setAlignment(Pos.CENTER_LEFT);
+            box.setSpacing(5);
+        });
 
-        ImageView foodIcon = new ImageView(GUICommons.url("/proprietary/symbols/food.png"));
-        foodIcon.setFitHeight(sizeY);
-        foodIcon.setFitWidth(sizeY);
+        ImageView foodIcon = GUICommons.build(new ImageView(GUICommons.resourceUrl("/proprietary/symbols/food.png")), img -> {
+            img.setFitHeight(sizeY);
+            img.setFitWidth(sizeY);
+        });
 
-        foodLabel = new Label("0");
-        foodLabel.setFont(Font.font("STFTTRed", fontSize + 8));
-        foodLabel.setAlignment(Pos.CENTER);
-        foodLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: white;");
+        foodLabel = GUICommons.build(new Label("0"), label -> {
+            label.setAlignment(Pos.CENTER);
+            label.setStyle("-fx-text-fill: white; -fx-font-size: %dpx; -fx-font-family: 'toxjjl';".formatted(fontSize + 8));
+        });
 
         foodPane.getChildren().addAll(foodIcon, foodLabel);
 
-        ImageView prestigeIcon = new ImageView(GUICommons.url("/proprietary/symbols/prestige.png"));
-        prestigeIcon.setFitHeight(sizeY);
-        prestigeIcon.setFitWidth(sizeY);
-        prestigeLabel = new Label("0");
+        ImageView prestigeIcon = GUICommons.build(new ImageView(GUICommons.resourceUrl("/proprietary/symbols/prestige.png")), img -> {
+            img.setFitHeight(sizeY);
+            img.setFitWidth(sizeY);
+        });
+
+        prestigeLabel = GUICommons.build(new Label("0"), label -> {
+            label.setStyle("-fx-text-fill: white; -fx-font-size: %dpx; -fx-font-family: 'toxjjl';".formatted(fontSize));
+            label.setAlignment(Pos.CENTER);
+            label.setTranslateY(-sizeY * 0.15);
+        });
+
         StackPane prestigePane = new StackPane(prestigeIcon, prestigeLabel);
 
-        prestigeLabel.setFont(Font.font("STFTTRed", fontSize));
-        prestigeLabel.setTranslateY(-sizeY * 0.15);
-
-
-        prestigeLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: white;");
-        prestigeLabel.setAlignment(Pos.CENTER);
-        
-
         getChildren().addAll(foodPane, prestigePane);
-        setSpacing(15);
     }
 
     public void update(int food, int prestige) {

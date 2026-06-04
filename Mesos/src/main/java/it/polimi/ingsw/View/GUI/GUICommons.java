@@ -17,6 +17,7 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontPosture;
 import javafx.scene.text.FontWeight;
@@ -26,36 +27,41 @@ import javafx.scene.text.TextFlow;
 public final class GUICommons {
     private GUICommons() { }
 
-    public static String url(String fileName) {
+    public static String resourceUrl(String fileName) {
         return Objects.requireNonNull(GUICommons.class.getResource("/gui/" + fileName), "Missing GUI asset: " + fileName)
                 .toExternalForm();
     }
 
     public static String url(String fileName, Object... args) {
-        return url(String.format(fileName, args));
+        return resourceUrl(String.format(fileName, args));
+    }
+
+    public static <T> T build(T obj, Consumer<T> builder) {
+        builder.accept(obj);
+        return obj;
     }
 
     public static ImageView createBackground(String imageName, double width, double height) {
-        ImageView background = new ImageView();
-        background.setFitWidth(width);
-        background.setFitHeight(height);
-        background.setPreserveRatio(false);
-        background.setImage(new Image(GUICommons.url(imageName)));
-        return background;
+        return build(new ImageView(), img -> {
+            img.setFitWidth(width);
+            img.setFitHeight(height);
+            img.setPreserveRatio(false);
+            img.setImage(new Image(resourceUrl(imageName)));
+        });
     }
 
     public static TextField createTextField(String prompt, double width) {
-        TextField textField = new TextField();
-        textField.setPromptText(prompt);
-        textField.setPrefWidth(width);
-        textField.setStyle("-fx-text-fill: white; -fx-background-color: black; -fx-font-size: 16px; -fx-border-radius: 10px; -fx-padding: 5px; -fx-text-alignment: center; -fx-background-radius: 10px; -fx-border-color: black; -fx-border-width: 1px; -fx-alignment: center; -fx-font-family: 'SFTTR'; -fx-font-weight: bold;");
-        return textField;
+        return build(new TextField(), textField -> {
+            textField.setPromptText(prompt);
+            textField.setPrefWidth(width);
+            textField.setStyle("-fx-text-fill: white; -fx-background-color: black; -fx-font-size: 16px; -fx-border-radius: 10px; -fx-padding: 5px; -fx-text-alignment: center; -fx-background-radius: 10px; -fx-border-color: black; -fx-border-width: 1px; -fx-alignment: center; -fx-font-family: 'SFTTR'; -fx-font-weight: bold;");
+        });
     }
 
     public static Scene createScene(Pane root, double width, double height) {
-        Scene scene = new Scene(root, width, height);
-        scene.getStylesheets().add(GUICommons.url("fonts.css"));
-        return scene;
+        return build(new Scene(root, width, height), scene -> {
+            scene.getStylesheets().add(resourceUrl("fonts.css"));
+        });
     }
 
     public static void makeGuiResponsive(Pane root, Node... nodes) {
@@ -77,12 +83,12 @@ public final class GUICommons {
     }
 
     public static Button createActionButton(String text) {
-        Button button = new Button(text);
-        button.setPrefHeight(44);
-        button.setStyle("-fx-background-color: rgba(0, 0, 0, 0.75); -fx-text-fill: white; -fx-font-size: 16px; -fx-font-family: 'SFTTR'; -fx-font-weight: bold; -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: rgba(255, 255, 255, 0.2); -fx-border-width: 1;");
-        button.setOnMouseEntered(e -> button.setStyle("-fx-background-color: rgba(255, 255, 255, 0.15); -fx-text-fill: white; -fx-font-size: 16px; -fx-font-family: 'SFTTR'; -fx-font-weight: bold; -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: rgba(255, 255, 255, 0.4); -fx-border-width: 1;"));
-        button.setOnMouseExited(e -> button.setStyle("-fx-background-color: rgba(0, 0, 0, 0.75); -fx-text-fill: white; -fx-font-size: 16px; -fx-font-family: 'SFTTR'; -fx-font-weight: bold; -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: rgba(255, 255, 255, 0.2); -fx-border-width: 1;"));
-        return button;
+        return build(new Button(text), button -> {
+            button.setPrefHeight(44);
+            button.setStyle("-fx-background-color: rgba(0, 0, 0, 0.75); -fx-text-fill: white; -fx-font-size: 16px; -fx-font-family: 'SFTTR'; -fx-font-weight: bold; -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: rgba(255, 255, 255, 0.2); -fx-border-width: 1;");
+            button.setOnMouseEntered(e -> button.setStyle("-fx-background-color: rgba(255, 255, 255, 0.15); -fx-text-fill: white; -fx-font-size: 16px; -fx-font-family: 'SFTTR'; -fx-font-weight: bold; -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: rgba(255, 255, 255, 0.4); -fx-border-width: 1;"));
+            button.setOnMouseExited(e -> button.setStyle("-fx-background-color: rgba(0, 0, 0, 0.75); -fx-text-fill: white; -fx-font-size: 16px; -fx-font-family: 'SFTTR'; -fx-font-weight: bold; -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: rgba(255, 255, 255, 0.2); -fx-border-width: 1;"));
+        });
     }
 
     public static TextFlow parseRichText(String input) {
@@ -111,11 +117,13 @@ public final class GUICommons {
     }
 
     public static void debugPoint(Pane parent, Vector2 pos, Color color) {
-        javafx.scene.shape.Circle debugPoint = new javafx.scene.shape.Circle(5);
-        debugPoint.setFill(color);
-        debugPoint.setLayoutX(pos.x() - 5);
-        debugPoint.setLayoutY(pos.y() - 5);
-        debugPoint.toFront();
+        Circle debugPoint = build(new Circle(5), point -> {
+            point.setFill(color);
+            point.setLayoutX(pos.x() - 5);
+            point.setLayoutY(pos.y() - 5);
+            point.toFront();
+        });
+
         parent.getChildren().add(debugPoint);
     }
 
@@ -125,10 +133,5 @@ public final class GUICommons {
             bounds.getMinX(),
             bounds.getMinY()
         );
-    }
-
-    public static <T> T build(T obj, Consumer<T> builder) {
-        builder.accept(obj);
-        return obj;
     }
 }

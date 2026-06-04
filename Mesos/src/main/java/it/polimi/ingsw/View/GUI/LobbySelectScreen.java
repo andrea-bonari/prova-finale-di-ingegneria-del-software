@@ -27,143 +27,171 @@ public class LobbySelectScreen extends Pane {
 
     public LobbySelectScreen(LobbyStatusDTO dto, Session session) {
         setPrefSize(800, 600);
+        buildLayout(dto, session);
+        updateResponsiveLayout();
+    }
 
+    private void buildLayout(LobbyStatusDTO dto, Session session) {
         getChildren().add(contentLayer);
 
 		contentLayer.layoutXProperty().bind(widthProperty().divide(2).subtract(contentLayer.widthProperty().divide(2)));
 		contentLayer.layoutYProperty().bind(heightProperty().divide(2).subtract(contentLayer.heightProperty().divide(2)));
 
-        leftPanel = new VBox(14);
-        leftPanel.setAlignment(Pos.TOP_CENTER);
-        leftPanel.setPadding(new Insets(30, 20, 30, 20));
-        leftPanel.setPrefWidth(300);
-        leftPanel.setStyle("-fx-background-color: rgba(0, 0, 0, 0.35); -fx-background-radius: 18; -fx-border-radius: 18; -fx-border-color: rgba(255, 255, 255, 0.2); -fx-border-width: 1;");
+        leftPanel = GUICommons.build(new VBox(14), panel -> {
+            panel.setAlignment(Pos.TOP_CENTER);
+            panel.setPadding(new Insets(30, 20, 30, 20));
+            panel.setPrefWidth(300);
+            panel.setStyle("-fx-background-color: rgba(0, 0, 0, 0.35); -fx-background-radius: 18; -fx-border-radius: 18; -fx-border-color: rgba(255, 255, 255, 0.2); -fx-border-width: 1;");
+        });
 
-        Label selectLabel = createTitle("Select a lobby");
-        leftPanel.getChildren().add(selectLabel);
+        leftPanel.getChildren().add(createTitle("Select a lobby"));
 
-        VBox lobbyList = new VBox(10);
-        lobbyList.setAlignment(Pos.TOP_CENTER);
-        lobbyList.setFillWidth(true);
+        VBox lobbyList = GUICommons.build(new VBox(10), list -> {
+            list.setAlignment(Pos.TOP_CENTER);
+            list.setFillWidth(true);
+        });
 
         if (dto == null) {
             lobbyList.getChildren().add(createInfoLabel("No lobbies available"));
         } else {
             for (LobbyStatusDTO.LobbyEntryDTO lobby : dto.entries()) {
-                Button joinButton = GUICommons.createActionButton(lobby.lobbyName());
-                joinButton.setMaxWidth(Double.MAX_VALUE);
-                joinButton.setOnAction(e -> {
-                    try {
-                        session.setLobby(lobby.lobbyName(), 0);
-                    } catch (Exception ex) {
-                        ex.printStackTrace();
-                    }
+                Button joinButton = GUICommons.build(GUICommons.createActionButton(lobby.lobbyName()), button -> {
+                    button.setMaxWidth(Double.MAX_VALUE);
+                    button.setOnAction(e -> {
+                        try {
+                            session.setLobby(lobby.lobbyName(), 0);
+                        } catch (Exception ex) {
+                            ex.printStackTrace();
+                        }
+                    });
                 });
+
                 lobbyList.getChildren().add(joinButton);
             }
         }
 
-        lobbyScroll = new ScrollPane(lobbyList);
-        lobbyScroll.setFitToWidth(true);
-        lobbyScroll.setPrefViewportHeight(340);
-        lobbyScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-        lobbyScroll.setStyle("-fx-background: transparent; -fx-background-color: transparent;");
-        lobbyScroll.setMaxWidth(260);
+        lobbyScroll = GUICommons.build(new ScrollPane(lobbyList), scrollPane -> {
+            scrollPane.setFitToWidth(true);
+            scrollPane.setPrefViewportHeight(340);
+            scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+            scrollPane.setStyle("-fx-background: transparent; -fx-background-color: transparent;");
+            scrollPane.setMaxWidth(260);
+        });
+
         leftPanel.getChildren().add(lobbyScroll);
 
-        refreshButton = GUICommons.createActionButton("Refresh");
-        refreshButton.setMaxWidth(260);
-        refreshButton.setOnAction(e -> {
-            try {
-                session.requestLobbyList();
-            } catch (Exception ex) {
-                ex.printStackTrace();
-            }
+        refreshButton = GUICommons.build(GUICommons.createActionButton("Refresh"), button -> {
+            button.setMaxWidth(260);
+
+            button.setOnAction(e -> {
+                try {
+                    session.requestLobbyList();
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                }
+            });
         });
+
         leftPanel.getChildren().add(refreshButton);
 
-        middlePanel = new VBox(12);
-        middlePanel.setAlignment(Pos.CENTER);
-        middlePanel.setPrefWidth(140);
+        middlePanel = GUICommons.build(new VBox(12), panel -> {
+            panel.setAlignment(Pos.CENTER);
+            panel.setPrefWidth(140);
+        });
 
-        Separator topSeparator = new Separator();
-        topSeparator.setOpacity(0.75);
-        topSeparator.setPrefWidth(60);
+        Separator topSeparator = GUICommons.build(new Separator(), separator -> {
+            separator.setOpacity(0.75);
+            separator.setPrefWidth(60);
+        });
 
-        Label orLabel = createInfoLabel("or");
-        orLabel.setStyle(orLabel.getStyle() + " -fx-font-size: 22px;");
+        Label orLabel = GUICommons.build(createInfoLabel("or"), label -> {
+            label.setStyle(label.getStyle() + " -fx-font-size: 22px;");
+        });
 
-        Separator bottomSeparator = new Separator();
-        bottomSeparator.setOpacity(0.75);
-        bottomSeparator.setPrefWidth(60);
+        Separator bottomSeparator = GUICommons.build(new Separator(), separator -> {
+            separator.setOpacity(0.75);
+            separator.setPrefWidth(60);
+        });
 
         middlePanel.getChildren().addAll(topSeparator, orLabel, bottomSeparator);
 
-        rightPanel = new VBox(14);
-        rightPanel.setAlignment(Pos.TOP_CENTER);
-        rightPanel.setPadding(new Insets(30, 20, 30, 20));
-        rightPanel.setPrefWidth(300);
-        rightPanel.setStyle("-fx-background-color: rgba(0, 0, 0, 0.35); -fx-background-radius: 18; -fx-border-radius: 18; -fx-border-color: rgba(255, 255, 255, 0.2); -fx-border-width: 1;");
+        rightPanel = GUICommons.build(new VBox(14), panel -> {
+            panel.setAlignment(Pos.TOP_CENTER);
+            panel.setPadding(new Insets(30, 20, 30, 20));
+            panel.setPrefWidth(300);
+            panel.setStyle("-fx-background-color: rgba(0, 0, 0, 0.35); -fx-background-radius: 18; -fx-border-radius: 18; -fx-border-color: rgba(255, 255, 255, 0.2); -fx-border-width: 1;");
+        });
 
         Label createLabel = createTitle("Create a lobby");
         rightPanel.getChildren().add(createLabel);
 
         lobbyNameField = GUICommons.createTextField("Lobby name", 220);
 
-        playersSpinner = new Spinner<>();
-		playersSpinner.getStyleClass().add(Spinner.STYLE_CLASS_SPLIT_ARROWS_HORIZONTAL);
-        playersSpinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(2, 5, 2));
-        playersSpinner.setPrefWidth(220);
-        playersSpinner.setEditable(false);
-        playersSpinner.setStyle("-fx-background-color: black;" +
-				"-fx-background-radius: 10px;" +
-				"-fx-border-radius: 10px;" +
-				"-fx-border-color: black" +
-				"-fx-border-width: 1px;" +
-				"-fx-font-weight: bold;" +
-				"-fx-font-size: 16px;" +
-				"-fx-font-family: 'kranky';");
+        playersSpinner = GUICommons.build(new Spinner<>(), spinner -> {
+            spinner.getStyleClass().add(Spinner.STYLE_CLASS_SPLIT_ARROWS_HORIZONTAL);
+            spinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(2, 5, 2));
+            spinner.setPrefWidth(220);
+            spinner.setEditable(false);
+            spinner.setStyle("""
+                -fx-background-color: black;
+                -fx-background-radius: 10px;
+                -fx-border-radius: 10px;
+                -fx-border-color: black;
+                -fx-border-width: 1px;
+                -fx-font-weight: bold;
+                -fx-font-size: 16px;
+                -fx-font-family: 'kranky';        
+            """);
 
-		playersSpinner.getEditor().setStyle("-fx-background-color: transparent;" +
-				"-fx-text-fill: white;" +
-				"-fx-alignment: center;");
+            spinner.getEditor().setStyle("""
+                -fx-background-color: transparent;
+                -fx-text-fill: white;
+                -fx-alignment: center;
+            """);
 
-		playersSpinner.getStylesheets().add("data:text/css," +
-				".spinner .increment-arrow-button, .spinner .decrement-arrow-button {"+
-				"    -fx-background-color: transparent;"+
-				"    -fx-background-inset: 0;"+
-				"}" +
-				".spinner .increment-arrow-button:hover, .spinner .decrement-arrow-button:hover {"+
-				"    -fx-background-color: rgba(255, 255, 255, 0.15);"+
-				"}" +
-				".spinner .decrement-arrow-button {" +
-				"	-fx-background-radius: 10 0 0 10" +
-				"}" +
-				".spinner .increment-arrow-button {" +
-				"	-fx-background-radius: 0 10 10 0" +
-				"}");
+            spinner.getStylesheets().add("""
+                data:text/css,
+                
+                .spinner .increment-arrow-button, .spinner .decrement-arrow-button {
+                    -fx-background-color: transparent;
+                    -fx-background-inset: 0;
+                }
 
+                .spinner .increment-arrow-button:hover, .spinner .decrement-arrow-button:hover {
+                    -fx-background-color: rgba(255, 255, 255, 0.15);
+                }
 
-		createButton = GUICommons.createActionButton("Create");
-        createButton.setMaxWidth(220);
-        createButton.setOnAction(e -> {
-            String lobbyName = lobbyNameField.getText() == null ? "" : lobbyNameField.getText().trim();
-            if (lobbyName.isEmpty()) {
-                return;
-            }
+                .spinner .decrement-arrow-button {
+                    -fx-background-radius: 10 0 0 10;
+                }
 
-            try {
-                session.setLobby(lobbyName, playersSpinner.getValue());
-            } catch (Exception ex) {
-                ex.printStackTrace();
-            }
+                .spinner .increment-arrow-button {
+                    -fx-background-radius: 0 10 10 0;
+                }
+            """);
+        });
+
+		createButton = GUICommons.build(GUICommons.createActionButton("Create"), button -> {
+            button.setMaxWidth(220);
+
+            button.setOnAction(e -> {
+                String lobbyName = lobbyNameField.getText() == null ? "" : lobbyNameField.getText().trim();
+                if (lobbyName.isEmpty()) {
+                    return;
+                }
+
+                try {
+                    session.setLobby(lobbyName, playersSpinner.getValue());
+                } catch (Exception ex) {
+                    ex.printStackTrace();
+                }
+            });
         });
 
         rightPanel.getChildren().addAll(lobbyNameField, playersSpinner, createButton);
 
         widthProperty().addListener((obs, oldVal, newVal) -> updateResponsiveLayout());
 
-        updateResponsiveLayout();
     }
 
     private void updateResponsiveLayout() {
@@ -215,19 +243,19 @@ public class LobbySelectScreen extends Pane {
     }
 
     private Node createWideLayout() {
-        HBox layout = new HBox(20);
-        layout.setAlignment(Pos.CENTER);
-        layout.setPadding(new Insets(40));
-        layout.getChildren().addAll(leftPanel, middlePanel, rightPanel);
-        return layout;
+        return GUICommons.build(new HBox(20), layout -> {
+            layout.setAlignment(Pos.CENTER);
+            layout.setPadding(new Insets(40));
+            layout.getChildren().addAll(leftPanel, middlePanel, rightPanel);
+        });
     }
 
     private Node createCompactLayout() {
-        VBox layout = new VBox(20);
-        layout.setAlignment(Pos.CENTER);
-        layout.setPadding(new Insets(24, 24, 24, 24));
-        layout.getChildren().addAll(leftPanel, middlePanel, rightPanel);
-        return layout;
+        return GUICommons.build(new VBox(20), layout -> {
+            layout.setAlignment(Pos.CENTER);
+            layout.setPadding(new Insets(24, 24, 24, 24));
+            layout.getChildren().addAll(leftPanel, middlePanel, rightPanel);
+        });
     }
 
     private double clamp(double min, double value, double max) {
@@ -235,14 +263,14 @@ public class LobbySelectScreen extends Pane {
     }
 
     private Label createTitle(String text) {
-        Label label = new Label(text);
-        label.setStyle("-fx-text-fill: white; -fx-font-size: 26px; -fx-font-family: 'kranky'; -fx-font-weight: bold;");
-        return label;
+        return GUICommons.build(new Label(text), label -> {
+            label.setStyle("-fx-text-fill: white; -fx-font-size: 26px; -fx-font-family: 'SFTTR'; -fx-font-weight: bold;");
+        });
     }
 
     private Label createInfoLabel(String text) {
-        Label label = new Label(text);
-        label.setStyle("-fx-text-fill: white; -fx-font-size: 18px; -fx-font-family: 'kranky';");
-        return label;
+        return GUICommons.build(new Label(text), label -> {
+            label.setStyle("-fx-text-fill: white; -fx-font-size: 18px; -fx-font-family: 'kranky';");
+        });
     }
 }

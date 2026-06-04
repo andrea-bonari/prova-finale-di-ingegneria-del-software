@@ -8,6 +8,11 @@
     src: url('SetFireToTheRain.ttf');
 }
 
+@font-face {
+    font-family: 'toxjjl';
+    src: url('TOXJJL.ttf');
+}
+
 .scroll-pane,
 .scroll-pane > .viewport,
 .scroll-pane > .scroll-bar,

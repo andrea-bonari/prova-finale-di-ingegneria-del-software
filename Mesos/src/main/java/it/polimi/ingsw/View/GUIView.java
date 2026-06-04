@@ -69,7 +69,7 @@ public class GUIView extends Application implements ViewInterface {
             System.exit(0);
         });
 
-        primaryStage.getIcons().add(new Image(GUICommons.url("proprietary/ui/icon.png")));
+        primaryStage.getIcons().add(new Image(GUICommons.resourceUrl("proprietary/ui/icon.png")));
     }
 
     private static GUIView instance;
@@ -129,12 +129,26 @@ public class GUIView extends Application implements ViewInterface {
 
     @Override
     public void askPickCards(Session session, int[] cardsAmount) {
-        // TODO Auto-generated method stub
+        if (!(currentScreen instanceof Board)) {
+            showError("Cannot pick cards right now");
+            return;
+        }
+
+        runOnFxThread(() -> {
+            ((Board) currentScreen).askPickCards(session, cardsAmount);;
+        });
     }
 
     @Override
     public void askPlaceTotem(Session session) {
-        // TODO Auto-generated method stub
+        if (!(currentScreen instanceof Board)) {
+            showError("Cannot place totem right now");
+            return;
+        }
+
+        runOnFxThread(() -> {
+            ((Board) currentScreen).askPlaceTotem(session);
+        });
     }
 
     @Override
@@ -194,41 +208,10 @@ public class GUIView extends Application implements ViewInterface {
     @Override
     public void intro() {
         runOnFxThread(() -> {
-            // Fully-populated sample GameDTO for GUI testing
-            // showScreen(new Board(new GameDTO(
-            //     "PLAYING",
-            //     3,
-            //     2,
-            //     new TurnOrderCardDTO(List.of("p1", "p2"), List.of(2, 1)),
-            //     List.of(
-            //         new OfferCardDTO('a', null, 1, 0, 0),
-            //         new OfferCardDTO('b', null, 1, 0, 0),
-            //         new OfferCardDTO('c', null, 1, 0, 0),
-            //         new OfferCardDTO('d', null, 1, 0, 0),
-            //         new OfferCardDTO('e', null, 1, 0, 0),
-            //         new OfferCardDTO('f', null, 1, 0, 0),
-            //         new OfferCardDTO('g', null, 1, 0, 0)
-            //     ),
-            //     List.of("UR1", "UR2", "UR3"),
-            //     List.of("LR1", "LR2"),
-            //     List.of("p1", "p2"),
-            //     List.of(
-            //         new PlayerDTO("p1", "Andrea", 5, 12, List.of("c1", "c2")),
-            //         new PlayerDTO("p2", "Tommaso", 3, 8, List.of("c3"))
-            //     )
-            // )));
             showScreen(new IntroScreen());
             primaryStage.show();
         });
 
-        // while(true)  {
-        //     try {
-        //         Thread.sleep(100);
-        //     } catch (InterruptedException e) {
-        //         e.printStackTrace();
-        //     }
-        // }
-        
         while (currentScreen == null || !((IntroScreen) currentScreen).hasFinished()) {
             try {
                 Thread.sleep(100);
@@ -240,7 +223,7 @@ public class GUIView extends Application implements ViewInterface {
 		runOnFxThread(() -> {
 			try
 			{
-				Image cursorImage=new Image(GUICommons.url("proprietary/cursor.png"), 32, 32, true, true);
+				Image cursorImage=new Image(GUICommons.resourceUrl("proprietary/cursor.png"), 32, 32, true, true);
 				ImageCursor customCursor=new ImageCursor(cursorImage, 0, 0);
 				primaryStage.getScene().setCursor(customCursor);
 			} catch(Exception e)
