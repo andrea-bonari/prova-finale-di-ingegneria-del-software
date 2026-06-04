@@ -58,6 +58,7 @@ public class GameLobby extends Lobby {
 
     public void handleDisconnection(String username) {
         synchronized (controller) {
+            controller.disconnect(controller.getPlayer(username));
             disconnectedPlayers.add(username);
             skipIfNeeded();
         }
@@ -65,6 +66,7 @@ public class GameLobby extends Lobby {
 
     public void handleReconnection(String username) {
         synchronized (controller) {
+            controller.reconnect(controller.getPlayer(username));
             disconnectedPlayers.remove(username);
         }
     }

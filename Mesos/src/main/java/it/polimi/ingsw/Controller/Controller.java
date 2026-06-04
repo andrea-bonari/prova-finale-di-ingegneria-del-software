@@ -368,6 +368,16 @@ public class Controller
 		return order;
 	}
 
+    public void disconnect(Player player)
+    {
+        player.connected = false;
+    }
+
+    public void reconnect(Player player)
+    {
+        player.connected = true;
+    }
+
 	//------------------HELPERS------------------
 	/**
 	 * Checks whether the given players is the next one expected to act.
