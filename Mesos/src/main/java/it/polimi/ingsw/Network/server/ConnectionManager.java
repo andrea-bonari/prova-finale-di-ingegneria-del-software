@@ -56,9 +56,9 @@ public class ConnectionManager {
 
                 if (lobby != null && username != null) {
                     lobby.handleDisconnection(username);
+                    Logger.warn("Player with UUID " + netUUID + " disconnected due to timeout.");
                 }
 
-                Logger.warn("Player with UUID " + netUUID + " disconnected due to timeout.");
                 removePlayer(netUUID);
             }
         }, 30000);
@@ -147,6 +147,22 @@ public class ConnectionManager {
 		}
 	}
 
+
+    public void reconnectRemap(String username, Lobby lobby, UUID playerID) {
+
+        Consumer<Packet> sendHandler = tempLobby.getSendHandler(username);
+        tempLobby.removePlayer(username);
+
+        handlers.entrySet().removeIf(entry -> {
+            Pair<String, String> handler = entry.getValue();
+            return username.equals(handler.getValue());
+        });
+
+        lobby.registerPlayer(username, sendHandler);
+
+        handlers.put(playerID, new Pair<>(lobby.getLobbyId(), username));
+    }
+
 	/**
 	 * Handles an event for the player identified by {@code id}.
 	 * @param id UUID of the player
@@ -186,6 +202,24 @@ public class ConnectionManager {
 	public Boolean hasPlayer(UUID id) {
 		return handlers.containsKey(id);
 	}
+
+    public Boolean hasPlayer(String username) {
+        if (tempLobby.hasPlayer(username)) {
+            return true;
+        }
+
+        return lobbyMap.values().stream().anyMatch(lobby -> lobby.hasPlayer(username));
+    }
+
+    public GameLobby getPlayerLobby(String username) {
+        for (GameLobby lobby : lobbyMap.values()) {
+            if (lobby.hasPlayer(username)) {
+                return lobby;
+            }
+        }
+        return null;
+    }
+
 
 	/**
 	 * Checks if username is already taken in any lobby, including the initial lobby.

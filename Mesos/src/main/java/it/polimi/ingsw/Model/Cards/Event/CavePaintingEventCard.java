@@ -42,6 +42,9 @@ public class CavePaintingEventCard extends EventCard {
     public void resolve(Game game) {
         for(Player p : game.getPlayers())
         {
+            if (!p.connected)
+                continue;
+
             int artists = p.countCharacter(new ArtistCollector());
 
             if(artists >= minArtists)

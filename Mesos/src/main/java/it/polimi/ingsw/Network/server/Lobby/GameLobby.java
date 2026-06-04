@@ -2,8 +2,6 @@ package it.polimi.ingsw.Network.server.Lobby;
 
 import it.polimi.ingsw.Controller.Controller;
 import it.polimi.ingsw.DTOs.DTOMapper;
-import it.polimi.ingsw.DTOs.GameDTO;
-import it.polimi.ingsw.DTOs.LeaderBoardDTO;
 import it.polimi.ingsw.Events.Handlers.GameEventBroker;
 import it.polimi.ingsw.Events.Handlers.GameFSM;
 import it.polimi.ingsw.Model.Game;
@@ -36,7 +34,10 @@ public class GameLobby extends Lobby {
 
     @Override
     public synchronized void registerPlayer(String username, Consumer<Packet> sendHandler) throws IllegalStateException {
+
         if (disconnectedPlayers.contains(username)) {
+            removePlayer(username);
+            super.registerPlayer(username, sendHandler);
             handleReconnection(username);
             return;
         }
@@ -58,9 +59,41 @@ public class GameLobby extends Lobby {
 
     public void handleDisconnection(String username) {
         synchronized (controller) {
-            controller.disconnect(controller.getPlayer(username));
+
+            if (controller.getCurrentPlayer().getNickname().equals(username)) {
+                controller.disconnect(controller.getPlayer(username));
+                broadcast(new GamePacket(controller.gameSnapshot()));
+
+            } else {
+                controller.disconnect(controller.getPlayer(username));
+            }
+
+
+            if (controller.getPlayerOrder().isEmpty()) {
+                controller.skipState();
+                broadcast(new GamePacket(controller.gameSnapshot()));
+            }
+
             disconnectedPlayers.add(username);
-            skipIfNeeded();
+
+            if (controller.getPlayers().size() - disconnectedPlayers.size() == 1) {
+
+                if (soloTimer==null) {
+                    soloTimer = new Timer();
+                    soloTimer.schedule(new TimerTask() {
+                        @Override
+                        public void run() {
+                            synchronized (controller) {
+                                endGameForSoloPlayer();
+                            }
+                        }
+                    }, SOLO_TIMEOUT);
+                } else {
+                    soloTimer.cancel();
+                    soloTimer = null;
+                }
+            }
+
         }
     }
 
@@ -71,52 +104,13 @@ public class GameLobby extends Lobby {
         }
     }
 
-    public void skipIfNeeded() {
-        if (!controller.isGameOver()) return;
-
-        long connected = controller.getPlayers()
-                .stream()
-                .filter(p -> !disconnectedPlayers.contains(p.getNickname()))
-                .count();
-
-        if (connected == 1) {
-            if (soloTimer==null) {
-                soloTimer = new Timer();
-                soloTimer.schedule(new TimerTask() {
-                    @Override
-                    public void run() {
-                        synchronized (controller) {
-                            endGameForSoloPlayer();
-                        }
-                    }
-                }, SOLO_TIMEOUT);
-            }
-            return;
-        }
-
-        if (soloTimer!=null) {
-            soloTimer.cancel();
-            soloTimer = null;
-        }
-
-        Player currentPlayer = controller.getCurrentPlayer();
-        if (!disconnectedPlayers.contains(currentPlayer.getNickname())) return;
-
-        skipIfNeeded();
-        broadcast(new GamePacket(controller.gameSnapshot()));
-
-    }
 
     public void endGameForSoloPlayer() {
-        Player winner = controller.getPlayers()
+        controller.getPlayers()
                 .stream()
                 .filter(p -> !disconnectedPlayers.contains(p.getNickname()))
-                .findFirst()
-                .orElse(null);
+                .findFirst().ifPresent(winner -> broadcast(new EndGamePacket(DTOMapper.toDTO(List.of(winner)))));
 
-        if (winner != null) {
-            broadcast(new EndGamePacket(DTOMapper.toDTO(List.of(winner))));
-        }
     }
 
     public Controller getController() {

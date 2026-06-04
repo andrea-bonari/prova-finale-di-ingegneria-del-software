@@ -440,6 +440,16 @@ public class Controller
 		return gameFSM.getCurrentState().getClass().equals(EndGameState.class);
 	}
 
+    public void skipState() {
+        if (this.gameFSM.getCurrentState().getClass().equals(TotemPlacingState.class)) {
+            gameEventBroker.publish(new TakeCardsEvent("Controller"));
+        }
+
+        if (this.gameFSM.getCurrentState().getClass().equals(PickCardState.class)) {
+            gameEventBroker.publish(new ResolveEvent("Controller"));
+        }
+    }
+
 	//------------------DTOs BUILDER------------------
 	/**
 	 * Creates a snapshots of the current game state.<p>

@@ -3,6 +3,7 @@ package it.polimi.ingsw.Network.common.events;
 import it.polimi.ingsw.Network.common.packets.ErrorPacket;
 import it.polimi.ingsw.Network.common.packets.InitLobbyPacket;
 import it.polimi.ingsw.Network.server.ConnectionManager;
+import it.polimi.ingsw.Network.server.Lobby.GameLobby;
 import it.polimi.ingsw.Network.server.Lobby.Lobby;
 
 public class SendUsernameEvent implements Event {
@@ -21,8 +22,21 @@ public class SendUsernameEvent implements Event {
                 return;
             }
 
+            if (connectionManager.hasPlayer(username)) {
+                GameLobby lobbyTmp = connectionManager.getPlayerLobby(username);
+
+                if (lobbyTmp != null && !lobbyTmp.getController().getPlayer(username).connected) {
+                    connectionManager.reconnectRemap(username, lobby, sender.uuid());
+                    lobbyTmp.handleReconnection(username);
+                    return;
+                }
+
+            }
+
 			connectionManager.setUsername(sender.uuid(), this.username);
 			connectionManager.sendToPlayer(sender.uuid(), new InitLobbyPacket(connectionManager.getAvailableLobbies(), sender.uuid()));
+
+
         }
 		catch (Exception e) {
             connectionManager.sendToPlayer(sender.uuid(),
