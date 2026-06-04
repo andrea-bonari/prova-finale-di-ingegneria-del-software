@@ -21,6 +21,14 @@ public class SendUsernameEvent implements Event {
                 return;
             }
 
+
+			//TODO: use for reconnection
+			if(connectionManager.hasPlayer(this.username))
+			{
+				connectionManager.sendToPlayer(sender.uuid(), new ErrorPacket(""));
+				return;
+			}
+
 			connectionManager.setUsername(sender.uuid(), this.username);
 			connectionManager.sendToPlayer(sender.uuid(), new InitLobbyPacket(connectionManager.lobbiesStatus(), sender.uuid()));
         }

@@ -54,6 +54,7 @@ public class ClientController implements PacketHandlerContext
     private Runnable pendingAction=null;
 
 	private boolean lobbySelectionActive=false;
+	private boolean inUsernamePhase=true;
 
 	public ClientController(ClientConfig config, ViewInterface view) throws IOException
 	{
@@ -259,6 +260,8 @@ public class ClientController implements PacketHandlerContext
     @Override
     public synchronized void askLobbySelection(LobbyStatusDTO dto, UUID id)
     {
+		inUsernamePhase=false;
+
 		if(this.me==null)
 		{
 			this.me=new Player(id.toString(), this.pendingUsername);
@@ -325,6 +328,9 @@ public class ClientController implements PacketHandlerContext
     @Override
     public void showError(String error) {
         view.showError(error);
+
+		if(inUsernamePhase)
+			view.askPlayerUsername(session, this, true);
 
 		if(pendingAction!=null)
 			pendingAction.run();

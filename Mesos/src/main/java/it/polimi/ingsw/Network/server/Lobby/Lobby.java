@@ -70,6 +70,11 @@ public class Lobby implements AutoCloseable {
         threadPoolExecutor.shutdownNow();
     }
 
+	public synchronized boolean hasPlayer(String username)
+	{
+		return handlers.containsKey(username);
+	}
+
     public GameLobby asGameLobby() {
         if (!(this instanceof GameLobby)) {
             throw new IllegalStateException("Lobby is not a GameLobby");

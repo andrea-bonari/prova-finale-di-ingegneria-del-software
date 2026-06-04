@@ -104,7 +104,8 @@ public class ConnectionManager {
                     Logger.warn("Attempted to send packet to non-existent lobby: " + lobbyId);
                 }
             } else {
-                tempLobby.sendToPlayer(username, packet);
+				String key=username!=null?username:id.toString();
+                tempLobby.sendToPlayer(key, packet);
             }
         } else {
             Logger.warn("Attempted to send packet to non-existent player with id: " + id);
@@ -173,6 +174,13 @@ public class ConnectionManager {
 
 	public Boolean hasPlayer(UUID id) {
 		return handlers.containsKey(id);
+	}
+
+	public synchronized boolean hasPlayer(String username)
+	{
+		if(tempLobby.hasPlayer(username)) return true;
+
+		return lobbyMap.values().stream().anyMatch(lobby -> lobby.hasPlayer(username));
 	}
 
 	/**

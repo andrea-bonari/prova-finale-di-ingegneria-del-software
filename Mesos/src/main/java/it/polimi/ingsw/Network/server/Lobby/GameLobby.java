@@ -52,6 +52,11 @@ public class GameLobby extends Lobby {
         }
     }
 
+	public synchronized boolean hasPlayer(String username)
+	{
+		return getController().getPlayers().stream().anyMatch(p -> p.getNickname().equals(username));
+	}
+
     public Controller getController() {
         return controller;
     }
