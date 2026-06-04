@@ -1,4 +1,4 @@
-package it.polimi.ingsw.Network.server;
+package it.polimi.ingsw.Client;
 
 public class Heartbeat implements Runnable {
 

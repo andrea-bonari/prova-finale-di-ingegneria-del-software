@@ -330,6 +330,7 @@ public class Controller
 	 */
 	public List<Player> getPlayerOrder() {
 		List<Player> order = new ArrayList<>();
+        // Map<Player, Integer> order = new HashMap<>();
 
 		if (gameFSM.getCurrentState().getClass().equals(TotemPlacingState.class)) {
 			order.addAll(game.getTotemOrder());

@@ -36,6 +36,11 @@ public class GameLobby extends Lobby {
 
     @Override
     public synchronized void registerPlayer(String username, Consumer<Packet> sendHandler) throws IllegalStateException {
+        if (disconnectedPlayers.contains(username)) {
+            handleReconnection(username);
+            return;
+        }
+
         if(controller.hasGameStarted()) {
             throw new IllegalStateException("Lobby has already started the game");
         }

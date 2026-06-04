@@ -7,7 +7,6 @@ import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.Network.client.SessionFactory;
 import it.polimi.ingsw.Network.common.packets.PacketHandlerContext;
-import it.polimi.ingsw.Network.server.Heartbeat;
 import it.polimi.ingsw.Utils.CardLoader;
 import it.polimi.ingsw.Utils.States.PickCardState;
 import it.polimi.ingsw.Utils.States.TotemPlacingState;
