@@ -1,6 +1,9 @@
 package it.polimi.ingsw.Client;
 
-import it.polimi.ingsw.DTOs.*;
+import it.polimi.ingsw.DTOs.DatabaseDTO;
+import it.polimi.ingsw.DTOs.GameDTO;
+import it.polimi.ingsw.DTOs.LeaderBoardDTO;
+import it.polimi.ingsw.DTOs.LobbyStatusDTO;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.TribeCard;
 import it.polimi.ingsw.Model.Player;
@@ -51,7 +54,9 @@ public class ClientController implements PacketHandlerContext
 	private GameDTO lastState;
 
 	private String pendingUsername;
-    public Runnable pendingAction=null;
+    private Runnable pendingAction=null;
+
+	private boolean inUsernamePhase=true;
 
 	public ClientController(ClientConfig config, ViewInterface view) throws IOException
 	{
@@ -197,19 +202,32 @@ public class ClientController implements PacketHandlerContext
 	 */
 	private void updateLocalPlayer(GameDTO dto)
 	{
-		PlayerDTO meDTO=dto.players().stream()
-				.filter(p -> p.id().equals(me.getId()))
-				.findFirst()
-				.orElseThrow();
+		if(me==null)
+		{
+			dto.players().stream()
+					.filter(p -> p.nickname().equals((pendingUsername)))
+					.findFirst()
+					.ifPresent(p -> {
+						me=new Player(p.id(), p.nickname());
+						view.setPlayer(me);
+					});
+		}
+		else
+		{
+			dto.players().stream()
+					.filter(p -> p.nickname().equals((me.getNickname())))
+					.findFirst()
+					.ifPresent(p -> {
+						List<String> localCardsIDs=me.getTribe().getCards().stream().map(Card::getId).toList();
 
-		List<String> localCardsIDs=me.getTribe().getCards().stream().map(Card::getId).toList();
+						p.tribe().stream()
+								.filter(id -> !localCardsIDs.contains(id))
+								.forEach(id -> me.addToTribe((TribeCard)cards.get(id)));
 
-		meDTO.tribe().stream()
-				.filter(id -> !localCardsIDs.contains(id))
-				.forEach(id -> me.addToTribe((TribeCard)cards.get(id)));
-
-		me.setFood(meDTO.food());
-		me.setPrestigePoint(meDTO.prestige());
+						me.setFood(p.food());
+						me.setPrestigePoint(p.prestige());
+					});
+		}
 	}
 
 	/**
@@ -245,6 +263,8 @@ public class ClientController implements PacketHandlerContext
     @Override
     public void askLobbySelection(List<String> lobbies, UUID id)
     {
+		inUsernamePhase=false;
+
 		if(this.me==null)
 		{
 			this.me=new Player(id.toString(), this.pendingUsername);
@@ -265,12 +285,24 @@ public class ClientController implements PacketHandlerContext
         updateLocalPlayer(dto);
         lastState = dto;
         view.update(dto);
-        if (isMyTurn()) performAction();
+
+        if (isMyTurn())
+		{
+			try{
+				Thread.sleep(100);
+			}
+			catch(InterruptedException ignored) {}
+
+			performAction();
+		}
     }
 
     @Override
     public void showError(String error) {
         view.showError(error);
+
+		if(inUsernamePhase)
+			view.askPlayerUsername(session, this, true);
 
 		if(pendingAction!=null)
 			pendingAction.run();

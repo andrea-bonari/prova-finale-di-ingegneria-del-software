@@ -5,13 +5,13 @@ import it.polimi.ingsw.DTOs.DTOMapper;
 import it.polimi.ingsw.Events.Handlers.GameEventBroker;
 import it.polimi.ingsw.Events.Handlers.GameFSM;
 import it.polimi.ingsw.Model.Game;
-import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Network.common.events.Event;
 import it.polimi.ingsw.Network.common.events.Event.EventSender;
 import it.polimi.ingsw.Network.common.packets.EndGamePacket;
 import it.polimi.ingsw.Network.common.packets.GamePacket;
 import it.polimi.ingsw.Network.common.packets.Packet;
 import it.polimi.ingsw.Network.server.ConnectionManager;
+import it.polimi.ingsw.Utils.Logger;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -36,7 +36,7 @@ public class GameLobby extends Lobby {
     public synchronized void registerPlayer(String username, Consumer<Packet> sendHandler) throws IllegalStateException {
 
         if (disconnectedPlayers.contains(username)) {
-            removePlayer(username);
+//            removePlayer(username);
             super.registerPlayer(username, sendHandler);
             handleReconnection(username);
             return;
@@ -60,21 +60,25 @@ public class GameLobby extends Lobby {
     public void handleDisconnection(String username) {
         synchronized (controller) {
 
-            if (controller.getCurrentPlayer().getNickname().equals(username)) {
-                controller.disconnect(controller.getPlayer(username));
-                broadcast(new GamePacket(controller.gameSnapshot()));
+			boolean wasCurrentPlayer=controller.getCurrentPlayer().getNickname().equals(username);
+			controller.disconnect(controller.getPlayer(username));
+			disconnectedPlayers.add(username);
 
-            } else {
-                controller.disconnect(controller.getPlayer(username));
-            }
+			//Gestione disconnessione (1. se era suo turno notifica, 2. disconnessione silenzisa)
+			if (wasCurrentPlayer)
+			{
+				//Se era ultimo del turno, forza cambio stato
 
+				controller.getPlayerOrder().forEach(p -> System.out.println(p.getNickname()));
+				if (controller.getPlayerOrder().isEmpty()) {
+					controller.skipState();
+					Logger.debug("Skip State");
+				}
 
-            if (controller.getPlayerOrder().isEmpty()) {
-                controller.skipState();
-                broadcast(new GamePacket(controller.gameSnapshot()));
-            }
-
-            disconnectedPlayers.add(username);
+				broadcast(new GamePacket(controller.gameSnapshot()));
+			} else {
+				Logger.debug("Silent disconnection");
+			}
 
             if (controller.getPlayers().size() - disconnectedPlayers.size() == 1) {
 
@@ -99,11 +103,17 @@ public class GameLobby extends Lobby {
 
     public void handleReconnection(String username) {
         synchronized (controller) {
-            controller.reconnect(controller.getPlayer(username));
-            disconnectedPlayers.remove(username);
+			disconnectedPlayers.remove(username);
+			controller.reconnect(controller.getPlayer(username));
+			sendToPlayer(username, new GamePacket(controller.gameSnapshot()));
+
+			if(soloTimer!=null)
+			{
+				soloTimer.cancel();
+				soloTimer=null;
+			}
         }
     }
-
 
     public void endGameForSoloPlayer() {
         controller.getPlayers()
@@ -117,7 +127,8 @@ public class GameLobby extends Lobby {
         return controller;
     }
 
-    public synchronized boolean hasPlayer(String username) {
-        return getController().getPlayers().stream().anyMatch(p -> p.getNickname().equals(username));
-    }
+	public synchronized boolean hasPlayer(String username)
+	{
+		return getController().getPlayers().stream().anyMatch(p -> p.getNickname().equals(username));
+	}
 }

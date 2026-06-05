@@ -110,7 +110,8 @@ public class ConnectionManager {
 					Logger.warn("Attempted to send packet to non-existent lobby: " + lobbyId);
 				}
 			} else {
-				tempLobby.sendToPlayer(username, packet);
+				String key=username!=null?username:id.toString();
+				tempLobby.sendToPlayer(key, packet);
 			}
 		} else {
 			Logger.warn("Attempted to send packet to non-existent player with id: " + id);
@@ -129,10 +130,12 @@ public class ConnectionManager {
 			String lobbyId = info.getKey();
 			String username = info.getValue();
 
+			Logger.warn(id+" connection lost.");
+
 			if(lobbyId != null) {
 				GameLobby lobby = lobbyMap.get(lobbyId);
 				if(lobby != null) {
-					lobby.removePlayer(username);
+					lobby.handleDisconnection(username);
 
 					if(lobby.getPlayerCount() == 0) {
 						lobbyMap.remove(lobbyId);
@@ -148,19 +151,41 @@ public class ConnectionManager {
 	}
 
 
-    public void reconnectRemap(String username, Lobby lobby, UUID playerID) {
+    public void reconnectRemap(String username, GameLobby lobby, UUID playerID) {
 
-        Consumer<Packet> sendHandler = tempLobby.getSendHandler(username);
+		//Recupero dell'handler assegnato durante la connesssione
+        Consumer<Packet> sendHandler = tempLobby.getSendHandler(playerID.toString());
+
+		//Rimozione del player dalla lobby iniziale
         tempLobby.removePlayer(username);
 
-        handlers.entrySet().removeIf(entry -> {
-            Pair<String, String> handler = entry.getValue();
-            return username.equals(handler.getValue());
-        });
+		//Pulizia vecchia sessione + timer
+		UUID oldUUID=null;
+		for(Map.Entry<UUID, Pair<String, String>> entry: handlers.entrySet())
+		{
+			if(username.equals(entry.getValue().getValue()))
+				oldUUID=entry.getKey();
+		}
 
+		if(oldUUID!=null)
+		{
+			Timer oldTimer=disconnectionTimers.remove(oldUUID);
+			if(oldTimer!=null) oldTimer.cancel();
+		}
+
+		//Rimozione vecchio uuid da mappa delle lobby
+		handlers.entrySet().removeIf(entry -> username.equals(entry.getValue().getValue()));
+
+        //Registrazione handler nella lobby di gioco
         lobby.registerPlayer(username, sendHandler);
 
+		//Remap
         handlers.put(playerID, new Pair<>(lobby.getLobbyId(), username));
+
+		//HB
+		refreshPlayerConnection(playerID);
+
+		Logger.info("Player reconnection remapped "+oldUUID+" -> "+playerID);
     }
 
 	/**
@@ -203,15 +228,14 @@ public class ConnectionManager {
 		return handlers.containsKey(id);
 	}
 
-    public Boolean hasPlayer(String username) {
-        if (tempLobby.hasPlayer(username)) {
-            return true;
-        }
+	public synchronized boolean hasPlayer(String username)
+	{
+		if(tempLobby.hasPlayer(username)) return true;
 
-        return lobbyMap.values().stream().anyMatch(lobby -> lobby.hasPlayer(username));
-    }
+		return lobbyMap.values().stream().anyMatch(lobby -> lobby.hasPlayer(username));
+	}
 
-    public GameLobby getPlayerLobby(String username) {
+	public GameLobby getPlayerLobby(String username) {
         for (GameLobby lobby : lobbyMap.values()) {
             if (lobby.hasPlayer(username)) {
                 return lobby;
