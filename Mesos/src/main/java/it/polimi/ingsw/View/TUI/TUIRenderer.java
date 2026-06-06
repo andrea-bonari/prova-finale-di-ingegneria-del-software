@@ -72,8 +72,8 @@ public class TUIRenderer
 		System.out.print(ANSI.BOLD+"\nMY HAND: "+ANSI.RESET);
 		printMyHand(me);
 
-		System.out.println(ANSI.BOLD+"\nOTHERS PLAYER:"+ANSI.RESET);
-		printOthersHand(state, me);
+		System.out.println(ANSI.BOLD+"\nOTHER PLAYERS:"+ANSI.RESET);
+		printOtherHands(state, me);
 	}
 
 	public void showLobby(LobbyStatusDTO.LobbyEntryDTO dto, Player me)
@@ -89,7 +89,7 @@ public class TUIRenderer
 				System.out.println("\t>"+ANSI.CYAN+player+ANSI.RESET);
 		}
 
-		System.out.println("\n"+ANSI.YELLOW+"Waiting for others player..."+ANSI.RESET);
+		System.out.println("\n"+ANSI.YELLOW+"Waiting for other players..."+ANSI.RESET);
 	}
 
 	private void showAvailableLobby(LobbyStatusDTO dto)
@@ -264,7 +264,7 @@ public class TUIRenderer
 		printRow(cardsID, "");
 	}
 
-	private void printOthersHand(GameDTO state, Player me)
+	private void printOtherHands(GameDTO state, Player me)
 	{
 		for(PlayerDTO p: state.players())
 		{
