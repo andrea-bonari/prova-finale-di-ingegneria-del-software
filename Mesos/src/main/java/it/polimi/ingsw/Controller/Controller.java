@@ -88,7 +88,7 @@ public class Controller
 	 */
 	public void endGame()
 	{
-        validateState(SolveEventsState.class);
+        validateState(EndGameState.class);
 		game.end();
         gameEventBroker.publish(new EndGameEvent("Controller"));
 	}

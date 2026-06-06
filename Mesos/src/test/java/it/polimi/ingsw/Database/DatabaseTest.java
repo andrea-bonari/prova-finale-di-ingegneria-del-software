@@ -28,15 +28,15 @@ public class DatabaseTest {
 
         Connection conn=db.getConnection();
 
-        try(PreparedStatement ps=conn.prepareStatement("DELETE FROM scoreboard WHERE gameID LIKE 'TEST_%' OR playerID LIKE 'TEST_%'"))
+        try(PreparedStatement ps=conn.prepareStatement("DELETE FROM scoreboard WHERE gameID LIKE '%' OR playerID LIKE '%'"))
         {
             ps.executeUpdate();
         }
-        try(PreparedStatement ps=conn.prepareStatement("DELETE FROM player WHERE playerID LIKE 'TEST_%'"))
+        try(PreparedStatement ps=conn.prepareStatement("DELETE FROM player WHERE playerID LIKE '%'"))
         {
             ps.executeUpdate();
         }
-        try(PreparedStatement ps=conn.prepareStatement("DELETE FROM game WHERE gameID LIKE 'TEST_%'"))
+        try(PreparedStatement ps=conn.prepareStatement("DELETE FROM game WHERE gameID LIKE '%'"))
         {
             ps.executeUpdate();
         }
@@ -47,15 +47,15 @@ public class DatabaseTest {
     {
         Connection conn=db.getConnection();
 
-        try(PreparedStatement ps=conn.prepareStatement("DELETE FROM scoreboard WHERE gameID LIKE 'TEST_%' OR playerID LIKE 'TEST_%'"))
+        try(PreparedStatement ps=conn.prepareStatement("DELETE FROM scoreboard WHERE gameID LIKE '%' OR playerID LIKE '%'"))
         {
             ps.executeUpdate();
         }
-        try(PreparedStatement ps=conn.prepareStatement("DELETE FROM player WHERE playerID LIKE 'TEST_%'"))
+        try(PreparedStatement ps=conn.prepareStatement("DELETE FROM player WHERE playerID LIKE '%'"))
         {
             ps.executeUpdate();
         }
-        try(PreparedStatement ps=conn.prepareStatement("DELETE FROM game WHERE gameID LIKE 'TEST_%'"))
+        try(PreparedStatement ps=conn.prepareStatement("DELETE FROM game WHERE gameID LIKE '%'"))
         {
             ps.executeUpdate();
         }
