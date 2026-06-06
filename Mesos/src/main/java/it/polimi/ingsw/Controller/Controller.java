@@ -1,7 +1,7 @@
 package it.polimi.ingsw.Controller;
 
 import it.polimi.ingsw.DTOs.*;
-import it.polimi.ingsw.Database.Database;
+import it.polimi.ingsw.Utils.Database;
 import it.polimi.ingsw.Events.*;
 import it.polimi.ingsw.Events.Handlers.GameEventBroker;
 import it.polimi.ingsw.Events.Handlers.GameFSM;
