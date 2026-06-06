@@ -34,6 +34,8 @@ public class Controller
     private GameFSM gameFSM;
     private final GameEventBroker gameEventBroker;
 
+	private final List<Player> reconnectedPlayer=new ArrayList<>();
+
 	public Controller(Game game, GameEventBroker gameEventBroker)
 	{
 		this.game=game;
@@ -111,7 +113,7 @@ public class Controller
 	public int getPlayerCount() {
 		return game.getPlayers().size();
 	}
-	
+
 	/**
 	 * Registers a new {@link Player} before the game starts
 	 * @param player the player to add
@@ -171,7 +173,7 @@ public class Controller
 
 	/**
 	 * Returns the player object associated with the given username.
-	 * 
+	 *
 	 * @param nickname Player's nickname
 	 * @return the player object, or null if no player with the given username is registered
 	 */
@@ -264,6 +266,7 @@ public class Controller
 		}
 
 		game.completePathAction(player);
+		reconnectedPlayer.remove(player);
 
 		if(game.getPathOrder().isEmpty())
 			gameEventBroker.publish(new ResolveEvent("Controller"));
@@ -301,6 +304,7 @@ public class Controller
 
 
 		game.placeTotem(player, path.get(index).getId());
+		reconnectedPlayer.remove(player);
 
 		if(game.getTotemOrder().isEmpty())
 			gameEventBroker.publish(new TakeCardsEvent("Controller"));
@@ -330,7 +334,6 @@ public class Controller
 	 */
 	public List<Player> getPlayerOrder() {
 		List<Player> order = new ArrayList<>();
-        // Map<Player, Integer> order = new HashMap<>();
 
 		if (gameFSM.getCurrentState().getClass().equals(TotemPlacingState.class)) {
 			order.addAll(game.getTotemOrder());
@@ -365,17 +368,38 @@ public class Controller
 			}
 		}
 
+		if(!reconnectedPlayer.isEmpty())
+		{
+			List<Player> finalOrder=new ArrayList<>();
+
+			//Player whose already connected
+			order.forEach(p -> {
+				if(!reconnectedPlayer.contains(p))
+					finalOrder.add(p);
+			});
+
+			//Reconnected player add last
+			reconnectedPlayer.forEach(p -> {
+				if(order.contains(p))
+					finalOrder.add(p);
+			});
+
+			return finalOrder;
+		}
+
 		return order;
 	}
 
     public void disconnect(Player player)
     {
-        player.connected = false;
+        player.connected=false;
+		reconnectedPlayer.remove(player);
     }
 
     public void reconnect(Player player)
     {
-        player.connected = true;
+        player.connected=true;
+		reconnectedPlayer.add(player);
     }
 
 	//------------------HELPERS------------------
@@ -471,7 +495,6 @@ public class Controller
 		return DTOMapper.toDTO(getLeaderBoard());
 	}
 
-
     /**
      * Get all players in the game
      * @return
@@ -482,6 +505,5 @@ public class Controller
         game.getPlayers().forEach(player -> players.add(player));
 
         return players;
-
     }
 }
