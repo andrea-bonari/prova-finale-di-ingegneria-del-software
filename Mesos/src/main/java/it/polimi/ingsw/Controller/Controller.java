@@ -194,6 +194,11 @@ public class Controller
 		return game.getWinners();
 	}
 
+
+    /**
+     * Updates the DB entry on the end of the game
+     * @throws RuntimeException in case the connection to the DB was unsuccessful
+     */
     public void updateDB() {
 
         validateState(EndGameState.class);
@@ -218,6 +223,33 @@ public class Controller
 
 			db.getLeaderBoard(maxPlayers);
 		}
+    }
+
+
+    /**
+     * Updates the DB entry on the end of the game in case all players but one disconnected
+     * @param lastManStanding Last proud player waiting for the game to crown him as the rightful winner
+     * @throws RuntimeException in case the connection to the DB was unsuccessful
+     */
+    public void lastManStandingToDB(Player lastManStanding) {
+
+        Database db = Database.getInstance();
+        try
+        {
+            db.connect();
+        } catch (SQLException e)
+        {
+            throw new RuntimeException(e);
+        }
+
+        String gameUUID = UUID.randomUUID().toString();
+
+        db.insertNewGame(gameUUID, maxPlayers);
+
+        String playerID = UUID.nameUUIDFromBytes(lastManStanding.getNickname().getBytes()).toString();
+        db.insertNewPlayer(playerID, lastManStanding.getNickname());
+        db.insertPlayerPoints(gameUUID, playerID, lastManStanding.getPrestigePoint() + lastManStanding.getFood());
+
     }
 
 	/**

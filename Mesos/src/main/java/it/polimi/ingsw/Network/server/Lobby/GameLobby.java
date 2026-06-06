@@ -5,6 +5,7 @@ import it.polimi.ingsw.DTOs.DTOMapper;
 import it.polimi.ingsw.Events.Handlers.GameEventBroker;
 import it.polimi.ingsw.Events.Handlers.GameFSM;
 import it.polimi.ingsw.Model.Game;
+import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Network.common.events.Event;
 import it.polimi.ingsw.Network.common.events.Event.EventSender;
 import it.polimi.ingsw.Network.common.packets.EndGamePacket;
@@ -116,6 +117,13 @@ public class GameLobby extends Lobby {
     }
 
     public void endGameForSoloPlayer() {
+        Player lastManStanding = controller.getPlayers()
+                .stream()
+                .filter(p -> !disconnectedPlayers.contains(p.getNickname())).toList().getFirst();
+
+        lastManStanding.calculateFinalScore();
+        controller.lastManStandingToDB(lastManStanding);
+
         controller.getPlayers()
                 .stream()
                 .filter(p -> !disconnectedPlayers.contains(p.getNickname()))
