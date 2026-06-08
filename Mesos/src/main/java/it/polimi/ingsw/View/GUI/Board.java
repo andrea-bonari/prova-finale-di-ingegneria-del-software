@@ -189,7 +189,7 @@ public class Board extends Pane {
             };
 
             PlayerView totem = new PlayerView(
-                GUICommons.url("proprietary/totems/totem_%s.png", color), 
+                GUICommons.resourceUrl("proprietary/totems/totem_%s.png", color), 
                 0.1,
                 gameDTO.players().get(i).id(),
                 () -> turnOrderCard.getAbsolutePositions().get(positionIndex)

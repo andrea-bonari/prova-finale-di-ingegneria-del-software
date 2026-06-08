@@ -32,7 +32,7 @@ public final class GUICommons {
                 .toExternalForm();
     }
 
-    public static String url(String fileName, Object... args) {
+    public static String resourceUrl(String fileName, Object... args) {
         return resourceUrl(String.format(fileName, args));
     }
 
