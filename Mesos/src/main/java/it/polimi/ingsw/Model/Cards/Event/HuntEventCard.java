@@ -34,6 +34,9 @@ public class HuntEventCard extends EventCard {
     public void resolve(Game game) {
         for(Player p : game.getPlayers())
         {
+            if (!p.connected)
+                continue;
+
             int hunters = p.countCharacter(new HunterCollector());
 
             p.addFood(1);

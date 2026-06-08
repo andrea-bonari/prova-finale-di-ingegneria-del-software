@@ -77,4 +77,8 @@ public class Lobby implements AutoCloseable {
 
         return (GameLobby) this;
     }
+
+    public synchronized boolean hasPlayer(String username) {
+        return handlers.containsKey(username);
+    }
 }

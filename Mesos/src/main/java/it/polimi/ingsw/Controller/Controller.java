@@ -1,7 +1,7 @@
 package it.polimi.ingsw.Controller;
 
 import it.polimi.ingsw.DTOs.*;
-import it.polimi.ingsw.Database.Database;
+import it.polimi.ingsw.Utils.Database;
 import it.polimi.ingsw.Events.*;
 import it.polimi.ingsw.Events.Handlers.GameEventBroker;
 import it.polimi.ingsw.Events.Handlers.GameFSM;
@@ -33,6 +33,8 @@ public class Controller
 	private final Game game;
     private GameFSM gameFSM;
     private final GameEventBroker gameEventBroker;
+
+	private final List<Player> reconnectedPlayer=new ArrayList<>();
 
 	public Controller(Game game, GameEventBroker gameEventBroker)
 	{
@@ -86,7 +88,7 @@ public class Controller
 	 */
 	public void endGame()
 	{
-        validateState(SolveEventsState.class);
+        validateState(EndGameState.class);
 		game.end();
         gameEventBroker.publish(new EndGameEvent("Controller"));
 	}
@@ -111,7 +113,7 @@ public class Controller
 	public int getPlayerCount() {
 		return game.getPlayers().size();
 	}
-	
+
 	/**
 	 * Registers a new {@link Player} before the game starts
 	 * @param player the player to add
@@ -171,7 +173,7 @@ public class Controller
 
 	/**
 	 * Returns the player object associated with the given username.
-	 * 
+	 *
 	 * @param nickname Player's nickname
 	 * @return the player object, or null if no player with the given username is registered
 	 */
@@ -192,6 +194,11 @@ public class Controller
 		return game.getWinners();
 	}
 
+
+    /**
+     * Updates the DB entry on the end of the game
+     * @throws RuntimeException in case the connection to the DB was unsuccessful
+     */
     public void updateDB() {
 
         validateState(EndGameState.class);
@@ -216,6 +223,33 @@ public class Controller
 
 			db.getLeaderBoard(maxPlayers);
 		}
+    }
+
+
+    /**
+     * Updates the DB entry on the end of the game in case all players but one disconnected
+     * @param lastManStanding Last proud player waiting for the game to crown him as the rightful winner
+     * @throws RuntimeException in case the connection to the DB was unsuccessful
+     */
+    public void lastManStandingToDB(Player lastManStanding) {
+
+        Database db = Database.getInstance();
+        try
+        {
+            db.connect();
+        } catch (SQLException e)
+        {
+            throw new RuntimeException(e);
+        }
+
+        String gameUUID = UUID.randomUUID().toString();
+
+        db.insertNewGame(gameUUID, maxPlayers);
+
+        String playerID = UUID.nameUUIDFromBytes(lastManStanding.getNickname().getBytes()).toString();
+        db.insertNewPlayer(playerID, lastManStanding.getNickname());
+        db.insertPlayerPoints(gameUUID, playerID, lastManStanding.getPrestigePoint() + lastManStanding.getFood());
+
     }
 
 	/**
@@ -264,6 +298,7 @@ public class Controller
 		}
 
 		game.completePathAction(player);
+		reconnectedPlayer.remove(player);
 
 		if(game.getPathOrder().isEmpty())
 			gameEventBroker.publish(new ResolveEvent("Controller"));
@@ -301,6 +336,7 @@ public class Controller
 
 
 		game.placeTotem(player, path.get(index).getId());
+		reconnectedPlayer.remove(player);
 
 		if(game.getTotemOrder().isEmpty())
 			gameEventBroker.publish(new TakeCardsEvent("Controller"));
@@ -364,8 +400,39 @@ public class Controller
 			}
 		}
 
+		if(!reconnectedPlayer.isEmpty())
+		{
+			List<Player> finalOrder=new ArrayList<>();
+
+			//Player whose already connected
+			order.forEach(p -> {
+				if(!reconnectedPlayer.contains(p))
+					finalOrder.add(p);
+			});
+
+			//Reconnected player add last
+			reconnectedPlayer.forEach(p -> {
+				if(order.contains(p))
+					finalOrder.add(p);
+			});
+
+			return finalOrder;
+		}
+
 		return order;
 	}
+
+    public void disconnect(Player player)
+    {
+        player.connected=false;
+		reconnectedPlayer.remove(player);
+    }
+
+    public void reconnect(Player player)
+    {
+        player.connected=true;
+		reconnectedPlayer.add(player);
+    }
 
 	//------------------HELPERS------------------
 	/**
@@ -429,6 +496,16 @@ public class Controller
 		return gameFSM.getCurrentState().getClass().equals(EndGameState.class);
 	}
 
+    public void skipState() {
+        if (this.gameFSM.getCurrentState().getClass().equals(TotemPlacingState.class)) {
+            gameEventBroker.publish(new TakeCardsEvent("Controller"));
+        }
+
+        if (this.gameFSM.getCurrentState().getClass().equals(PickCardState.class)) {
+            gameEventBroker.publish(new ResolveEvent("Controller"));
+        }
+    }
+
 	//------------------DTOs BUILDER------------------
 	/**
 	 * Creates a snapshots of the current game state.<p>
@@ -449,4 +526,16 @@ public class Controller
 	{
 		return DTOMapper.toDTO(getLeaderBoard());
 	}
+
+    /**
+     * Get all players in the game
+     * @return
+     */
+    public List<Player> getPlayers()
+    {
+        List<Player> players = new ArrayList<>();
+        game.getPlayers().forEach(player -> players.add(player));
+
+        return players;
+    }
 }

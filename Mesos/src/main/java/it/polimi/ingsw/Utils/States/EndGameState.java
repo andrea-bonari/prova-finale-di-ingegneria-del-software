@@ -23,7 +23,7 @@ public class EndGameState extends State<Controller> {
 
     @Override
     public void onEntry() {
-//        context.endGame();
+        context.endGame();
         context.updateDB();
     }
 

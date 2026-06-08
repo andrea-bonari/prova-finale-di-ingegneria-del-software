@@ -40,20 +40,28 @@ public class ConnectionManager {
 		Logger.info("Server is running on ip:"+Inet4Address.getLocalHost().getHostAddress()+", socket port:"+socketPort+", RMI port:"+rmiPort);
 	}
 
-	public void refreshPlayerConnection(UUID netUUID) {
-		Timer timer = disconnectionTimers.get(netUUID);
-		if (timer != null) {
-			timer.cancel();
-		}
+    public synchronized void refreshPlayerConnection(UUID netUUID) {
+        Timer timer = disconnectionTimers.get(netUUID);
+        if (timer != null) {
+            timer.cancel();
+        }
 
-		Timer newTimer = new Timer();
-		newTimer.schedule(new TimerTask() {
-			@Override
-			public void run() {
-				Logger.warn("Player with UUID " + netUUID + " disconnected due to timeout.");
-				removePlayer(netUUID);
-			}
-		}, 30000);
+        Timer newTimer = new Timer();
+        newTimer.schedule(new TimerTask() {
+            @Override
+            public void run() {
+
+                String username = getUsername(netUUID);
+                GameLobby lobby = getGameLobby(netUUID.toString());
+
+                if (lobby != null && username != null) {
+                    lobby.handleDisconnection(username);
+                    Logger.warn("Player with UUID " + netUUID + " disconnected due to timeout.");
+                }
+
+                removePlayer(netUUID);
+            }
+        }, 30000);
 
 		disconnectionTimers.put(netUUID, newTimer);
 	}
@@ -102,13 +110,19 @@ public class ConnectionManager {
 					Logger.warn("Attempted to send packet to non-existent lobby: " + lobbyId);
 				}
 			} else {
-				tempLobby.sendToPlayer(username, packet);
+				String key=username!=null?username:id.toString();
+				tempLobby.sendToPlayer(key, packet);
 			}
 		} else {
 			Logger.warn("Attempted to send packet to non-existent player with id: " + id);
 		}
 	}
 
+    /**
+     * Removes a player from the lobby, if the lobby is empty after the player's removal,
+     * the lobby is destroyed.
+     * @param id UUID of the Player
+     */
 	public void removePlayer(UUID id) {
 		Pair<String, String> info = handlers.remove(id);
 
@@ -116,10 +130,12 @@ public class ConnectionManager {
 			String lobbyId = info.getKey();
 			String username = info.getValue();
 
+			Logger.warn(id+" connection lost.");
+
 			if(lobbyId != null) {
 				GameLobby lobby = lobbyMap.get(lobbyId);
 				if(lobby != null) {
-					lobby.removePlayer(username);
+					lobby.handleDisconnection(username);
 
 					if(lobby.getPlayerCount() == 0) {
 						lobbyMap.remove(lobbyId);
@@ -134,10 +150,49 @@ public class ConnectionManager {
 		}
 	}
 
+
+    public void reconnectRemap(String username, GameLobby lobby, UUID playerID) {
+
+		//Recupero dell'handler assegnato durante la connesssione
+        Consumer<Packet> sendHandler = tempLobby.getSendHandler(playerID.toString());
+
+		//Rimozione del player dalla lobby iniziale
+        tempLobby.removePlayer(username);
+
+		//Pulizia vecchia sessione + timer
+		UUID oldUUID=null;
+		for(Map.Entry<UUID, Pair<String, String>> entry: handlers.entrySet())
+		{
+			if(username.equals(entry.getValue().getValue()))
+				oldUUID=entry.getKey();
+		}
+
+		if(oldUUID!=null)
+		{
+			Timer oldTimer=disconnectionTimers.remove(oldUUID);
+			if(oldTimer!=null) oldTimer.cancel();
+		}
+
+		//Rimozione vecchio uuid da mappa delle lobby
+		handlers.entrySet().removeIf(entry -> username.equals(entry.getValue().getValue()));
+
+        //Registrazione handler nella lobby di gioco
+        lobby.registerPlayer(username, sendHandler);
+
+		//Remap
+        handlers.put(playerID, new Pair<>(lobby.getLobbyId(), username));
+
+		//HB
+		refreshPlayerConnection(playerID);
+
+		Logger.info("Player reconnection remapped "+oldUUID+" -> "+playerID);
+    }
+
 	/**
 	 * Handles an event for the player identified by {@code id}.
-	 * @param id
-	 * @param event
+	 * @param id UUID of the player
+	 * @param event Event to handle
+	 * @return the UUID used for subsequent calls or the new deterministic UUID if the event caused a remapping
 	 */
 	public void handleEvent(UUID id, Event event) {
 		Pair<String, String> info = handlers.get(id);
@@ -171,6 +226,45 @@ public class ConnectionManager {
 
 	public Boolean hasPlayer(UUID id) {
 		return handlers.containsKey(id);
+	}
+
+	public synchronized boolean hasPlayer(String username)
+	{
+		if(tempLobby.hasPlayer(username)) return true;
+
+		return lobbyMap.values().stream().anyMatch(lobby -> lobby.hasPlayer(username));
+	}
+
+	public GameLobby getPlayerLobby(String username) {
+        for (GameLobby lobby : lobbyMap.values()) {
+            if (lobby.hasPlayer(username)) {
+                return lobby;
+            }
+        }
+        return null;
+    }
+
+
+	/**
+	 * Checks if username is already taken in any lobby, including the initial lobby.
+	 * @param username the username to checks
+	 * @return {@code true} if the username is taken, {@code false} otherwise
+	 */
+	public synchronized boolean isUsernameTaken(String username)
+	{
+		if(tempLobby.hasPlayer(username)) return true;
+
+		return lobbyMap.values().stream().anyMatch(lobby -> lobby.hasPlayer(username));
+	}
+
+	/**
+	 * Generate a deterministic UUID from the username using MD5.
+	 * @param username
+	 * @return the deterministic UUID
+	 */
+	public static UUID uuidFromUsername(String username)
+	{
+		return UUID.nameUUIDFromBytes(username.getBytes());
 	}
 
 	/**
@@ -251,24 +345,24 @@ public class ConnectionManager {
 	 */
 	private static ConnectionManager instance;
 
-	/**
-	 * Initializes the ConnectionManager with specified ports and controller, starting network services.
-	 *
-	 * @param socketPort
-	 * @param rmiPort
-	 * @return
-	 * @throws IOException
-	 */
-	public static ConnectionManager create(int socketPort, int rmiPort) throws IOException {
-		instance = new ConnectionManager(socketPort, rmiPort);
-		return instance;
-	}
+    /**
+     * Initializes the ConnectionManager with specified ports and controller, starting network services.
+     * 
+     * @param socketPort Port for socket connection
+     * @param rmiPort Port for RMI connection
+     * @return The instance of the connection manager
+     * @throws IOException
+     */
+    public static ConnectionManager create(int socketPort, int rmiPort) throws IOException {
+        instance = new ConnectionManager(socketPort, rmiPort);
+        return instance;
+    }
 
-	/**
-	 * Retrieves the singleton instance of ConnectionManager.
-	 * @return
-	 */
-	public static ConnectionManager getInstance() {
-		return instance;
-	}
+    /**
+     * Retrieves the singleton instance of ConnectionManager.
+     * @return Instance of the connection manager
+     */
+    public static ConnectionManager getInstance() {
+        return instance;
+    }
 }

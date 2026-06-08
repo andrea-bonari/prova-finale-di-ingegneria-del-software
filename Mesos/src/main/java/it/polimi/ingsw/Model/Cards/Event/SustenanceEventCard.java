@@ -34,6 +34,10 @@ public class SustenanceEventCard extends EventCard {
     public void resolve(Game game) {
         for(Player p : game.getPlayers())
         {
+
+            if (!p.connected)
+                continue;
+
 			p.getBuildings().forEach(b -> b.getEffect().onEvent(this, p));
 
             int characters = p.getTribe().getCharacters().size();

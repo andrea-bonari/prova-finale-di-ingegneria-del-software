@@ -19,6 +19,7 @@ public class Player
 	private final Tribe tribe; //deck
 	private int food;
 	private int prestigePoint;
+    public boolean connected = true;
 
 	//only for the sustenance event
 	private int sustenanceDiscount=0;
@@ -36,6 +37,7 @@ public class Player
 	public void setShamanDoublePP(boolean shamanDoublePP) {this.shamanDoublePP=shamanDoublePP;}
 	public int getBonusShamanIcons() {return bonusShamanIcons;}
 	public void setBonusShamanIcons(int amount) {this.bonusShamanIcons=amount;}
+
 
 	public Player(String id, String nickname)
 	{
