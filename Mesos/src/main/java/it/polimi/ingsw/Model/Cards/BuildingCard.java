@@ -54,6 +54,11 @@ public class BuildingCard extends TribeCard
 		));
 
 		paths.addAll(effect.getTexturePaths());
+
+		paths.addAll(List.of(
+			String.format("proprietary/cards_details/building_food_%d.png", cost),
+			String.format("proprietary/cards_details/building_pp_%d.png", prestigePoint)
+		));
 		
 		return paths;
 	}
