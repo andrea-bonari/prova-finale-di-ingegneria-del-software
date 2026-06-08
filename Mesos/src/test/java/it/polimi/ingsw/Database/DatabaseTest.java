@@ -1,6 +1,7 @@
 package it.polimi.ingsw.Database;
 
 import it.polimi.ingsw.DTOs.DatabaseDTO;
+import it.polimi.ingsw.Utils.Database;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
