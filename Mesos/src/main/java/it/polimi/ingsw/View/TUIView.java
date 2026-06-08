@@ -208,11 +208,9 @@ public class TUIView implements ViewInterface
 						.map(id -> cards.get(id))
 						.toList();
 
-				Player dummy=new Player(me);
-
 				try
 				{
-					InputValidator.validate(dummy, selected, rows);
+					InputValidator.validate(me, selected, rows);
 					session.takeCard(selected);
 				}
 				catch(IllegalArgumentException | NotEnoughFoodException | InvalidCardSelectionException e)

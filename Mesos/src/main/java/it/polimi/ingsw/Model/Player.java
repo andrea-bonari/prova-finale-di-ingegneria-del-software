@@ -108,7 +108,8 @@ public class Player
 	/**
 	 * Spends food from the player.
 	 * @param amount amount to spend (must be non-negative and available)
-	 * @throws IllegalArgumentException if amount is negative or insufficient food
+	 * @throws IllegalArgumentException if amount is negative
+	 * @throws NotEnoughFoodException if the player has insufficient food
 	 */
 	public void spendFood(int amount)
 	{
@@ -213,6 +214,7 @@ public class Player
 	 *     <li>Triggering building {@code onCharacterAdded} effects on character addition</li>
 	 * </ul>
 	 * @param card the {@link TribeCard} to add
+	 * @throws NotEnoughFoodException if the player has insufficient food
 	 */
 	public void addToTribe(TribeCard card)
 	{

@@ -286,7 +286,7 @@ public class Controller
 		List<Card> currentRows=new ArrayList<>(game.getBoard().getUpperRow());
 		currentRows.addAll(game.getBoard().getLowerRow());
 
-		InputValidator.validate(new Player(player), cardIDs, currentRows);
+		InputValidator.validate(player, cardIDs, currentRows);
 
 		for(String cardID: cardIDs)
 		{
