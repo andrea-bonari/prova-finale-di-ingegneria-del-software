@@ -1,6 +1,9 @@
 package it.polimi.ingsw.Client;
 
-import it.polimi.ingsw.DTOs.*;
+import it.polimi.ingsw.DTOs.DatabaseDTO;
+import it.polimi.ingsw.DTOs.GameDTO;
+import it.polimi.ingsw.DTOs.LeaderBoardDTO;
+import it.polimi.ingsw.DTOs.LobbyStatusDTO;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.TribeCard;
 import it.polimi.ingsw.Model.Player;
@@ -86,15 +89,19 @@ public class ClientController implements PacketHandlerContext
 		Thread pingThread = new Thread(() -> {
 			while (true) {
 				try {
-					if(!session.isConnected()) {
-						// TODO: handle disconnection
-					}
 					Thread.sleep(5000);
 					session.sendPing();
 				} catch (Exception _) { }
 			}
 		});
+
+        pingThread.setDaemon(true);
 		pingThread.start();
+
+        Heartbeat heartbeat = new Heartbeat(() -> view.showError("Lost connection to server"));
+        Thread heartbeatThread = new Thread(heartbeat);
+        heartbeatThread.setDaemon(true);
+        heartbeatThread.start();
 
 		view.intro();
 		view.askPlayerUsername(session, this, false);
@@ -205,21 +212,32 @@ public class ClientController implements PacketHandlerContext
 	 */
 	private void updateLocalPlayer(GameDTO dto)
 	{
-		if(me==null) return;
+		if(me==null)
+		{
+			dto.players().stream()
+					.filter(p -> p.nickname().equals((pendingUsername)))
+					.findFirst()
+					.ifPresent(p -> {
+						me=new Player(p.id(), p.nickname());
+						view.setPlayer(me);
+					});
+		}
+		else
+		{
+			dto.players().stream()
+					.filter(p -> p.nickname().equals((me.getNickname())))
+					.findFirst()
+					.ifPresent(p -> {
+						List<String> localCardsIDs=me.getTribe().getCards().stream().map(Card::getId).toList();
 
-		PlayerDTO meDTO=dto.players().stream()
-				.filter(p -> p.id().equals(me.getId()))
-				.findFirst()
-				.orElseThrow();
+						p.tribe().stream()
+								.filter(id -> !localCardsIDs.contains(id))
+								.forEach(id -> me.addToTribe((TribeCard)cards.get(id)));
 
-		List<String> localCardsIDs=me.getTribe().getCards().stream().map(Card::getId).toList();
-
-		meDTO.tribe().stream()
-				.filter(id -> !localCardsIDs.contains(id))
-				.forEach(id -> me.addToTribe((TribeCard)cards.get(id)));
-
-		me.setFood(meDTO.food());
-		me.setPrestigePoint(meDTO.prestige());
+						me.setFood(p.food());
+						me.setPrestigePoint(p.prestige());
+					});
+		}
 	}
 
 	/**
@@ -316,7 +334,16 @@ public class ClientController implements PacketHandlerContext
 		lastState = dto;
         updateLocalPlayer(dto);
         view.update(dto);
-        if (isMyTurn()) performAction();
+
+        if (isMyTurn())
+		{
+			try{
+				Thread.sleep(100);
+			}
+			catch(InterruptedException ignored) {}
+
+			performAction();
+		}
     }
 
 	/**

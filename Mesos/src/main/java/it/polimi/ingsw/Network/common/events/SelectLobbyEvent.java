@@ -35,7 +35,6 @@ public class SelectLobbyEvent implements Event {
 			//adding player to the lobby
 			connectionManager.addPlayerToLobby(sender.uuid(), selectedLobbyId, playerUsername);
 			gameLobby.getController().addPlayer(new Player(sender.uuid().toString(), playerUsername));
-			connectionManager.broadcastLobbyListToWaitingPlayers();
 
 			connectionManager.sendToPlayer(sender.uuid(), new LobbySelectedPacket(gameLobby.getPlayerCount()==1));
 

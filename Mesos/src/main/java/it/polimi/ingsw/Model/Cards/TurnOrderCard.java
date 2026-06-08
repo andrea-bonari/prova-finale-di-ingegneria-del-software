@@ -126,7 +126,7 @@ public class TurnOrderCard
 	 */
 	public List<Player> getTurnOrder()
 	{
-		return slots.stream().filter(Objects::nonNull).toList();
+		return slots.stream().filter(p -> p != null && p.connected).toList();
 	}
 
 	/**

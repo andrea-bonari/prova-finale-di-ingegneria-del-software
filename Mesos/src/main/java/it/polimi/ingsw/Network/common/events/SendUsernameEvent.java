@@ -1,9 +1,12 @@
 package it.polimi.ingsw.Network.common.events;
 
+import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Network.common.packets.ErrorPacket;
 import it.polimi.ingsw.Network.common.packets.InitLobbyPacket;
 import it.polimi.ingsw.Network.server.ConnectionManager;
+import it.polimi.ingsw.Network.server.Lobby.GameLobby;
 import it.polimi.ingsw.Network.server.Lobby.Lobby;
+import it.polimi.ingsw.Utils.Logger;
 
 public class SendUsernameEvent implements Event {
     public final String username;
@@ -21,13 +24,26 @@ public class SendUsernameEvent implements Event {
                 return;
             }
 
+            if (connectionManager.hasPlayer(username)) {
+				Logger.debug("Player esistente");
+				GameLobby lobbyTmp = connectionManager.getPlayerLobby(username);
+                if (lobbyTmp != null)
+				{
+					Logger.debug("Player in lobby");
+					Player p=lobbyTmp.getController().getPlayer(username);
+					if(p!=null && !p.connected)
+					{
+						Logger.debug("Player disconnesso");
+						connectionManager.reconnectRemap(username, lobbyTmp, sender.uuid());
+						//lobbyTmp.handleReconnection(username);
+						return;
+					}
+					return;
+                }
 
-			//TODO: use for reconnection
-			if(connectionManager.hasPlayer(this.username))
-			{
-				connectionManager.sendToPlayer(sender.uuid(), new ErrorPacket(""));
+				connectionManager.sendToPlayer(sender.uuid(), new ErrorPacket("Username already taken."));
 				return;
-			}
+            }
 
 			connectionManager.setUsername(sender.uuid(), this.username);
 			connectionManager.sendToPlayer(sender.uuid(), new InitLobbyPacket(connectionManager.lobbiesStatus(), sender.uuid()));

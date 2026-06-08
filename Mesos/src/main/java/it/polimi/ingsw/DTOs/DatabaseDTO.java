@@ -1,7 +1,5 @@
 package it.polimi.ingsw.DTOs;
 
-import it.polimi.ingsw.Database.Database;
-
 import java.io.Serializable;
 import java.util.List;
 

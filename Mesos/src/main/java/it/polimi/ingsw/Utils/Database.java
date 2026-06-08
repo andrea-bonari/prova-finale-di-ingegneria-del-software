@@ -1,4 +1,4 @@
-package it.polimi.ingsw.Database;
+package it.polimi.ingsw.Utils;
 
 import it.polimi.ingsw.DTOs.DatabaseDTO;
 import it.polimi.ingsw.Exceptions.DatabaseConnectionFailureException;

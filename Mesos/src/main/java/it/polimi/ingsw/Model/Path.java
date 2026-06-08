@@ -41,6 +41,7 @@ public class Path
 		return path.stream()
 				   .filter(OfferCard::isOccupied)
 				   .map(OfferCard::getOccupant)
+                   .filter(p ->  p.connected)
 				   .toList();
 	}
 

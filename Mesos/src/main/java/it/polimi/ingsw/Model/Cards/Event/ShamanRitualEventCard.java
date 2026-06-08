@@ -44,6 +44,9 @@ public class ShamanRitualEventCard extends EventCard {
 
         for(Player p:game.getPlayers())
         {
+            if (!p.connected)
+                continue;
+
 			p.getBuildings().forEach(b -> b.getEffect().onEvent(this, p));
 
             icons.put(p, p.getTotalShamanIcons()+p.getBonusShamanIcons());
