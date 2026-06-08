@@ -1,8 +1,9 @@
 package it.polimi.ingsw.Network.server.Lobby;
 
 import it.polimi.ingsw.Controller.Controller;
-import it.polimi.ingsw.DTOs.LobbyStatusDTO;
 import it.polimi.ingsw.DTOs.DTOMapper;
+import it.polimi.ingsw.DTOs.DatabaseDTO;
+import it.polimi.ingsw.DTOs.LobbyStatusDTO;
 import it.polimi.ingsw.Events.Handlers.GameEventBroker;
 import it.polimi.ingsw.Events.Handlers.GameFSM;
 import it.polimi.ingsw.Model.Game;
@@ -13,6 +14,7 @@ import it.polimi.ingsw.Network.common.packets.EndGamePacket;
 import it.polimi.ingsw.Network.common.packets.GamePacket;
 import it.polimi.ingsw.Network.common.packets.Packet;
 import it.polimi.ingsw.Network.server.ConnectionManager;
+import it.polimi.ingsw.Utils.Database;
 import it.polimi.ingsw.Utils.Logger;
 
 import java.util.*;
@@ -137,9 +139,8 @@ public class GameLobby extends Lobby {
         controller.getPlayers()
                 .stream()
                 .filter(p -> !disconnectedPlayers.contains(p.getNickname()))
-                // TODO: fix DB score retrieval and mapping
-                .findFirst().ifPresent(winner -> broadcast(new EndGamePacket(DTOMapper.toDTO(List.of(winner)), null)));
-
+                .findFirst().ifPresent(winner -> broadcast(new EndGamePacket(DTOMapper.toDTO(List.of(winner)),
+						new DatabaseDTO(Database.getInstance().getLeaderBoard(controller.getMaxPlayers())))));
     }
 
     public Controller getController() {

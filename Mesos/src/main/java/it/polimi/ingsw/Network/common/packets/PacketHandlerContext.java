@@ -17,5 +17,4 @@ public interface PacketHandlerContext {
     void onGameUpdate(GameDTO dto);
     void showError(String error);
     void onEndGame(LeaderBoardDTO dto, DatabaseDTO DBdto);
-    void sendLeaderBoard(DatabaseDTO dto);
 }
