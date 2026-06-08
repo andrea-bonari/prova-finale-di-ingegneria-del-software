@@ -35,7 +35,7 @@ public class onSustenanceEventEffect implements BuildingEffect
 			String.format(
 				"proprietary/cards_details/building_%s_%s.png",
 				getClass().getSimpleName().toLowerCase(),
-				type.getClass().getSimpleName().toLowerCase().replace("collector", "")
+				type.toString().toLowerCase()
 			)
 		);
 	}

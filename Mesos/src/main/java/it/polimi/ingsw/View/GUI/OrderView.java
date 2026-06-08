@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 import it.polimi.ingsw.View.GUI.BoardComponents.CardComponent;
 import it.polimi.ingsw.View.GUI.Utils.Constants;
 import it.polimi.ingsw.View.GUI.Utils.Vector2;
+
 public class OrderView extends CardComponent {
 
     private List<Vector2> relativePositions;
