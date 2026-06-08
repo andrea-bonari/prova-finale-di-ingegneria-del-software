@@ -1,0 +1,87 @@
+@startuml
+title Player access to game
+
+participant "View\n(client)" as V
+participant "ClientController\n(client)" as CC
+participant "Session\n(network)" as S
+participant "ConnectionManager\n(network)" as CM
+participant "Lobby\n(server)" as L
+participant "GameLobby\n(server)" as GL
+participant "Controller\n(server)" as C
+participant "Player\n(model)" as P
+
+== Access request==
+CC -> V: askPlayerUsername()
+V --> S: setUsername(username)
+S -> CM: registerNewPlayer(UUID, sendHandler)
+
+== Player connection==
+alt player already in a game
+    CM -> CM: reconnectRemap(username, lobby, senderUUID)
+    CM -> L: getSendHandler(senderUUID)
+    L --> CM: sendHandler: Consumer<Packet>
+    CM -> L: removePlayer(username)
+    CM -> CM: disconnectionTimers.remove(oldUUID)
+    CM -> CM: handlers.remove(username)
+    CM -> GL: registerPlayer(username, sendHandler)
+    GL -> GL: disconnectedPlayer.remove(username)
+    GL -> C: reconnect(player)
+    C -> P: reconnect()
+    P --> C:
+    C --> GL:
+    GL --> CM:
+    CM -> CM: handlers.put(playerID, Pair<>(lobbyID, username))
+    CM -> CM: refreshPlayerConnection(senderUUID)
+    else unregistered user
+        CM -> CC: sendToPlayer(InitLobbyPacket)
+        CC -> CC: createLocalPlayer
+        CC -> V: askLobbySelection()
+        CC -> S: setLobby(lobbyID, maxPlayer)
+        CM -> CM: getUsername(senderUUID)
+        CM -> CM: getLobbyID(lobbyID)
+        alt new lobby
+            CM -> CM: createNewLobby(lobbyID, maxPlayer)
+            CM -> GL: setMaxPlayer(maxPlayer)
+            GL -> C: setMaxPlayer(maxPlayer)
+            C --> GL:
+            GL --> CM: GameLobby
+        else existing lobby
+            alt if lobby is full
+                CM -> CC: sendToPlayer(InitLobbyPacket)
+            end
+            CM -> CM: addPlayerToLobby(senderUUID, lobbyID, username)
+            CM -> CM: createNewLobby if not existing
+            CM -> L: removePlayer(username)
+            L --> CM:
+            CM -> CM: handlers.put(playerID, Pair<>(lobbyID, username))
+            CM -> GL: registerPlayer(username, lobbyID)
+            GL -> L: registerPlayer()
+            L --> GL:
+            GL -> C: addPlayer(new Player(senderUUID, username))
+            C --> CM:
+            CM -> CC: sendToPlayer(LobbySelectedPacket)
+        end
+    else username taken
+        CM -> CC: sendToPlayer(ErrorPacket)
+        CC -> V: showError()
+end
+
+== Start game==
+CM -> GL: canStartGame()
+GL -> C: canStartGame()
+C --> GL: boolean
+GL --> CM: boolean
+
+alt if game can start
+    CM -> GL: requestStartGame()
+    GL -> C: requestStartGame()
+    C -> C: validateState()
+    C -> C: canStartGame()
+    C --> GL:
+    CM -> GL: broadcast(GamePacket)
+    GL -> CC: GamePacket
+else update lobby status
+    CM -> GL: broadcast(LobbyStatusPacket)
+    GL -> CC: LobbyStatusPacket
+end
+@enduml

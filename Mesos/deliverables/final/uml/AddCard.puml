@@ -1,0 +1,88 @@
+@startuml
+title Pick card and add to tribe
+
+participant "View\n(client)" as V
+participant "ClientController\n(client)" as CC
+participant "Controller\n(server)" as C
+participant "InputValidator\n(server)" as IV
+participant "Game\n(model)" as G
+participant "Board\n(model)" as B
+participant "Player\n(model)" as P
+participant "Tribe\n(model)" as T
+
+C --> CC: GameDTO (broadcast)
+CC -> CC: onGameUpdate
+CC -> CC: updateLocalPlayer
+CC -> V: update(gameDTO)
+
+note left of V
+    GameDTO contain the current state of the
+    game, info about current player and the
+    number of card to pick
+end note
+
+alt is my turn
+    CC -> CC: performAction()
+    CC -> V: askPickCards(session, cardsAmount)
+
+    == Client-side input validation ==
+    loop for each chosen card
+        alt card is an event
+            V -> V: show error, ask new selection
+        else card is a building, but player hasn't enough food
+            V -> V: show error, ask new selection
+        else card is valid
+            V -> V: add to chosenCards
+        end
+    end
+    V -> C: takeCards(selectedCards)
+else wait next packet
+end
+
+== Turn/input validation ==
+C -> C: validateState()
+C -> C: validateTurn()
+C -> IV: validateInput()
+IV --> C:
+
+alt invalid input
+    C -> CC: sendToPlayer(ErrorPacket)
+    CC -> V: showError()
+end
+
+=== Model manipulation ==
+== Card origin resolution ==
+C -> G: getUpperRow()
+G -> B: getUpperRow()
+B --> G: List<Card>
+G --> C: List<Card>
+
+loop for each cardID in chosenCard
+|||
+    alt cardID found in UpperRow
+        C -> G: takeFromUpperRow(player, index)
+        G -> P: addToTribe(card)
+        G -> B: removeFromUpperRow(index)
+    else cardID found in LowerRow
+        C -> G: takeFromLowerRow(player, index)
+        G -> P: addToTribe(card)
+        G -> B: removeFromLowerRow(index)
+    end
+
+    == Adding card to player's tribe ==
+    alt card is building
+        P -> P: spendFood(card cost-builderDiscount)
+        P -> T: addCard(card)
+        P -> P: card.onAcquire(this player)
+    else
+        P -> T: addCard(card)
+        P -> P: card.onAcquire(this player)
+        loop for each building in player's tribe
+            P -> P: building.onCharacterAdded(this player, card)
+        end
+    end
+end
+
+G --> C:
+C --> CC: GameDTO (broadcast)
+@enduml
