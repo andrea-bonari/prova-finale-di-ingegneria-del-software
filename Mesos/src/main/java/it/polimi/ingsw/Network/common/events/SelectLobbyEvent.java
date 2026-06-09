@@ -26,8 +26,7 @@ public class SelectLobbyEvent implements Event {
 				gameLobby=connectionManager.createNewLobby(selectedLobbyId, maxPlayers);
 			else { //existing lobby
 				if(gameLobby.getPlayerCount()>=gameLobby.getController().getMaxPlayers()) {
-					connectionManager.sendToPlayer(sender.uuid(), new ErrorPacket("Lobby is full."));
-					connectionManager.sendToPlayer(sender.uuid(), new InitLobbyPacket(connectionManager.lobbiesStatus(), sender.uuid()));
+					connectionManager.sendToPlayer(sender.uuid(), new InitLobbyPacket(connectionManager.lobbiesStatus(), sender.uuid(), true));
 					return;
 				}
 			}

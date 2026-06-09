@@ -41,12 +41,12 @@ public class SendUsernameEvent implements Event {
 					return;
                 }
 
-				connectionManager.sendToPlayer(sender.uuid(), new ErrorPacket("Username already taken."));
+				connectionManager.sendToPlayer(sender.uuid(), new ErrorPacket(""));
 				return;
             }
 
 			connectionManager.setUsername(sender.uuid(), this.username);
-			connectionManager.sendToPlayer(sender.uuid(), new InitLobbyPacket(connectionManager.lobbiesStatus(), sender.uuid()));
+			connectionManager.sendToPlayer(sender.uuid(), new InitLobbyPacket(connectionManager.lobbiesStatus(), sender.uuid(), false));
         }
 		catch (Exception e) {
             connectionManager.sendToPlayer(sender.uuid(),

@@ -313,7 +313,7 @@ public class ConnectionManager {
     public synchronized void broadcastLobbyListToWaitingPlayers() {
         handlers.entrySet().stream()
                 .filter(entry -> entry.getValue().getKey() == null)
-                .forEach(entry -> sendToPlayer(entry.getKey(), new InitLobbyPacket(lobbiesStatus(), entry.getKey())));
+                .forEach(entry -> sendToPlayer(entry.getKey(), new InitLobbyPacket(lobbiesStatus(), entry.getKey(), true)));
     }
 
 	public LobbyStatusDTO lobbiesStatus()

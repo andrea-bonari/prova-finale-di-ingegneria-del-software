@@ -29,9 +29,9 @@ public interface ViewInterface
 	/**
 	 * Asks the player to enter a username (blocking).<p>
 	 * Called in a retry loop until the server accepts it.
-	 * 
+	 * @param session active network session
+	 * @param controller client controller managing local state
 	 * @param retry {@code true} if the previous attempt was rejected (e.g., due to a duplicate username)
-	 * @return the username chosen by the player
 	 */
 	void askPlayerUsername(Session session, ClientController controller, boolean retry);
 

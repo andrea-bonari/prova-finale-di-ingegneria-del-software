@@ -71,11 +71,13 @@ public class ClientController implements PacketHandlerContext
 	 * <ol>
 	 *     <li>Initializing the view dependencies</li>
 	 *     <li>Connecting to the server</li>
+	 *     <li>Starting the heartbeat background task</li>
 	 *     <li>Executing the username handshake</li>
 	 *     <li>Entering the main packet-processing loop</li>
 	 * </ol>
 	 * Incoming packets are consumed from the {@link EventBus} and delegated
 	 * to the appropriate view or local synchronization logic.
+	 * This method blocks indefinitely until the client is terminated
 	 * @throws InterruptedException if the client thread is interrupted while waiting for packets
 	 * @throws IOException if an I/O error occurs during initialization
 	 */
@@ -107,9 +109,8 @@ public class ClientController implements PacketHandlerContext
 		view.askPlayerUsername(session, this, false);
 
 		Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-			try {
-				session.disconnect();
-			} catch (Exception e) { }
+			try {session.disconnect();}
+			catch(Exception ignored) { }
 		}));
 
 		//game loop
@@ -378,14 +379,4 @@ public class ClientController implements PacketHandlerContext
 		view.showGlobalLeaderBoard(DBdto);
 		view.askReturnToLobby(session);
 	}
-
-	/**
-	 * Dispatches the global leaderboard data retrieved from the server's database
-	 * to the view presentation.
-	 * @param dto the database DTO containing global player rankings
-	 */
-    public void sendLeaderBoard(DatabaseDTO dto)
-    {
-        view.showGlobalLeaderBoard(dto);
-    }
 }

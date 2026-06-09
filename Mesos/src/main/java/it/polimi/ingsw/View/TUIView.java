@@ -28,7 +28,7 @@ import java.util.stream.Stream;
  * This class is intentionally thin: it wires together {@link TUIRenderer} and
  * {@link InputHandler}, holds the shared mutable state (last game snapshot and the local player
  * reference), and implements {@link ViewInterface} by delegating to the two collaborators.<p>
- * A single-thread executor serialises all blocking input task.
+ * All blocking user input is executed on a single-thread {@link ExecutorService} to avoid concurred input conflicts.
  */
 public class TUIView implements ViewInterface
 {
@@ -52,13 +52,12 @@ public class TUIView implements ViewInterface
 	
 	public TUIView() throws IOException {}
 
-	@Override
 	/**
-	 * Provides the dependencies resolved after login.
-	 * @param me the local player model
-	 * @param cards full tribeCard catalogue (for name/type lookup)
+	 * Provides the runtime dependencies required by the TUI after initialization.
+	 * @param cards full card catalogue (for name/type lookup)
 	 * @param path full offerCard catalogue (for offer rendering)
 	 */
+	@Override
 	public void setDependencies(HashMap<String, Card> cards, List<OfferCard> path)
 	{
 		Scanner scanner=new Scanner(System.in);
@@ -69,18 +68,29 @@ public class TUIView implements ViewInterface
 		this.input=new InputHandler(scanner, this.renderer);
 	}
 
+	/**
+	 * Display the introductory screen of the application.
+	 */
 	@Override
 	public void intro()
 	{
 		renderer.intro();
 	}
 
+	/**
+	 * Sets the local player instance associated with the view.
+	 * @param me the local player
+	 */
 	@Override
 	public void setPlayer(Player me)
 	{
 		this.me=me;
 	}
 
+	/**
+	 * Updates the view with the latest game state snapshot.
+	 * @param state the data transfer object containing the complete game state
+	 */
 	@Override
 	public synchronized void update(GameDTO state)
 	{
@@ -88,30 +98,52 @@ public class TUIView implements ViewInterface
 		renderer.showGame(state, me);
 	}
 
+	/**
+	 * Update the lobby UI with the latest lobby entry state
+	 * @param dto the lobby entry to display
+	 */
 	@Override
 	public synchronized void updateLobbyStatus(LobbyStatusDTO.LobbyEntryDTO dto)
 	{
 		renderer.showLobby(dto, me);
 	}
 
+	/**
+	 * Display an informational message to the user.
+	 * @param msg the message to be shown to the user
+	 */
 	@Override
 	public void showMessage(String msg)
 	{
 		renderer.showMessage(msg);
 	}
 
+	/**
+	 * Display an error message to the user.
+	 * @param error the error message to be shown
+	 */
 	@Override
 	public void showError(String error)
 	{
 		renderer.showError(error);
 	}
 
+	/**
+	 * Display the final match leaderboard.
+	 * @param winners leaderboard data containing the final ranking
+	 */
 	@Override
 	public void showLeaderBoard(LeaderBoardDTO winners)
 	{
 		renderer.showLeaderBoard(winners);
 	}
 
+	/**
+	 * Prompt the user to enter a username and sends it tu the server.
+	 * @param session active network session
+	 * @param controller client controller managing local state
+	 * @param retry {@code true} if the previous attempt was rejected (e.g., due to a duplicate username)
+	 */
 	@Override
 	public void askPlayerUsername(Session session, ClientController controller, boolean retry)
 	{
@@ -130,6 +162,11 @@ public class TUIView implements ViewInterface
 		});
 	}
 
+	/**
+	 * Shows the lobby selection menu and handles user input.
+	 * @param session active network session
+	 * @param dto current lobby status snapshot
+	 */
 	@Override
 	public void askLobbySelection(Session session, LobbyStatusDTO dto)
 	{
@@ -159,8 +196,10 @@ public class TUIView implements ViewInterface
 
 				if(choice=='4')
 				{
+					session.disconnect();
+					inputExecutor.shutdownNow();
 					System.out.println("Exiting game... Goodbye!");
-					System.exit(0);
+					return;
 				}
 
 				System.out.println("Enter lobby ID");
@@ -182,6 +221,10 @@ public class TUIView implements ViewInterface
 		});
 	}
 
+	/**
+	 * Request the user to place theis totem on a path card.
+	 * @param session active network session
+	 */
 	@Override
 	public void askPlaceTotem(Session session)
 	{
@@ -197,40 +240,50 @@ public class TUIView implements ViewInterface
 		});
 	}
 
+	/**
+	 * Handles the card selection phase for the user.
+	 * @param session active network session
+	 * @param cardsAmount number of cards the player is allowed to pick
+	 */
 	@Override
 	public void askPickCards(Session session, int[] cardsAmount)
 	{
 		inputExecutor.submit(() -> {
-			try
+			while(true)
 			{
-				List<String> selected=input.readCardPicks(lastState, cards, cardsAmount);
-				List<Card> rows=Stream.concat(lastState.lowerRow().stream(), lastState.upperRow().stream())
-						.map(id -> cards.get(id))
-						.toList();
-
 				try
 				{
+					List<String> selected=input.readCardPicks(lastState, cards, cardsAmount);
+					List<Card> rows=Stream.concat(lastState.lowerRow().stream(), lastState.upperRow().stream()).map(id -> cards.get(id)).toList();
+
 					InputValidator.validate(me, selected, rows);
 					session.takeCard(selected);
-				}
-				catch(IllegalArgumentException | NotEnoughFoodException | InvalidCardSelectionException e)
+					return;
+				} catch(IllegalArgumentException|NotEnoughFoodException|InvalidCardSelectionException e)
 				{
 					renderer.showError("Invalid move: "+e.getMessage());
-					askPickCards(session, cardsAmount);
+				} catch(Exception e)
+				{
+					renderer.showError("Failed to send action: "+e.getMessage());
+					break;
 				}
-			}
-			catch(Exception e)
-			{
-				renderer.showError("Failed to send action: "+e.getMessage());
 			}
 		});
 	}
 
+	/**
+	 * Display the global leaderboard retrieved from the database.
+	 * @param dto global leaderboard data
+	 */
     @Override
     public void showGlobalLeaderBoard(DatabaseDTO dto) {
         renderer.showGlobalLeaderBoard(dto, me);
     }
 
+	/**
+	 * Prompts the user after game end handles return-to-lobby flow.
+	 * @param session active network session
+	 */
 	@Override
 	public void askReturnToLobby(Session session)
 	{
