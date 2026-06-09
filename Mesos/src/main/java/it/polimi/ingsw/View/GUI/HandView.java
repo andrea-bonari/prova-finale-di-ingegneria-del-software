@@ -1,6 +1,5 @@
 package it.polimi.ingsw.View.GUI;
 import javafx.animation.*;
-import javafx.animation.*;
 import javafx.geometry.Pos;
 import javafx.scene.layout.*;
 import javafx.scene.control.Label;

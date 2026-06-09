@@ -384,7 +384,6 @@ public class ClientController implements PacketHandlerContext
 	 * to the view presentation.
 	 * @param dto the database DTO containing global player rankings
 	 */
-	@Override
     public void sendLeaderBoard(DatabaseDTO dto)
     {
         view.showGlobalLeaderBoard(dto);

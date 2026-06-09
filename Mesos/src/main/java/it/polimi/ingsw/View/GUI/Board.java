@@ -29,6 +29,7 @@ import it.polimi.ingsw.View.GUI.BoardComponents.PickableCardComponent;
 import it.polimi.ingsw.View.GUI.BoardComponents.PlayerComponent;
 import it.polimi.ingsw.View.GUI.Popup.CardModal;
 import it.polimi.ingsw.View.GUI.Popup.Modal;
+import it.polimi.ingsw.View.GUI.Popup.PlayerViewModal;
 import it.polimi.ingsw.View.GUI.TexturedAssets.TutorialCards;
 import it.polimi.ingsw.View.GUI.Utils.GameDTODiff;
 
@@ -157,7 +158,9 @@ public class Board extends Pane {
 
         // players
         playerComponents = gameDTO.players().stream()
-            .map(playerDTO -> new PlayerComponent(playerDTO, null))
+            .map(playerDTO -> new PlayerComponent(playerDTO, () -> {
+                Modal.show(this, new PlayerViewModal(playerDTO.tribe(), cards));
+            }))
             .collect(Collectors.toList());
 
         playerInfo.getChildren().addAll(playerComponents);

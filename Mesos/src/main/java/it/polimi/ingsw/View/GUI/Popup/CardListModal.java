@@ -4,11 +4,14 @@ import java.util.List;
 
 import it.polimi.ingsw.View.GUI.BoardComponents.CardComponent;
 import it.polimi.ingsw.View.GUI.Utils.TexturedAsset;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.layout.HBox;
 
 public class CardListModal extends HBox {
     public CardListModal(List<TexturedAsset> cards) {
+        setPadding(new Insets(18));
+        setStyle("-fx-background-color: rgba(0,0,0,0.46); -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: rgba(255,255,255,0.08); -fx-border-width: 1;");
         setSpacing(10);
         setAlignment(Pos.CENTER);
 
