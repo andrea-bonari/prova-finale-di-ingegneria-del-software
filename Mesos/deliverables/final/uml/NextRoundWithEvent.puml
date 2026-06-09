@@ -1,7 +1,6 @@
 @startuml
 title Next round with event card
 
-participant "View\n(client)" as V
 participant "Controller\n(server)" as C
 participant "Game\n(model)" as G
 participant "Board\n(model)" as B
@@ -10,11 +9,17 @@ participant "TribeDeck\n(model)"  as TD
 
 == Triggering next round==
 C -> G: nextRound()
-G -> G: resolveEvent()
+
+== Resolve events==
+note right of G
+    resolveEvents() groups event cards from the lower row
+    into otherEvents and sustenanceEvents, resolving
+    non-sustenance first (sorted by type then era)
+end note
+G -> G: resolveEvents()
 G -> B: getLowerRow()
 B --> G: List<Card>
 
-== Resolve events==
 loop for each eventCard
 	G -> EC: resolve(this)
 	note right of EC: abstract, executed in the \ncorrect event subclass
@@ -22,26 +27,38 @@ loop for each eventCard
 end
 
 == Rebuild board for new round==
-G -> B: discardLowerRowNoBuilding()
+G -> B: discardLowerRowNoBuildings()
 B --> G
 G -> B: moveToLowerRow()
 B --> G
 G -> G: refillUpperRow()
 
-loop i<players.size()+4 && !tribeDeck.isEmpty()
+loop i=currentUpperRowSize; i<players.size()+4 && !tribeDeck.isEmpty()
 	G -> TD: draw()
 	TD --> G: card: Card
 	G -> B: addToUpperRow(card)
 	B --> G
 	opt card.getEra() != currentEra
 		G -> G: handleEraChange(new era)
-		G -> B: remove building cards
+		opt new era==3
+		    G -> B: remove building from lower row
+		    note right of B: buildings removed from lower row\nonly on era 3 transition
+		end
+		G -> B: getUpperRow() (only buildings)
+		B --> G: toMove: List<Card>
+		loop for each building card in toMove
+            G -> B: removeFromUpperRow(toMove)
+            B --> G:
+            G -> B: addToLowerRow(toMove)
+            B --> G:
+		end
 		G -> TD: drawBuildings(new era)
 		TD --> G: buildings: List<Card>
 		G -> B: addToUpperRow(buildings)
+		G -> G: newEra
 	end
 end
 
-C -> G: currentRound++
-C --> V: GameDTO (broadcast)
+G -> G: currentRound++
+G --> C:
 @enduml

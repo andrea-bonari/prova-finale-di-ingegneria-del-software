@@ -5,83 +5,122 @@ participant "View\n(client)" as V
 participant "ClientController\n(client)" as CC
 participant "Session\n(network)" as S
 participant "ConnectionManager\n(network)" as CM
-participant "Lobby\n(server)" as L
+participant "SendUsernameEvent\n(network)" as SUE
+participant "SelectLobbyEvent\n(network)" as SLE
 participant "GameLobby\n(server)" as GL
+participant "Lobby\n(server)" as L
 participant "Controller\n(server)" as C
 participant "Player\n(model)" as P
 
-== Access request==
+== Connection establishment==
+note over S, CM
+    New TCP/RMI connection arrives.
+    registerNewPlayer is called by the connector
+    BEFORE any username is submitted
+end note
+S -> CM: registerNewPlayer(UUID, sendHandler)
+CM -> L: registerPlayer(UUID, sendHandler)
+note right
+    tempLobby is the pre-game lobby
+    where all player chose to create or log
+    into a game
+end note
+L --> CM:
+CM -> CM: refreshPlayerConnection(UUID)
+
+== Username submission==
 CC -> V: askPlayerUsername()
 V --> S: setUsername(username)
-S -> CM: registerNewPlayer(UUID, sendHandler)
+S -> CM: handleEvent(UUID, SendUsernameEvent)
+CM -> SUE: execute(connectionManager, tempLobby, sender)
 
-== Player connection==
-alt player already in a game
-    CM -> CM: reconnectRemap(username, lobby, senderUUID)
-    CM -> L: getSendHandler(senderUUID)
-    L --> CM: sendHandler: Consumer<Packet>
+alt player already in a game AND connect==false (reconnection)
+    SUE -> CM: getPlayerLobby(username)
+    CM --> SUE: gameLobby
+    note right of SUE
+        getController.getPlayer(username).connected==false
+        -> reconnection branch
+    end note
+    SUE -> CM: reconnectRemap(username, gameLobby, UUID)
+    CM -> L: getSendHandler(UUID)
+    L --> CM:
     CM -> L: removePlayer(username)
-    CM -> CM: disconnectionTimers.remove(oldUUID)
-    CM -> CM: handlers.remove(username)
+    L --> CM:
+    CM -> CM: find oldUUID, cancel and\n remove disconnectionTimer(oldUUID)
+    CM -> CM: handlers.removeIf(entry.username==username)
     CM -> GL: registerPlayer(username, sendHandler)
-    GL -> GL: disconnectedPlayer.remove(username)
+    GL -> L: registerPlayer(username, sendHandler)
+    L --> GL:
+    GL -> GL: handleReconnection(username)
+    GL -> GL: disconnectedPlayers.remove(username)
     GL -> C: reconnect(player)
-    C -> P: reconnect()
-    P --> C:
+    C -> P: connected=true
+    C -> C: reconnectedPlayer.add(player)
     C --> GL:
+    GL -> GL: sendToPlayer(username, GamePacket)
     GL --> CM:
-    CM -> CM: handlers.put(playerID, Pair<>(lobbyID, username))
-    CM -> CM: refreshPlayerConnection(senderUUID)
-    else unregistered user
-        CM -> CC: sendToPlayer(InitLobbyPacket)
-        CC -> CC: createLocalPlayer
-        CC -> V: askLobbySelection()
-        CC -> S: setLobby(lobbyID, maxPlayer)
-        CM -> CM: getUsername(senderUUID)
-        CM -> CM: getLobbyID(lobbyID)
-        alt new lobby
-            CM -> CM: createNewLobby(lobbyID, maxPlayer)
-            CM -> GL: setMaxPlayer(maxPlayer)
-            GL -> C: setMaxPlayer(maxPlayer)
-            C --> GL:
-            GL --> CM: GameLobby
-        else existing lobby
-            alt if lobby is full
-                CM -> CC: sendToPlayer(InitLobbyPacket)
-            end
-            CM -> CM: addPlayerToLobby(senderUUID, lobbyID, username)
-            CM -> CM: createNewLobby if not existing
-            CM -> L: removePlayer(username)
-            L --> CM:
-            CM -> CM: handlers.put(playerID, Pair<>(lobbyID, username))
-            CM -> GL: registerPlayer(username, lobbyID)
-            GL -> L: registerPlayer()
-            L --> GL:
-            GL -> C: addPlayer(new Player(senderUUID, username))
-            C --> CM:
-            CM -> CC: sendToPlayer(LobbySelectedPacket)
-        end
-    else username taken
-        CM -> CC: sendToPlayer(ErrorPacket)
-        CC -> V: showError()
+    CM -> CM: handlers.put(UUID, Pair<>(lobbyID, username))
+    CM -> CM: refreshPlayerConnection(UUID)
+else username not taken (new player)
+    SUE -> CM: setUsername(UUID, username)
+    CM --> SUE:
+    SUE -> CM: sendToPlayer(UUID, InitLobbyPacket)
+    CM --> CC: InitLobbyPacket
+
+    == Lobby selection==
+    CC -> CC: createLocalPlayer
+    CC -> V: askLobbySelection(session, dto)
+    V --> S: setLobby(lobbyID, maxPlayer)
+    S -> CM: handleEvent(UUID, SelectLobbyEvent)
+    CM -> SLE: execute(connectionManager, lobby, sender)
+    SLE -> CM: getUsername(UUID)
+    CM --> SLE: playerUsername
+    SLE -> CM: getGameLobby(lobbyID)
+    GM --> SLE: gameLobby (or null)
+
+    alt new lobby (gameLobby==null)
+        SLE -> CM: createNewLobby(lobbyID, maxPlayer)
+        note right of CM
+            Creates new GameLobby (which instantiates
+            Controller + Game + GameFSM internally)
+        end note
+        CM -> C: setMaxPlayer(maxPlayer)
+        C --> CM:
+        CM --> SLE: gameLobby
+    else existing lobby is full
+        SLE -> CM: sendToPlayer(UUID, InitLobbyPacket)
+        note right of SLE: returns, player redirect to lobby selection
+    else existing lobby has room
+    end
+
+    SLE -> CM: addPlayerToLobby(UUID, lobbyID, playerUsername)
+    CM -> L: getSendHandler(playerUsername)
+    L --> CM: sendHandler
+    CM -> L: removePlayer(playerUsername)
+    L --> CM:
+    CM -> GL: registerPlayer(playerUsername, sendHandler)
+    GL --> CM:
+    CM -> CM: handlers.put(UUID, Pair<>(lobbyID, playerUsername))
+    CM --> SLE:
+    SLE -> C: addPlayer(new Player(UUID, playerUsername))
+    C --> SLE:
+    SLE -> CM: sendToPlayer(UUID, (LobbySelectedPacket))
+    CM -> CC: LobbySelectedPacket
+
+    == Game start==
+    alt canStartGame() [via GameLobby.getController()]
+        SLE -> C: requestStartGame()
+        C --> SLE:
+        SLE -> GL: broadcast(new GamePacket(gameSnapshot())
+        GL --> CC: GamePacket
+    else
+        SLE -> GL: broadcast(new LobbyStatusPacket(status))
+        GL --> CC: LobbyStatusPacket
+    end
+else username already taken
+    SUE -> CM: sendToPlayer(UUID, ErrorPacket))
+    CM --> CC: ErrorPacket
+    CC -> V: showError()
 end
 
-== Start game==
-CM -> GL: canStartGame()
-GL -> C: canStartGame()
-C --> GL: boolean
-GL --> CM: boolean
-
-alt if game can start
-    CM -> GL: requestStartGame()
-    GL -> C: requestStartGame()
-    C -> C: validateState()
-    C -> C: canStartGame()
-    C --> GL:
-    CM -> GL: broadcast(GamePacket)
-    GL -> CC: GamePacket
-else update lobby status
-    CM -> GL: broadcast(LobbyStatusPacket)
-    GL -> CC: LobbyStatusPacket
-end
 @enduml

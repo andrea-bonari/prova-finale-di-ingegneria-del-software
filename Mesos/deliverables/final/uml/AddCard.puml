@@ -3,16 +3,22 @@ title Pick card and add to tribe
 
 participant "View\n(client)" as V
 participant "ClientController\n(client)" as CC
+participant "Session\n(network)" as S
+participant "ConnectionManager\n(network)" as CM
+participant "GameLobby\n(server)" as GL
+participant "TakeCardEvent\n(network)" as TCE
+participant "InputValidator\n(utils)" as IV
 participant "Controller\n(server)" as C
-participant "InputValidator\n(server)" as IV
 participant "Game\n(model)" as G
 participant "Board\n(model)" as B
 participant "Player\n(model)" as P
 participant "Tribe\n(model)" as T
+participant "Card\n(model)" as Card
+participant "BuildingEffect\n(model)" as BE
 
-C --> CC: GameDTO (broadcast)
-CC -> CC: onGameUpdate
-CC -> CC: updateLocalPlayer
+GL --> CC: GamePacket (broadcast)
+CC -> CC: onGameUpdate(dto)
+CC -> CC: updateLocalPlayer(dto)
 CC -> V: update(gameDTO)
 
 note left of V
@@ -25,7 +31,7 @@ alt is my turn
     CC -> CC: performAction()
     CC -> V: askPickCards(session, cardsAmount)
 
-    == Client-side input validation ==
+    == Client-side input validation==
     loop for each chosen card
         alt card is an event
             V -> V: show error, ask new selection
@@ -35,54 +41,70 @@ alt is my turn
             V -> V: add to chosenCards
         end
     end
-    V -> C: takeCards(selectedCards)
+    V -> S: takeCards(takeCardEvent(selectedCards))
+    S -> CM: handleEvent(UUID, TakeCardEvent)
+    CM -> GL: handleEvent(username, event, sender)
+    GL -> TCE: execute(connectionManager, gameLobby, sender)
 else wait next packet
 end
 
-== Turn/input validation ==
+== Turn/input validation==
+TCE -> C: takeCards(player, cardIDs)
 C -> C: validateState()
 C -> C: validateTurn()
-C -> IV: validateInput()
+
+== Card origin resolution==
+C -> B: getUpperRow()
+B --> C: List<Card>
+C -> B: getLowerRow()
+B --> C: List<Card>
+note right of C: accessed via game.getBoard();\nboth rows combined for InputValidator
+C -> IV: validate(player, cardIDs, currentRows)\nstatic call
 IV --> C:
 
 alt invalid input
-    C -> CC: sendToPlayer(ErrorPacket)
+    C --> TCE: throws exception
+    TCE -> CM: sendToPlayer(UUID, ErrorPacket))
+    CM --> CC: ErrorPacket
     CC -> V: showError()
 end
 
-=== Model manipulation ==
-== Card origin resolution ==
-C -> G: getUpperRow()
-G -> B: getUpperRow()
-B --> G: List<Card>
-G --> C: List<Card>
-
+=== Model manipulation==
 loop for each cardID in chosenCard
 |||
     alt cardID found in UpperRow
         C -> G: takeFromUpperRow(player, index)
-        G -> P: addToTribe(card)
-        G -> B: removeFromUpperRow(index)
     else cardID found in LowerRow
         C -> G: takeFromLowerRow(player, index)
-        G -> P: addToTribe(card)
-        G -> B: removeFromLowerRow(index)
     end
 
-    == Adding card to player's tribe ==
+    == Adding card to player's tribe==
+    G -> P: addToTribe(card)
     alt card is building
         P -> P: spendFood(card cost-builderDiscount)
         P -> T: addCard(card)
-        P -> P: card.onAcquire(this player)
+        P -> Card: onAcquire(player)
     else
         P -> T: addCard(card)
-        P -> P: card.onAcquire(this player)
+        P -> Card: onAcquire(player)
         loop for each building in player's tribe
-            P -> P: building.onCharacterAdded(this player, card)
+            P -> BE: onCharacterAdded(player, card)
+            note right of BE: accessed via building.getEffect()
         end
     end
+    P --> G:
+    G -> B: removeFromUpperRow(index)
+    note right of B: or removedFromLowerRow(index)\ndepending on which was used
 end
 
+C -> G: completePathAction(player)
 G --> C:
-C --> CC: GameDTO (broadcast)
+
+opt getPathOrder().isEmpty()
+    C -> C: gameEventBroker.publish(ResolveEvent)
+end
+
+C --> TCE:
+TCE -> GL: broadcast(new GamePacket(gameSnapshot))
+GL --> CC: GamePacket
 @enduml
