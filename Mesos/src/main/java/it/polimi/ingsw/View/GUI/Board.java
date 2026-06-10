@@ -1,7 +1,9 @@
 package it.polimi.ingsw.View.GUI;
+
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
@@ -10,11 +12,9 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
-import java.util.Set;
 import java.util.ArrayList;
 import java.util.ArrayDeque;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Deque;
 import java.util.stream.Collectors;
 
@@ -23,7 +23,9 @@ import it.polimi.ingsw.DTOs.PlayerDTO;
 import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.OfferCard;
+import it.polimi.ingsw.Model.Cards.TribeCard;
 import it.polimi.ingsw.Network.client.Session;
+import it.polimi.ingsw.Utils.InputValidator;
 import it.polimi.ingsw.View.GUI.BoardComponents.CardComponent;
 import it.polimi.ingsw.View.GUI.BoardComponents.PickableCardComponent;
 import it.polimi.ingsw.View.GUI.BoardComponents.PlayerComponent;
@@ -50,10 +52,17 @@ public class Board extends Pane {
     private HBox bottomRow;
     private StackPane overlayLayer;
 
+    private Player me;
+
     private HashMap<String, Card> cards;
     private final Object updateLock = new Object();
     private boolean updateRunning;
     private final Deque<GameDTO> queuedUpdates = new ArrayDeque<>();
+
+    private int cardsToTakeUpper = 0;
+    private int cardsToTakeLower = 0;
+
+    private List<String> selectedCards = new ArrayList<>();
 
     private Session session;
 
@@ -98,31 +107,46 @@ public class Board extends Pane {
             HBox offer = new HBox(0);
 
             centerRow.getChildren().addAll(deck, turnOrder, offer);
-            box.getChildren().addAll(topRow, centerRow, bottomRow);
+            box.getChildren().addAll(
+                GUICommons.build(new ScrollPane(topRow), sp -> {
+                    sp.setFitToHeight(true);
+                    sp.setFitToWidth(true);
+                    sp.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+                    sp.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+                }),
+                centerRow,
+                GUICommons.build(new ScrollPane(bottomRow), sp -> {
+                    sp.setFitToHeight(true);
+                    sp.setFitToWidth(true);
+                    sp.setHbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+                    sp.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+                })
+            );
 
             // deck card
-            deckCard = GUICommons.build(new CardComponent(String.format("proprietary/cards_backs/card_back_1.png"), normalCardScale, false), card -> {
-                deck.setAlignment(Pos.CENTER);
-            });
+            deckCard = GUICommons.build(
+                    new CardComponent(String.format("proprietary/cards_backs/card_back_1.png"), normalCardScale, false),
+                    card -> {
+                        deck.setAlignment(Pos.CENTER);
+                    });
 
             deck.getChildren().add(deckCard);
 
             // turn order card
             turnOrderCard = new OrderView(
-                String.format("proprietary/turn_order_cards/turn_order_card_%d.jpeg", turnOrderCount),
-                offerCardScale,
-                turnOrderCount
-            );
+                    String.format("proprietary/turn_order_cards/turn_order_card_%d.jpeg", turnOrderCount),
+                    offerCardScale,
+                    turnOrderCount);
 
             turnOrder.getChildren().add(turnOrderCard);
 
             // offer cards
             offerCards = gameDTO.path().stream()
-                .map(offerCardDTO -> new PieceView(
-                    String.format("proprietary/offer_cards/offer_card_%c.png", Character.toLowerCase(offerCardDTO.id())),
-                    offerCardScale
-                ))
-                .collect(Collectors.toList());
+                    .map(offerCardDTO -> new PieceView(
+                            String.format("proprietary/offer_cards/offer_card_%c.png",
+                                    Character.toLowerCase(offerCardDTO.id())),
+                            offerCardScale))
+                    .collect(Collectors.toList());
 
             offer.getChildren().addAll(offerCards);
         });
@@ -133,7 +157,8 @@ public class Board extends Pane {
             box.setMinHeight(Region.USE_PREF_SIZE);
             box.setMaxHeight(Region.USE_PREF_SIZE);
             box.setMaxWidth(Region.USE_PREF_SIZE);
-            box.setStyle("-fx-background-color: rgba(0, 0, 0, 0.42); -fx-background-radius: 20 0 0 20; -fx-border-radius: 20 0 0 20; -fx-border-color: rgba(255, 255, 255, 0.16); -fx-border-width: 1;");
+            box.setStyle(
+                    "-fx-background-color: rgba(0, 0, 0, 0.42); -fx-background-radius: 20 0 0 20; -fx-border-radius: 20 0 0 20; -fx-border-color: rgba(255, 255, 255, 0.16); -fx-border-width: 1;");
             HBox.setMargin(box, new Insets(70, 0, 0, 0));
         });
 
@@ -153,34 +178,34 @@ public class Board extends Pane {
         // top and bottom rows
         topRowCards = new ArrayList<>();
         bottomRowCards = new ArrayList<>();
-        topRow.getChildren().add(new PickableCardComponent(List.of(), normalCardScale, false, () -> {}, () -> {}, ""));
-        bottomRow.getChildren().add(new PickableCardComponent(List.of(), normalCardScale, false, () -> {}, () -> {}, ""));
+        topRow.getChildren().add(new PickableCardComponent(List.of(), normalCardScale, false, () -> {
+        }, () -> {
+        }, ""));
+        bottomRow.getChildren().add(new PickableCardComponent(List.of(), normalCardScale, false, () -> {
+        }, () -> {
+        }, ""));
 
         // players
         playerComponents = gameDTO.players().stream()
-            .map(playerDTO -> new PlayerComponent(playerDTO, () -> {
-                Modal.show(this, new PlayerViewModal(playerDTO.tribe(), cards));
-            }))
-            .collect(Collectors.toList());
+                .map(playerDTO -> new PlayerComponent(playerDTO, () -> {
+                    Modal.show(this, new PlayerViewModal(playerDTO.tribe(), cards));
+                }))
+                .collect(Collectors.toList());
 
         playerInfo.getChildren().addAll(playerComponents);
 
-        // tutorials 
+        // tutorials
         tutorialCards.getChildren().addAll(
-            new CardComponent(String.format("proprietary/tutorial_cards/tutorial_card_1.png"), offerCardScale, true,
-                () -> Modal.show(this, new CardModal(new TutorialCards.TutorialCardEvents()))
-            ),
-            new CardComponent(String.format("proprietary/tutorial_cards/tutorial_card_2.png"), offerCardScale, true,
-                () -> Modal.show(this, new CardModal(new TutorialCards.TutorialCardEnd()))
-            )
-        );
+                new CardComponent(String.format("proprietary/tutorial_cards/tutorial_card_1.png"), offerCardScale, true,
+                        () -> Modal.show(this, new CardModal(new TutorialCards.TutorialCardEvents()))),
+                new CardComponent(String.format("proprietary/tutorial_cards/tutorial_card_2.png"), offerCardScale, true,
+                        () -> Modal.show(this, new CardModal(new TutorialCards.TutorialCardEnd()))));
 
         // totems
         totems = new ArrayList<>();
         for (int i = 0; i < turnOrderCount; i++) {
             final int positionIndex = gameDTO.turnOrderCard().slots().indexOf(
-                gameDTO.players().get(i).id()
-            );
+                    gameDTO.players().get(i).id());
 
             String color = switch (i) {
                 case 0 -> "blue";
@@ -192,11 +217,10 @@ public class Board extends Pane {
             };
 
             PlayerView totem = new PlayerView(
-                GUICommons.resourceUrl("proprietary/totems/totem_%s.png", color), 
-                0.1,
-                gameDTO.players().get(i).id(),
-                () -> turnOrderCard.getAbsolutePositions().get(positionIndex)
-            );
+                    GUICommons.resourceUrl("proprietary/totems/totem_%s.png", color),
+                    0.1,
+                    gameDTO.players().get(i).id(),
+                    () -> turnOrderCard.getAbsolutePositions().get(positionIndex));
 
             overlayLayer.getChildren().add(totem);
             totems.add(totem);
@@ -216,7 +240,8 @@ public class Board extends Pane {
             updateRunning = true;
         }
 
-        // Updates are run sequentially in a separate thread to animate the changes without blocking the JavaFX thread.
+        // Updates are run sequentially in a separate thread to animate the changes
+        // without blocking the JavaFX thread.
         new Thread(() -> {
             try {
                 while (true) {
@@ -247,9 +272,10 @@ public class Board extends Pane {
         Platform.runLater(() -> {
             playerComponents.forEach(playerComponent -> {
                 PlayerDTO updatedDTO = diff.getPlayerDTO().stream()
-                    .filter(p -> p.id().equals(playerComponent.getPlayerId()))
-                    .findFirst()
-                    .orElseThrow(() -> new IllegalStateException("Player not found: " + playerComponent.getPlayerId()));
+                        .filter(p -> p.id().equals(playerComponent.getPlayerId()))
+                        .findFirst()
+                        .orElseThrow(
+                                () -> new IllegalStateException("Player not found: " + playerComponent.getPlayerId()));
 
                 playerComponent.update(updatedDTO);
             });
@@ -263,9 +289,9 @@ public class Board extends Pane {
 
             diff.getTotemMovesToTurnOrderCard().forEach((playerId, turnOrderIndex) -> {
                 PlayerView totem = totems.stream()
-                    .filter(t -> t.getPlayerId().equals(playerId))
-                    .findFirst()
-                    .orElseThrow(() -> new IllegalStateException("Totem not found for player: " + playerId));
+                        .filter(t -> t.getPlayerId().equals(playerId))
+                        .findFirst()
+                        .orElseThrow(() -> new IllegalStateException("Totem not found for player: " + playerId));
 
                 totem.MoveTo(turnOrderCard.getAbsolutePositions().get(turnOrderIndex), TRANSITION_DURATION);
 
@@ -290,17 +316,20 @@ public class Board extends Pane {
             diff.getDiscardedCards().forEach(this::destryCard);
         });
 
-        // For each card added to the lower row, animate it moving from the deck to the lower row
+        // For each card added to the lower row, animate it moving from the deck to the
+        // lower row
         diff.getCardsAddedToLower().forEach(cardId -> {
             Card card = cards.get(cardId);
             PickableCardComponent cardComponent = new PickableCardComponent(
-                card.getTexturePaths(),
-                normalCardScale,
-                true,
-                () -> { Modal.show(this, new CardModal(card)); },
-                () -> { },
-                cardId
-            );
+                    card.getTexturePaths(),
+                    normalCardScale,
+                    true,
+                    () -> {
+                        Modal.show(this, new CardModal(card));
+                    },
+                    () -> {
+                    },
+                    cardId);
 
             Platform.runLater(() -> {
                 deckCard.getChildren().add(cardComponent);
@@ -316,20 +345,19 @@ public class Board extends Pane {
             }
         });
 
-        // for each card added to the upper row, animate it moving from the deck to the upper row
+        // for each card added to the upper row, animate it moving from the deck to the
+        // upper row
         diff.getCardsAddedToUpper().forEach(cardId -> {
             Card card = cards.get(cardId);
             PickableCardComponent cardComponent = new PickableCardComponent(
-                card.getTexturePaths(),
-                normalCardScale,
-                true,
-                () -> { Modal.show(this, new CardModal(card)); },
-                () -> {
-                    // TODO: sposta nel deck
-                    // diminuisce contatore -> aggiunge a un set di carte da prendere -> quando è 0, invia al server
-                },
-                cardId
-            );
+                    card.getTexturePaths(),
+                    normalCardScale,
+                    true,
+                    () -> { },
+                    () -> {
+                        Modal.show(this, new CardModal(card));
+                    },
+                    cardId);
 
             Platform.runLater(() -> {
                 deckCard.getChildren().add(cardComponent);
@@ -345,12 +373,13 @@ public class Board extends Pane {
             }
         });
 
-        // for each card moved from upper to lower, animate it moving from the upper row to the lower row
+        // for each card moved from upper to lower, animate it moving from the upper row
+        // to the lower row
         diff.getCardsMovedToLower().forEach(cardId -> {
             PickableCardComponent cardComponent = topRowCards.stream()
-                .filter(c -> c.getCardId().equals(cardId))
-                .findFirst()
-                .orElseThrow(() -> new IllegalStateException("Card not found in upper row: " + cardId));
+                    .filter(c -> c.getCardId().equals(cardId))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException("Card not found in upper row: " + cardId));
 
             Platform.runLater(() -> {
                 cardComponent.moveToHbox(bottomRow, overlayLayer, TRANSITION_DURATION);
@@ -371,6 +400,7 @@ public class Board extends Pane {
 
     /**
      * Just destroys the card without animation
+     * 
      * @param card the id of the card to destroy
      */
     private void destryCard(String card) {
@@ -393,110 +423,83 @@ public class Board extends Pane {
 
     private void moveTotemToOfferCard(String playerId, int offerCardIndex) {
         PlayerView totem = totems.stream()
-            .filter(t -> t.getPlayerId().equals(playerId))
-            .findFirst()
-            .orElseThrow(() -> new IllegalStateException("Totem not found for player: " + playerId));
+                .filter(t -> t.getPlayerId().equals(playerId))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Totem not found for player: " + playerId));
 
         PieceView offerCard = offerCards.get(offerCardIndex);
 
         totem.MoveTo(offerCard.getCenter(), TRANSITION_DURATION);
     }
 
+    private void takeCard(Boolean isUpper, String cardId) {
+        if (isUpper) {
+            cardsToTakeUpper--;
+
+            if (cardsToTakeUpper == 0) {
+                topRowCards.stream()
+                        .forEach(c -> c.setLeftClickCallback(null));
+            }
+        } else {
+            cardsToTakeLower--;
+
+            if (cardsToTakeLower == 0) {
+                bottomRowCards.stream()
+                        .forEach(c -> c.setLeftClickCallback(null));
+            }
+        }
+
+        selectedCards.add(cardId);
+
+        if (cardsToTakeUpper == 0 && cardsToTakeLower == 0) {
+            try {
+                session.takeCard(selectedCards);
+            } catch (Exception _) {
+            }
+            selectedCards.clear();
+        }
+    }
+
+    public boolean tryPickCardCallback(PickableCardComponent card) {
+        TribeCard cardData = (TribeCard)cards.get(card.getCardId());
+
+        try {
+            InputValidator.validate(me, card.getCardId(), null);
+        } catch (Exception _) {
+            return false;
+        }
+
+        me.addToTribe(cardData);
+
+        // TODO: animare che va nella mano
+        return true;
+    }
+
     public void askPickCards(Session session, int[] cardsAmount) {
         this.session = session;
 
+        topRowCards.stream().filter(c -> !cards.get(c.getCardId()).isEvent()).forEach(card -> {
+            card.setLeftClickCallback(() -> {
+                if(tryPickCardCallback(card)) {
+                    takeCard(true, card.getCardId());
+                }
+            });
+        });
 
-
-        new Thread(()->{
-            // takeCardsInput(cardsAmount[0], cardsAmount[1]);
-        }).start();
+        bottomRowCards.stream().filter(c -> !cards.get(c.getCardId()).isEvent()).forEach(card -> {
+            card.setLeftClickCallback(() -> {
+                if(tryPickCardCallback(card)) {
+                    takeCard(false, card.getCardId());
+                }
+            });
+        });
     }
 
-    public void askPlaceTotem(Session session){
+    public void askPlaceTotem(Session session) {
         this.session = session;
-
-        new Thread(()->{
-            // pedina.setMouseTransparent(false);
-        }).start();
     }
 
-    // private void takeCardsInput(int upperAmount, int lowerAmount){
-    //     Set<String> selectedCards=new HashSet<>();
-    //     int[]upperPick={0};
-    //     int[]lowerPick={0};
-    //     boolean[] completed={false};
-    //     Runnable checkCompleted=()->{
-    //         if(completed[0]){
-    //             return;
-    //         }
-    //         if(upperPick[0]>=upperAmount && lowerPick[0]>=lowerAmount){
-    //             completed[0]=true;
-    //             for(var n:UpperRow.getChildren()){
-    //                 n.setMouseTransparent(true);
-    //             }
-    //             for(var n: LowerRow.getChildren()){
-    //                 n.setMouseTransparent(true);
-    //             }
-
-    //             session.TakeCard(selectedCards);
-    //         }
-    //     };
-    //     for(var node: UpperRow.getChildren()){
-    //         CardSlot card=(CardSlot) node;
-    //         card.setMouseTransparent(false);
-    //         card.setOnMouseClicked(e->{
-    //             e.consume();
-    //             if(completed[0]){
-    //                 return;
-    //             }
-    //             if(upperPick[0]>=upperAmount){
-    //                 return;
-    //             }
-    //             if(selectedCards.contains(card.getCardID())){
-    //                 return;
-    //             }
-    //             upperPick[0]++;
-    //             selectedCards.add(card.getCardID());
-    //             selectedCard=card;
-    //             moveSelectedToHand();
-    //             if(upperPick[0]>=upperAmount){
-    //                 for(var n:UpperRow.getChildren()){
-    //                     n.setMouseTransparent(true);
-    //                 }
-    //             }
-    //             checkCompleted.run();
-
-
-    //         });
-    //     }
-    //     for(var node: LowerRow.getChildren()){
-    //         CardSlot card=(CardSlot) node;
-    //         card.setMouseTransparent(false);
-    //         card.setOnMouseClicked(e->{
-    //             e.consume();
-    //             if(completed[0]){
-    //                 return;
-    //             }
-    //             if(lowerPick[0]>=lowerAmount){
-    //                 return;
-    //             }
-    //             if(selectedCards.contains(card.getCardID())){
-    //                 return;
-    //             }
-    //             lowerPick[0]++;
-    //             selectedCards.add(card.getCardID());
-    //             selectedCard=card;
-    //             moveSelectedToHand();
-    //             if(lowerPick[0]>=lowerAmount){
-    //                 for(var n:LowerRow.getChildren()){
-    //                     n.setMouseTransparent(true);
-    //                 }
-    //             }
-    //             checkCompleted.run();
-
-
-    //         });
-    //     }
-    // }
-
+    public void setPlayer(Player me) {
+        this.me = me;
+    }
 }

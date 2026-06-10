@@ -39,4 +39,9 @@ public class InputValidator
 			local.addToTribe((TribeCard)card);
 		}
 	}
+
+	public static void validate(Player player, String cardID, List<Card> rows)
+	{
+		validate(player, List.of(cardID), rows);
+	}
 }

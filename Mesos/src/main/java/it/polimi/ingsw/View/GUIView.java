@@ -137,7 +137,7 @@ public class GUIView extends Application implements ViewInterface {
         }
 
         runOnFxThread(() -> {
-            ((Board) currentScreen).askPickCards(session, cardsAmount);;
+            ((Board) currentScreen).askPickCards(session, cardsAmount);
         });
     }
 
@@ -199,7 +199,14 @@ public class GUIView extends Application implements ViewInterface {
 
     @Override
     public void setPlayer(Player me) {
-        this.me = me;
+        if (!(currentScreen instanceof Board)) {
+            showError("Cannot pick cards right now");
+            return;
+        }
+
+        runOnFxThread(() -> {
+            ((Board) currentScreen).setPlayer(me);
+        });
     }
 
     @Override
