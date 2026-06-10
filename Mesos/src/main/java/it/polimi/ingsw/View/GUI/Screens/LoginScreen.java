@@ -1,7 +1,8 @@
-package it.polimi.ingsw.View.GUI;
+package it.polimi.ingsw.View.GUI.Screens;
 
 import it.polimi.ingsw.Client.ClientController;
 import it.polimi.ingsw.Network.client.Session;
+import it.polimi.ingsw.View.GUI.Utils.GUICommons;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextField;

@@ -8,6 +8,8 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
 import java.util.HashMap;
 import java.util.Map;
+
+import it.polimi.ingsw.View.GUI.Utils.GUICommons;
 import javafx.animation.FadeTransition;
 import javafx.animation.ParallelTransition;
 import javafx.animation.TranslateTransition;

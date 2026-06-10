@@ -1,19 +1,19 @@
-package it.polimi.ingsw.View.GUI;
+package it.polimi.ingsw.View.GUI.BoardComponents;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
-import it.polimi.ingsw.View.GUI.BoardComponents.CardComponent;
 import it.polimi.ingsw.View.GUI.Utils.Constants;
+import it.polimi.ingsw.View.GUI.Utils.GUICommons;
 import it.polimi.ingsw.View.GUI.Utils.Vector2;
 
-public class OrderView extends CardComponent {
+public class TurnOrderCardComponent extends CardComponent {
 
     private List<Vector2> relativePositions;
 
     private final static double xCord = 325 / Constants.TurnOrderCardSize.x();
 
-    public OrderView(String imagePath, double size, int playerCount) {
+    public TurnOrderCardComponent(String imagePath, double size, int playerCount) {
         super(imagePath, size, false, null);
 
         List<Integer> yPositions = switch (playerCount) {

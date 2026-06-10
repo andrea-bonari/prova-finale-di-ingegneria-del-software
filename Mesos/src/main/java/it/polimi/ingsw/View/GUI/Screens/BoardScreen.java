@@ -1,4 +1,4 @@
-package it.polimi.ingsw.View.GUI;
+package it.polimi.ingsw.View.GUI.Screens;
 
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -28,23 +28,27 @@ import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.Utils.InputValidator;
 import it.polimi.ingsw.View.GUI.BoardComponents.CardComponent;
 import it.polimi.ingsw.View.GUI.BoardComponents.PickableCardComponent;
+import it.polimi.ingsw.View.GUI.BoardComponents.OfferCardComponent;
 import it.polimi.ingsw.View.GUI.BoardComponents.PlayerComponent;
+import it.polimi.ingsw.View.GUI.BoardComponents.TotemComponent;
+import it.polimi.ingsw.View.GUI.BoardComponents.TurnOrderCardComponent;
 import it.polimi.ingsw.View.GUI.Popup.CardModal;
 import it.polimi.ingsw.View.GUI.Popup.Modal;
 import it.polimi.ingsw.View.GUI.Popup.PlayerViewModal;
 import it.polimi.ingsw.View.GUI.TexturedAssets.TutorialCards;
+import it.polimi.ingsw.View.GUI.Utils.GUICommons;
 import it.polimi.ingsw.View.GUI.Utils.GameDTODiff;
 
-public class Board extends Pane {
+public class BoardScreen extends Pane {
     private static final double offerCardScale = 0.2;
     private static final double normalCardScale = 0.17;
     private static final int TRANSITION_DURATION = 300;
 
     private List<PlayerComponent> playerComponents;
     private CardComponent deckCard;
-    private List<PieceView> offerCards;
-    private OrderView turnOrderCard;
-    private List<PlayerView> totems;
+    private List<OfferCardComponent> offerCards;
+    private TurnOrderCardComponent turnOrderCard;
+    private List<TotemComponent> totems;
     private GameDTO previousDTO;
     private List<PickableCardComponent> topRowCards;
     private List<PickableCardComponent> bottomRowCards;
@@ -66,7 +70,7 @@ public class Board extends Pane {
 
     private Session session;
 
-    public Board(GameDTO gameDTO, HashMap<String, Card> cards, List<OfferCard> path, Player me) {
+    public BoardScreen(GameDTO gameDTO, HashMap<String, Card> cards, List<OfferCard> path, Player me) {
         this.cards = cards;
 
         setPrefSize(1920, 1080);
@@ -133,7 +137,7 @@ public class Board extends Pane {
             deck.getChildren().add(deckCard);
 
             // turn order card
-            turnOrderCard = new OrderView(
+            turnOrderCard = new TurnOrderCardComponent(
                     String.format("proprietary/turn_order_cards/turn_order_card_%d.jpeg", turnOrderCount),
                     offerCardScale,
                     turnOrderCount);
@@ -142,7 +146,7 @@ public class Board extends Pane {
 
             // offer cards
             offerCards = gameDTO.path().stream()
-                    .map(offerCardDTO -> new PieceView(
+                    .map(offerCardDTO -> new OfferCardComponent(
                             String.format("proprietary/offer_cards/offer_card_%c.png",
                                     Character.toLowerCase(offerCardDTO.id())),
                             offerCardScale))
@@ -216,7 +220,7 @@ public class Board extends Pane {
                 default -> throw new IllegalArgumentException("Invalid player index: " + i);
             };
 
-            PlayerView totem = new PlayerView(
+            TotemComponent totem = new TotemComponent(
                     GUICommons.resourceUrl("proprietary/totems/totem_%s.png", color),
                     0.1,
                     gameDTO.players().get(i).id(),
@@ -288,7 +292,7 @@ public class Board extends Pane {
             diff.getTotemMovesToOfferCard().forEach(this::moveTotemToOfferCard);
 
             diff.getTotemMovesToTurnOrderCard().forEach((playerId, turnOrderIndex) -> {
-                PlayerView totem = totems.stream()
+                TotemComponent totem = totems.stream()
                         .filter(t -> t.getPlayerId().equals(playerId))
                         .findFirst()
                         .orElseThrow(() -> new IllegalStateException("Totem not found for player: " + playerId));
@@ -422,12 +426,12 @@ public class Board extends Pane {
     }
 
     private void moveTotemToOfferCard(String playerId, int offerCardIndex) {
-        PlayerView totem = totems.stream()
+        TotemComponent totem = totems.stream()
                 .filter(t -> t.getPlayerId().equals(playerId))
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("Totem not found for player: " + playerId));
 
-        PieceView offerCard = offerCards.get(offerCardIndex);
+        OfferCardComponent offerCard = offerCards.get(offerCardIndex);
 
         totem.MoveTo(offerCard.getCenter(), TRANSITION_DURATION);
     }

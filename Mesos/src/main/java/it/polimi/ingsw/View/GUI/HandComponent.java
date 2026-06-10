@@ -5,6 +5,7 @@ import java.util.List;
 
 import impl.org.controlsfx.collections.MappingChange.Map;
 import it.polimi.ingsw.Model.Cards.Card;
+import it.polimi.ingsw.View.GUI.Utils.GUICommons;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 

@@ -1,7 +1,8 @@
-package it.polimi.ingsw.View.GUI;
+package it.polimi.ingsw.View.GUI.Screens;
 
 import it.polimi.ingsw.DTOs.LobbyStatusDTO;
 import it.polimi.ingsw.Model.Player;
+import it.polimi.ingsw.View.GUI.Utils.GUICommons;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;

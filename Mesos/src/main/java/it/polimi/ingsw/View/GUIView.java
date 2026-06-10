@@ -10,6 +10,12 @@ import it.polimi.ingsw.Model.Cards.OfferCard;
 import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.View.GUI.*;
+import it.polimi.ingsw.View.GUI.Screens.BoardScreen;
+import it.polimi.ingsw.View.GUI.Screens.IntroScreen;
+import it.polimi.ingsw.View.GUI.Screens.LobbySelectScreen;
+import it.polimi.ingsw.View.GUI.Screens.LobbyStatusScreen;
+import it.polimi.ingsw.View.GUI.Screens.LoginScreen;
+import it.polimi.ingsw.View.GUI.Utils.GUICommons;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.Cursor;
@@ -92,11 +98,11 @@ public class GUIView extends Application implements ViewInterface {
     @Override
     public void update(GameDTO gameDTO) {
         runOnFxThread(() -> {
-            if (!(currentScreen instanceof Board)) {
-                showScreen(new Board(gameDTO, cards, path, me));
+            if (!(currentScreen instanceof BoardScreen)) {
+                showScreen(new BoardScreen(gameDTO, cards, path, me));
             }
 
-            ((Board) currentScreen).update(gameDTO);
+            ((BoardScreen) currentScreen).update(gameDTO);
         });
     }
 
@@ -131,25 +137,25 @@ public class GUIView extends Application implements ViewInterface {
 
     @Override
     public void askPickCards(Session session, int[] cardsAmount) {
-        if (!(currentScreen instanceof Board)) {
+        if (!(currentScreen instanceof BoardScreen)) {
             showError("Cannot pick cards right now");
             return;
         }
 
         runOnFxThread(() -> {
-            ((Board) currentScreen).askPickCards(session, cardsAmount);
+            ((BoardScreen) currentScreen).askPickCards(session, cardsAmount);
         });
     }
 
     @Override
     public void askPlaceTotem(Session session) {
-        if (!(currentScreen instanceof Board)) {
+        if (!(currentScreen instanceof BoardScreen)) {
             showError("Cannot place totem right now");
             return;
         }
 
         runOnFxThread(() -> {
-            ((Board) currentScreen).askPlaceTotem(session);
+            ((BoardScreen) currentScreen).askPlaceTotem(session);
         });
     }
 
@@ -199,13 +205,13 @@ public class GUIView extends Application implements ViewInterface {
 
     @Override
     public void setPlayer(Player me) {
-        if (!(currentScreen instanceof Board)) {
+        if (!(currentScreen instanceof BoardScreen)) {
             showError("Cannot pick cards right now");
             return;
         }
 
         runOnFxThread(() -> {
-            ((Board) currentScreen).setPlayer(me);
+            ((BoardScreen) currentScreen).setPlayer(me);
         });
     }
 

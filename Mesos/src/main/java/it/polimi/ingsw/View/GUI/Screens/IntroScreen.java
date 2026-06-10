@@ -1,5 +1,6 @@
-package it.polimi.ingsw.View.GUI;
+package it.polimi.ingsw.View.GUI.Screens;
 
+import it.polimi.ingsw.View.GUI.Utils.GUICommons;
 import javafx.animation.*;
 import javafx.application.Platform;
 import javafx.geometry.Insets;

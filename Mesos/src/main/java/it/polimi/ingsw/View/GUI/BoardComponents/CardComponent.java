@@ -3,8 +3,8 @@ package it.polimi.ingsw.View.GUI.BoardComponents;
 import java.util.ArrayList;
 import java.util.List;
 
-import it.polimi.ingsw.View.GUI.GUICommons;
 import it.polimi.ingsw.View.GUI.Utils.Constants;
+import it.polimi.ingsw.View.GUI.Utils.GUICommons;
 import it.polimi.ingsw.View.GUI.Utils.Vector2;
 import javafx.animation.AnimationTimer;
 import javafx.geometry.Bounds;

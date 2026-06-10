@@ -11,7 +11,7 @@ import javafx.scene.text.FontWeight;
 
 public class PlayerComponent extends HBox {
     private PlayerDTO playerDTO;
-    private PointIndicator pointIndicator;
+    private PointIndicatorComponent pointIndicator;
 
     public PlayerComponent(PlayerDTO playerDTO, Runnable onNameClick) {
         this.playerDTO = playerDTO;
@@ -40,7 +40,7 @@ public class PlayerComponent extends HBox {
 
         nameBox.getChildren().add(nameLabel);
 
-        pointIndicator = new PointIndicator(playerDTO.food(), playerDTO.prestige(), 50, 16);
+        pointIndicator = new PointIndicatorComponent(playerDTO.food(), playerDTO.prestige(), 50, 16);
 
         HBox pointsBox = new HBox();
         pointsBox.setAlignment(Pos.CENTER_LEFT);

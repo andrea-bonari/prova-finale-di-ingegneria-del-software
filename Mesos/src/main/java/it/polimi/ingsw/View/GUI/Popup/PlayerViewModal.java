@@ -4,8 +4,8 @@ import java.util.HashMap;
 import java.util.List;
 
 import it.polimi.ingsw.Model.Cards.Card;
-import it.polimi.ingsw.View.GUI.GUICommons;
 import it.polimi.ingsw.View.GUI.BoardComponents.CardComponent;
+import it.polimi.ingsw.View.GUI.Utils.GUICommons;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.layout.HBox;

@@ -1,17 +1,17 @@
 package it.polimi.ingsw.View.GUI.BoardComponents;
 
-import it.polimi.ingsw.View.GUI.GUICommons;
+import it.polimi.ingsw.View.GUI.Utils.GUICommons;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 
-public class PointIndicator extends HBox {
+public class PointIndicatorComponent extends HBox {
     private Label foodLabel;
     private Label prestigeLabel;
 
-    public PointIndicator(int food, int prestige, int sizeY, int fontSize) {
+    public PointIndicatorComponent(int food, int prestige, int sizeY, int fontSize) {
         super(15);
         setPrefHeight(sizeY);
         buildLayout(sizeY, fontSize);

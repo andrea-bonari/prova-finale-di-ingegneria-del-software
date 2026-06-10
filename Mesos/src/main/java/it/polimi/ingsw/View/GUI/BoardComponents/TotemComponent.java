@@ -1,4 +1,4 @@
-package it.polimi.ingsw.View.GUI;
+package it.polimi.ingsw.View.GUI.BoardComponents;
 
 
 import javafx.application.Platform;
@@ -15,14 +15,14 @@ import it.polimi.ingsw.View.GUI.Utils.Vector2;
 import javafx.animation.Animation;
 import javafx.animation.AnimationTimer;
 
-public class PlayerView extends StackPane {
+public class TotemComponent extends StackPane {
     private static final Vector2 imageAnchor = new Vector2(200, 455).divide(Constants.TotemSize).opposite();
 
     private final ImageView imageView;
     private ScaleTransition pulseAnimation;
     private final String playerId;
 
-    public PlayerView(String imagePath, double size, String playerId, Supplier<Vector2> positionSupplier) {
+    public TotemComponent(String imagePath, double size, String playerId, Supplier<Vector2> positionSupplier) {
         this.playerId = playerId;
         imageView = new ImageView(new Image(imagePath));
 

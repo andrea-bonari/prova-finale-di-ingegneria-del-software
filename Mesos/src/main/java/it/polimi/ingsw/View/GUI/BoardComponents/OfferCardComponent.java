@@ -1,12 +1,11 @@
-package it.polimi.ingsw.View.GUI;
+package it.polimi.ingsw.View.GUI.BoardComponents;
 
-import it.polimi.ingsw.View.GUI.BoardComponents.CardComponent;
 import it.polimi.ingsw.View.GUI.Utils.Constants;
 import it.polimi.ingsw.View.GUI.Utils.Vector2;
 import javafx.scene.Cursor;
 import javafx.scene.layout.Pane;
 
-public class PieceView extends CardComponent {
+public class OfferCardComponent extends CardComponent {
     private static final int centerY = 280;
 
     private Vector2 topLeft;
@@ -15,7 +14,7 @@ public class PieceView extends CardComponent {
 
     private final Pane highlight;
 
-    public PieceView(String imagePath, double size) {
+    public OfferCardComponent(String imagePath, double size) {
         super(imagePath, size, false);
 
         int centerX = switch(imagePath.charAt(imagePath.length() - 5)) {
