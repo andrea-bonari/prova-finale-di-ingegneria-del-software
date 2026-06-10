@@ -1,20 +1,30 @@
 package it.polimi.ingsw.Network.common.packets;
 
-import it.polimi.ingsw.DTOs.DatabaseDTO;
+import it.polimi.ingsw.Client.ClientController;
 import it.polimi.ingsw.DTOs.GameDTO;
-import it.polimi.ingsw.DTOs.LeaderBoardDTO;
-import it.polimi.ingsw.DTOs.LobbyStatusDTO;
+import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Network.client.Session;
-
-import java.util.UUID;
+import it.polimi.ingsw.View.ViewInterface;
 
 public interface PacketHandlerContext {
 
     Session getSession();
-    void askLobbySelection(LobbyStatusDTO lobbies, UUID id);
-    void updateLobbyStatus(LobbyStatusDTO.LobbyEntryDTO dto);
-	void lobbyListRefresh(LobbyStatusDTO lobbies);
-    void onGameUpdate(GameDTO dto);
-    void showError(String error);
-    void onEndGame(LeaderBoardDTO dto, DatabaseDTO DBdto);
+	ViewInterface getView();
+	ClientController getClientController();
+
+	Player getLocalPlayer();
+	void setLocalPlayer(Player player);
+
+	String getPendingUsername();
+	void setInUsernamePhase(boolean active);
+	boolean isInUsernamePhase();
+
+	void setLobbySelectionActive(boolean active);
+	Runnable getPendingAction();
+
+	void setLastGameState(GameDTO dto);
+	void updateLocalPlayer(GameDTO dto);
+	boolean isMyTurn();
+	void executeCurrentTurnAction();
+	void clearPendingAction();
 }

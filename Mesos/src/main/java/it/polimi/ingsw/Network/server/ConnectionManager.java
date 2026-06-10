@@ -126,6 +126,10 @@ public class ConnectionManager {
      * @param id UUID of the Player
      */
 	public void removePlayer(UUID id) {
+
+		Timer networkTimer = disconnectionTimers.remove(id);
+		if (networkTimer != null) networkTimer.cancel();
+
 		Pair<String, String> info = handlers.remove(id);
 
 		if(info != null) {
@@ -142,6 +146,8 @@ public class ConnectionManager {
 					if(lobby.getPlayerCount() == 0) {
 						lobbyMap.remove(lobbyId);
 						try { lobby.close(); } catch (Exception _) {}
+
+						Logger.info("Close lobby: "+lobbyId+", game ended or all players are disconnected.");
 					}
 				}
 			} else {
@@ -186,8 +192,6 @@ public class ConnectionManager {
 
 		//HB
 		refreshPlayerConnection(playerID);
-
-		Logger.info("Player reconnection remapped "+oldUUID+" -> "+playerID);
     }
 
 	/**

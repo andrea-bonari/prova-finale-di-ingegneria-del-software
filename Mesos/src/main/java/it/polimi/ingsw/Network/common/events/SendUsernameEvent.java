@@ -6,7 +6,6 @@ import it.polimi.ingsw.Network.common.packets.InitLobbyPacket;
 import it.polimi.ingsw.Network.server.ConnectionManager;
 import it.polimi.ingsw.Network.server.Lobby.GameLobby;
 import it.polimi.ingsw.Network.server.Lobby.Lobby;
-import it.polimi.ingsw.Utils.Logger;
 
 public class SendUsernameEvent implements Event {
     public final String username;
@@ -18,33 +17,35 @@ public class SendUsernameEvent implements Event {
     @Override
     public void execute(ConnectionManager connectionManager, Lobby lobby, EventSender sender) {
         try {
+			//Input validation
             if(username == null || username.isBlank()) {
                 connectionManager.sendToPlayer(sender.uuid(),
                         new ErrorPacket("Username cannot be empty."));
                 return;
             }
 
-            if (connectionManager.hasPlayer(username)) {
-				Logger.debug("Player esistente");
-				GameLobby lobbyTmp = connectionManager.getPlayerLobby(username);
-                if (lobbyTmp != null)
+			//Reconnection or duplicate username
+            if (connectionManager.hasPlayer(username))
+			{
+				GameLobby lobbyTmp=connectionManager.getPlayerLobby(username);
+
+				//RECONNECT: disconnected player already in a game
+                if(lobbyTmp!=null && lobbyTmp.getController().getPlayer(username)!=null)
 				{
-					Logger.debug("Player in lobby");
 					Player p=lobbyTmp.getController().getPlayer(username);
-					if(p!=null && !p.connected)
+					if(!p.connected)
 					{
-						Logger.debug("Player disconnesso");
 						connectionManager.reconnectRemap(username, lobbyTmp, sender.uuid());
-						//lobbyTmp.handleReconnection(username);
 						return;
 					}
-					return;
                 }
 
-				connectionManager.sendToPlayer(sender.uuid(), new ErrorPacket(""));
+				//Username already exist
+				connectionManager.sendToPlayer(sender.uuid(), new ErrorPacket("Username already taken."));
 				return;
             }
 
+			//Natural flow (registration and lobby packet)
 			connectionManager.setUsername(sender.uuid(), this.username);
 			connectionManager.sendToPlayer(sender.uuid(), new InitLobbyPacket(connectionManager.lobbiesStatus(), sender.uuid(), false));
         }

@@ -68,8 +68,9 @@ public interface ViewInterface
 	 * Injects the required domain model and asset dependencies into the view.
 	 * @param cards the complete catalogue of cards
 	 * @param path the complete setup of offer cards
+	 * @param controller the reference of the clientController
 	 */
-	void setDependencies(HashMap<String, Card> cards, List<OfferCard> path);
+	void setDependencies(HashMap<String, Card> cards, List<OfferCard> path, ClientController controller);
 
 	void askPickCards(Session session, int[] cardsAmount);
 

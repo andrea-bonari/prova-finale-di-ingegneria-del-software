@@ -40,6 +40,7 @@ public class TUIView implements ViewInterface
 	//Collaborators
 	private TUIRenderer renderer;
 	private InputHandler input;
+	private ClientController controller;
 	
 	//Cards catalogues
 	private HashMap<String, Card> cards;
@@ -58,7 +59,7 @@ public class TUIView implements ViewInterface
 	 * @param path full offerCard catalogue (for offer rendering)
 	 */
 	@Override
-	public void setDependencies(HashMap<String, Card> cards, List<OfferCard> path)
+	public void setDependencies(HashMap<String, Card> cards, List<OfferCard> path, ClientController controller)
 	{
 		Scanner scanner=new Scanner(System.in);
 
@@ -66,6 +67,7 @@ public class TUIView implements ViewInterface
 		this.path=path;
 		this.renderer=new TUIRenderer(cards, path);
 		this.input=new InputHandler(scanner, this.renderer);
+		this.controller=controller;
 	}
 
 	/**
@@ -150,7 +152,7 @@ public class TUIView implements ViewInterface
 		inputExecutor.submit(() -> {
 			try
 			{
-				renderer.showUsernamePrompt(retry);
+				System.out.println("Enter username: ");
 				String username=input.readNonBlankLine("Username cannot be empty!");
 				controller.setPendingUsername(username);
 				session.setUsername(username);
@@ -202,6 +204,17 @@ public class TUIView implements ViewInterface
 					return;
 				}
 
+				int numberOfNotStartedGame=(int)dto.entries().stream()
+						.filter(l -> l.playerNames().size()!=l.maxPlayers())
+						.count();
+
+				if(choice=='2' && numberOfNotStartedGame==0)
+				{
+					renderer.showError("No available lobby. Create a new one.");
+					session.requestLobbyList();
+					return;
+				}
+
 				System.out.println("Enter lobby ID");
 				String lobbyID=input.readNonBlankLine("Lobby ID cannot be empty!");
 
@@ -231,7 +244,16 @@ public class TUIView implements ViewInterface
 		inputExecutor.submit(() -> {
 			try
 			{
-				session.placeTotem(input.readTotemPlacement(lastState));
+				char choice=input.readTotemPlacement(lastState);
+
+				if(!controller.isMyTurn())
+				{
+					renderer.showMessage("Your turn is suspended because you're the last player in game.");
+					controller.clearPendingAction();
+					return;
+				}
+
+				session.placeTotem(choice);
 			}
 			catch(Exception e)
 			{
@@ -251,9 +273,23 @@ public class TUIView implements ViewInterface
 		inputExecutor.submit(() -> {
 			while(true)
 			{
+				if(!controller.isMyTurn())
+				{
+					controller.clearPendingAction();
+					return;
+				}
+
 				try
 				{
 					List<String> selected=input.readCardPicks(lastState, cards, cardsAmount);
+
+					if(!controller.isMyTurn())
+					{
+						renderer.showMessage("Your turn is suspended because you're the last player in game.");
+						controller.clearPendingAction();
+						return;
+					}
+
 					List<Card> rows=Stream.concat(lastState.lowerRow().stream(), lastState.upperRow().stream()).map(id -> cards.get(id)).toList();
 
 					InputValidator.validate(me, selected, rows);

@@ -3,18 +3,32 @@ package it.polimi.ingsw.Network.common.packets;
 import it.polimi.ingsw.DTOs.DatabaseDTO;
 import it.polimi.ingsw.DTOs.LeaderBoardDTO;
 
+/**
+ * Packet broadcasted when the match ends, carrying finals score and global leaderboard.
+ */
 public class EndGamePacket implements Packet {
 
-    private final LeaderBoardDTO dto;
-	private final DatabaseDTO DBdto;
+    private final LeaderBoardDTO leaderBoard;
+	private final DatabaseDTO databaseDTO;
 
-    public EndGamePacket(LeaderBoardDTO dto, DatabaseDTO DBdto) {
-        this.dto = dto;
-		this.DBdto=DBdto;
+    public EndGamePacket(LeaderBoardDTO leaderBoardDTO, DatabaseDTO databaseDTO) {
+		this.leaderBoard=leaderBoardDTO;
+		this.databaseDTO=databaseDTO;
     }
 
+	/**
+	 * {@inheritDoc}<p>
+	 * Clears active match states, instructs the view to render both match and global
+	 * standings, and prompt the user to return to the main lobby interface.
+	 * @param context the execution context containing state and views primitives
+	 */
     @Override
     public void execute(PacketHandlerContext context) {
-        context.onEndGame(dto, DBdto);
+        context.setLobbySelectionActive(false);
+		context.setLastGameState(null);
+
+		context.getView().showLeaderBoard(leaderBoard);
+		context.getView().showGlobalLeaderBoard(databaseDTO);
+		context.getView().askReturnToLobby(context.getSession());
     }
 }

@@ -68,7 +68,6 @@ public class RMIConnector implements AutoCloseable {
         @Override
         public void disconnect() throws RemoteException
 		{
-			connectionManager.removePlayer(uuid);
 			sessions.remove(this);
 			try {UnicastRemoteObject.unexportObject(this, true);} catch(java.rmi.NoSuchObjectException _) {}
 		}

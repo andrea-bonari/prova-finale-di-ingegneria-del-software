@@ -15,7 +15,6 @@ import it.polimi.ingsw.Network.common.packets.GamePacket;
 import it.polimi.ingsw.Network.common.packets.Packet;
 import it.polimi.ingsw.Network.server.ConnectionManager;
 import it.polimi.ingsw.Utils.Database;
-import it.polimi.ingsw.Utils.Logger;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -81,16 +80,9 @@ public class GameLobby extends Lobby {
 			if (wasCurrentPlayer)
 			{
 				//Se era ultimo del turno, forza cambio stato
-
-				controller.getPlayerOrder().forEach(p -> System.out.println(p.getNickname()));
-				if (controller.getPlayerOrder().isEmpty()) {
-					controller.skipState();
-					Logger.debug("Skip State");
-				}
+				if (controller.getPlayerOrder().isEmpty()) controller.skipState();
 
 				broadcast(new GamePacket(controller.gameSnapshot()));
-			} else {
-				Logger.debug("Silent disconnection");
 			}
 
             if (controller.getPlayers().size() - disconnectedPlayers.size() == 1) {
@@ -118,7 +110,7 @@ public class GameLobby extends Lobby {
         synchronized (controller) {
 			disconnectedPlayers.remove(username);
 			controller.reconnect(controller.getPlayer(username));
-			sendToPlayer(username, new GamePacket(controller.gameSnapshot()));
+			broadcast(new GamePacket(controller.gameSnapshot()));
 
 			if(soloTimer!=null)
 			{

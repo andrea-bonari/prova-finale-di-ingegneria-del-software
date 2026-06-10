@@ -33,6 +33,7 @@ public class GUIView extends Application implements ViewInterface {
     
     private HashMap<String, Card> cards;
     private List<OfferCard> path;
+	private ClientController controller;
 
     public GUIView() {
         instance = this;
@@ -122,9 +123,10 @@ public class GUIView extends Application implements ViewInterface {
     }
 
     @Override
-    public void setDependencies(HashMap<String, Card> cards, List<OfferCard> path) {
+    public void setDependencies(HashMap<String, Card> cards, List<OfferCard> path, ClientController controller) {
         this.cards = cards;
         this.path = path;
+		this.controller=controller;
     }
 
     @Override

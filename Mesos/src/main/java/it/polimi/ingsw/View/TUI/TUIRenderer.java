@@ -157,12 +157,6 @@ public class TUIRenderer
 		System.out.println(ANSI.RED+error+ANSI.RESET);
 	}
 
-	public void showUsernamePrompt(boolean retry)
-	{
-		clear();
-		System.out.println(retry?ANSI.RED+"Username taken. "+ANSI.RESET+"Enter username: ":"Enter username: ");
-	}
-
 	public void showLobbySelectionMenu(LobbyStatusDTO dto)
 	{
 		clear();

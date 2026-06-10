@@ -3,7 +3,6 @@ package it.polimi.ingsw.Network.common.events;
 import it.polimi.ingsw.Controller.Controller;
 import it.polimi.ingsw.DTOs.DTOMapper;
 import it.polimi.ingsw.DTOs.DatabaseDTO;
-import it.polimi.ingsw.Utils.Database;
 import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Network.common.packets.EndGamePacket;
 import it.polimi.ingsw.Network.common.packets.ErrorPacket;
@@ -11,6 +10,7 @@ import it.polimi.ingsw.Network.common.packets.GamePacket;
 import it.polimi.ingsw.Network.server.ConnectionManager;
 import it.polimi.ingsw.Network.server.Lobby.GameLobby;
 import it.polimi.ingsw.Network.server.Lobby.Lobby;
+import it.polimi.ingsw.Utils.Database;
 
 import java.util.List;
 
@@ -41,8 +41,8 @@ public class TakeCardEvent implements Event {
             {
 				lobby.broadcast(new EndGamePacket(DTOMapper.toDTO(controller.getLeaderBoard()),
 						new DatabaseDTO(Database.getInstance().getLeaderBoard(lobby.getPlayerCount())))); // This looks like SPASS
-            }
-			else                                                                                                             // APPROVED BY ACHILLE FRIGERI
+            }																							  // APPROVED BY ACHILLE FRIGERI
+			else
             	lobby.broadcast(new GamePacket(controller.gameSnapshot()));
 
         } catch (Exception e) {

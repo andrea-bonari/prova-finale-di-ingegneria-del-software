@@ -59,6 +59,9 @@ public class ShamanRitualEventCard extends EventCard {
 
         for(Player p:game.getPlayers())
         {
+			if (!p.connected)
+				continue;
+
             int value=icons.get(p);
 
             //double if the player have most stars icons, else nothing is added
