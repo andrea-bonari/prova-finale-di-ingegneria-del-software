@@ -311,6 +311,22 @@ public class CardComponent extends Pane {
         });
     }
 
+    public void setLeftClickCallback(Runnable onLeftClick) {
+        setOnMouseClicked(e -> {
+            if(e.getButton() == MouseButton.PRIMARY) {
+                if(onLeftClick != null) onLeftClick.run();
+            }
+        });
+    }
+
+    public void setRightClickCallback(Runnable onRightClick) {
+        setOnMouseClicked(e -> {
+            if(e.getButton() == MouseButton.SECONDARY) {
+                if(onRightClick != null) onRightClick.run();
+             }
+        });
+    }
+
     public void setCallback(Runnable onClick) {
         setCallback(onClick, onClick);
     }
