@@ -300,4 +300,18 @@ public class CardComponent extends Pane {
             ((Pane) getParent()).getChildren().remove(this);
         }
     }
+
+    public void setCallback(Runnable onLeftClick, Runnable onRightClick) {
+        setOnMouseClicked(e -> {
+            if(e.getButton() == MouseButton.PRIMARY) {
+                if(onLeftClick != null) onLeftClick.run();
+            } else if(e.getButton() == MouseButton.SECONDARY) {
+                if(onRightClick != null) onRightClick.run();
+            }
+        });
+    }
+
+    public void setCallback(Runnable onClick) {
+        setCallback(onClick, onClick);
+    }
 }

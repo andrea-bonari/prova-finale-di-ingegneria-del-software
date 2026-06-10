@@ -324,7 +324,10 @@ public class Board extends Pane {
                 normalCardScale,
                 true,
                 () -> { Modal.show(this, new CardModal(card)); },
-                () -> { },
+                () -> {
+                    // TODO: sposta nel deck
+                    // diminuisce contatore -> aggiunge a un set di carte da prendere -> quando è 0, invia al server
+                },
                 cardId
             );
 
@@ -401,6 +404,9 @@ public class Board extends Pane {
 
     public void askPickCards(Session session, int[] cardsAmount) {
         this.session = session;
+
+
+
         new Thread(()->{
             // takeCardsInput(cardsAmount[0], cardsAmount[1]);
         }).start();
