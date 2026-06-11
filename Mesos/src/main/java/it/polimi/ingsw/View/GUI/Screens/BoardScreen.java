@@ -74,9 +74,14 @@ public class BoardScreen extends Pane {
 
     public BoardScreen(GameDTO gameDTO, HashMap<String, Card> cards, List<OfferCard> path, Player me) {
         this.cards = cards;
+        this.me = me;
 
         setPrefSize(1920, 1080);
         buildLayout(gameDTO);
+
+        if (this.me != null) {
+            syncHandWithPlayer();
+        }
     }
 
     private void buildLayout(GameDTO gameDTO) {
@@ -85,7 +90,7 @@ public class BoardScreen extends Pane {
         // Layers
         VBox uiLayer = GUICommons.build(new VBox(0), box -> {
             box.setAlignment(Pos.TOP_LEFT);
-            box.setPadding(new Insets(10, 0, 10, 20));
+            box.setPadding(new Insets(10, 0, 0, 20));
             box.prefWidthProperty().bind(widthProperty());
             box.prefHeightProperty().bind(heightProperty());
         });
@@ -174,12 +179,22 @@ public class BoardScreen extends Pane {
 
         topPart.getChildren().addAll(gameBoard, spacer, playerInfo);
 
+        Region verticalSpacer = GUICommons.build(new Region(), r -> {
+            VBox.setVgrow(r, Priority.ALWAYS);
+        });
+
         HBox deckRow = new HBox(0);
         handComponent = new HandComponent(List.of(), cards, this);
         HBox tutorialCards = new HBox(20);
+        deckRow.setSpacing(20);
+        deckRow.setAlignment(Pos.BOTTOM_LEFT);
+        HBox.setHgrow(handComponent, Priority.ALWAYS);
+        handComponent.setMaxWidth(Double.MAX_VALUE);
+        tutorialCards.setAlignment(Pos.CENTER_LEFT);
+        tutorialCards.setPadding(new Insets(10, 20, 10, 20));
         deckRow.getChildren().addAll(handComponent, tutorialCards);
 
-        uiLayer.getChildren().addAll(topPart, deckRow);
+        uiLayer.getChildren().addAll(topPart, verticalSpacer, deckRow);
 
         // top and bottom rows
         topRowCards = new ArrayList<>();
@@ -503,5 +518,17 @@ public class BoardScreen extends Pane {
 
     public void setPlayer(Player me) {
         this.me = me;
+        syncHandWithPlayer();
+    }
+
+    private void syncHandWithPlayer() {
+        if (handComponent == null || me == null || me.getTribe() == null) {
+            return;
+        }
+
+        handComponent.updateCards(
+                me.getTribe().getCards().stream()
+                        .map(Card::getId)
+                        .toList());
     }
 }
