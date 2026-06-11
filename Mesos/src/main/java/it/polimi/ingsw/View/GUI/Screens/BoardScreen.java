@@ -156,7 +156,11 @@ public class BoardScreen extends Pane {
                     .map(offerCardDTO -> new OfferCardComponent(
                             String.format("proprietary/offer_cards/offer_card_%c.png",
                                     Character.toLowerCase(offerCardDTO.id())),
-                            offerCardScale))
+                            offerCardScale,
+                            offerCardDTO.id(),
+                            this::moveTotem
+                        )
+                    )
                     .collect(Collectors.toList());
 
             offer.getChildren().addAll(offerCards);
@@ -302,9 +306,15 @@ public class BoardScreen extends Pane {
 
         // Update totem positions
         Platform.runLater(() -> {
-            diff.getTotemMovesToOfferCard().forEach(this::moveTotemToOfferCard);
+            diff.getTotemMovesToOfferCard().forEach((playerId, offerCardIndex) -> {
+                moveTotemToOfferCard(playerId, offerCardIndex);
+                offerCards.get(offerCardIndex).setOccupant(playerId);
+            });
 
             diff.getTotemMovesToTurnOrderCard().forEach((playerId, turnOrderIndex) -> {
+                offerCards.stream().filter(oc -> oc.getOccupant() == playerId)
+                    .findFirst().ifPresent(oc -> oc.setOccupant(null));
+
                 TotemComponent totem = totems.stream()
                         .filter(t -> t.getPlayerId().equals(playerId))
                         .findFirst()
@@ -449,6 +459,16 @@ public class BoardScreen extends Pane {
         totem.MoveTo(offerCard.getCenter(), TRANSITION_DURATION);
     }
 
+    private void moveTotem(char offerCardId) {
+        offerCards.forEach(oc -> {
+            oc.setHighlighted(false);
+        });
+
+        try {
+            session.placeTotem(offerCardId);
+        } catch (Exception _) { }
+    }
+
     private void takeCard(Boolean isUpper, String cardId) {
         if (isUpper) {
             cardsToTakeUpper--;
@@ -514,6 +534,10 @@ public class BoardScreen extends Pane {
 
     public void askPlaceTotem(Session session) {
         this.session = session;
+
+        offerCards.stream().filter(oc -> oc.getOccupant() == null).forEach(oc -> {
+            oc.setHighlighted(true);
+        });
     }
 
     public void setPlayer(Player me) {
