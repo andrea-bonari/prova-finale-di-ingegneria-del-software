@@ -26,6 +26,7 @@ import it.polimi.ingsw.Model.Cards.OfferCard;
 import it.polimi.ingsw.Model.Cards.TribeCard;
 import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.Utils.InputValidator;
+import it.polimi.ingsw.View.GUI.HandComponent;
 import it.polimi.ingsw.View.GUI.BoardComponents.CardComponent;
 import it.polimi.ingsw.View.GUI.BoardComponents.PickableCardComponent;
 import it.polimi.ingsw.View.GUI.BoardComponents.OfferCardComponent;
@@ -55,6 +56,7 @@ public class BoardScreen extends Pane {
     private HBox topRow;
     private HBox bottomRow;
     private StackPane overlayLayer;
+    private HandComponent handComponent;
 
     private Player me;
 
@@ -72,9 +74,14 @@ public class BoardScreen extends Pane {
 
     public BoardScreen(GameDTO gameDTO, HashMap<String, Card> cards, List<OfferCard> path, Player me) {
         this.cards = cards;
+        this.me = me;
 
         setPrefSize(1920, 1080);
         buildLayout(gameDTO);
+
+        if (this.me != null) {
+            syncHandWithPlayer();
+        }
     }
 
     private void buildLayout(GameDTO gameDTO) {
@@ -83,7 +90,7 @@ public class BoardScreen extends Pane {
         // Layers
         VBox uiLayer = GUICommons.build(new VBox(0), box -> {
             box.setAlignment(Pos.TOP_LEFT);
-            box.setPadding(new Insets(10, 0, 10, 20));
+            box.setPadding(new Insets(10, 0, 0, 20));
             box.prefWidthProperty().bind(widthProperty());
             box.prefHeightProperty().bind(heightProperty());
         });
@@ -149,7 +156,11 @@ public class BoardScreen extends Pane {
                     .map(offerCardDTO -> new OfferCardComponent(
                             String.format("proprietary/offer_cards/offer_card_%c.png",
                                     Character.toLowerCase(offerCardDTO.id())),
-                            offerCardScale))
+                            offerCardScale,
+                            offerCardDTO.id(),
+                            this::moveTotem
+                        )
+                    )
                     .collect(Collectors.toList());
 
             offer.getChildren().addAll(offerCards);
@@ -172,22 +183,28 @@ public class BoardScreen extends Pane {
 
         topPart.getChildren().addAll(gameBoard, spacer, playerInfo);
 
-        HBox deckRow = new HBox(0);
-        HBox cardRow = new HBox(4);
-        HBox tutorialCards = new HBox(20);
-        deckRow.getChildren().addAll(cardRow, tutorialCards);
+        Region verticalSpacer = GUICommons.build(new Region(), r -> {
+            VBox.setVgrow(r, Priority.ALWAYS);
+        });
 
-        uiLayer.getChildren().addAll(topPart, deckRow);
+        HBox deckRow = new HBox(0);
+        handComponent = new HandComponent(List.of(), cards, this);
+        HBox tutorialCards = new HBox(20);
+        deckRow.setSpacing(20);
+        deckRow.setAlignment(Pos.BOTTOM_LEFT);
+        HBox.setHgrow(handComponent, Priority.ALWAYS);
+        handComponent.setMaxWidth(Double.MAX_VALUE);
+        tutorialCards.setAlignment(Pos.CENTER_LEFT);
+        tutorialCards.setPadding(new Insets(10, 20, 10, 20));
+        deckRow.getChildren().addAll(handComponent, tutorialCards);
+
+        uiLayer.getChildren().addAll(topPart, verticalSpacer, deckRow);
 
         // top and bottom rows
         topRowCards = new ArrayList<>();
         bottomRowCards = new ArrayList<>();
-        topRow.getChildren().add(new PickableCardComponent(List.of(), normalCardScale, false, () -> {
-        }, () -> {
-        }, ""));
-        bottomRow.getChildren().add(new PickableCardComponent(List.of(), normalCardScale, false, () -> {
-        }, () -> {
-        }, ""));
+        topRow.getChildren().add(CardComponent.empty(normalCardScale));
+        bottomRow.getChildren().add(CardComponent.empty(normalCardScale));
 
         // players
         playerComponents = gameDTO.players().stream()
@@ -289,9 +306,15 @@ public class BoardScreen extends Pane {
 
         // Update totem positions
         Platform.runLater(() -> {
-            diff.getTotemMovesToOfferCard().forEach(this::moveTotemToOfferCard);
+            diff.getTotemMovesToOfferCard().forEach((playerId, offerCardIndex) -> {
+                moveTotemToOfferCard(playerId, offerCardIndex);
+                offerCards.get(offerCardIndex).setOccupant(playerId);
+            });
 
             diff.getTotemMovesToTurnOrderCard().forEach((playerId, turnOrderIndex) -> {
+                offerCards.stream().filter(oc -> oc.getOccupant() == playerId)
+                    .findFirst().ifPresent(oc -> oc.setOccupant(null));
+
                 TotemComponent totem = totems.stream()
                         .filter(t -> t.getPlayerId().equals(playerId))
                         .findFirst()
@@ -436,6 +459,16 @@ public class BoardScreen extends Pane {
         totem.MoveTo(offerCard.getCenter(), TRANSITION_DURATION);
     }
 
+    private void moveTotem(char offerCardId) {
+        offerCards.forEach(oc -> {
+            oc.setHighlighted(false);
+        });
+
+        try {
+            session.placeTotem(offerCardId);
+        } catch (Exception _) { }
+    }
+
     private void takeCard(Boolean isUpper, String cardId) {
         if (isUpper) {
             cardsToTakeUpper--;
@@ -501,9 +534,25 @@ public class BoardScreen extends Pane {
 
     public void askPlaceTotem(Session session) {
         this.session = session;
+
+        offerCards.stream().filter(oc -> oc.getOccupant() == null).forEach(oc -> {
+            oc.setHighlighted(true);
+        });
     }
 
     public void setPlayer(Player me) {
         this.me = me;
+        syncHandWithPlayer();
+    }
+
+    private void syncHandWithPlayer() {
+        if (handComponent == null || me == null || me.getTribe() == null) {
+            return;
+        }
+
+        handComponent.updateCards(
+                me.getTribe().getCards().stream()
+                        .map(Card::getId)
+                        .toList());
     }
 }

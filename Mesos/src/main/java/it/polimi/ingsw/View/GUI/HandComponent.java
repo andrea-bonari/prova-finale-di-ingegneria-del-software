@@ -1,42 +1,115 @@
 package it.polimi.ingsw.View.GUI;
 
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.stream.Collectors;
 
-import impl.org.controlsfx.collections.MappingChange.Map;
 import it.polimi.ingsw.Model.Cards.Card;
+import it.polimi.ingsw.View.GUI.BoardComponents.PickableCardComponent;
+import it.polimi.ingsw.View.GUI.Popup.CardListModal;
+import it.polimi.ingsw.View.GUI.Popup.Modal;
 import it.polimi.ingsw.View.GUI.Utils.GUICommons;
+import it.polimi.ingsw.View.GUI.Utils.TexturedAsset;
+import it.polimi.ingsw.View.GUI.Utils.Vector2;
+import javafx.geometry.Insets;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.Priority;
 
-public class HandComponent extends Pane {
+public class HandComponent extends HBox {
     public static final int MAX_CARDS = 7;
 
-    private List<Integer> cardIds;
-    private HashMap<Integer, Card> cards;
+    private List<String> cardIds;
+    private HashMap<String, Card> cards;
 
-    public HandComponent(List<Integer> cardIds, HashMap<Integer, Card> cards) {
+    private HBox cardsBox;
+    private Pane popupParent;
+
+    public HandComponent(List<String> cardIds, HashMap<String, Card> cards, Pane popupParent) {
         this.cardIds = cardIds;
         this.cards = cards;
+        this.popupParent = popupParent;
+
         buildLayout();
+        updateCards(cardIds);
     }
 
     private void buildLayout() {
-        getChildren().addAll(
-            GUICommons.build(new HBox(20), container -> {
+        setPadding(new Insets(10));
+        setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        setMaxWidth(Double.MAX_VALUE);
+        setStyle("""
+            -fx-background-color: rgba(0, 0, 0, 0.42);
+            -fx-background-radius: 20 20 0 0;
+            -fx-border-radius: 20 20 0 0;
+            -fx-border-color: rgba(255, 255, 255, 0.16);
+            -fx-border-width: 1;
+        """);
 
-            })
+        cardsBox =GUICommons.build(new HBox(10), hb -> {
+            hb.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+            hb.setPadding(new Insets(10, 20, 10, 20));
+            hb.setMaxWidth(Double.MAX_VALUE);
+            HBox.setHgrow(hb, Priority.ALWAYS);
+        });
+
+        getChildren().addAll(
+            cardsBox
         );
     }
 
-    public void updateCards(List<Integer> cardIds) {
-        this.cardIds = cardIds;
+    public void updateCards(List<String> cardIds) {
+        this.cardIds = cardIds == null ? List.of() : List.copyOf(cardIds);
+        refreshListedCards();
     }
 
-    public List<Card> getCardsOfSameType(Card type) {
-        return cardIds.stream()
-            .map(id -> cards.get(id))
-            .filter(card -> card.getClass().equals(type.getClass()))
+    public Vector2 getCardAbsolutePosition(Card type) {
+        return cardsBox.getChildren().stream()
+            .filter(node -> node.getClass().equals(PickableCardComponent.class))
+            .findFirst()
+            .map(PickableCardComponent.class::cast)
+            .map(PickableCardComponent::getAbsolutePosition)
+            .orElse(null);
+    }
+
+    public void refreshListedCards() {
+        if (cardsBox == null) {
+            return;
+        }
+
+        List<String> sortedCardIds = cardIds.stream()
+                .sorted()
+                .toList();
+
+        LinkedHashMap<Class<? extends Card>, List<String>> cardsByType = new LinkedHashMap<>();
+        for (String cardId : sortedCardIds) {
+            Card card = cards.get(cardId);
+            cardsByType.computeIfAbsent(card.getClass(), key -> new java.util.ArrayList<>()).add(cardId);
+        }
+
+        List<PickableCardComponent> cardComponents = cardsByType.values().stream()
+            .map(this::buildCardComponent)
+                .collect(Collectors.toList());
+
+        cardsBox.getChildren().setAll(cardComponents);
+    }
+
+        private PickableCardComponent buildCardComponent(List<String> ids) {
+        String representativeId = ids.get(ids.size() - 1);
+        Class<?> cardClass = cards.get(representativeId).getClass();
+        List<TexturedAsset> sameTypeCards = ids.stream()
+            .map(cards::get)
+            .filter(card -> card.getClass().equals(cardClass))
+            .map(TexturedAsset.class::cast)
             .toList();
+
+        return new PickableCardComponent(
+            cards.get(representativeId).getTexturePaths(),
+                0.5,
+                true,
+                () -> Modal.show(popupParent, new CardListModal(sameTypeCards)),
+            representativeId
+        );
     }
 }

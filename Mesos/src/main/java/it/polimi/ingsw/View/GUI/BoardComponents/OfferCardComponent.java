@@ -1,6 +1,9 @@
 package it.polimi.ingsw.View.GUI.BoardComponents;
 
+import java.util.function.Consumer;
+
 import it.polimi.ingsw.View.GUI.Utils.Constants;
+import it.polimi.ingsw.View.GUI.Utils.GUICommons;
 import it.polimi.ingsw.View.GUI.Utils.Vector2;
 import javafx.scene.Cursor;
 import javafx.scene.layout.Pane;
@@ -11,13 +14,16 @@ public class OfferCardComponent extends CardComponent {
     private Vector2 topLeft;
     private Vector2 bottomRight;
     private Vector2 centerPoint;
+    private char offerCardId;
+    private String occupant;
 
     private final Pane highlight;
 
-    public OfferCardComponent(String imagePath, double size) {
+    public OfferCardComponent(String imagePath, double size, char id, Consumer<Character> onCardClick) {
         super(imagePath, size, false);
+        this.offerCardId = id;
 
-        int centerX = switch(imagePath.charAt(imagePath.length() - 5)) {
+        int centerX = switch(Character.toLowerCase(id)) {
             case 'a' -> 340;
             case 'b' -> 315;
             case 'c' -> 290;
@@ -32,25 +38,18 @@ public class OfferCardComponent extends CardComponent {
         topLeft = centerPoint.add(new Vector2(-130, -80));
         bottomRight = centerPoint.add(new Vector2(130, 80));
 
-        highlight = new Pane();
-        highlight.setStyle("-fx-border-color: blue; -fx-border-width: 2px; -fx-background-color: rgba(0, 0, 255, 0.2);");
-        highlight.setLayoutX(topLeft.normalizeTo(Constants.TurnOrderCardSize, getSize()).x());
-        highlight.setLayoutY(topLeft.normalizeTo(Constants.TurnOrderCardSize, getSize()).y());
-        highlight.setPrefWidth(bottomRight.normalizeTo(Constants.TurnOrderCardSize, getSize()).x() - topLeft.normalizeTo(Constants.TurnOrderCardSize, getSize()).x());
-        highlight.setPrefHeight(bottomRight.normalizeTo(Constants.TurnOrderCardSize, getSize()).y() - topLeft.normalizeTo(Constants.TurnOrderCardSize, getSize()).y());
-        highlight.setCursor(Cursor.HAND);
-        highlight.setVisible(false);
+        highlight = GUICommons.build(new Pane(), p -> {
+            p.setStyle("-fx-border-color: blue; -fx-border-width: 2px; -fx-background-color: rgba(0, 0, 255, 0.2);");
+            p.setLayoutX(topLeft.normalizeTo(Constants.TurnOrderCardSize, getSize()).x());
+            p.setLayoutY(topLeft.normalizeTo(Constants.TurnOrderCardSize, getSize()).y());
+            p.setPrefWidth(bottomRight.normalizeTo(Constants.TurnOrderCardSize, getSize()).x() - topLeft.normalizeTo(Constants.TurnOrderCardSize, getSize()).x());
+            p.setPrefHeight(bottomRight.normalizeTo(Constants.TurnOrderCardSize, getSize()).y() - topLeft.normalizeTo(Constants.TurnOrderCardSize, getSize()).y());
+            p.setCursor(Cursor.HAND);
+            p.setVisible(false);
+            p.setOnMouseClicked(e -> onCardClick.accept(id));
+        });
 
         getChildren().add(highlight);
-    }
-
-    public boolean isInOfferArea(Vector2 point) {
-        Vector2 cardPosition = new Vector2((int) getLayoutX(), (int) getLayoutY());
-
-        return point.isWithin(
-            topLeft.normalizeTo(Constants.TurnOrderCardSize, getSize()).add(cardPosition),
-            bottomRight.normalizeTo(Constants.TurnOrderCardSize, getSize()).add(cardPosition)
-        );
     }
 
     public Vector2 getCenter() {
@@ -60,5 +59,17 @@ public class OfferCardComponent extends CardComponent {
 
     public void setHighlighted(boolean highlighted) {
         highlight.setVisible(highlighted);
+    }
+
+    public char getOfferCardId() {
+        return offerCardId;
+    }
+
+    public String getOccupant() {
+        return occupant;
+    }
+
+    public void setOccupant(String occupant) {
+        this.occupant = occupant;
     }
 }

@@ -205,14 +205,13 @@ public class GUIView extends Application implements ViewInterface {
 
     @Override
     public void setPlayer(Player me) {
-        if (!(currentScreen instanceof BoardScreen)) {
-            showError("Cannot pick cards right now");
-            return;
-        }
+        this.me = me;
 
-        runOnFxThread(() -> {
-            ((BoardScreen) currentScreen).setPlayer(me);
-        });
+        if (currentScreen instanceof BoardScreen) {
+            runOnFxThread(() -> {
+                ((BoardScreen) currentScreen).setPlayer(me);
+            });
+        }
     }
 
     @Override
