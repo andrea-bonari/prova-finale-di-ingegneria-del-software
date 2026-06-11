@@ -10,6 +10,12 @@ public class PickableCardComponent extends CardComponent {
         this.cardId = cardId;
     }
 
+    public PickableCardComponent(List<String> cardImages, double scale, boolean interactable, Runnable onClick, String cardId) {
+        super(cardImages, scale, interactable, onClick, null);
+        this.cardId = cardId;
+    }
+
+    @Override
     public String getCardId() {
         return cardId;
     }

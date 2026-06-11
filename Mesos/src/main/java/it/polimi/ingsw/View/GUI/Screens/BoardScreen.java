@@ -26,6 +26,7 @@ import it.polimi.ingsw.Model.Cards.OfferCard;
 import it.polimi.ingsw.Model.Cards.TribeCard;
 import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.Utils.InputValidator;
+import it.polimi.ingsw.View.GUI.HandComponent;
 import it.polimi.ingsw.View.GUI.BoardComponents.CardComponent;
 import it.polimi.ingsw.View.GUI.BoardComponents.PickableCardComponent;
 import it.polimi.ingsw.View.GUI.BoardComponents.OfferCardComponent;
@@ -55,6 +56,7 @@ public class BoardScreen extends Pane {
     private HBox topRow;
     private HBox bottomRow;
     private StackPane overlayLayer;
+    private HandComponent handComponent;
 
     private Player me;
 
@@ -173,21 +175,17 @@ public class BoardScreen extends Pane {
         topPart.getChildren().addAll(gameBoard, spacer, playerInfo);
 
         HBox deckRow = new HBox(0);
-        HBox cardRow = new HBox(4);
+        handComponent = new HandComponent(List.of(), cards, this);
         HBox tutorialCards = new HBox(20);
-        deckRow.getChildren().addAll(cardRow, tutorialCards);
+        deckRow.getChildren().addAll(handComponent, tutorialCards);
 
         uiLayer.getChildren().addAll(topPart, deckRow);
 
         // top and bottom rows
         topRowCards = new ArrayList<>();
         bottomRowCards = new ArrayList<>();
-        topRow.getChildren().add(new PickableCardComponent(List.of(), normalCardScale, false, () -> {
-        }, () -> {
-        }, ""));
-        bottomRow.getChildren().add(new PickableCardComponent(List.of(), normalCardScale, false, () -> {
-        }, () -> {
-        }, ""));
+        topRow.getChildren().add(CardComponent.empty(normalCardScale));
+        bottomRow.getChildren().add(CardComponent.empty(normalCardScale));
 
         // players
         playerComponents = gameDTO.players().stream()

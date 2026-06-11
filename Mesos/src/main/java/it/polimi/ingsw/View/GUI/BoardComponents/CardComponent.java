@@ -330,4 +330,18 @@ public class CardComponent extends Pane {
     public void setCallback(Runnable onClick) {
         setCallback(onClick, onClick);
     }
+
+    public Vector2 getAbsolutePosition() {
+        return GUICommons.getAbsoluteLocation(this);
+    }
+
+    public static CardComponent empty(double scale) {
+        return GUICommons.build(new CardComponent((String) null, scale), card -> {
+            card.setPrefWidth(0);
+        });
+    }
+
+    public String getCardId() {
+        return "";
+    }
 }
