@@ -203,7 +203,10 @@ public class Controller
 	 */
 	public Player getPlayer(String nickname)
 	{
-		return game.getPlayer(nickname);
+		return game.getPlayers().stream()
+				.filter(p -> p.getNickname().equals(nickname))
+				.findFirst()
+				.orElse(null);
 	}
 
 	/**

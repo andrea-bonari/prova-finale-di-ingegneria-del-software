@@ -123,7 +123,11 @@ public class GameLobby extends Lobby {
     public void endGameForSoloPlayer() {
         Player lastManStanding = controller.getPlayers()
                 .stream()
-                .filter(p -> !disconnectedPlayers.contains(p.getNickname())).toList().getFirst();
+                .filter(p -> !disconnectedPlayers.contains(p.getNickname()))
+				.findFirst()
+				.orElse(null);
+
+		if(lastManStanding==null) return;
 
         lastManStanding.calculateFinalScore();
         controller.lastManStandingToDB(lastManStanding);

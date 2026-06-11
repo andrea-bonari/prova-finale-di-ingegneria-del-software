@@ -379,20 +379,6 @@ public class Game
 	}
 
 	/**
-	 * Returns the player with the given nickname, or null if not found.
-	 * 
-	 * @param nickname
-	 * @return the player with the given nickname, or null if not found
-	 */
-	public Player getPlayer(String nickname)
-	{
-		return players.stream()
-					  .filter(p -> p.getNickname().equals(nickname))
-					  .findFirst()
-					  .orElse(null);
-	}
-
-	/**
 	 * Return the turn order determined by the {@link TurnOrderCard}.
 	 * @return ordered list of players who still need to place their totem
 	 */

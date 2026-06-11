@@ -5,13 +5,10 @@ import it.polimi.ingsw.DTOs.DatabaseDTO;
 import it.polimi.ingsw.DTOs.GameDTO;
 import it.polimi.ingsw.DTOs.LeaderBoardDTO;
 import it.polimi.ingsw.DTOs.LobbyStatusDTO;
-import it.polimi.ingsw.Exceptions.InvalidCardSelectionException;
-import it.polimi.ingsw.Exceptions.NotEnoughFoodException;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.OfferCard;
 import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Network.client.Session;
-import it.polimi.ingsw.Utils.InputValidator;
 import it.polimi.ingsw.View.TUI.InputHandler;
 import it.polimi.ingsw.View.TUI.TUIRenderer;
 
@@ -21,7 +18,6 @@ import java.util.List;
 import java.util.Scanner;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.stream.Stream;
 
 /**
  * Orchestrator for the text-based user interface.<p>
@@ -67,7 +63,6 @@ public class TUIView implements ViewInterface
 		this.path=path;
 		this.renderer=new TUIRenderer(cards, path);
 		this.input=new InputHandler(scanner, this.renderer);
-		this.input.setDependencies(me, cards);
 		this.controller=controller;
 	}
 
@@ -88,6 +83,7 @@ public class TUIView implements ViewInterface
 	public void setPlayer(Player me)
 	{
 		this.me=me;
+		if(input!=null) input.setDependencies(me, cards);
 	}
 
 	/**
@@ -282,7 +278,7 @@ public class TUIView implements ViewInterface
 
 				try
 				{
-					List<String> selected=input.readCardPicks(lastState, cards, cardsAmount);
+					List<String> selected=input.readCardPicks(lastState, cardsAmount);
 
 					if(!controller.isMyTurn())
 					{
