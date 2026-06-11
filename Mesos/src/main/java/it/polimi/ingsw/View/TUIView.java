@@ -67,6 +67,7 @@ public class TUIView implements ViewInterface
 		this.path=path;
 		this.renderer=new TUIRenderer(cards, path);
 		this.input=new InputHandler(scanner, this.renderer);
+		this.input.setDependencies(me, cards);
 		this.controller=controller;
 	}
 
@@ -290,14 +291,9 @@ public class TUIView implements ViewInterface
 						return;
 					}
 
-					List<Card> rows=Stream.concat(lastState.lowerRow().stream(), lastState.upperRow().stream()).map(id -> cards.get(id)).toList();
-
-					InputValidator.validate(me, selected, rows);
 					session.takeCard(selected);
 					return;
-				} catch(IllegalArgumentException|NotEnoughFoodException|InvalidCardSelectionException e)
-				{
-					renderer.showError("Invalid move: "+e.getMessage());
+
 				} catch(Exception e)
 				{
 					renderer.showError("Failed to send action: "+e.getMessage());

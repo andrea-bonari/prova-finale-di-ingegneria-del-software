@@ -40,8 +40,13 @@ public class InputValidator
 		}
 	}
 
-	public static void validate(Player player, String cardID, List<Card> rows)
+	public static void validate(Player player, Card card)
 	{
-		validate(player, List.of(cardID), rows);
+		Player local=new Player(player);
+
+		if(card.isEvent())
+			throw new InvalidCardSelectionException("Cannot pick event card: "+ card.getId());
+
+		local.addToTribe((TribeCard)card);
 	}
 }

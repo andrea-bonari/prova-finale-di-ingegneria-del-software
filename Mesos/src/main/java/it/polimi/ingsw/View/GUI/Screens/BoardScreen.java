@@ -465,15 +465,15 @@ public class BoardScreen extends Pane {
     }
 
     public boolean tryPickCardCallback(PickableCardComponent card) {
-        TribeCard cardData = (TribeCard)cards.get(card.getCardId());
+        Card cardData = cards.get(card.getCardId());
 
         try {
-            InputValidator.validate(me, card.getCardId(), null);
+            InputValidator.validate(me, cardData);
         } catch (Exception _) {
             return false;
         }
 
-        me.addToTribe(cardData);
+        me.addToTribe((TribeCard)cardData);
 
         // TODO: animare che va nella mano
         return true;

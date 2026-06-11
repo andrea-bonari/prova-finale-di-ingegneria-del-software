@@ -2,7 +2,12 @@ package it.polimi.ingsw.View.TUI;
 
 import it.polimi.ingsw.DTOs.GameDTO;
 import it.polimi.ingsw.DTOs.OfferCardDTO;
+import it.polimi.ingsw.Exceptions.InvalidCardSelectionException;
+import it.polimi.ingsw.Exceptions.NotEnoughFoodException;
 import it.polimi.ingsw.Model.Cards.Card;
+import it.polimi.ingsw.Model.Cards.TribeCard;
+import it.polimi.ingsw.Model.Player;
+import it.polimi.ingsw.Utils.InputValidator;
 
 import java.util.*;
 
@@ -16,11 +21,19 @@ public class InputHandler
 {
 	private final Scanner scanner;
 	private final TUIRenderer renderer;
+	private Player me;
+	private HashMap<String, Card> cards;
 
 	public InputHandler(Scanner scanner, TUIRenderer renderer)
 	{
 		this.scanner=scanner;
 		this.renderer=renderer;
+	}
+
+	public void setDependencies(Player me, HashMap<String, Card> cards)
+	{
+		this.me=me;
+		this.cards=cards;
 	}
 
 	//GENERIC INPUT
@@ -150,9 +163,15 @@ public class InputHandler
 					else if(!upperRow.containsKey(index)) renderer.showError("Invalid upper position.");
 					else
 					{
-						chosen.add(upperRow.get(index));
-						upperRow.remove(index);
-						pickedUpper++;
+						Card card=cards.get(upperRow.get(index));
+
+						if(isValidCard(card))
+						{
+							me.addToTribe((TribeCard)card);
+							chosen.add(upperRow.get(index));
+							upperRow.remove(index);
+							pickedUpper++;
+						}
 					}
 				}
 				case "L" -> {
@@ -160,9 +179,15 @@ public class InputHandler
 					else if(!lowerRow.containsKey(index)) renderer.showError("Invalid lower position.");
 					else
 					{
-						chosen.add(lowerRow.get(index));
-						lowerRow.remove(index);
-						pickedLower++;
+						Card card=cards.get(lowerRow.get(index));
+
+						if(isValidCard(card))
+						{
+							me.addToTribe((TribeCard)card);
+							chosen.add(lowerRow.get(index));
+							lowerRow.remove(index);
+							pickedLower++;
+						}
 					}
 				}
 				default -> renderer.showError("Row must be 'u' or 'l'.");
@@ -193,5 +218,28 @@ public class InputHandler
 		}
 
 		return map;
+	}
+
+	public boolean isValidCard(Card card)
+	{
+		try
+		{
+			InputValidator.validate(me, card);
+			return true;
+		}
+		catch(InvalidCardSelectionException _)
+		{
+			renderer.showError("You can't pick an event card.");
+		}
+		catch(NullPointerException _)
+		{
+			renderer.showError("Invalid position.");
+		}
+		catch(NotEnoughFoodException _)
+		{
+			renderer.showError("You don't have enough food to buy this building.");
+		}
+
+		return false;
 	}
 }
