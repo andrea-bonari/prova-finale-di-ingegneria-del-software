@@ -11,6 +11,7 @@ import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -89,6 +90,12 @@ public final class GUICommons {
             button.setOnMouseExited(e -> button.setStyle("-fx-background-color: rgba(0, 0, 0, 0.75); -fx-text-fill: white; -fx-font-size: 16px; -fx-font-family: 'SFTTR'; -fx-font-weight: bold; -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: rgba(255, 255, 255, 0.2); -fx-border-width: 1;"));
         });
     }
+
+    public static Label createTitle(String text) {
+		return GUICommons.build(new Label(text), label -> {
+			label.setStyle("-fx-text-fill: white; -fx-font-size: 30px; -fx-font-family: 'kranky'; -fx-font-weight: bold;");
+		});
+	}
 
     public static TextFlow parseRichText(String input) {
         List<Text> nodes = new ArrayList<>();

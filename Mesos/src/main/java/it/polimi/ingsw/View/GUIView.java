@@ -9,7 +9,8 @@ import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.OfferCard;
 import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Network.client.Session;
-import it.polimi.ingsw.View.GUI.*;
+import it.polimi.ingsw.View.GUI.Modals.MessageModal;
+import it.polimi.ingsw.View.GUI.Modals.Modal;
 import it.polimi.ingsw.View.GUI.Screens.BoardScreen;
 import it.polimi.ingsw.View.GUI.Screens.IntroScreen;
 import it.polimi.ingsw.View.GUI.Screens.LobbySelectScreen;
@@ -20,10 +21,10 @@ import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.Cursor;
 import javafx.scene.ImageCursor;
-import javafx.scene.control.Alert;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
@@ -64,11 +65,11 @@ public class GUIView extends Application implements ViewInterface {
 		primaryStage.setFullScreen(true);
 		primaryStage.setFullScreenExitHint("");
 
+        primaryStage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
+
 		root.setOnKeyPressed(e -> {
-			if(e.getCode()==KeyCode.ESCAPE && primaryStage.isFullScreen())
-				primaryStage.setFullScreen(false);
-			else if(e.getCode()==KeyCode.F11 && !primaryStage.isFullScreen())
-				primaryStage.setFullScreen(true);
+            if(e.getCode() == KeyCode.F11)
+                primaryStage.setFullScreen(!primaryStage.isFullScreen());
 		});
 
         primaryStage.setOnCloseRequest(e -> {
@@ -109,22 +110,14 @@ public class GUIView extends Application implements ViewInterface {
     @Override
     public void showMessage(String message) {
         runOnFxThread(() -> {
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setTitle("Message");
-            alert.setHeaderText(null);
-            alert.setContentText(message);
-            alert.showAndWait();
+            Modal.show(content, new MessageModal("Message", message));
         });
     }
 
     @Override
     public void showError(String error) {
         runOnFxThread(() -> {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Error");
-            alert.setHeaderText(null);
-            alert.setContentText(error);
-            alert.showAndWait();
+            Modal.show(content, new MessageModal("Error", error));
         });
     }
 

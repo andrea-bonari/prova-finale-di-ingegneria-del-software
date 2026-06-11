@@ -1,4 +1,4 @@
-package it.polimi.ingsw.View.GUI.Popup;
+package it.polimi.ingsw.View.GUI.Modals;
 
 import java.util.HashMap;
 import java.util.List;

@@ -1,4 +1,4 @@
-package it.polimi.ingsw.View.GUI.Popup;
+package it.polimi.ingsw.View.GUI.Modals;
 
 import java.util.List;
 
@@ -14,11 +14,12 @@ public class CardListModal extends HBox {
         setStyle("-fx-background-color: rgba(0,0,0,0.46); -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: rgba(255,255,255,0.08); -fx-border-width: 1;");
         setSpacing(10);
         setAlignment(Pos.CENTER);
-
-        List<CardComponent> cardComponents = cards.stream().map(card -> new CardComponent(card.getTexturePaths(), 4, true, 
-            () -> Modal.show(this, new CardModal(card))
-        )).toList();
-
+        setMaxSize(USE_COMPUTED_SIZE, USE_COMPUTED_SIZE); // prevent stretching to fill overlay
+        
+        List<CardComponent> cardComponents = cards.stream()
+            .map(card -> new CardComponent(card.getTexturePaths(), 4, true,
+                () -> Modal.show(this, new CardModal(card))
+            )).toList();
         getChildren().addAll(cardComponents);
     }
 }

@@ -7,8 +7,8 @@ import java.util.stream.Collectors;
 
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.View.GUI.BoardComponents.PickableCardComponent;
-import it.polimi.ingsw.View.GUI.Popup.CardListModal;
-import it.polimi.ingsw.View.GUI.Popup.Modal;
+import it.polimi.ingsw.View.GUI.Modals.CardListModal;
+import it.polimi.ingsw.View.GUI.Modals.Modal;
 import it.polimi.ingsw.View.GUI.Utils.GUICommons;
 import it.polimi.ingsw.View.GUI.Utils.TexturedAsset;
 import it.polimi.ingsw.View.GUI.Utils.Vector2;

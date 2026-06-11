@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import it.polimi.ingsw.DTOs.GameDTO;
+import it.polimi.ingsw.DTOs.OfferCardDTO;
 import it.polimi.ingsw.DTOs.PlayerDTO;
 
 /**
@@ -53,11 +54,13 @@ public class GameDTODiff {
         this.totemMovesToOfferCard.putAll(
             oldDTO.players().stream()
                 .filter(player -> oldDTO.turnOrderCard().slots().contains(player.id()))
-                .filter(player -> newDTO.path().stream().map(o -> o.occupantID()).toList().contains(player.id()))
+                .filter(player -> newDTO.path().stream()
+                    .map(OfferCardDTO::occupantID)
+                    .anyMatch(id -> player.id().equals(id)))   // null-safe: String.equals(null) == false
                 .collect(Collectors.toMap(
                     PlayerDTO::id,
                     player -> IntStream.range(0, newDTO.path().size())
-                        .filter(i -> newDTO.path().get(i).occupantID().equals(player.id()))
+                        .filter(i -> player.id().equals(newDTO.path().get(i).occupantID())) // flipped
                         .findFirst()
                         .orElse(-1)
                 ))
@@ -65,12 +68,14 @@ public class GameDTODiff {
 
         this.totemMovesToTurnOrderCard.putAll(
             oldDTO.players().stream()
-                .filter(player -> oldDTO.path().stream().map(o -> o.occupantID()).toList().contains(player.id()))
+                .filter(player -> oldDTO.path().stream()
+                    .map(OfferCardDTO::occupantID)
+                    .anyMatch(id -> player.id().equals(id)))   // null-safe
                 .filter(player -> newDTO.turnOrderCard().slots().contains(player.id()))
                 .collect(Collectors.toMap(
                     PlayerDTO::id,
                     player -> IntStream.range(0, newDTO.turnOrderCard().slots().size())
-                        .filter(i -> newDTO.turnOrderCard().slots().get(i).equals(player.id()))
+                        .filter(i -> player.id().equals(newDTO.turnOrderCard().slots().get(i))) // flipped
                         .findFirst()
                         .orElse(-1)
                 ))

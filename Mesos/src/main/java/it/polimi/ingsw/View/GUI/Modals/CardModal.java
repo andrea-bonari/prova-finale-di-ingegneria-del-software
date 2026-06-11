@@ -1,4 +1,4 @@
-package it.polimi.ingsw.View.GUI.Popup;
+package it.polimi.ingsw.View.GUI.Modals;
 
 import it.polimi.ingsw.View.GUI.BoardComponents.CardComponent;
 import it.polimi.ingsw.View.GUI.Utils.GUICommons;

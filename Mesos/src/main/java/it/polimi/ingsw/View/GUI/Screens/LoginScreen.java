@@ -51,11 +51,6 @@ public class LoginScreen extends VBox {
         this.controller = controller;
 
         loginButton.setDisable(false);
-
         usernameField.clear();
-
-        TextField errorField = new TextField("Username already taken, please choose another one");
-        errorField.setEditable(false);
-        getChildren().add(errorField);
     }
 }
