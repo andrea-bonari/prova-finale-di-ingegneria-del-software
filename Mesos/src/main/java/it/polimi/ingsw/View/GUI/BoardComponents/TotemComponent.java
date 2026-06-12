@@ -11,6 +11,7 @@ import javafx.animation.ScaleTransition;
 import java.util.function.Supplier;
 
 import it.polimi.ingsw.View.GUI.Utils.Constants;
+import it.polimi.ingsw.View.GUI.Utils.GUICommons;
 import it.polimi.ingsw.View.GUI.Utils.Vector2;
 import javafx.animation.Animation;
 import javafx.animation.AnimationTimer;
@@ -18,6 +19,7 @@ import javafx.animation.AnimationTimer;
 public class TotemComponent extends StackPane {
     private static final Vector2 imageAnchor = new Vector2(200, 455);
 
+    private AnimationTimer activeAnimation;
     private final ImageView imageView;
     private ScaleTransition pulseAnimation;
     private final String playerId;
@@ -36,10 +38,11 @@ public class TotemComponent extends StackPane {
         getChildren().add(imageView);
         imageView.toFront();
 
+        // Ugly hack to set the initial position after the scene is fully loaded
         sceneProperty().addListener((obs, oldScene, newScene) -> {
             if (newScene != null) {
                 Platform.runLater(() -> {
-                    setAbsolutePosition(positionSupplier.get());
+                    Platform.runLater(() -> setAbsolutePosition(positionSupplier.get()));
                 });
             }
         });
@@ -55,25 +58,20 @@ public class TotemComponent extends StackPane {
     }
 
     public void MoveTo(Vector2 scenePos, int millis) {
+        if (activeAnimation != null) activeAnimation.stop();
+
         Point2D local = getParent().sceneToLocal(scenePos.x(), scenePos.y());
         Vector2 offset = imageAnchor.multiply(size);
         Vector2 targetPos = new Vector2(local.getX() - offset.x(), local.getY() - offset.y());
         Vector2 startPos = new Vector2(getLayoutX() + getTranslateX(), getLayoutY() + getTranslateY());
-        Vector2 delta = targetPos.subtract(startPos);
 
-        final long startTime = System.nanoTime();
-        new AnimationTimer() {
-            @Override
-            public void handle(long now) {
-                double t = Math.min(1.0, (double) (now - startTime) / (millis * 1_000_000L));
-                t = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-                Vector2 newPos = startPos.add(delta.multiply(t));
-                setTranslateX(newPos.x() - getLayoutX());
-                setTranslateY(newPos.y() - getLayoutY());
-                if (t >= 1.0)
-                    stop();
-            }
-        }.start();
+        activeAnimation = GUICommons.moveTranslate(
+            this, 
+            startPos, 
+            targetPos, 
+            millis, 
+            () -> activeAnimation = null
+        );
     }
 
     public void startPulse() {

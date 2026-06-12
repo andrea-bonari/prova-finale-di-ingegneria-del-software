@@ -15,10 +15,12 @@ import javafx.scene.image.ImageView;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
-import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 public class CardComponent extends Pane {
+    private Runnable onLeftClick;
+    private Runnable onRightClick;
+
     public CardComponent(String cardImage, double scale, boolean interactable, Runnable onLeftClick, Runnable onRightClick) {
         this(cardImage == null || cardImage.isBlank() ? List.of() : List.of(cardImage), scale, interactable, onLeftClick, onRightClick);
     }
@@ -26,8 +28,10 @@ public class CardComponent extends Pane {
     public CardComponent(List<String> cardImages, double scale, boolean interactable, Runnable onLeftClick, Runnable onRightClick) {
         Constants.TurnOrderCardSize.multiply(scale).setPaneSize(this);
 
-        setStyle("-fx-background-color: transparent;");
+        this.onLeftClick = onLeftClick;
+        this.onRightClick = onRightClick;
 
+        setStyle("-fx-background-color: transparent;");
         rebuildImages(cardImages);
 
         if(interactable) {
@@ -44,9 +48,9 @@ public class CardComponent extends Pane {
 
             setOnMouseClicked(e -> {
                 if(e.getButton() == MouseButton.PRIMARY) {
-                    if(onLeftClick != null) onLeftClick.run();
+                    if(this.onLeftClick != null) this.onLeftClick.run();
                 } else if(e.getButton() == MouseButton.SECONDARY) {
-                    if(onRightClick != null) onRightClick.run();
+                    if(this.onRightClick != null) this.onRightClick.run();
                 }
             });
         }
@@ -116,112 +120,66 @@ public class CardComponent extends Pane {
         getChildren().setAll(overlays);
     }
 
-    public void moveTo(Vector2 targetPos, StackPane newParent, int millis) {
-        Pane placeholder = new Pane();
-        placeholder.setPrefWidth(getPrefWidth());
-        placeholder.setPrefHeight(getPrefHeight());
-        placeholder.setVisible(true);
-        placeholder.setMouseTransparent(true);
-
-        setManaged(false);
-
+    public void moveTo(Vector2 targetPos, Pane newParent, int millis) {
         Pane originalParent = (Pane) getParent();
         int originalIndex = originalParent.getChildren().indexOf(this);
+
+        Pane placeholder = makePlaceholder();
+        originalParent.getChildren().set(originalIndex, placeholder);
 
         Bounds boundsInScene = localToScene(getBoundsInLocal());
         Point2D localInNewParent = newParent.sceneToLocal(boundsInScene.getMinX(), boundsInScene.getMinY());
+        Vector2 startPos = new Vector2(localInNewParent.getX(), localInNewParent.getY());
 
-        originalParent.getChildren().set(originalIndex, placeholder);
+        setManaged(false);
         newParent.getChildren().add(this);
         toFront();
 
-        setLayoutX(localInNewParent.getX());
-        setLayoutY(localInNewParent.getY());
-
-        Vector2 startPos = new Vector2(localInNewParent.getX(), localInNewParent.getY());
-        Vector2 delta = targetPos.subtract(startPos);
-        final long startTime = System.nanoTime();
-
-        new AnimationTimer() {
-            @Override
-            public void handle(long now) {
-                double t = Math.min(1.0, (double)(now - startTime) / (millis * 1_000_000L));
-                t = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-
-                Vector2 newPos = startPos.add(delta.multiply(t));
-                setLayoutX(newPos.x());
-                setLayoutY(newPos.y());
-
-                if (t >= 1.0) {
-                    originalParent.getChildren().remove(placeholder);
-                    stop();
-                }
-            }
-        }.start();
+        GUICommons.moveLayout(this, startPos, targetPos, millis,
+            () -> originalParent.getChildren().remove(placeholder));
     }
 
-    public void moveShrinkingTo(Vector2 position, StackPane newParent, int millis, double finalScale, int millisBeforeDestruction) {
-        Pane placeholder = new Pane();
-        placeholder.setPrefWidth(getPrefWidth());
-        placeholder.setPrefHeight(getPrefHeight());
-        placeholder.setMouseTransparent(true);
+    private Pane makePlaceholder() {
+        Pane p = new Pane();
+        p.setPrefWidth(getPrefWidth());
+        p.setPrefHeight(getPrefHeight());
+        p.setMouseTransparent(true);
+        return p;
+    }
 
-        setManaged(false);
-
+    public void moveShrinkingTo(Vector2 targetPos, Pane newParent, int millis, double finalScale, int millisBeforeDestruction) {
         Pane originalParent = (Pane) getParent();
         int originalIndex = originalParent.getChildren().indexOf(this);
 
-        javafx.geometry.Bounds boundsInScene = localToScene(getBoundsInLocal());
-        javafx.geometry.Point2D localInNewParent = newParent.sceneToLocal(boundsInScene.getMinX(), boundsInScene.getMinY());
-
+        Pane placeholder = makePlaceholder();
         originalParent.getChildren().set(originalIndex, placeholder);
-        newParent.getChildren().add(this);
-        toFront();
 
-        setLayoutX(localInNewParent.getX());
-        setLayoutY(localInNewParent.getY());
-
+        Bounds boundsInScene = localToScene(getBoundsInLocal());
+        Point2D localInNewParent = newParent.sceneToLocal(boundsInScene.getMinX(), boundsInScene.getMinY());
         Vector2 startPos = new Vector2(localInNewParent.getX(), localInNewParent.getY());
-        Vector2 delta = position.subtract(startPos);
-        double startScaleX = getScaleX();
-        double startScaleY = getScaleY();
-        final long startTime = System.nanoTime();
+        
+        Vector2 delta = targetPos.subtract(startPos);
+        double startScaleX = getScaleX(), startScaleY = getScaleY();
 
-        new AnimationTimer() {
-            @Override
-            public void handle(long now) {
-                double t = Math.min(1.0, (double)(now - startTime) / (millis * 1_000_000L));
-                double eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-
-                Vector2 newPos = startPos.add(delta.multiply(eased));
-                setLayoutX(newPos.x());
-                setLayoutY(newPos.y());
-
-                setScaleX(startScaleX + (finalScale - startScaleX) * eased);
-                setScaleY(startScaleY + (finalScale - startScaleY) * eased);
-
-                if (t >= 1.0) {
-                    originalParent.getChildren().remove(placeholder);
-                    stop();
-
-                    if (millisBeforeDestruction >= 0) {
-                        new AnimationTimer() {
-                            final long destroyStart = System.nanoTime();
-                            @Override
-                            public void handle(long now) {
-                                if ((double)(now - destroyStart) / 1_000_000L >= millisBeforeDestruction) {
-                                    newParent.getChildren().remove(CardComponent.this);
-                                    stop();
-                                }
-                            }
-                        }.start();
-                    }
-                }
+        GUICommons.animate(millis, t -> {
+            Vector2 pos = startPos.add(delta.multiply(t));
+            setLayoutX(pos.x());
+            setLayoutY(pos.y());
+            setScaleX(startScaleX + (finalScale - startScaleX) * t);
+            setScaleY(startScaleY + (finalScale - startScaleY) * t);
+        }, () -> {
+            originalParent.getChildren().remove(placeholder);
+            if (millisBeforeDestruction >= 0) {
+                GUICommons.animate(
+                    millisBeforeDestruction,
+                    _ -> {},
+                    () -> newParent.getChildren().remove(this)
+                );
             }
-        }.start();
+        });
     }
 
-    public void moveToHbox(HBox hbox, StackPane parent, int millis) {
+    public void moveToHbox(HBox hbox, Pane parent, int millis) {
         Pane placeholder = null;
         Pane originalParent = getParent() instanceof Pane p ? p : null;
         Bounds boundsInScene = localToScene(getBoundsInLocal());
@@ -302,29 +260,16 @@ public class CardComponent extends Pane {
     }
 
     public void setCallback(Runnable onLeftClick, Runnable onRightClick) {
-        setOnMouseClicked(e -> {
-            if(e.getButton() == MouseButton.PRIMARY) {
-                if(onLeftClick != null) onLeftClick.run();
-            } else if(e.getButton() == MouseButton.SECONDARY) {
-                if(onRightClick != null) onRightClick.run();
-            }
-        });
+        this.onLeftClick = onLeftClick;
+        this.onRightClick = onRightClick;
     }
 
     public void setLeftClickCallback(Runnable onLeftClick) {
-        setOnMouseClicked(e -> {
-            if(e.getButton() == MouseButton.PRIMARY) {
-                if(onLeftClick != null) onLeftClick.run();
-            }
-        });
+        this.onLeftClick = onLeftClick;
     }
 
     public void setRightClickCallback(Runnable onRightClick) {
-        setOnMouseClicked(e -> {
-            if(e.getButton() == MouseButton.SECONDARY) {
-                if(onRightClick != null) onRightClick.run();
-             }
-        });
+        this.onRightClick = onRightClick;
     }
 
     public void setCallback(Runnable onClick) {

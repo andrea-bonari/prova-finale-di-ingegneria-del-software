@@ -55,7 +55,7 @@ public class BoardScreen extends Pane {
     private List<PickableCardComponent> bottomRowCards;
     private HBox topRow;
     private HBox bottomRow;
-    private StackPane overlayLayer;
+    private Pane overlayLayer;
     private HandComponent handComponent;
 
     private Player me;
@@ -95,7 +95,7 @@ public class BoardScreen extends Pane {
             box.prefHeightProperty().bind(heightProperty());
         });
 
-        overlayLayer = GUICommons.build(new StackPane(), pane -> {
+        overlayLayer = GUICommons.build(new Pane(), pane -> {
             pane.setMouseTransparent(true); // clicks pass through to UI
             pane.prefWidthProperty().bind(widthProperty());
             pane.prefHeightProperty().bind(heightProperty());
@@ -352,9 +352,9 @@ public class BoardScreen extends Pane {
                     normalCardScale,
                     true,
                     () -> {
-                        Modal.show(this, new CardModal(card));
                     },
                     () -> {
+                        Modal.show(this, new CardModal(card));
                     },
                     cardId);
 

@@ -7,6 +7,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.function.Consumer;
 
+import javafx.animation.AnimationTimer;
 import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.Scene;
@@ -139,5 +140,66 @@ public final class GUICommons {
             bounds.getMinX(),
             bounds.getMinY()
         );
+    }
+
+    /**
+     * Runs an eased animation and returns the AnimationTimer so the caller
+     * can cancel it early if needed.
+     *
+     * @param millis     duration in milliseconds
+     * @param easing     easing function to apply
+     * @param onProgress called every frame with eased t in [0, 1]
+     * @param onComplete called once when t >= 1.0, may be null
+     */
+    public static AnimationTimer animate(int millis, Consumer<Double> onProgress, Runnable onComplete) {
+        final long startTime = System.nanoTime();
+
+        AnimationTimer timer = new AnimationTimer() {
+            @Override
+            public void handle(long now) {
+                double t = Math.min(1.0, (double) (now - startTime) / (millis * 1_000_000L));
+                onProgress.accept(
+                    // Ease in-out cubic
+                    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+                );
+
+                if (t >= 1.0) {
+                    stop();
+                    if (onComplete != null) onComplete.run();
+                }
+            }
+        };
+
+        timer.start();
+        return timer;
+    }
+
+    public static AnimationTimer animate(int millis, Consumer<Double> onProgress) {
+        return animate(millis, onProgress, null);
+    }
+
+    /**
+     * Animates layoutX/layoutY of a node from startPos to targetPos.
+     */
+    public static AnimationTimer moveLayout(Node node, Vector2 startPos, Vector2 targetPos, int millis, Runnable onComplete) {
+        Vector2 delta = targetPos.subtract(startPos);
+        return animate(millis, t -> {
+            Vector2 pos = startPos.add(delta.multiply(t));
+            node.setLayoutX(pos.x());
+            node.setLayoutY(pos.y());
+        }, onComplete);
+    }
+
+    /**
+     * Animates translateX/translateY of a node from its current translate
+     * toward a target layout position (as used by TotemComponent).
+     */
+    public static AnimationTimer moveTranslate(Node node, Vector2 startPos, Vector2 targetPos, int millis, Runnable onComplete) {
+        Vector2 delta = targetPos.subtract(startPos);
+        return animate(millis, t -> {
+            Vector2 pos = startPos.add(delta.multiply(t));
+            node.setTranslateX(pos.x() - node.getLayoutX());
+            node.setTranslateY(pos.y() - node.getLayoutY());
+        }, onComplete);
     }
 }
