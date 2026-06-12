@@ -24,10 +24,12 @@ public class TotemComponent extends StackPane {
     private ScaleTransition pulseAnimation;
     private final String playerId;
     private final double size;
+    private Supplier<Vector2> positionSupplier;
 
-    public TotemComponent(String imagePath, double size, String playerId, Supplier<Vector2> positionSupplier) {
+    public TotemComponent(String imagePath, double size, String playerId) {
         this.playerId = playerId;
         this.size = size;
+        this.positionSupplier = () -> new Vector2(-1000, -1000); // Start off-screen until position is set
         imageView = new ImageView(new Image(imagePath));
 
         Constants.TotemSize.multiply(size).setImageViewSize(imageView);
@@ -38,23 +40,36 @@ public class TotemComponent extends StackPane {
         getChildren().add(imageView);
         imageView.toFront();
 
-        // Ugly hack to set the initial position after the scene is fully loaded
+        // on screen resize, update position to keep it anchored to the correct point
         sceneProperty().addListener((obs, oldScene, newScene) -> {
             if (newScene != null) {
                 Platform.runLater(() -> {
-                    Platform.runLater(() -> setAbsolutePosition(positionSupplier.get()));
+                    this.getScene().getWindow().widthProperty().addListener((_, oldVal, newVal) -> setAbsolutePosition(this.positionSupplier.get()));
+                    this.getScene().getWindow().heightProperty().addListener((_, oldVal, newVal) -> setAbsolutePosition(this.positionSupplier.get()));
                 });
             }
         });
     }
 
+    public void setAbsolutePosition(Supplier<Vector2> scenePosSupplier) {
+        this.positionSupplier = scenePosSupplier;
+        setAbsolutePosition(this.positionSupplier.get());
+    }
+
     public void setAbsolutePosition(Vector2 scenePos) {
+        if (activeAnimation != null) activeAnimation.stop();
+
         Point2D local = getParent().sceneToLocal(scenePos.x(), scenePos.y());
         Vector2 offset = imageAnchor.multiply(size);
         setLayoutX(local.getX() - offset.x());
         setLayoutY(local.getY() - offset.y());
         setTranslateX(0);
         setTranslateY(0);
+    }
+
+    public void moveTo(Supplier<Vector2> scenePosSupplier, int millis) {
+        this.positionSupplier = scenePosSupplier;
+        MoveTo(this.positionSupplier.get(), millis);
     }
 
     public void MoveTo(Vector2 scenePos, int millis) {

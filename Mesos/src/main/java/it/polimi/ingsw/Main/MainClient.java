@@ -140,6 +140,8 @@ public class MainClient
 			System.out.println("[ERROR] UI type is required. Please type 'tui' or 'gui'.");
 		}
 
+		scanner.close();
+
 		return new ClientConfig(connectionType, host, port, UI);
 	}
 

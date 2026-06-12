@@ -95,7 +95,7 @@ public class HandComponent extends HBox {
         cardsBox.getChildren().setAll(cardComponents);
     }
 
-        private PickableCardComponent buildCardComponent(List<String> ids) {
+    private PickableCardComponent buildCardComponent(List<String> ids) {
         String representativeId = ids.get(ids.size() - 1);
         Class<?> cardClass = cards.get(representativeId).getClass();
         List<TexturedAsset> sameTypeCards = ids.stream()
@@ -111,5 +111,9 @@ public class HandComponent extends HBox {
                 () -> Modal.show(popupParent, new CardListModal(sameTypeCards)),
             representativeId
         );
+    }
+
+    public HBox getCardsBox() {
+        return cardsBox;
     }
 }

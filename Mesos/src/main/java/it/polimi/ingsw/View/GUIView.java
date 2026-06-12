@@ -230,7 +230,7 @@ public class GUIView extends Application implements ViewInterface {
 		runOnFxThread(() -> {
 			try
 			{
-				Image cursorImage=new Image(GUICommons.resourceUrl("proprietary/cursor.png"), 32, 32, true, true);
+				Image cursorImage=new Image(GUICommons.resourceUrl("proprietary/cursors/cursor.png"), 32, 32, true, true);
 				ImageCursor customCursor=new ImageCursor(cursorImage, 0, 0);
 				primaryStage.getScene().setCursor(customCursor);
 			} catch(Exception e)

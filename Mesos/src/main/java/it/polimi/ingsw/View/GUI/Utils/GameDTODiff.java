@@ -38,6 +38,33 @@ public class GameDTODiff {
             this.cardsMovedToLower = List.of();
             this.cardsAddedToLower = newDTO.lowerRow();
             this.discardedCards = List.of();
+            
+            this.totemMovesToOfferCard.putAll(
+                newDTO.players().stream()
+                    .filter(player -> newDTO.path().stream()
+                        .map(OfferCardDTO::occupantID)
+                        .anyMatch(id -> player.id().equals(id)))
+                    .collect(Collectors.toMap(
+                        PlayerDTO::id,
+                        player -> IntStream.range(0, newDTO.path().size())
+                            .filter(i -> player.id().equals(newDTO.path().get(i).occupantID()))
+                            .findFirst()
+                            .orElse(-1)
+                    ))
+            );
+
+            this.totemMovesToTurnOrderCard.putAll(
+                newDTO.players().stream()
+                    .filter(player -> newDTO.turnOrderCard().slots().contains(player.id()))
+                    .collect(Collectors.toMap(
+                        PlayerDTO::id,
+                        player -> IntStream.range(0, newDTO.turnOrderCard().slots().size())
+                            .filter(i -> player.id().equals(newDTO.turnOrderCard().slots().get(i)))
+                            .findFirst()
+                            .orElse(-1)
+                    ))
+            );
+
             return;
         }
 

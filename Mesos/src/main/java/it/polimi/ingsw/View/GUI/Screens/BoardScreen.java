@@ -8,7 +8,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
-import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
@@ -39,6 +38,7 @@ import it.polimi.ingsw.View.GUI.Modals.PlayerViewModal;
 import it.polimi.ingsw.View.GUI.TexturedAssets.TutorialCards;
 import it.polimi.ingsw.View.GUI.Utils.GUICommons;
 import it.polimi.ingsw.View.GUI.Utils.GameDTODiff;
+import it.polimi.ingsw.View.GUI.Utils.Vector2;
 
 public class BoardScreen extends Pane {
     private static final double offerCardScale = 0.2;
@@ -225,9 +225,6 @@ public class BoardScreen extends Pane {
         // totems
         totems = new ArrayList<>();
         for (int i = 0; i < turnOrderCount; i++) {
-            final int positionIndex = gameDTO.turnOrderCard().slots().indexOf(
-                    gameDTO.players().get(i).id());
-
             String color = switch (i) {
                 case 0 -> "blue";
                 case 1 -> "orange";
@@ -238,15 +235,14 @@ public class BoardScreen extends Pane {
             };
 
             TotemComponent totem = new TotemComponent(
-                    GUICommons.resourceUrl("proprietary/totems/totem_%s.png", color),
-                    0.1,
-                    gameDTO.players().get(i).id(),
-                    () -> turnOrderCard.getAbsolutePositions().get(positionIndex));
+                GUICommons.resourceUrl("proprietary/totems/totem_%s.png", color),
+                0.1,
+                gameDTO.players().get(i).id()
+            );
 
             overlayLayer.getChildren().add(totem);
             totems.add(totem);
-        }
-
+        }        
     }
 
     // THIS NEEDS TO BE TESTED
@@ -288,6 +284,7 @@ public class BoardScreen extends Pane {
 
     private void applyUpdate(GameDTO gameDTO) {
         GameDTODiff diff = new GameDTODiff(previousDTO, gameDTO);
+        previousDTO = gameDTO;
 
         // Update UI and player data
         Platform.runLater(() -> {
@@ -320,7 +317,11 @@ public class BoardScreen extends Pane {
                         .findFirst()
                         .orElseThrow(() -> new IllegalStateException("Totem not found for player: " + playerId));
 
-                totem.MoveTo(turnOrderCard.getAbsolutePositions().get(turnOrderIndex), TRANSITION_DURATION);
+                if(!diff.getCardsAddedToLower().isEmpty()) {
+                    totem.moveTo(() -> turnOrderCard.getAbsolutePositions().get(turnOrderIndex), TRANSITION_DURATION);
+                } else {
+                    totem.setAbsolutePosition(() -> turnOrderCard.getAbsolutePositions().get(turnOrderIndex));
+                }
 
                 totem.toFront();
                 totem.setViewOrder(gameDTO.turnOrderCard().slots().size() - turnOrderIndex);
@@ -352,8 +353,6 @@ public class BoardScreen extends Pane {
                     normalCardScale,
                     true,
                     () -> {
-                    },
-                    () -> {
                         Modal.show(this, new CardModal(card));
                     },
                     cardId);
@@ -380,7 +379,6 @@ public class BoardScreen extends Pane {
                     card.getTexturePaths(),
                     normalCardScale,
                     true,
-                    () -> { },
                     () -> {
                         Modal.show(this, new CardModal(card));
                     },
@@ -421,8 +419,6 @@ public class BoardScreen extends Pane {
                 Thread.currentThread().interrupt();
             }
         });
-
-        previousDTO = gameDTO;
     }
 
     /**
@@ -456,7 +452,7 @@ public class BoardScreen extends Pane {
 
         OfferCardComponent offerCard = offerCards.get(offerCardIndex);
 
-        totem.MoveTo(offerCard.getCenter(), TRANSITION_DURATION);
+        totem.MoveTo(offerCard.getAbsoluteAnchor(), TRANSITION_DURATION);
     }
 
     private void moveTotem(char offerCardId) {
@@ -487,6 +483,19 @@ public class BoardScreen extends Pane {
         }
 
         selectedCards.add(cardId);
+        topRowCards.stream().filter(c -> c.getCardId().equals(cardId)).findFirst()
+                .ifPresent(c -> {
+                    topRowCards.remove(c);
+                    c.moveToHbox(handComponent.getCardsBox(), overlayLayer, TRANSITION_DURATION);
+                });
+            
+        bottomRowCards.stream().filter(c -> c.getCardId().equals(cardId)).findFirst()
+                .ifPresent(c -> {
+                    bottomRowCards.remove(c);
+                    c.moveToHbox(handComponent.getCardsBox(), overlayLayer, TRANSITION_DURATION);
+                });
+
+        handComponent.refreshListedCards();
 
         if (cardsToTakeUpper == 0 && cardsToTakeLower == 0) {
             try {
@@ -507,8 +516,6 @@ public class BoardScreen extends Pane {
         }
 
         me.addToTribe((TribeCard)cardData);
-
-        // TODO: animare che va nella mano
         return true;
     }
 

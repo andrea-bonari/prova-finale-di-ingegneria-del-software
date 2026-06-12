@@ -11,16 +11,16 @@ public class TurnOrderCardComponent extends CardComponent {
 
     private List<Vector2> relativePositions;
 
-    private final static double xCord = 325 / Constants.TurnOrderCardSize.x();
+    private final static double xCord = 345 / Constants.TurnOrderCardSize.x();
 
     public TurnOrderCardComponent(String imagePath, double size, int playerCount) {
         super(imagePath, size, false, null);
 
         List<Integer> yPositions = switch (playerCount) {
-            case 2 -> List.of(220, 390);
-            case 3 -> List.of(180, 350, 520);
-            case 4 -> List.of(140, 310, 480, 650);
-            case 5 -> List.of(70, 240, 410, 580, 750);
+            case 2 -> List.of(320, 490);
+            case 3 -> List.of(280, 450, 620);
+            case 4 -> List.of(240, 410, 580, 750);
+            case 5 -> List.of(170, 340, 510, 680, 850);
             default -> throw new IllegalArgumentException("Invalid player count: " + playerCount);
         };
 

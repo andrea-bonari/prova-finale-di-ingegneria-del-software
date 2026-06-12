@@ -5,7 +5,6 @@ import java.util.function.Consumer;
 import it.polimi.ingsw.View.GUI.Utils.Constants;
 import it.polimi.ingsw.View.GUI.Utils.GUICommons;
 import it.polimi.ingsw.View.GUI.Utils.Vector2;
-import javafx.geometry.Bounds;
 import javafx.scene.Cursor;
 import javafx.scene.layout.Pane;
 
@@ -53,9 +52,10 @@ public class OfferCardComponent extends CardComponent {
         getChildren().add(highlight);
     }
 
-    public Vector2 getCenter() {
-        Bounds b = localToScene(getBoundsInLocal());
-        return new Vector2(b.getCenterX(), b.getCenterY());
+    public Vector2 getAbsoluteAnchor() {
+        return GUICommons.getAbsoluteLocation(this).add(
+            centerPoint.normalizeTo(Constants.TurnOrderCardSize, getSize())
+        );
     }
 
     public void setHighlighted(boolean highlighted) {
