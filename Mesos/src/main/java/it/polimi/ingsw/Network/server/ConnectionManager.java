@@ -1,6 +1,7 @@
 package it.polimi.ingsw.Network.server;
 
 import it.polimi.ingsw.DTOs.LobbyStatusDTO;
+import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Network.common.events.Event;
 import it.polimi.ingsw.Network.common.packets.InitLobbyPacket;
 import it.polimi.ingsw.Network.common.packets.Packet;
@@ -26,6 +27,7 @@ public class ConnectionManager {
 	private final SocketConnector socketConnector;
 	private final RMIConnector rmiConnector;
 	private final HashMap<UUID, Timer> disconnectionTimers = new HashMap<>();
+    private final HashMap<UUID, Timer> unstableTimers = new HashMap<>();
 
 	/**
 	 * Starts socket and RMI connectors and prepares the routing table.
@@ -47,6 +49,28 @@ public class ConnectionManager {
         if (timer != null) {
             timer.cancel();
         }
+
+        Timer tmpTimer = unstableTimers.get(netUUID);
+        if (tmpTimer != null) {
+            tmpTimer.cancel();
+        }
+
+        Timer unstableTimer = new Timer();
+        unstableTimer.schedule(new TimerTask() {
+            @Override
+            public void run() {
+                String username = getUsername(netUUID);
+                GameLobby lobby = lobbyMap.get(username);
+
+                if (lobby != null && username != null) {
+                    Player unstablePlayer = lobby.getController().getPlayer(username);
+
+                    if (unstablePlayer != null) {
+                        unstablePlayer.unstable = true;
+                    }
+                }
+            }},10000);
+        unstableTimers.put(netUUID, unstableTimer);
 
         Timer newTimer = new Timer();
         newTimer.schedule(new TimerTask() {
@@ -157,6 +181,7 @@ public class ConnectionManager {
 			Logger.warn("Attempted to remove non-existent player with id: " + id);
 		}
 	}
+
 
 
     public void reconnectRemap(String username, GameLobby lobby, UUID playerID) {

@@ -33,11 +33,11 @@ public class SendUsernameEvent implements Event {
                 if(lobbyTmp!=null && lobbyTmp.getController().getPlayer(username)!=null)
 				{
 					Player p=lobbyTmp.getController().getPlayer(username);
-					if(!p.connected)
+					if(!p.connected || p.unstable)
 					{
 						connectionManager.reconnectRemap(username, lobbyTmp, sender.uuid());
 						return;
-					}
+                    }
                 }
 
 				//Username already exist
