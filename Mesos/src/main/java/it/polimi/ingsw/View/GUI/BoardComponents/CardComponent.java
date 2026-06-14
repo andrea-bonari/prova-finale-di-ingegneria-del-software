@@ -247,7 +247,12 @@ public class CardComponent extends Pane {
                     hbox.getChildren().remove(hboxSlot);
                     parent.getChildren().remove(CardComponent.this);
                     setManaged(true);
-                    hbox.getChildren().add(slotIndex, CardComponent.this);
+
+                    if (slotIndex < 0 || slotIndex > hbox.getChildren().size()) {
+                        hbox.getChildren().add(CardComponent.this);
+                    } else {
+                        hbox.getChildren().add(slotIndex, CardComponent.this);
+                    }
                 }
             }
         }.start();

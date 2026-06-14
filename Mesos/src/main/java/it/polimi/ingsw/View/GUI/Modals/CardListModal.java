@@ -17,7 +17,7 @@ public class CardListModal extends HBox {
         setMaxSize(USE_COMPUTED_SIZE, USE_COMPUTED_SIZE); // prevent stretching to fill overlay
         
         List<CardComponent> cardComponents = cards.stream()
-            .map(card -> new CardComponent(card.getTexturePaths(), 4, true,
+            .map(card -> new CardComponent(card.getTexturePaths(), 0.2, true,
                 () -> Modal.show(this, new CardModal(card))
             )).toList();
         getChildren().addAll(cardComponents);

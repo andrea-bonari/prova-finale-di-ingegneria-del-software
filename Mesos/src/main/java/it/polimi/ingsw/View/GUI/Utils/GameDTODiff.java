@@ -12,33 +12,36 @@ import it.polimi.ingsw.DTOs.OfferCardDTO;
 import it.polimi.ingsw.DTOs.PlayerDTO;
 
 /**
- * Utility class to calculate the difference between two GameDTOs and extract the relevant information for the GUI to update the board accordingly. This is necessary because the GameDTO only contains the current state of the game, and not the actions that led to that state, so we need to compare the old and new DTOs to understand what changed and how to animate it on the board.
+ * Utility class to calculate the difference between two GameDTOs and extract
+ * the relevant information for the GUI to update the board accordingly. This is
+ * necessary because the GameDTO only contains the current state of the game,
+ * and not the actions that led to that state, so we need to compare the old and
+ * new DTOs to understand what changed and how to animate it on the board.
  */
 public class GameDTODiff {
     private final HashMap<String, Integer> totemMovesToOfferCard;
     private final HashMap<String, Integer> totemMovesToTurnOrderCard;
     private final HashMap<String, String> cardsTakenFromOffer; // card ID -> player ID
     private final List<String> discardedCards;
-    private final List<String> cardsAddedToUpper; // list of card IDs added to offer
+    private final List<String> cardsAddedToUpper;
     private final List<String> cardsMovedToLower;
     private final List<String> cardsAddedToLower;
     private final List<PlayerDTO> playerDTO;
     private final String newTurnPlayerID;
 
-
     public GameDTODiff(GameDTO oldDTO, GameDTO newDTO) {
         this.totemMovesToOfferCard = new HashMap<>();
         this.totemMovesToTurnOrderCard = new HashMap<>();
         this.cardsTakenFromOffer = new HashMap<>();
-        this.newTurnPlayerID = newDTO.turnOrder().get(0);
+        this.newTurnPlayerID = newDTO.turnOrder().isEmpty() ? null : newDTO.turnOrder().get(0);
         this.playerDTO = newDTO.players();
 
-        if(oldDTO == null) {
+        if (oldDTO == null) {
             this.cardsAddedToUpper = newDTO.upperRow();
             this.cardsMovedToLower = List.of();
             this.cardsAddedToLower = newDTO.lowerRow();
             this.discardedCards = List.of();
-            
+
             this.totemMovesToOfferCard.putAll(
                 newDTO.players().stream()
                     .filter(player -> newDTO.path().stream()
@@ -70,76 +73,94 @@ public class GameDTODiff {
 
         this.cardsAddedToLower = List.of();
 
+        // Only cards that are genuinely new — not previously in either row
         this.cardsAddedToUpper = newDTO.upperRow().stream()
-            .filter(card -> !oldDTO.upperRow().contains(card))
+            .filter(card -> !oldDTO.upperRow().contains(card) && !oldDTO.lowerRow().contains(card))
             .toList();
 
+        // Cards that were in the upper row and are now in the lower row
         this.cardsMovedToLower = oldDTO.upperRow().stream()
             .filter(card -> newDTO.lowerRow().contains(card))
             .toList();
 
+        // Totem moves to offer card: any player whose offer card slot changed to a new one
         this.totemMovesToOfferCard.putAll(
-            oldDTO.players().stream()
-                .filter(player -> oldDTO.turnOrderCard().slots().contains(player.id()))
-                .filter(player -> newDTO.path().stream()
-                    .map(OfferCardDTO::occupantID)
-                    .anyMatch(id -> player.id().equals(id)))   // null-safe: String.equals(null) == false
+            newDTO.players().stream()
+                .filter(player -> {
+                    int oldIdx = IntStream.range(0, oldDTO.path().size())
+                        .filter(i -> player.id().equals(oldDTO.path().get(i).occupantID()))
+                        .findFirst().orElse(-1);
+                    int newIdx = IntStream.range(0, newDTO.path().size())
+                        .filter(i -> player.id().equals(newDTO.path().get(i).occupantID()))
+                        .findFirst().orElse(-1);
+                    // Only include if now on an offer card and position changed
+                    return newIdx >= 0 && newIdx != oldIdx;
+                })
                 .collect(Collectors.toMap(
                     PlayerDTO::id,
                     player -> IntStream.range(0, newDTO.path().size())
-                        .filter(i -> player.id().equals(newDTO.path().get(i).occupantID())) // flipped
+                        .filter(i -> player.id().equals(newDTO.path().get(i).occupantID()))
                         .findFirst()
                         .orElse(-1)
                 ))
         );
 
+        // Totem moves to turn order card: any player whose turn order slot changed to a new one
         this.totemMovesToTurnOrderCard.putAll(
-            oldDTO.players().stream()
-                .filter(player -> oldDTO.path().stream()
-                    .map(OfferCardDTO::occupantID)
-                    .anyMatch(id -> player.id().equals(id)))   // null-safe
-                .filter(player -> newDTO.turnOrderCard().slots().contains(player.id()))
+            newDTO.players().stream()
+                .filter(player -> {
+                    int oldIdx = IntStream.range(0, oldDTO.turnOrderCard().slots().size())
+                        .filter(i -> player.id().equals(oldDTO.turnOrderCard().slots().get(i)))
+                        .findFirst().orElse(-1);
+                    int newIdx = IntStream.range(0, newDTO.turnOrderCard().slots().size())
+                        .filter(i -> player.id().equals(newDTO.turnOrderCard().slots().get(i)))
+                        .findFirst().orElse(-1);
+                    // Only include if now on the turn order card and position changed
+                    return newIdx >= 0 && newIdx != oldIdx;
+                })
                 .collect(Collectors.toMap(
                     PlayerDTO::id,
                     player -> IntStream.range(0, newDTO.turnOrderCard().slots().size())
-                        .filter(i -> player.id().equals(newDTO.turnOrderCard().slots().get(i))) // flipped
+                        .filter(i -> player.id().equals(newDTO.turnOrderCard().slots().get(i)))
                         .findFirst()
                         .orElse(-1)
                 ))
         );
 
-        this.cardsTakenFromOffer.putAll(
-            Stream.concat(
-                    oldDTO.lowerRow().stream().filter(card -> !newDTO.lowerRow().contains(card)),
-                    oldDTO.upperRow().stream().filter(card -> !newDTO.upperRow().contains(card) && !newDTO.lowerRow().contains(card))
-                )
-                .collect(Collectors.toMap(
-                    card -> card,
-                    card -> newDTO.players().stream()
-                        .filter(p -> p.tribe().contains(card))
-                        .map(PlayerDTO::id)
-                        .findFirst()
-                        .orElse(null)
-                ))
-        );
+        // Cards removed from either row: determine whether taken by a player or discarded
+        Map<String, String> allRemovedCards = new HashMap<>();
+        Stream.concat(
+            oldDTO.lowerRow().stream().filter(card -> !newDTO.lowerRow().contains(card)),
+            oldDTO.upperRow().stream().filter(card -> !newDTO.upperRow().contains(card) && !newDTO.lowerRow().contains(card))
+        ).forEach(card -> {
+            String takenBy = newDTO.players().stream()
+                .filter(p -> p.tribe().contains(card))
+                .map(PlayerDTO::id)
+                .findFirst()
+                .orElse(null); // null = discarded
+            allRemovedCards.put(card, takenBy);
+        });
 
-        this.discardedCards = cardsTakenFromOffer.entrySet().stream()
-            .filter(entry -> entry.getValue() == null)
+        this.discardedCards = allRemovedCards.entrySet().stream()
+            .filter(e -> e.getValue() == null)
             .map(Map.Entry::getKey)
             .toList();
 
-        this.cardsTakenFromOffer.entrySet().removeIf(entry -> entry.getValue() == null);
+        allRemovedCards.entrySet().removeIf(e -> e.getValue() == null);
+        this.cardsTakenFromOffer.putAll(allRemovedCards);
     }
 
     /**
-     * @return Maps player IDs that moved their totem from the Turn Order Card to the Offer Card to the index of the offer card they moved to, or -1 if they were removed from the offer card
+     * @return Maps player IDs that moved their totem to an offer card to the
+     *         index of the offer card they moved to
      */
     public HashMap<String, Integer> getTotemMovesToOfferCard() {
         return totemMovesToOfferCard;
     }
 
     /**
-     * @return Maps player IDs that moved their totem from the Offer Card to the Turn Order Card to the index of the turn order slot they moved to, or -1 if they were removed from the turn order card
+     * @return Maps player IDs that moved their totem to the turn order card to
+     *         the index of the slot they moved to
      */
     public HashMap<String, Integer> getTotemMovesToTurnOrderCard() {
         return totemMovesToTurnOrderCard;
@@ -167,14 +188,14 @@ public class GameDTODiff {
     }
 
     /**
-     * @return The new player DTOs after the update, in the same order as the new GameDTO
+     * @return The new player DTOs after the update
      */
     public List<PlayerDTO> getPlayerDTO() {
         return playerDTO;
     }
 
     /**
-     * @return The ID of the player whose turn it is after the update, or null if it's the same player's turn
+     * @return The ID of the player whose turn it is, or null if turn order is empty
      */
     public String getNewTurnPlayerID() {
         return newTurnPlayerID;
@@ -188,7 +209,7 @@ public class GameDTODiff {
     }
 
     /**
-     * @return List of card IDs added to the lower row from the deck (should only contain cards if it's the first update)
+     * @return List of card IDs added to the lower row (only populated on first update)
      */
     public List<String> getCardsAddedToLower() {
         return cardsAddedToLower;

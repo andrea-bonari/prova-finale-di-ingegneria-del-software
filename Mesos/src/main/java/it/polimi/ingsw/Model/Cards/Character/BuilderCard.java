@@ -52,7 +52,7 @@ public class BuilderCard extends CharacterCard
 		return List.of(
 			String.format("proprietary/cards_fronts/builder_%d.png", variant),
 			String.format("proprietary/cards_fronts/card_wrapper_bls_trl.png"),
-			String.format("proprietary/cards_details/builder_icons_%d_%d.png", -discount, prestigePoint)
+			String.format("proprietary/cards_details/builder_icons_%d_%d.png", discount, prestigePoint)
 		);
 	}
 

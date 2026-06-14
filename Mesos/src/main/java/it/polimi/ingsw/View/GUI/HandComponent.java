@@ -13,11 +13,13 @@ import it.polimi.ingsw.View.GUI.Utils.GUICommons;
 import it.polimi.ingsw.View.GUI.Utils.TexturedAsset;
 import it.polimi.ingsw.View.GUI.Utils.Vector2;
 import javafx.geometry.Insets;
+import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.VBox;
 
-public class HandComponent extends HBox {
+public class HandComponent extends VBox {
     public static final int MAX_CARDS = 7;
 
     private List<String> cardIds;
@@ -25,6 +27,7 @@ public class HandComponent extends HBox {
 
     private HBox cardsBox;
     private Pane popupParent;
+    private Label statusLabel;
 
     public HandComponent(List<String> cardIds, HashMap<String, Card> cards, Pane popupParent) {
         this.cardIds = cardIds;
@@ -54,9 +57,18 @@ public class HandComponent extends HBox {
             HBox.setHgrow(hb, Priority.ALWAYS);
         });
 
+        statusLabel = GUICommons.build(new Label(), lbl -> {
+            lbl.setStyle("-fx-text-fill: white; -fx-font-size: 14px;");
+        });
+
         getChildren().addAll(
+            statusLabel,
             cardsBox
         );
+    }
+
+    public void setInstruction(String instruction) {
+        statusLabel.setText(instruction);
     }
 
     public void updateCards(List<String> cardIds) {
@@ -106,7 +118,7 @@ public class HandComponent extends HBox {
 
         return new PickableCardComponent(
             cards.get(representativeId).getTexturePaths(),
-                0.5,
+                0.2,
                 true,
                 () -> Modal.show(popupParent, new CardListModal(sameTypeCards)),
             representativeId
