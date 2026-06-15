@@ -15,6 +15,7 @@ import it.polimi.ingsw.Network.common.packets.GamePacket;
 import it.polimi.ingsw.Network.common.packets.Packet;
 import it.polimi.ingsw.Network.server.ConnectionManager;
 import it.polimi.ingsw.Utils.Database;
+import it.polimi.ingsw.Utils.Logger;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -23,7 +24,9 @@ public class GameLobby extends Lobby {
     private final Controller controller;
     private final Set<String> disconnectedPlayers;
     private Timer soloTimer = null;
-    private final int SOLO_TIMEOUT = 30000;
+	private final int SOLO_TIMEOUT = 30000;
+	private Timer emptyLobbyTimer=null;
+	private final int EMPTY_TIMEOUT=10000;
 
     public GameLobby(String lobbyId, ConnectionManager connectionManager) {
         super(lobbyId, connectionManager);
@@ -93,7 +96,40 @@ public class GameLobby extends Lobby {
 				broadcast(new GamePacket(controller.gameSnapshot()));
 			}
 
-            if (controller.getPlayers().size() - disconnectedPlayers.size() == 1) {
+			int activePlayers=controller.getPlayers().size()-disconnectedPlayers.size();
+
+			if(activePlayers==0)
+			{
+				if(soloTimer!=null)
+				{
+					soloTimer.cancel();
+					soloTimer=null;
+				}
+
+				if(emptyLobbyTimer==null)
+				{
+					Logger.info("Lobby "+getLobbyId()+" is empty. Start remove timer.");
+					emptyLobbyTimer=new Timer();
+					emptyLobbyTimer.schedule(new TimerTask() {
+						@Override
+						public void run()
+						{
+							synchronized(controller)
+							{
+								if(controller.getPlayers().size()-disconnectedPlayers.size()==0)
+								{
+									Logger.info("Closing lobby: "+getLobbyId());
+									connectionManager.destroyGameLobby(getLobbyId());
+								}
+							}
+						}
+					}, EMPTY_TIMEOUT);
+					return;
+				}
+			}
+
+            if(activePlayers==1)
+			{
 
                 if (soloTimer==null) {
                     soloTimer = new Timer();
@@ -122,6 +158,12 @@ public class GameLobby extends Lobby {
                 sendToPlayer(username, new GamePacket(controller.gameSnapshot()));
                 return;
             }
+
+			if(emptyLobbyTimer!=null)
+			{
+				emptyLobbyTimer.cancel();
+				emptyLobbyTimer=null;
+			}
 
 			disconnectedPlayers.remove(username);
 			controller.reconnect(controller.getPlayer(username));

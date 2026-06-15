@@ -339,6 +339,35 @@ public class ConnectionManager {
 		return newLobby;
 	}
 
+	public synchronized void destroyGameLobby(String lobbyID)
+	{
+		GameLobby lobby=lobbyMap.remove(lobbyID);
+
+		if(lobby!=null)
+		{
+			try
+			{
+				for(Map.Entry<UUID, Pair<String, String>> entry: handlers.entrySet())
+				{
+					Pair<String, String> info=entry.getValue();
+					if(lobbyID.equals(info.getKey()))
+					{
+						handlers.put(entry.getKey(), new Pair<>(null, info.getValue()));
+						Consumer<Packet> sendHandler=lobby.getSendHandler(info.getValue());
+
+						if(sendHandler!=null) tempLobby.registerPlayer(info.getValue(), sendHandler);
+					}
+				}
+
+				lobby.close();
+			}
+			catch(Exception e)
+			{
+				Logger.error("Error while cancelling lobby "+e.getMessage());
+			}
+		}
+	}
+
     public synchronized void broadcastLobbyListToWaitingPlayers() {
         handlers.entrySet().stream()
                 .filter(entry -> entry.getValue().getKey() == null)

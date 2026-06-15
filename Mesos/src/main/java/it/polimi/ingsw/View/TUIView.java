@@ -195,9 +195,9 @@ public class TUIView implements ViewInterface
 
 				if(choice=='4')
 				{
-					session.disconnect();
 					inputExecutor.shutdownNow();
 					System.out.println("Exiting game... Goodbye!");
+					System.exit(0);
 					return;
 				}
 
