@@ -62,7 +62,7 @@ The server automatically start both connectors on the default ports:
 - **Socket (TCP):** 56789
 - **RMI:** 1099
 
-#### Serer with custom port
+#### Server with custom port
 ```
 java -jar MainServer.jar --socket-port <port> --rmi-port <port>
 ```
