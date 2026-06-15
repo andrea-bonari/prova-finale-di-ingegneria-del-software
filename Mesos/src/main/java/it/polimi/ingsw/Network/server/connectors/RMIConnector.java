@@ -49,8 +49,9 @@ public class RMIConnector implements AutoCloseable {
          * @param handler remote callback for server-to-client packets
          * @throws RemoteException when RMI export fails
          */
-        protected RMISessionImpl(ConnectionManager connectionManager, RMIPacketWrapper handler, Set<RMISessionImpl> sessions) throws RemoteException {
-            this.connectionManager = connectionManager;
+        protected RMISessionImpl(ConnectionManager connectionManager, RMIPacketWrapper handler, Set<RMISessionImpl> sessions, int rmiPort) throws RemoteException {
+            super(rmiPort);
+			this.connectionManager = connectionManager;
 			this.sessions = sessions;
 			this.uuid=UUID.randomUUID();
 			connectionManager.registerNewPlayer(uuid, packet -> {
@@ -120,7 +121,7 @@ public class RMIConnector implements AutoCloseable {
 	private static class RMIFactoryImpl extends UnicastRemoteObject implements RMIFactory {
 		private final ConnectionManager connectionManager;
 		private final Set<RMISessionImpl> sessions;
-
+		private final int rmiPort;
 
         /**
          * Creates the factory with access to the controller and connections.
@@ -128,9 +129,10 @@ public class RMIConnector implements AutoCloseable {
          * @param connectionManager connection registry
          * @throws RemoteException when RMI export fails
          */
-		protected RMIFactoryImpl(ConnectionManager connectionManager, Set<RMISessionImpl> sessions) throws RemoteException {
+		protected RMIFactoryImpl(ConnectionManager connectionManager, Set<RMISessionImpl> sessions, int rmiPort) throws RemoteException {
 			this.connectionManager = connectionManager;
 			this.sessions = sessions;
+			this.rmiPort=rmiPort;
 		}
 
         /**
@@ -142,7 +144,7 @@ public class RMIConnector implements AutoCloseable {
          */
 		@Override
 		public Session createSession(RMIPacketWrapper handler) throws RemoteException {
-			Session session = new RMISessionImpl(connectionManager, handler, sessions);
+			Session session = new RMISessionImpl(connectionManager, handler, sessions, rmiPort);
 			sessions.add((RMISessionImpl) session);
 
 			return session;
@@ -163,7 +165,7 @@ public class RMIConnector implements AutoCloseable {
 	public RMIConnector(int port, ConnectionManager connectionManager) throws RemoteException {
 		registry = LocateRegistry.createRegistry(port);
 
-		factory = new RMIFactoryImpl(connectionManager, sessions);
+		factory = new RMIFactoryImpl(connectionManager, sessions, port);
 		registry.rebind("RMIFactory", factory);
 	}
 

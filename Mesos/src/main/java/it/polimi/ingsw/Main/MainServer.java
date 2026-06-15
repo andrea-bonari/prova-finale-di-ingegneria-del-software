@@ -5,6 +5,7 @@ import it.polimi.ingsw.Network.server.ConnectionManager;
 import it.polimi.ingsw.Utils.Logger;
 
 import java.io.IOException;
+import java.net.ServerSocket;
 import java.sql.SQLException;
 
 /**
@@ -26,6 +27,44 @@ public class MainServer
 	{
 		Logger.info("Server starting...");
 
+		int rmiPort=RMI_PORT;
+		int socketPort=SOCKET_PORT;
+
+		if(args.length!=0)
+		{
+			try
+			{
+				for(int i=0; i<args.length; i++)
+				{
+					if(args[i].equals("--rmi") && i+1<args.length)
+						rmiPort=Integer.parseInt(args[++i]);
+					else if(args[i].equals("--socket") && i+1<args.length)
+						socketPort=Integer.parseInt(args[++i]);
+					else if(args[i].equals("-h") || args[i].equals("--help"))
+					{
+						printHelp();
+						System.exit(0);
+					}
+				}
+			}
+			catch(NumberFormatException e)
+			{
+				System.out.println("Invalid port value. Must be an integer.");
+			}
+		}
+
+		if(!isPortAvailable(socketPort))
+		{
+			Logger.error("Impossible starting server, socket port is already busy.");
+			System.exit(1);
+		}
+
+		if(!isPortAvailable(rmiPort))
+		{
+			Logger.error("Impossible starting server, RMI port is already busy.");
+			System.exit(1);
+		}
+
 		//Database
 //		try
 //		{
@@ -41,19 +80,53 @@ public class MainServer
 //			return;
 //		}
 
-		//Connection
-		ConnectionManager connectionManager = ConnectionManager.create(SOCKET_PORT, RMI_PORT);
+		try
+		{
+			//Connection
+			ConnectionManager connectionManager = ConnectionManager.create(socketPort, rmiPort);
 
-		//Shutdown hook
-		Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-			Logger.info("Shutting down server...");
-			try {
-				connectionManager.close();
-			} catch (Exception e) {
-				Logger.error("Error while closing connection manager: " + e.getMessage());
-			}
-		}));
+			//Shutdown hook
+			Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+				Logger.info("Shutting down server...");
+				try {
+					connectionManager.close();
+				} catch (Exception e) {
+					Logger.error("Error while closing connection manager: " + e.getMessage());
+				}
+			}));
 
-		Logger.info("Server is ready. Waiting for connections");
+			Logger.info("Server is ready. Waiting for connections");
+		}
+		catch(IOException e)
+		{
+			Logger.error("Error during network services initialisation: "+e.getMessage());
+			System.exit(1);
+		}
+	}
+
+	private static void printHelp()
+	{
+		System.out.println("""
+				Usage options:
+					--socket <port>
+					--rmi <port>
+					--help, -h
+				
+				Example (default):
+					java ClientMain --socket 56789 --rmi 1099
+				""");
+	}
+
+	private static boolean isPortAvailable(int port)
+	{
+		try(ServerSocket serverSocket=new ServerSocket(port))
+		{
+			serverSocket.setReuseAddress(true);
+			return true;
+		}
+		catch(IOException e)
+		{
+			return false;
+		}
 	}
 }
