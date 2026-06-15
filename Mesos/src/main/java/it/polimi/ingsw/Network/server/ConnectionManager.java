@@ -1,7 +1,6 @@
 package it.polimi.ingsw.Network.server;
 
 import it.polimi.ingsw.DTOs.LobbyStatusDTO;
-import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Network.common.events.Event;
 import it.polimi.ingsw.Network.common.packets.InitLobbyPacket;
 import it.polimi.ingsw.Network.common.packets.Packet;
@@ -23,7 +22,7 @@ import java.util.function.Consumer;
 public class ConnectionManager {
 	private final Lobby tempLobby = new Lobby(null, this);
 	private final HashMap<String, GameLobby> lobbyMap = new HashMap<>();
-	private final HashMap<UUID, Pair<String, String>> handlers = new HashMap<>();
+	private final HashMap<UUID, Pair<String, String>> handlers = new HashMap<>(); //<UUID, <Lobby, Player>>
 	private final SocketConnector socketConnector;
 	private final RMIConnector rmiConnector;
 	private final HashMap<UUID, Timer> disconnectionTimers = new HashMap<>();
@@ -191,7 +190,7 @@ public class ConnectionManager {
         lobby.registerPlayer(username, sendHandler);
 
 		//Remap
-        handlers.put(playerID, new Pair<>(lobby.getLobbyId(), username));
+		addPlayerToLobby(playerID, lobby.getLobbyId(), username);
 
 		//HB
 		refreshPlayerConnection(playerID);
@@ -330,10 +329,8 @@ public class ConnectionManager {
 					Pair<String, String> info=entry.getValue();
 					if(lobbyID.equals(info.getKey()))
 					{
+						tempLobby.registerPlayer(info.getValue(), lobby.getSendHandler(info.getValue()));
 						handlers.put(entry.getKey(), new Pair<>(null, info.getValue()));
-						Consumer<Packet> sendHandler=lobby.getSendHandler(info.getValue());
-
-						if(sendHandler!=null) tempLobby.registerPlayer(info.getValue(), sendHandler);
 					}
 				}
 

@@ -1,6 +1,5 @@
 package it.polimi.ingsw.Network.common.events;
 
-import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Network.common.packets.ErrorPacket;
 import it.polimi.ingsw.Network.common.packets.InitLobbyPacket;
 import it.polimi.ingsw.Network.server.ConnectionManager;
@@ -32,7 +31,8 @@ public class SendUsernameEvent implements Event {
 				//RECONNECT: disconnected player already in a game
                 if(lobbyTmp!=null && lobbyTmp.getController().getPlayer(username)!=null)
 				{
-					Player p=lobbyTmp.getController().getPlayer(username);
+					connectionManager.reconnectRemap(username, lobbyTmp, sender.uuid());
+					return;
                 }
 
 				//Username already exist

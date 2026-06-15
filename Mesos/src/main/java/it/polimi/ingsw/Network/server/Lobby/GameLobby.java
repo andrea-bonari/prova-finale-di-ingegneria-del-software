@@ -180,6 +180,8 @@ public class GameLobby extends Lobby {
                 .filter(p -> !disconnectedPlayers.contains(p.getNickname()))
                 .findFirst().ifPresent(winner -> broadcast(new EndGamePacket(DTOMapper.toDTO(List.of(winner)),
 						new DatabaseDTO(Database.getInstance().getLeaderBoard(controller.getMaxPlayers())))));
+
+		connectionManager.destroyGameLobby(getLobbyId());
     }
 
     public Controller getController() {

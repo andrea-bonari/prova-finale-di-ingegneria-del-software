@@ -212,7 +212,6 @@ public class TUIRenderer
 		System.out.println("\n"+ANSI.YELLOW+ANSI.BOLD+"=========================================================="+ANSI.RESET);
 		System.out.println(ANSI.BOLD+">> Press ENTER to return to the lobby selection menu... <<"+ANSI.RESET);
 		System.out.println(ANSI.YELLOW+ANSI.BOLD+"=========================================================="+ANSI.RESET);
-
 	}
 
 	//PRINT HELPERS
