@@ -84,6 +84,9 @@ public class InputHandler
 	 */
 	public void readReturn()
 	{
+        if (scanner.hasNext()) {
+            scanner.next();
+        }
 		renderer.showPrompt();
 		scanner.nextLine();
 	}

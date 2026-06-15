@@ -10,7 +10,7 @@ package it.polimi.ingsw.Client;
  */
 public class Heartbeat implements Runnable {
 
-    private final int TIMEOUT = 30000; // 30 Seconds timeout
+    private final int TIMEOUT = 15000; // 30 Seconds timeout
     private final int PERIOD = 5000; // Time period
     private Runnable onTimeout;
     private volatile long lastHeartbeat = System.currentTimeMillis();

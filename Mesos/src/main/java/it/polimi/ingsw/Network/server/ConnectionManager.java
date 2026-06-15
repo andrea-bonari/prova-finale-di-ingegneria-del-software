@@ -27,7 +27,7 @@ public class ConnectionManager {
 	private final SocketConnector socketConnector;
 	private final RMIConnector rmiConnector;
 	private final HashMap<UUID, Timer> disconnectionTimers = new HashMap<>();
-    private final HashMap<UUID, Timer> unstableTimers = new HashMap<>();
+    private final int DISCONNECTION_TIMER = 15000;
 
 	/**
 	 * Starts socket and RMI connectors and prepares the routing table.
@@ -50,28 +50,6 @@ public class ConnectionManager {
             timer.cancel();
         }
 
-        Timer tmpTimer = unstableTimers.get(netUUID);
-        if (tmpTimer != null) {
-            tmpTimer.cancel();
-        }
-
-        Timer unstableTimer = new Timer();
-        unstableTimer.schedule(new TimerTask() {
-            @Override
-            public void run() {
-                String username = getUsername(netUUID);
-                GameLobby lobby = lobbyMap.get(username);
-
-                if (lobby != null && username != null) {
-                    Player unstablePlayer = lobby.getController().getPlayer(username);
-
-                    if (unstablePlayer != null) {
-                        unstablePlayer.unstable = true;
-                    }
-                }
-            }},10000);
-        unstableTimers.put(netUUID, unstableTimer);
-
         Timer newTimer = new Timer();
         newTimer.schedule(new TimerTask() {
             @Override
@@ -87,7 +65,7 @@ public class ConnectionManager {
 
                 removePlayer(netUUID);
             }
-        }, 30000);
+        }, DISCONNECTION_TIMER);
 
 		disconnectionTimers.put(netUUID, newTimer);
 	}

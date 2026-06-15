@@ -20,7 +20,6 @@ public class Player
 	private int food;
 	private int prestigePoint;
     public boolean connected = true;
-    public boolean unstable = false;
 
 	//only for the sustenance event
 	private int sustenanceDiscount=0;

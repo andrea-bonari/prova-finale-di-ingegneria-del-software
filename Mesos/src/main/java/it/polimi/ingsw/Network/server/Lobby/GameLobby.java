@@ -50,14 +50,6 @@ public class GameLobby extends Lobby {
     @Override
     public synchronized void registerPlayer(String username, Consumer<Packet> sendHandler) throws IllegalStateException {
 
-        synchronized (controller) {
-            if (controller.getPlayer(username) != null && controller.getPlayer(username).unstable) {
-                super.registerPlayer(username, sendHandler);
-                handleReconnection(username);
-                return;
-            }
-        }
-
         if (disconnectedPlayers.contains(username)) {
 //            removePlayer(username);
             super.registerPlayer(username, sendHandler);
@@ -152,12 +144,6 @@ public class GameLobby extends Lobby {
 
     public void handleReconnection(String username) {
         synchronized (controller) {
-
-            if (controller.getPlayer(username).unstable) {
-                controller.getPlayer(username).unstable = false;
-                sendToPlayer(username, new GamePacket(controller.gameSnapshot()));
-                return;
-            }
 
 			if(emptyLobbyTimer!=null)
 			{
