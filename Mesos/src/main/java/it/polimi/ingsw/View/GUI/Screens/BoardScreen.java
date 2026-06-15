@@ -1,43 +1,29 @@
 package it.polimi.ingsw.View.GUI.Screens;
 
-import javafx.application.Platform;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Pane;
-import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
-import javafx.scene.layout.VBox;
-
-import java.util.List;
-import java.util.ArrayList;
-import java.util.ArrayDeque;
-import java.util.HashMap;
-import java.util.Deque;
-import java.util.stream.Collectors;
-
 import it.polimi.ingsw.DTOs.GameDTO;
 import it.polimi.ingsw.DTOs.PlayerDTO;
-import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.OfferCard;
 import it.polimi.ingsw.Model.Cards.TribeCard;
+import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.Utils.InputValidator;
+import it.polimi.ingsw.View.GUI.BoardComponents.*;
 import it.polimi.ingsw.View.GUI.HandComponent;
-import it.polimi.ingsw.View.GUI.BoardComponents.CardComponent;
-import it.polimi.ingsw.View.GUI.BoardComponents.PickableCardComponent;
-import it.polimi.ingsw.View.GUI.BoardComponents.OfferCardComponent;
-import it.polimi.ingsw.View.GUI.BoardComponents.PlayerComponent;
-import it.polimi.ingsw.View.GUI.BoardComponents.TotemComponent;
-import it.polimi.ingsw.View.GUI.BoardComponents.TurnOrderCardComponent;
 import it.polimi.ingsw.View.GUI.Modals.CardModal;
 import it.polimi.ingsw.View.GUI.Modals.Modal;
 import it.polimi.ingsw.View.GUI.Modals.PlayerViewModal;
 import it.polimi.ingsw.View.GUI.TexturedAssets.TutorialCards;
 import it.polimi.ingsw.View.GUI.Utils.GUICommons;
 import it.polimi.ingsw.View.GUI.Utils.GameDTODiff;
+import javafx.application.Platform;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.*;
+
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class BoardScreen extends Pane {
     private static final double OFFER_CARD_SCALE = 0.2;
@@ -176,8 +162,12 @@ public class BoardScreen extends Pane {
         bottomRow.getChildren().add(CardComponent.empty(NORMAL_CARD_SCALE));
 
         VBox deck = new VBox(0);
+		String era=gameDTO.round()==10?"3_final":Integer.toString(gameDTO.era());
         deckCard = GUICommons.build(
-                new CardComponent("proprietary/cards_backs/card_back_1.png", NORMAL_CARD_SCALE, false),
+                new CardComponent(
+						String.format("proprietary/cards_backs/card_back_%s.png", era),
+						NORMAL_CARD_SCALE,
+						false),
                 card -> deck.setAlignment(Pos.CENTER));
         deck.getChildren().add(deckCard);
 

@@ -56,6 +56,7 @@ public class LobbySelectScreen extends Pane {
             lobbyList.getChildren().add(createInfoLabel("No lobbies available"));
         } else {
             for (LobbyStatusDTO.LobbyEntryDTO lobby : dto.entries()) {
+				if(lobby.playerNames().size()==lobby.maxPlayers()) continue;
                 Button joinButton = GUICommons.build(GUICommons.createActionButton(lobby.lobbyName()), button -> {
                     button.setMaxWidth(Double.MAX_VALUE);
                     button.setOnAction(e -> {

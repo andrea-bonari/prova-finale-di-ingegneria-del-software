@@ -83,7 +83,7 @@ public class LobbyStatusScreen extends Pane {
 	}
 
 	private Label createPlayerLabel(String text, boolean currentPlayer) {
-		return GUICommons.build(new Label(text + (currentPlayer ? "(you)" : "")), label -> {
+		return GUICommons.build(new Label(text + (currentPlayer ? " (you)" : "")), label -> {
 			label.setMaxWidth(Double.MAX_VALUE);
 			label.setAlignment(Pos.CENTER_LEFT);
 			label.setPadding(new Insets(10, 14, 10, 14));
