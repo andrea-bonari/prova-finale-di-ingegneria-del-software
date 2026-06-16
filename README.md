@@ -23,9 +23,9 @@ In Mesos, players step into the shoes of a tribal leader, strategically guiding 
 ### Key features
 - **Dual Interface:** Fully playable via both a Textual User Interface (TUI) and a Graphical User Interface (GUI) powered by JavaFX.
 - **Networking:** Client-server architecture supporting concurrent play through both TCP (Socket) and RMI protocols.
-- **Architecture & Testing:** Developed entirely in Java following standard software design patterns (MVC). The codebase ensures reliability through extensive JUnit testing and integration checks.
+- **Architecture & Testing:** Developed entirely in Java following standard software design patterns (MVC, Singleton, Strategy, and more...). The codebase ensures reliability through extensive JUnit testing and integration checks.
 - **Database:** Data collected from all games played, creating a leaderboard and prompting it to the users.
-- **Multi-lobby architecture** in order to play multiple games concurrently.
+- **Multi-lobby architecture:** Multiple games can be played concurrently.
 - **Fault-Tolerance & Resilience:** Designed to handle unexpected client disconnections without halting active matches. Other players can continue playing seamlessly, and disconnected users can reconnect and resume their game.
 ---
 ## Team
