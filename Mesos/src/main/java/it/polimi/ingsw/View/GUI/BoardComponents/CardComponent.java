@@ -273,6 +273,10 @@ public class CardComponent extends Pane {
         this.onLeftClick = onLeftClick;
     }
 
+    public void setLeftClickCallbackToRightClick() {
+        this.onLeftClick = this.onRightClick;
+    }
+
     public void setRightClickCallback(Runnable onRightClick) {
         this.onRightClick = onRightClick;
     }

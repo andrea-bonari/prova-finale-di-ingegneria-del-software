@@ -11,7 +11,7 @@ public class PickableCardComponent extends CardComponent {
     }
 
     public PickableCardComponent(List<String> cardImages, double scale, boolean interactable, Runnable onClick, String cardId) {
-        super(cardImages, scale, interactable, onClick, null);
+        super(cardImages, scale, interactable, onClick, onClick);
         this.cardId = cardId;
     }
 

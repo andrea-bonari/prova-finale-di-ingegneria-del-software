@@ -11,7 +11,6 @@ import it.polimi.ingsw.Utils.InputValidator;
 import it.polimi.ingsw.View.GUI.BoardComponents.*;
 import it.polimi.ingsw.View.GUI.Modals.CardModal;
 import it.polimi.ingsw.View.GUI.Modals.Modal;
-import it.polimi.ingsw.View.GUI.Modals.PlayerViewModal;
 import it.polimi.ingsw.View.GUI.TexturedAssets.TutorialCards;
 import it.polimi.ingsw.View.GUI.Utils.GUICommons;
 import it.polimi.ingsw.View.GUI.Utils.GameDTODiff;
@@ -102,7 +101,7 @@ public class BoardScreen extends Pane {
         });
 
         playerComponents = gameDTO.players().stream()
-                .map(dto -> new PlayerComponent(dto, () -> Modal.show(this, new PlayerViewModal(dto.tribe(), cards))))
+                .map(dto -> new PlayerComponent(dto, cards))
                 .collect(Collectors.toList());
 
         playerInfo.getChildren().addAll(playerComponents);
@@ -262,6 +261,7 @@ public class BoardScreen extends Pane {
                     .filter(p -> p.id().equals(pc.getPlayerId()))
                     .findFirst()
                     .orElseThrow(() -> new IllegalStateException("Player not found: " + pc.getPlayerId()));
+
             pc.update(updated);
         }));
 
@@ -357,10 +357,7 @@ public class BoardScreen extends Pane {
         cardsToTakeUpper = cardsAmount[0];
         cardsToTakeLower = cardsAmount[1];
 
-        handComponent.setInstruction(String.format(
-                "Pick %d card%s from the upper row and %d card%s from the lower row",
-                cardsToTakeUpper, cardsToTakeUpper == 1 ? "" : "s",
-                cardsToTakeLower, cardsToTakeLower == 1 ? "" : "s"));
+        handComponent.setInstruction(getCardInstruction());
 
         if (cardsToTakeUpper > 0) {
             topRowCards.stream()
@@ -392,30 +389,47 @@ public class BoardScreen extends Pane {
         return true;
     }
 
+    private String getCardInstruction() {
+        // if only under row cards are to be picked, don't mention the upper row
+        if (cardsToTakeUpper == 0) {
+            return String.format("Pick %d card%s from the lower row",
+                    cardsToTakeLower, cardsToTakeLower == 1 ? "" : "s");
+        } else if (cardsToTakeLower == 0) {
+            return String.format("Pick %d card%s from the upper row",
+                    cardsToTakeUpper, cardsToTakeUpper == 1 ? "" : "s");
+        } else {
+            return String.format("Pick %d card%s from the upper row and %d card%s from the lower row",
+                    cardsToTakeUpper, cardsToTakeUpper == 1 ? "" : "s",
+                    cardsToTakeLower, cardsToTakeLower == 1 ? "" : "s");
+        }
+    }
+
     private void takeCard(boolean isUpper, String cardId) {
         // Disable further picks on the relevant row once the quota is met
         if (isUpper) {
             cardsToTakeUpper--;
             if (cardsToTakeUpper == 0)
-                topRowCards.forEach(c -> c.setLeftClickCallback(null));
+                topRowCards.forEach(c -> c.setLeftClickCallbackToRightClick());
         } else {
             cardsToTakeLower--;
             if (cardsToTakeLower == 0)
-                bottomRowCards.forEach(c -> c.setLeftClickCallback(null));
+                bottomRowCards.forEach(c -> c.setLeftClickCallbackToRightClick());
         }
+
+        handComponent.setInstruction(getCardInstruction());
 
         selectedCards.add(cardId);
 
         destroyCard(cardId);
 
         if (cardsToTakeUpper == 0 && cardsToTakeLower == 0) {
-            handComponent.setInstruction(null);
             syncHandWithPlayer();
             try {
                 session.takeCard(selectedCards);
             } catch (Exception _) {
             }
             selectedCards.clear();
+
             handComponent.setInstruction("Wait for your turn to place your totem!");
         }
     }
