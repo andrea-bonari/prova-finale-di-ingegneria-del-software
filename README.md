@@ -8,15 +8,29 @@ unofficial academic reimplementation developed for a university course.
 ---
 
 ## Table of contents
+- [Project Overview](#project-overview)
+- [Key Features](#key-features)
 - [Team components](#team)
 - [Project requirements](#project-requirements)
 - [Additional Features](#additional-features)
 - [How to run from JARs](#how-to-run-from-jars)
 
 ---
+## Project Overview
+This repository contains the digital reimagining of the board game **Mesos**, developed as the Final Project for the Software Engineering course at Politecnico di Milano (A.Y. 2025/2026).
+In Mesos, players step into the shoes of a tribal leader, strategically guiding their people to grow, adapt, and prosper during the dawn of humanity. By placing their totems, picking cards, and planning every move, users can interact with the game and experience it also digitally.
+
+### Key features
+- **Dual Interface:** Fully playable via both a Textual User Interface (TUI) and a Graphical User Interface (GUI) powered by JavaFX.
+- **Networking:** Client-server architecture supporting concurrent play through both TCP (Socket) and RMI protocols.
+- **Architecture & Testing:** Developed entirely in Java following standard software design patterns (MVC). The codebase ensures reliability through extensive JUnit testing and integration checks.
+- **Database:** Data collected from all games played, creating a leaderboard and prompting it to the users.
+- **Multi-lobby architecture** in order to play multiple games concurrently.
+- **Fault-Tolerance & Resilience:** Designed to handle unexpected client disconnections without halting active matches. Other players can continue playing seamlessly, and disconnected users can reconnect and resume their game.
+---
 ## Team
 - Bonari Andrea (10901914), andrea.bonari@mail.polimi.it
-- Fumagalli Alessandro (), alessandrogiovanni.fumagalli.it
+- Fumagalli Alessandro (10937843), alessandrogiovanni.fumagalli.it
 - Lamon Tommaso (10896350), tommaso.lamon@mail.polimi.it
 - Testa Lorenzo (10896361), lorenzo.testa@mail.polimi.it
 
