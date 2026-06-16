@@ -9,7 +9,6 @@ import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.Utils.InputValidator;
 import it.polimi.ingsw.View.GUI.BoardComponents.*;
-import it.polimi.ingsw.View.GUI.HandComponent;
 import it.polimi.ingsw.View.GUI.Modals.CardModal;
 import it.polimi.ingsw.View.GUI.Modals.Modal;
 import it.polimi.ingsw.View.GUI.Modals.PlayerViewModal;
