@@ -28,6 +28,7 @@ public class LoginScreen extends VBox {
         getChildren().addAll(usernameField, loginButton);
 
 		// set action for login button
+        usernameField.setOnAction(e -> loginButton.fire());
         loginButton.setOnAction(e -> {
             try {
                 String username = usernameField.getText();
