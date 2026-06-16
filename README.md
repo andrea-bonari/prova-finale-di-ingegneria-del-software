@@ -15,24 +15,24 @@ unofficial academic reimplementation developed for a university course.
 
 ---
 ## Team
-- Bonari Andrea (cod persona), email
-- Fumagalli Alessandro (cod persona), email
-- Lamon Tommaso (cod persona), email
+- Bonari Andrea (10901914), andrea.bonari@mail.polimi.it
+- Fumagalli Alessandro (), alessandrogiovanni.fumagalli.it
+- Lamon Tommaso (10896350), tommaso.lamon@mail.polimi.it
 - Testa Lorenzo (10896361), lorenzo.testa@mail.polimi.it
 
 ---
 
 ## Project requirements
 
-| Requirements |      |
-|--------------|------|
-|              |      |
-|              |      |
-|              |      |
-|              |      |
-|              |      |
-|              |      |
-|              |      |
+|                     Requirements                    |   Voto   |
+|-----------------------------------------------------|----------|
+| Regole Semplificate + TUI + RMI o Socket            |    18    |
+| Regole Complete + TUI + RMI o Socket                |    20    |
+| Regole Complete + TUI + RMI o Socket + 1 FA         |    22    |
+| Regole Complete + TUI + GUI + RMI o Socket + 1 FA   |    24    |
+| Regole Complete + TUI + GUI + RMI + Socket + 1 FA   |    27    |
+| Regole Complete + TUI + GUI + RMI + Socket + 2 FA   |    30    |
+| Regole Complete + TUI + GUI + RMI + Socket + 3 FA   |    30L   |
 
 ---
 
