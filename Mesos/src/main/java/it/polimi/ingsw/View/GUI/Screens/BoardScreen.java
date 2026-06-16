@@ -154,6 +154,12 @@ public class BoardScreen extends Pane {
     private VBox buildGameBoard(GameDTO gameDTO) {
         topRow = new HBox(10);
         bottomRow = new HBox(10);
+
+        Region topSpacer = GUICommons.build(new Region(), r -> HBox.setHgrow(r, Priority.ALWAYS));
+        Region bottomSpacer = GUICommons.build(new Region(), r -> HBox.setHgrow(r, Priority.ALWAYS));
+        topRow.getChildren().add(topSpacer);
+        bottomRow.getChildren().add(bottomSpacer);
+
         topRowCards = new ArrayList<>();
         bottomRowCards = new ArrayList<>();
 
@@ -162,7 +168,8 @@ public class BoardScreen extends Pane {
         bottomRow.getChildren().add(CardComponent.empty(NORMAL_CARD_SCALE));
 
         VBox deck = new VBox(0);
-		String era=gameDTO.round()==10?"3_final":Integer.toString(gameDTO.era());
+		String era = gameDTO.round() == 10 ? "3_final" : String.valueOf(gameDTO.era());
+
         deckCard = GUICommons.build(
                 new CardComponent(
 						String.format("proprietary/cards_backs/card_back_%s.png", era),
@@ -246,6 +253,10 @@ public class BoardScreen extends Pane {
         // update queued while this one is animating diffs against the right snapshot.
         previousDTO = gameDTO;
 
+        Platform.runLater(() -> {
+            deckCard.updateImage("proprietary/cards_backs/card_back_%s.png".formatted(diff.getEraCardName()));
+        });
+
         // Player panels
         Platform.runLater(() -> playerComponents.forEach(pc -> {
             PlayerDTO updated = diff.getPlayerDTO().stream()
@@ -299,23 +310,27 @@ public class BoardScreen extends Pane {
         diff.getCardsAddedToLower().forEach(cardId -> {
             PickableCardComponent component = buildBoardCard(cardId);
             bottomRowCards.add(component);
+
             Platform.runLater(() -> {
                 deckCard.getChildren().add(component);
-                component.moveToHbox(bottomRow, overlayLayer, TRANSITION_DURATION);
+                component.moveToHbox(bottomRow, overlayLayer, TRANSITION_DURATION,
+                    target -> addCardToRow((PickableCardComponent)target, bottomRow));  // slot inserter
             });
+
             sleep(TRANSITION_DURATION);
         });
 
         // Cards sliding from upper to lower row
         diff.getCardsMovedToLower().forEach(cardId -> {
             PickableCardComponent component = topRowCards.stream()
-                    .filter(c -> c.getCardId().equals(cardId))
-                    .findFirst()
-                    .orElseThrow(() -> new IllegalStateException("Card not found in upper row: " + cardId));
+                .filter(c -> c.getCardId().equals(cardId))
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Card not found in upper row: " + cardId));
 
             topRowCards.remove(component);
             bottomRowCards.add(component);
-            Platform.runLater(() -> component.moveToHbox(bottomRow, overlayLayer, TRANSITION_DURATION));
+            Platform.runLater(() -> component.moveToHbox(bottomRow, overlayLayer, TRANSITION_DURATION,
+                target -> addCardToRow((PickableCardComponent)target, bottomRow)));
             sleep(TRANSITION_DURATION);
         });
 
@@ -323,10 +338,13 @@ public class BoardScreen extends Pane {
         diff.getCardsAddedToUpper().forEach(cardId -> {
             PickableCardComponent component = buildBoardCard(cardId);
             topRowCards.add(component);
+
             Platform.runLater(() -> {
                 deckCard.getChildren().add(component);
-                component.moveToHbox(topRow, overlayLayer, TRANSITION_DURATION);
+                component.moveToHbox(topRow, overlayLayer, TRANSITION_DURATION,
+                    target -> addCardToRow((PickableCardComponent)target, topRow));
             });
+
             sleep(TRANSITION_DURATION);
         });
 
@@ -449,8 +467,26 @@ public class BoardScreen extends Pane {
         bottomRowCards.removeIf(c -> c.getCardId().equals(cardId));
     }
 
+    private void addCardToRow(PickableCardComponent component, HBox row) {
+        boolean isBuilding = cards.get(component.getCardId()).isBuilding();
+
+        if (isBuilding) {
+            row.getChildren().add(component);
+        } else {
+            Region spacer = row.getChildren().stream()
+                .filter(n -> n instanceof Region && HBox.getHgrow((Region) n) == Priority.ALWAYS)
+                .map(n -> (Region) n)
+                .findFirst()
+                .orElseThrow();
+
+            int spacerIndex = row.getChildren().indexOf(spacer);
+            row.getChildren().add(spacerIndex, component);
+        }
+    }
+
     private PickableCardComponent buildBoardCard(String cardId) {
         Card card = cards.get(cardId);
+
         return new PickableCardComponent(
                 card.getTexturePaths(),
                 NORMAL_CARD_SCALE,

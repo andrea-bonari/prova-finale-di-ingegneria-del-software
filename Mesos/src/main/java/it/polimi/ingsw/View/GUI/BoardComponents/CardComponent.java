@@ -2,6 +2,7 @@ package it.polimi.ingsw.View.GUI.BoardComponents;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 import it.polimi.ingsw.View.GUI.Utils.Constants;
 import it.polimi.ingsw.View.GUI.Utils.GUICommons;
@@ -179,7 +180,7 @@ public class CardComponent extends Pane {
         });
     }
 
-    public void moveToHbox(HBox hbox, Pane parent, int millis) {
+    public void moveToHbox(HBox hbox, Pane parent, int millis, Consumer<CardComponent> slotInserter) {
         Pane placeholder = null;
         Pane originalParent = getParent() instanceof Pane p ? p : null;
         Bounds boundsInScene = localToScene(getBoundsInLocal());
@@ -243,19 +244,18 @@ public class CardComponent extends Pane {
                         ((Pane) finalPlaceholder.getParent()).getChildren().remove(finalPlaceholder);
                     }
 
-                    int slotIndex = hbox.getChildren().indexOf(hboxSlot);
                     hbox.getChildren().remove(hboxSlot);
                     parent.getChildren().remove(CardComponent.this);
                     setManaged(true);
 
-                    if (slotIndex < 0 || slotIndex > hbox.getChildren().size()) {
-                        hbox.getChildren().add(CardComponent.this);
-                    } else {
-                        hbox.getChildren().add(slotIndex, CardComponent.this);
-                    }
+                    slotInserter.accept(CardComponent.this);
                 }
             }
         }.start();
+    }
+
+    public void moveToHbox(HBox hbox, Pane parent, int millis) {
+        moveToHbox(hbox, parent, millis, c -> hbox.getChildren().add(c));
     }
 
     public void destroy() {

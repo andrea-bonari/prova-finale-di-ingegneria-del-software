@@ -1,0 +1,12 @@
+services:
+  mysql:
+    image: mysql:9.7.0
+    restart: unless-stopped
+    container_name: mesos_db
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=""
+      - MYSQL_DATABASE=mesosdb
+    volumes:
+      - ./mysqldata:/var/lib/mysql

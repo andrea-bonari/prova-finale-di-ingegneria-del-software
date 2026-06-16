@@ -28,6 +28,7 @@ public class GameDTODiff {
     private final List<String> cardsAddedToLower;
     private final List<PlayerDTO> playerDTO;
     private final String newTurnPlayerID;
+    private final String eraCardName;
 
     public GameDTODiff(GameDTO oldDTO, GameDTO newDTO) {
         this.totemMovesToOfferCard = new HashMap<>();
@@ -35,6 +36,7 @@ public class GameDTODiff {
         this.cardsTakenFromOffer = new HashMap<>();
         this.newTurnPlayerID = newDTO.turnOrder().isEmpty() ? null : newDTO.turnOrder().get(0);
         this.playerDTO = newDTO.players();
+        this.eraCardName = newDTO.round() == 10 ? "3_final" : String.valueOf(newDTO.era());
 
         if (oldDTO == null) {
             this.cardsAddedToUpper = newDTO.upperRow();
@@ -213,5 +215,12 @@ public class GameDTODiff {
      */
     public List<String> getCardsAddedToLower() {
         return cardsAddedToLower;
+    }
+
+    /**
+     * @return The name of the era card
+     */
+    public String getEraCardName() {
+        return eraCardName;
     }
 }

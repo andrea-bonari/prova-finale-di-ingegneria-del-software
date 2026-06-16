@@ -40,7 +40,7 @@ public class HandComponent extends VBox {
 
     private void buildLayout() {
         setPadding(new Insets(10));
-        setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+        setAlignment(javafx.geometry.Pos.TOP_LEFT);
         setMaxWidth(Double.MAX_VALUE);
         setStyle("""
             -fx-background-color: rgba(0, 0, 0, 0.42);
@@ -58,7 +58,7 @@ public class HandComponent extends VBox {
         });
 
         statusLabel = GUICommons.build(new Label(), lbl -> {
-            lbl.setStyle("-fx-text-fill: white; -fx-font-size: 14px;");
+            lbl.setStyle("-fx-text-fill: white; -fx-font-size: 20px;");
         });
 
         getChildren().addAll(
