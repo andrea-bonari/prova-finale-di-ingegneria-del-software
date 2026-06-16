@@ -162,7 +162,12 @@ public class GUIView extends Application implements ViewInterface {
 	@Override
 	public void askReturnToLobby(Session session)
 	{
-
+        try {
+            session.requestLobbyList();
+        } catch (Exception e) {
+            showError("Failed to return to lobby selection: " + e.getMessage());
+            return;
+        }
 	}
 
 	@Override
