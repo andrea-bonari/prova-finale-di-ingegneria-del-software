@@ -30,7 +30,7 @@ In Mesos, players step into the shoes of a tribal leader, strategically guiding 
 ---
 ## Team
 - Bonari Andrea (10901914), andrea.bonari@mail.polimi.it
-- Fumagalli Alessandro (10937843), alessandrogiovanni.fumagalli.it
+- Fumagalli Alessandro (10937843), alessandrogiovanni.fumagalli@polimi.it
 - Lamon Tommaso (10896350), tommaso.lamon@mail.polimi.it
 - Testa Lorenzo (10896361), lorenzo.testa@mail.polimi.it
 
