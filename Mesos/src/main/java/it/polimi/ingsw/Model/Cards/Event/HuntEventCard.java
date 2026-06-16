@@ -2,11 +2,10 @@ package it.polimi.ingsw.Model.Cards.Event;
 
 import it.polimi.ingsw.Model.Cards.EventCard;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.HunterCollector;
-
-import java.util.List;
-
 import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
+
+import java.util.List;
 
 /**
  * Class defining the Hunt Event Card
@@ -58,8 +57,8 @@ public class HuntEventCard extends EventCard {
     @Override
     public List<String> getTexturePaths() {
         return List.of(
-            String.format("proprietary/cards_fronts/hunt.png"),
-            String.format("proprietary/cards_details/hunt_icons_1_%d.png", prestigePerHunter)
+            	"proprietary/cards_fronts/hunt.png",
+            	String.format("proprietary/cards_details/hunt_icons_1_%d.png", prestigePerHunter)
         );
     }
 

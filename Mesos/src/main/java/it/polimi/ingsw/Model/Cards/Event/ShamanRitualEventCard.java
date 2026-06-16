@@ -88,8 +88,8 @@ public class ShamanRitualEventCard extends EventCard {
     @Override
     public List<String> getTexturePaths() {
         return List.of(
-            String.format("proprietary/cards_fronts/shamanic_ritual.png"),
-            String.format("proprietary/cards_details/shamanic_ritual_icons_%d_%d.png", reward, penalty)
+				"proprietary/cards_fronts/shamanic_ritual.png",
+            	String.format("proprietary/cards_details/shamanic_ritual_icons_%d_%d.png", reward, penalty)
         );
     }
 

@@ -10,8 +10,8 @@ import it.polimi.ingsw.Model.Cards.Building.OnEndGameEffect.AddPPType;
 import it.polimi.ingsw.Model.Cards.Building.OnEndGameEffect.DoubleBuilderPP;
 import it.polimi.ingsw.Model.Cards.Building.OnEndGameEffect.SixDifferentCharacterSetPPEffect;
 import it.polimi.ingsw.Model.Cards.Building.OnEventCard.*;
-import it.polimi.ingsw.Model.Cards.Building.onEndRound;
-import it.polimi.ingsw.Model.Cards.Building.onEndTurn;
+import it.polimi.ingsw.Model.Cards.Building.onEndRoundEffect;
+import it.polimi.ingsw.Model.Cards.Building.onEndTurnEffect;
 import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.Character.*;
@@ -157,8 +157,8 @@ public class CardLoader
 			case "ON_SHAMAN_EVENT_NO_PENALTY" -> new onShamanEventNoPenaltyEffect();
 			case "ON_SHAMAN_EVENT_EXTRA_STARS" -> new onShamanEventThreeStarsEffect();
 			case "ON_SUSTENANCE_EVENT" -> new onSustenanceEventEffect(collectorParser(node.get("type").asText()));
-			case "ON_END_ROUND" -> new onEndRound(new OfferCard('0', 5,0, 1, 0));
-			case "ON_END_TURN" -> new onEndTurn(1);
+			case "ON_END_ROUND" -> new onEndRoundEffect(new OfferCard('0', 5,0, 1, 0));
+			case "ON_END_TURN" -> new onEndTurnEffect(1);
 			default -> throw new IllegalArgumentException("Unknown building effect type: "+type);
 		};
 

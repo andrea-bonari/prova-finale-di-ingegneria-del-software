@@ -2,11 +2,10 @@ package it.polimi.ingsw.Model.Cards.Event;
 
 import it.polimi.ingsw.Model.Cards.EventCard;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.GathererCollector;
-
-import java.util.List;
-
 import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
+
+import java.util.List;
 
 /**
  * Class defining the Sustenance Event Card
@@ -58,6 +57,10 @@ public class SustenanceEventCard extends EventCard {
         }
     }
 
+	/**
+	 * Overrides event card type checks to signal that this is a sustenance event card.
+	 * @return {@code true} unconditionally
+	 */
 	@Override
 	public boolean isSustenance() {return true;}
 
@@ -70,8 +73,8 @@ public class SustenanceEventCard extends EventCard {
     @Override
     public List<String> getTexturePaths() {
         return List.of(
-            String.format("proprietary/cards_fronts/sustenance.png"),
-            String.format("proprietary/cards_details/sustenance_icons_1_%d.png", penaltyPerUnfed)
+				"proprietary/cards_fronts/sustenance.png",
+            	String.format("proprietary/cards_details/sustenance_icons_1_%d.png", penaltyPerUnfed)
         );
     }
 

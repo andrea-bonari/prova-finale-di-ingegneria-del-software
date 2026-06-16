@@ -4,9 +4,21 @@ import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
 import it.polimi.ingsw.Model.Cards.Event.ShamanRitualEventCard;
 import it.polimi.ingsw.Model.Player;
 
+/**
+ * Event handling building effect that enables a major scoring multiplier flag during the
+ * Shamanic Ritual Event.<p>
+ * This class flags the player state to allow doubling their prestige point payout if they
+ * meet or tie the majority condition for star icons.
+ */
 public class onShamanEventDoublePrestige implements BuildingEffect
 {
-
+	/**
+	 * Triggered during the resolution of a Shamanic Ritual event.
+	 * Sets the player's double prestige flag to true, indicating that any prestige points
+	 * won by having the most (or tied for the most) star icons will be doubled.
+	 * @param card the active {@link ShamanRitualEventCard}
+	 * @param player the {@link Player}
+	 */
 	@Override
     public void onEvent(ShamanRitualEventCard card, Player player)
 	{

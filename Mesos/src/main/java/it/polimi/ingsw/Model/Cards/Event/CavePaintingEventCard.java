@@ -2,11 +2,10 @@ package it.polimi.ingsw.Model.Cards.Event;
 
 import it.polimi.ingsw.Model.Cards.EventCard;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.ArtistCollector;
-
-import java.util.List;
-
 import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
+
+import java.util.List;
 
 /**
  * Class defining the Cave Painting Event Card
@@ -68,8 +67,8 @@ public class CavePaintingEventCard extends EventCard {
     @Override
     public List<String> getTexturePaths() {
         return List.of(
-            String.format("proprietary/cards_fronts/cave_painting.png"),
-            String.format("proprietary/cards_details/cave_painting_icons_%d_%d.png", penalty, prestigePerArtist)
+				"proprietary/cards_fronts/cave_painting.png",
+				String.format("proprietary/cards_details/cave_painting_icons_%d_%d.png", penalty, prestigePerArtist)
         );
     }
 

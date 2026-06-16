@@ -1,12 +1,24 @@
 package it.polimi.ingsw.Model.Cards.Building.OnEventCard;
 
 import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
+import it.polimi.ingsw.Model.Cards.Character.HunterCard;
 import it.polimi.ingsw.Model.Cards.Event.HuntEventCard;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.HunterCollector;
 import it.polimi.ingsw.Model.Player;
 
+/**
+ * Event handling building effect that amplifies both resources and scoring during the Hunt Event.<p>
+ * This class scales its rewards proportionally to the concentration of {@link HunterCard}
+ * residing within the player's tribe.
+ */
 public class onHuntingEventEffect implements BuildingEffect
 {
+	/**
+	 * Triggered during the resolution of a Hunt event. Counts the total number of Hunters
+	 * in the tribe and awards that exact amount in both food tokens and prestige points.
+	 * @param card the active {@link HuntEventCard}
+	 * @param player the {@link Player}
+	 */
 	@Override
 	public void onEvent(HuntEventCard card, Player player)
 	{

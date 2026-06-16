@@ -1,10 +1,10 @@
 package it.polimi.ingsw.Model.Cards.Character;
 
-import java.util.List;
-import java.util.Random;
-
 import it.polimi.ingsw.Model.Cards.CharacterCard;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterCardVisitor;
+
+import java.util.List;
+import java.util.Random;
 
 /**
  * Class defining the inventor character card
@@ -60,8 +60,8 @@ public class InventorCard extends CharacterCard
 		
 		return List.of(
 			String.format("proprietary/cards_fronts/inventor_%d.png", variant),
-			String.format("proprietary/cards_fronts/card_wrapper_trl.png"),
-			String.format("proprietary/cards_details/inventor_icons_%s.png", inventionIcon.toString().toLowerCase())
+				"proprietary/cards_fronts/card_wrapper_trl.png",
+				String.format("proprietary/cards_details/inventor_icons_%s.png", inventionIcon.toString().toLowerCase())
 		);
 	}
 

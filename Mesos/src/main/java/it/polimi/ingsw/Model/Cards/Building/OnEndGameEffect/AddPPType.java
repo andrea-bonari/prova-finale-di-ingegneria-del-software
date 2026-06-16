@@ -2,22 +2,35 @@ package it.polimi.ingsw.Model.Cards.Building.OnEndGameEffect;
 
 import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterTypeCollector;
+import it.polimi.ingsw.Model.Player;
 
 import java.util.List;
 
-import it.polimi.ingsw.Model.Player;
-
+/**
+ * Parametric endgame scoring building effect that add prestige points based on
+ * the concentration of a specific character type category.
+ */
 public class AddPPType implements BuildingEffect
 {
 	private final int prestigePoint;
 	private final CharacterTypeCollector type;
 
+	/**
+	 * Constructs an instance specifying the points to add and targeted character category.
+	 * @param prestigePoint points gained per matched character
+	 * @param collector the strategy collector determining the targeted type matching criteria
+	 */
 	public AddPPType(int prestigePoint, CharacterTypeCollector collector)
 	{
 		this.prestigePoint=prestigePoint;
 		this.type=collector;
 	}
 
+	/**
+	 * Calculates and grants prestige points directly proportional to the total population count
+	 * of the specified character type category inside the tribe.
+	 * @param player the {@link Player} whose endgame score is being calculated
+	 */
 	@Override
 	public void onEndGame(Player player)
 	{

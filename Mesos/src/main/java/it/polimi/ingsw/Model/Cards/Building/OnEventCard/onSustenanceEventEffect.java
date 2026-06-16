@@ -3,11 +3,15 @@ package it.polimi.ingsw.Model.Cards.Building.OnEventCard;
 import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
 import it.polimi.ingsw.Model.Cards.Event.SustenanceEventCard;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterTypeCollector;
+import it.polimi.ingsw.Model.Player;
 
 import java.util.List;
 
-import it.polimi.ingsw.Model.Player;
-
+/**
+ * Event handling building effect that applies a cost reduction logic during the Sustenance Event.<p>
+ * The food cost discount scales dynamically according to the quantity of a specific type
+ * of character held in the player's tribe.
+ */
 public class onSustenanceEventEffect implements BuildingEffect
 {
 	private final CharacterTypeCollector type;
@@ -17,6 +21,13 @@ public class onSustenanceEventEffect implements BuildingEffect
 		this.type=type;
 	}
 
+	/**
+	 * Triggered during the resolution of a Sustenance event.
+	 * Sets a food cost discount equal to the total count of the targeted character type
+	 * currently owned by the player's tribe.
+	 * @param card the active {@link SustenanceEventCard}
+	 * @param player the {@link Player}
+	 */
 	@Override
 	public void onEvent(SustenanceEventCard card, Player player)
 	{

@@ -1,10 +1,10 @@
 package it.polimi.ingsw.Model.Cards.Character;
 
+import it.polimi.ingsw.Model.Cards.CharacterCard;
+import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterCardVisitor;
+
 import java.util.List;
 import java.util.Random;
-
-import it.polimi.ingsw.Model.Cards.*;
-import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterCardVisitor;
 
 /**
  * Class defining the shaman character card
@@ -45,8 +45,8 @@ public class ShamanCard extends CharacterCard
 
 		return List.of(
 			String.format("proprietary/cards_fronts/shaman_%d.png", variant),
-			String.format("proprietary/cards_fronts/card_wrapper_bls_trl.png"),
-			String.format("proprietary/cards_details/shaman_icons_%d.png", ritualIcons)
+				"proprietary/cards_fronts/card_wrapper_bls_trl.png",
+				String.format("proprietary/cards_details/shaman_icons_%d.png", ritualIcons)
 		);
 	}
 

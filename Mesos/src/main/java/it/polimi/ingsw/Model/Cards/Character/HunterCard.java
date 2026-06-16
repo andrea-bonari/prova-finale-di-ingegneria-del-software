@@ -1,24 +1,37 @@
 package it.polimi.ingsw.Model.Cards.Character;
 
-import it.polimi.ingsw.Model.Cards.*;
+import it.polimi.ingsw.Model.Cards.CharacterCard;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterCardVisitor;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.HunterCollector;
+import it.polimi.ingsw.Model.Player;
 
 import java.util.List;
 import java.util.Random;
 
-import it.polimi.ingsw.Model.Player;
-
+/**
+ * Class defining the Hunter character card
+ */
 public class HunterCard extends CharacterCard
 {
 	private final boolean hasImmediateFoodBonus;
 
+	/**
+	 * Class constructor
+	 * @param era Card's era
+	 * @param id Card's id
+	 * @param playersNumber the minimum number of players this card can be played with
+	 * @param hasImmediateFoodBonus {@code true} if the card has food bonus
+	 */
 	public HunterCard(int era, String id, int playersNumber, boolean hasImmediateFoodBonus)
 	{
 		super(era, id, playersNumber);
 		this.hasImmediateFoodBonus=hasImmediateFoodBonus;
 	}
-	
+
+	/**
+	 * Callback triggered immediately when the player acquires the card, to apply instant food bonus.
+	 * @param player the {@link Player} whose acquired the card
+	 */
 	@Override
 	public void onAcquire(Player player)
 	{
@@ -47,14 +60,14 @@ public class HunterCard extends CharacterCard
 		if(hasImmediateFoodBonus) {
 			return List.of(
 				String.format("proprietary/cards_fronts/hunter_%d.png", variant),
-				String.format("proprietary/cards_fronts/card_wrapper_bls_trl.png"),
-				String.format("proprietary/cards_details/hunter_icons_marked.png")
+					"proprietary/cards_fronts/card_wrapper_bls_trl.png",
+					"proprietary/cards_details/hunter_icons_marked.png"
 			);
 		} else {
 			return List.of(
 				String.format("proprietary/cards_fronts/hunter_%d.png", variant),
-				String.format("proprietary/cards_fronts/card_wrapper_bls_trs.png"),
-				String.format("proprietary/cards_details/hunter_icons.png")
+					"proprietary/cards_fronts/card_wrapper_bls_trs.png",
+					"proprietary/cards_details/hunter_icons.png"
 			);
 		}
 	}

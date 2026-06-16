@@ -119,7 +119,7 @@ public class InputHandler
 		Map<Integer, String> pickableUpper=buildPickable(state.upperRow(), amount[0]>0);
 		Map<Integer, String> pickableLower=buildPickable(state.lowerRow(), amount[1]>0);
 
-		renderer.showPickCardsPrompt(amount[0], amount[1], pickableUpper, pickableLower);
+		renderer.showPickCardsPrompt(amount[0], amount[1]);
 
 		return pickCards(pickableUpper, pickableLower, amount[0], amount[1]);
 	}

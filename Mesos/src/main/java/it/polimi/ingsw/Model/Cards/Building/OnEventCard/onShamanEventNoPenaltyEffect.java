@@ -4,8 +4,21 @@ import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
 import it.polimi.ingsw.Model.Cards.Event.ShamanRitualEventCard;
 import it.polimi.ingsw.Model.Player;
 
+/**
+ * Event handling building effect that protects the player from penalty conditions during
+ * the Shamanic Ritual Event.<p>
+ * This class functions as a mitigation strategy, shielding the player from prestige point loss
+ * if they possess the fewest star icons.
+ */
 public class onShamanEventNoPenaltyEffect implements BuildingEffect
 {
+	/**
+	 * Triggered during the resolution of a Shamanic Ritual event.
+	 * Flags the player as immune to the penalty normally inflicted for coming last
+	 * in the star icon comparison.
+	 * @param card the active {@link ShamanRitualEventCard}
+	 * @param player the {@link Player}
+	 */
 	@Override
 	public void onEvent(ShamanRitualEventCard card, Player player)
 	{

@@ -1,10 +1,10 @@
 package it.polimi.ingsw.Model.Cards.Character;
 
-import java.util.List;
-import java.util.Random;
-
 import it.polimi.ingsw.Model.Cards.CharacterCard;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterCardVisitor;
+
+import java.util.List;
+import java.util.Random;
 
 /**
  * Class defining the builder character card
@@ -51,8 +51,8 @@ public class BuilderCard extends CharacterCard
 
 		return List.of(
 			String.format("proprietary/cards_fronts/builder_%d.png", variant),
-			String.format("proprietary/cards_fronts/card_wrapper_bls_trl.png"),
-			String.format("proprietary/cards_details/builder_icons_%d_%d.png", discount, prestigePoint)
+				"proprietary/cards_fronts/card_wrapper_bls_trl.png",
+				String.format("proprietary/cards_details/builder_icons_%d_%d.png", discount, prestigePoint)
 		);
 	}
 

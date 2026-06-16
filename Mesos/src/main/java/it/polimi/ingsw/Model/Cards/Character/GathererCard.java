@@ -1,10 +1,10 @@
 package it.polimi.ingsw.Model.Cards.Character;
 
+import it.polimi.ingsw.Model.Cards.CharacterCard;
+import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterCardVisitor;
+
 import java.util.List;
 import java.util.Random;
-
-import it.polimi.ingsw.Model.Cards.*;
-import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterCardVisitor;
 
 /**
  * Class defining the Gathered character card
@@ -39,8 +39,8 @@ public class GathererCard extends CharacterCard
 
 		return List.of(
 			String.format("proprietary/cards_fronts/gatherer_%d.png", variant),
-			String.format("proprietary/cards_fronts/card_wrapper_bll_trs.png"),
-			String.format("proprietary/cards_details/gatherer_icons.png")
+				"proprietary/cards_fronts/card_wrapper_bll_trs.png",
+				"proprietary/cards_details/gatherer_icons.png"
 		);
 	}
 

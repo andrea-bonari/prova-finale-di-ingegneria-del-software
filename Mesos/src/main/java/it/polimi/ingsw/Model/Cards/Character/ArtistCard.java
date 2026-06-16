@@ -1,10 +1,10 @@
 package it.polimi.ingsw.Model.Cards.Character;
 
+import it.polimi.ingsw.Model.Cards.CharacterCard;
+import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterCardVisitor;
+
 import java.util.List;
 import java.util.Random;
-
-import it.polimi.ingsw.Model.Cards.*;
-import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterCardVisitor;
 
 /**
  * Class defining the artist character card
@@ -38,9 +38,8 @@ public class ArtistCard extends CharacterCard
 
 		return List.of(
 			String.format("proprietary/cards_fronts/artist_%d.png", variant),
-			String.format("proprietary/cards_fronts/card_wrapper_bls_trs.png"),
-			String.format("proprietary/cards_details/artist_icons.png")
-		);
+				"proprietary/cards_fronts/card_wrapper_bls_trs.png",
+				"proprietary/cards_details/artist_icons.png");
 	}
 
 	@Override

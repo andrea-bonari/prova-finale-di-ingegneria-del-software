@@ -1,7 +1,7 @@
 package it.polimi.ingsw.Model;
 
 import it.polimi.ingsw.Model.Cards.Building.OnEndGameEffect.AddPPType;
-import it.polimi.ingsw.Model.Cards.Building.onEndRound;
+import it.polimi.ingsw.Model.Cards.Building.onEndRoundEffect;
 import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Cards.Character.*;
 import it.polimi.ingsw.Model.Cards.OfferCard;
@@ -29,7 +29,7 @@ public class TribeTest
 	{
 		tribe.addCard(new ShamanCard(1, "c1", 2, 3));
 		tribe.addCard(new HunterCard(1, "c2", 2, true));
-		tribe.addCard(new BuildingCard(1, "b1", 2, 3, new onEndRound(new OfferCard(' ', 5, 0, 10, 0))));
+		tribe.addCard(new BuildingCard(1, "b1", 2, 3, new onEndRoundEffect(new OfferCard(' ', 5, 0, 10, 0))));
 		tribe.addCard(new InventorCard(1, "c3", 2, InventorCard.InventorIconType.NECKLACE));
 		tribe.addCard(new GathererCard(1, "c4", 2));
 		tribe.addCard(new BuildingCard(1, "b2", 1, 2, new AddPPType(1, new InventorCollector())));
@@ -44,7 +44,7 @@ public class TribeTest
 	{
 		tribe.addCard(new ShamanCard(1, "c1", 2, 3));
 		tribe.addCard(new HunterCard(1, "c2", 2, true));
-		tribe.addCard(new BuildingCard(1, "b1", 2, 3, new onEndRound(new OfferCard(' ', 5, 0, 10, 0))));
+		tribe.addCard(new BuildingCard(1, "b1", 2, 3, new onEndRoundEffect(new OfferCard(' ', 5, 0, 10, 0))));
 		tribe.addCard(new InventorCard(1, "c3", 2, InventorCard.InventorIconType.NECKLACE));
 		tribe.addCard(new GathererCard(1, "c4", 2));
 		tribe.addCard(new BuildingCard(1, "b2", 1, 2, new AddPPType(1, new InventorCollector())));
@@ -59,7 +59,7 @@ public class TribeTest
 	{
 		tribe.addCard(new ShamanCard(1, "c1", 2, 3));
 		tribe.addCard(new HunterCard(1, "c2", 2, true));
-		tribe.addCard(new BuildingCard(1, "b1", 2, 3, new onEndRound(new OfferCard(' ', 5, 0, 10, 0))));
+		tribe.addCard(new BuildingCard(1, "b1", 2, 3, new onEndRoundEffect(new OfferCard(' ', 5, 0, 10, 0))));
 		tribe.addCard(new InventorCard(1, "c3", 2, InventorCard.InventorIconType.NECKLACE));
 		tribe.addCard(new GathererCard(1, "c4", 2));
 		tribe.addCard(new BuildingCard(1, "b2", 1, 2, new AddPPType(1, new InventorCollector())));
@@ -71,7 +71,7 @@ public class TribeTest
 	@Test
 	void countCharacterWithOnlyBuildingsTest()
 	{
-		tribe.addCard(new BuildingCard(1, "b1", 2, 3, new onEndRound(new OfferCard(' ', 5, 0, 10, 0))));
+		tribe.addCard(new BuildingCard(1, "b1", 2, 3, new onEndRoundEffect(new OfferCard(' ', 5, 0, 10, 0))));
 		tribe.addCard(new BuildingCard(1, "b2", 1, 2, new AddPPType(1, new InventorCollector())));
 
 		assertEquals(0, tribe.countCharacterType(new BuilderCollector()));
@@ -81,7 +81,7 @@ public class TribeTest
 	void getEmptyCharacterTypeListTest()
 	{
 		tribe.addCard(new ShamanCard(1, "c1", 2, 3));
-		tribe.addCard(new BuildingCard(1, "b1", 2, 3, new onEndRound(new OfferCard(' ', 5, 0, 10, 0))));
+		tribe.addCard(new BuildingCard(1, "b1", 2, 3, new onEndRoundEffect(new OfferCard(' ', 5, 0, 10, 0))));
 		tribe.addCard(new BuilderCard(1, "c4", 2, 1, 0));
 
 		assertEquals(0, tribe.getCharacterType(new InventorCollector()).size());
@@ -92,7 +92,7 @@ public class TribeTest
 	{
 		tribe.addCard(new ShamanCard(1, "c1", 2, 3));
 		tribe.addCard(new ShamanCard(1, "c2", 2, 2));
-		tribe.addCard(new BuildingCard(1, "b1", 2, 3, new onEndRound(new OfferCard(' ', 5, 0, 10, 0))));
+		tribe.addCard(new BuildingCard(1, "b1", 2, 3, new onEndRoundEffect(new OfferCard(' ', 5, 0, 10, 0))));
 		tribe.addCard(new BuilderCard(1, "c4", 2, 1, 0));
 
 		assertEquals(2, tribe.getCharacterType(new ShamanCollector()).size());
@@ -125,7 +125,7 @@ public class TribeTest
 	{
 		tribe.addCard(new ShamanCard(1, "c1", 2, 3));
 		tribe.addCard(new HunterCard(1, "c2", 2, true));
-		tribe.addCard(new BuildingCard(1, "b1", 2, 3, new onEndRound(new OfferCard(' ', 5, 0, 10, 0))));
+		tribe.addCard(new BuildingCard(1, "b1", 2, 3, new onEndRoundEffect(new OfferCard(' ', 5, 0, 10, 0))));
 		tribe.addCard(new InventorCard(1, "c3", 2, InventorCard.InventorIconType.NECKLACE));
 		tribe.addCard(new BuildingCard(1, "b2", 1, 2, new AddPPType(1, new InventorCollector())));
 		tribe.addCard(new BuilderCard(1, "c4", 2, 1, 0));

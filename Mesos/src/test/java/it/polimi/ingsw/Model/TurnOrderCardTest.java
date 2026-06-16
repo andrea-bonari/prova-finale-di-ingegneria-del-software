@@ -1,6 +1,6 @@
 package it.polimi.ingsw.Model;
 
-import it.polimi.ingsw.Model.Cards.Building.onEndTurn;
+import it.polimi.ingsw.Model.Cards.Building.onEndTurnEffect;
 import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Cards.TurnOrderCard;
 import org.junit.jupiter.api.BeforeEach;
@@ -59,7 +59,7 @@ public class TurnOrderCardTest
 	@Test
 	void placeTotemBuildingEffectTest()
 	{
-		player.addToTribe(new BuildingCard(1, "12", 1, 2, new onEndTurn(2)));
+		player.addToTribe(new BuildingCard(1, "12", 1, 2, new onEndTurnEffect(2)));
 
 		toc.placeTotem(player);
 
@@ -71,7 +71,7 @@ public class TurnOrderCardTest
 	void placeTotemBuildingNoEffectTest()
 	{
 		toc.placeTotem(new Player("2", "123"));
-		player.addToTribe(new BuildingCard(1, "12", 1, 2, new onEndTurn(2)));
+		player.addToTribe(new BuildingCard(1, "12", 1, 2, new onEndTurnEffect(2)));
 
 		toc.placeTotem(player);
 
