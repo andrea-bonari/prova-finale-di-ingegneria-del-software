@@ -10,6 +10,7 @@ import it.polimi.ingsw.Model.Cards.Visitors.Character.InventorCollector;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
@@ -37,7 +38,7 @@ public class Tribe
 	{
 		return cards.stream()
 					.flatMap(c->c.asCharacter().stream())
-					.collect(Collectors.toUnmodifiableList());
+					.toList();
 	}
 
 	/**
@@ -126,7 +127,7 @@ public class Tribe
 
 		int distinctIcons=(int) inventors.stream()
 				.map(CharacterCard::getInventionIcon)
-				.filter(icon -> icon!=null)
+				.filter(Objects::nonNull)
 				.distinct()
 				.count();
 
