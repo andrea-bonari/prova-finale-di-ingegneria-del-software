@@ -53,16 +53,24 @@ public class ConnectionManager {
         newTimer.schedule(new TimerTask() {
             @Override
             public void run() {
+				synchronized(ConnectionManager.this)
+				{
+					String username=getUsername(netUUID);
+					Pair<String, String> info=handlers.get(netUUID);
 
-                String username = getUsername(netUUID);
-                GameLobby lobby = getGameLobby(netUUID.toString());
+					if(info!=null && info.getKey()!=null && username!=null)
+					{
+						GameLobby lobby=getGameLobby(info.getKey());
 
-                if (lobby != null && username != null) {
-                    lobby.handleDisconnection(username);
-                    Logger.warn("Player with UUID " + netUUID + " disconnected due to timeout.");
-                }
+						if(lobby!=null)
+						{
+							lobby.handleDisconnection(username);
+							Logger.warn("Player with UUID "+netUUID+" disconnected due to timeout.");
+						}
+					}
 
-                removePlayer(netUUID);
+					removePlayer(netUUID);
+				}
             }
         }, DISCONNECTION_TIMER);
 
@@ -174,23 +182,24 @@ public class ConnectionManager {
 		for(Map.Entry<UUID, Pair<String, String>> entry: handlers.entrySet())
 		{
 			if(username.equals(entry.getValue().getValue()))
+			{
 				oldUUID=entry.getKey();
+				break;
+			}
 		}
 
 		if(oldUUID!=null)
 		{
 			Timer oldTimer=disconnectionTimers.remove(oldUUID);
 			if(oldTimer!=null) oldTimer.cancel();
+			handlers.remove(oldUUID);
 		}
-
-		//Rimozione vecchio uuid da mappa delle lobby
-		handlers.entrySet().removeIf(entry -> username.equals(entry.getValue().getValue()));
 
         //Registrazione handler nella lobby di gioco
         lobby.registerPlayer(username, sendHandler);
 
 		//Remap
-		addPlayerToLobby(playerID, lobby.getLobbyId(), username);
+		handlers.put(playerID, new Pair<>(lobby.getLobbyId(), username));
 
 		//HB
 		refreshPlayerConnection(playerID);
@@ -327,10 +336,12 @@ public class ConnectionManager {
 				for(Map.Entry<UUID, Pair<String, String>> entry: handlers.entrySet())
 				{
 					Pair<String, String> info=entry.getValue();
+
 					if(lobbyID.equals(info.getKey()))
 					{
 						tempLobby.registerPlayer(info.getValue(), lobby.getSendHandler(info.getValue()));
 						handlers.put(entry.getKey(), new Pair<>(null, info.getValue()));
+						refreshPlayerConnection(entry.getKey());
 					}
 				}
 

@@ -41,7 +41,9 @@ public class TakeCardEvent implements Event {
             {
 				lobby.broadcast(new EndGamePacket(DTOMapper.toDTO(controller.getLeaderBoard()),
 						new DatabaseDTO(Database.getInstance().getLeaderBoard(lobby.getPlayerCount())))); // This looks like SPASS
-            }																							  // APPROVED BY ACHILLE FRIGERI
+																										  // APPROVED BY ACHILLE FRIGERI
+				connectionManager.destroyGameLobby(lobby.getLobbyId());
+            }
 			else
             	lobby.broadcast(new GamePacket(controller.gameSnapshot()));
 

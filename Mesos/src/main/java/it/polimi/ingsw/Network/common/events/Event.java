@@ -16,7 +16,7 @@ public interface Event extends Serializable {
      *
      * @param connectionManager the server's connection manager, for sending responses or broadcasting
      * @param lobby the lobby context in which the event is executed
-     * @param senderUUID the unique identifier of the player who sent the event
+     * @param sender the unique identifier of the player who sent the event
      */
     void execute(ConnectionManager connectionManager, Lobby lobby, EventSender sender);
 }
