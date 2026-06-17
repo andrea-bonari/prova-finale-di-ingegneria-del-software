@@ -38,15 +38,15 @@ In Mesos, players step into the shoes of a tribal leader, strategically guiding 
 
 ## Project requirements
 
-|                     Requirements                    |   Voto   |
-|-----------------------------------------------------|----------|
-| Regole Semplificate + TUI + RMI o Socket            |    18    |
-| Regole Complete + TUI + RMI o Socket                |    20    |
-| Regole Complete + TUI + RMI o Socket + 1 FA         |    22    |
-| Regole Complete + TUI + GUI + RMI o Socket + 1 FA   |    24    |
-| Regole Complete + TUI + GUI + RMI + Socket + 1 FA   |    27    |
-| Regole Complete + TUI + GUI + RMI + Socket + 2 FA   |    30    |
-| Regole Complete + TUI + GUI + RMI + Socket + 3 FA   |    30L   |
+| Requirements                                     |     |
+|--------------------------------------------------|:---:|
+| Simplified Rules + TUI + RMI o Socket            | 18  |
+| Complete Rules + TUI + RMI o Socket              | 20  |
+| Complete Rules + TUI + RMI o Socket + 1 FA       | 22  |
+| Complete Rules + TUI + GUI + RMI o Socket + 1 FA | 24  |
+| Complete Rules + TUI + GUI + RMI + Socket + 1 FA | 27  |
+| Complete Rules + TUI + GUI + RMI + Socket + 2 FA | 30  |
+| Complete Rules + TUI + GUI + RMI + Socket + 3 FA | 30L |
 
 ---
 
