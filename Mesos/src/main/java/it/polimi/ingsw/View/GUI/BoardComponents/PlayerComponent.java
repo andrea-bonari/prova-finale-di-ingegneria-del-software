@@ -6,6 +6,8 @@ import it.polimi.ingsw.DTOs.PlayerDTO;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.View.GUI.Modals.Modal;
 import it.polimi.ingsw.View.GUI.Modals.PlayerViewModal;
+import it.polimi.ingsw.View.GUI.Utils.GUICommons;
+import it.polimi.ingsw.View.GUI.Utils.Vector2;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
@@ -17,6 +19,7 @@ import javafx.scene.text.FontWeight;
 public class PlayerComponent extends HBox {
     private PlayerDTO playerDTO;
     private PointIndicatorComponent pointIndicator;
+    private Label nameLabel;
     private final HashMap<String, Card> cards;
 
     public PlayerComponent(PlayerDTO playerDTO, HashMap<String, Card> cards) {
@@ -28,11 +31,10 @@ public class PlayerComponent extends HBox {
     private void buildLayout() {
         HBox nameBox = new HBox();
         nameBox.setAlignment(Pos.CENTER_LEFT);
-        Label nameLabel = new Label(playerDTO.nickname());
+        nameLabel = new Label(playerDTO.nickname());
         nameLabel.setFont(Font.font("Arial", FontWeight.BOLD, 25));
         nameLabel.setStyle("-fx-text-fill: white;");
 
-        // namelabel on hover grows by 10% and changes color to light gray, and on click it runs onNameClick
         nameLabel.setOnMouseEntered(e -> {
             nameLabel.setScaleX(1.1);
             nameLabel.setScaleY(1.1);
@@ -70,5 +72,9 @@ public class PlayerComponent extends HBox {
 
     public String getPlayerId() {
         return playerDTO.id();
+    }
+
+    public Vector2 getAbsolutePosition() {
+        return GUICommons.getAbsoluteLocation(nameLabel).add(new Vector2(nameLabel.getWidth() / 2, nameLabel.getHeight() / 2));
     }
 }

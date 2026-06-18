@@ -84,6 +84,25 @@ public class HandComponent extends VBox {
             .orElse(null);
     }
 
+    /** Absolute scene position of the hand component itself. */
+    public Vector2 getAbsolutePosition() {
+        return GUICommons.getAbsoluteLocation(this);
+    }
+
+    /**
+     * Returns the scene position of the existing card stack of the same type as cardId,
+     * or null if no card of that type is in the hand yet.
+     */
+    public Vector2 getExistingCardPosition(String cardId) {
+        Card incoming = cards.get(cardId);
+        return cardsBox.getChildren().stream()
+            .filter(n -> n instanceof PickableCardComponent pcc &&
+                        cards.get(pcc.getCardId()).getClass().equals(incoming.getClass()))
+            .map(n -> ((PickableCardComponent) n).getAbsolutePosition())
+            .findFirst()
+            .orElse(null);
+    }
+
     public void refreshListedCards() {
         if (cardsBox == null) {
             return;

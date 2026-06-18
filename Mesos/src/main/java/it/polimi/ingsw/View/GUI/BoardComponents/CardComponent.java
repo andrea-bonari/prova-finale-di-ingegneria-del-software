@@ -148,19 +148,26 @@ public class CardComponent extends Pane {
         return p;
     }
 
-    public void moveShrinkingTo(Vector2 targetPos, Pane newParent, int millis, double finalScale, int millisBeforeDestruction) {
+    public void moveShrinkingTo(Vector2 targetScenePos, Pane overlayParent, int millis,
+                             double finalScale, int millisBeforeDestruction, Runnable onComplete) {
         Pane originalParent = (Pane) getParent();
-        int originalIndex = originalParent.getChildren().indexOf(this);
-
-        Pane placeholder = makePlaceholder();
-        originalParent.getChildren().set(originalIndex, placeholder);
 
         Bounds boundsInScene = localToScene(getBoundsInLocal());
-        Point2D localInNewParent = newParent.sceneToLocal(boundsInScene.getMinX(), boundsInScene.getMinY());
-        Vector2 startPos = new Vector2(localInNewParent.getX(), localInNewParent.getY());
-        
+        Point2D startLocal = overlayParent.sceneToLocal(boundsInScene.getMinX(), boundsInScene.getMinY());
+        Vector2 startPos = new Vector2(startLocal.getX(), startLocal.getY());
+
+        Point2D targetLocal = overlayParent.sceneToLocal(targetScenePos.x(), targetScenePos.y());
+        Vector2 targetPos = new Vector2(targetLocal.getX(), targetLocal.getY());
+
         Vector2 delta = targetPos.subtract(startPos);
         double startScaleX = getScaleX(), startScaleY = getScaleY();
+
+        if (originalParent != null) originalParent.getChildren().remove(this);
+        setManaged(false);
+        overlayParent.getChildren().add(this);
+        toFront();
+        setLayoutX(startPos.x());
+        setLayoutY(startPos.y());
 
         GUICommons.animate(millis, t -> {
             Vector2 pos = startPos.add(delta.multiply(t));
@@ -169,15 +176,21 @@ public class CardComponent extends Pane {
             setScaleX(startScaleX + (finalScale - startScaleX) * t);
             setScaleY(startScaleY + (finalScale - startScaleY) * t);
         }, () -> {
-            originalParent.getChildren().remove(placeholder);
             if (millisBeforeDestruction >= 0) {
-                GUICommons.animate(
-                    millisBeforeDestruction,
-                    _ -> {},
-                    () -> newParent.getChildren().remove(this)
-                );
+                GUICommons.animate(millisBeforeDestruction, _ -> {}, () -> {
+                    overlayParent.getChildren().remove(this);
+                    if (onComplete != null) onComplete.run();
+                });
+            } else if (onComplete != null) {
+                onComplete.run();
             }
         });
+    }
+
+    // Backward-compatible overload
+    public void moveShrinkingTo(Vector2 targetScenePos, Pane overlayParent, int millis,
+                                double finalScale, int millisBeforeDestruction) {
+        moveShrinkingTo(targetScenePos, overlayParent, millis, finalScale, millisBeforeDestruction, null);
     }
 
     public void moveToHbox(HBox hbox, Pane parent, int millis, Consumer<CardComponent> slotInserter) {

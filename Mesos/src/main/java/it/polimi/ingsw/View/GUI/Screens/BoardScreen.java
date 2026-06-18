@@ -14,6 +14,7 @@ import it.polimi.ingsw.View.GUI.Modals.Modal;
 import it.polimi.ingsw.View.GUI.TexturedAssets.TutorialCards;
 import it.polimi.ingsw.View.GUI.Utils.GUICommons;
 import it.polimi.ingsw.View.GUI.Utils.GameDTODiff;
+import it.polimi.ingsw.View.GUI.Utils.Vector2;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -22,6 +23,7 @@ import javafx.scene.layout.*;
 
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class BoardScreen extends Pane {
     private static final double OFFER_CARD_SCALE = 0.2;
@@ -299,11 +301,48 @@ public class BoardScreen extends Pane {
 
         sleep(TRANSITION_DURATION + 50);
 
-        // Cards taken from offer (TODO: animate toward owning player)
-        Platform.runLater(() -> diff.getCardsTakenFromOffer().forEach((cardId, _) -> destroyCard(cardId)));
+        // Cards taken from offer
+        Platform.runLater(() -> {
+            diff.getCardsTakenFromOffer().forEach((cardId, playerId) -> {
+                PickableCardComponent component = Stream.of(topRowCards, bottomRowCards)
+                    .flatMap(List::stream)
+                    .filter(c -> c.getCardId().equals(cardId))
+                    .findFirst()
+                    .orElse(null);
 
-        // Cards discarded (TODO: animate discard)
-        Platform.runLater(() -> diff.getDiscardedCards().forEach(this::destroyCard));
+                removeCardFromLists(cardId);
+
+                if (component == null) return;
+
+                if (playerId.equals(me.getId())) {
+                    moveCardToDeck(component);
+                } else {
+                    PlayerComponent player = playerComponents.stream()
+                        .filter(p -> p.getPlayerId().equals(playerId))
+                        .findFirst()
+                        .orElseThrow(() -> new IllegalStateException("Player not found: " + playerId));
+                    component.moveShrinkingTo(player.getAbsolutePosition(), overlayLayer, TRANSITION_DURATION, 0.05, 50);
+                }
+            });
+        });
+
+        // Cards discarded
+        Platform.runLater(() -> {
+            diff.getDiscardedCards().forEach(cardId -> {
+                PickableCardComponent component = Stream.of(topRowCards, bottomRowCards)
+                    .flatMap(List::stream)
+                    .filter(c -> c.getCardId().equals(cardId))
+                    .findFirst()
+                    .orElse(null);
+
+                // Remove from lists before touching them again
+                removeCardFromLists(cardId);
+
+                if (component != null) {
+                    component.moveShrinkingTo(component.getAbsolutePosition(), overlayLayer, TRANSITION_DURATION, 0.0, 0);
+                }
+            });
+        });
 
         // Cards entering the lower row from the deck
         diff.getCardsAddedToLower().forEach(cardId -> {
@@ -390,7 +429,6 @@ public class BoardScreen extends Pane {
     }
 
     private String getCardInstruction() {
-        // if only under row cards are to be picked, don't mention the upper row
         if (cardsToTakeUpper == 0) {
             return String.format("Pick %d card%s from the lower row",
                     cardsToTakeLower, cardsToTakeLower == 1 ? "" : "s");
@@ -420,7 +458,18 @@ public class BoardScreen extends Pane {
 
         selectedCards.add(cardId);
 
-        destroyCard(cardId);
+        PickableCardComponent component = Stream.of(topRowCards, bottomRowCards)
+            .flatMap(List::stream)
+            .filter(c -> c.getCardId().equals(cardId))
+            .findFirst()
+            .orElse(null);
+
+        removeCardFromLists(cardId);
+
+        if (component != null) {
+            moveCardToDeck(component);
+        }
+
 
         if (cardsToTakeUpper == 0 && cardsToTakeLower == 0) {
             syncHandWithPlayer();
@@ -497,6 +546,10 @@ public class BoardScreen extends Pane {
         }
     }
 
+    private void moveCardToPlayer(PickableCardComponent card, Vector2 finalPos) {
+
+    }
+
     private PickableCardComponent buildBoardCard(String cardId) {
         Card card = cards.get(cardId);
 
@@ -513,6 +566,29 @@ public class BoardScreen extends Pane {
                 .filter(t -> t.getPlayerId().equals(playerId))
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("Totem not found for player: " + playerId));
+    }
+
+    private void removeCardFromLists(String cardId) {
+        topRowCards.removeIf(c -> c.getCardId().equals(cardId));
+        bottomRowCards.removeIf(c -> c.getCardId().equals(cardId));
+    }
+
+    private void moveCardToDeck(PickableCardComponent component) {
+        Vector2 existingPos = handComponent.getExistingCardPosition(component.getCardId());
+        if (existingPos != null) {
+            // Merge into existing stack — sync hand after card disappears
+            component.moveShrinkingTo(existingPos, overlayLayer, TRANSITION_DURATION, 0.5, 0,
+                () -> Platform.runLater(this::syncHandWithPlayer));
+        } else {
+            // New type — fly into a growing slot, then rebuild hand properly
+            component.moveToHbox(handComponent.getCardsBox(), overlayLayer, TRANSITION_DURATION,
+                target -> {
+                    handComponent.getCardsBox().getChildren().add(target);
+                    // syncHandWithPlayer replaces the raw landed card with a
+                    // proper grouped PickableCardComponent
+                    Platform.runLater(this::syncHandWithPlayer);
+                });
+        }
     }
 
     private void sleep(int millis) {

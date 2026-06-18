@@ -142,9 +142,12 @@ public class GUIView extends Application implements ViewInterface {
 
     @Override
     public void askPlaceTotem(Session session) {
-        if (!(currentScreen instanceof BoardScreen)) {
-            showError("Cannot place totem right now");
-            return;
+        while(!(currentScreen instanceof BoardScreen)) {
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
         }
 
         runOnFxThread(() -> {
