@@ -74,6 +74,7 @@ public class GameLobby extends Lobby {
 
     public void handleDisconnection(String username) {
         synchronized (controller) {
+			if(disconnectedPlayers.contains(username)) return;
 
 			boolean wasCurrentPlayer=controller.getCurrentPlayer().getNickname().equals(username);
 			controller.disconnect(controller.getPlayer(username));

@@ -24,11 +24,12 @@ public class EndGamePacket implements Packet {
 	 */
     @Override
     public void execute(PacketHandlerContext context) {
-        context.setLobbySelectionActive(false);
-		context.setLastGameState(null);
-
 		context.getView().showLeaderBoard(leaderBoard);
 		context.getView().showGlobalLeaderBoard(databaseDTO);
 		context.getView().askReturnToLobby(context.getSession());
+
+		context.setLobbySelectionActive(false);
+		context.setLastGameState(null);
+		context.setLocalPlayer(null);
     }
 }

@@ -327,7 +327,7 @@ public class ConnectionManager {
 
 	public synchronized void destroyGameLobby(String lobbyID)
 	{
-		GameLobby lobby=lobbyMap.remove(lobbyID);
+		GameLobby lobby=lobbyMap.get(lobbyID);
 
 		if(lobby!=null)
 		{
@@ -341,10 +341,11 @@ public class ConnectionManager {
 					{
 						tempLobby.registerPlayer(info.getValue(), lobby.getSendHandler(info.getValue()));
 						handlers.put(entry.getKey(), new Pair<>(null, info.getValue()));
-						refreshPlayerConnection(entry.getKey());
+//						refreshPlayerConnection(entry.getKey());
 					}
 				}
 
+				lobbyMap.remove(lobbyID);
 				lobby.close();
 			}
 			catch(Exception e)
