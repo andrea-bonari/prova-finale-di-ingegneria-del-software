@@ -76,7 +76,7 @@ else username not taken (new player)
     SLE -> CM: getUsername(UUID)
     CM --> SLE: playerUsername
     SLE -> CM: getGameLobby(lobbyID)
-    GM --> SLE: gameLobby (or null)
+    CM --> SLE: gameLobby (or null)
 
     alt new lobby (gameLobby==null)
         SLE -> CM: createNewLobby(lobbyID, maxPlayer)

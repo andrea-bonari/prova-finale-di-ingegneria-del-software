@@ -32,13 +32,13 @@ alt is my turn
     CC -> V: askPickCards(session, cardsAmount)
 
     == Client-side input validation==
-    loop for each chosen card
+    loop number of cards selected < number of cards requested
         alt card is an event
             V -> V: show error, ask new selection
         else card is a building, but player hasn't enough food
             V -> V: show error, ask new selection
         else card is valid
-            V -> V: add to chosenCards
+            V -> V: add to selectedCards
         end
     end
     V -> S: takeCards(takeCardEvent(selectedCards))
