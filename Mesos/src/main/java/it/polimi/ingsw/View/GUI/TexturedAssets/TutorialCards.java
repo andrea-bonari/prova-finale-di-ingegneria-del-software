@@ -80,7 +80,7 @@ If, on the other hand, you have the number of Artists indicated in the lower lin
             return """
 The game ends at the end of the 10th round when the Tribe deck is depleted, and it is no longer possible to restore the top row. At the end of this round, **resolve all visible Events**, including those in the top row. As usual, the Sustenance Event must be resolved last.
 
-Afterward, add the folloging Prestige Points (PP) to the total Prestige Points gained during the game:
+Afterward, add the following Prestige Points (PP) to the total Prestige Points gained during the game:
 
 - **PP from Builders** in your tribe
 - **10 PP for every 2 Artists** in your tribe
