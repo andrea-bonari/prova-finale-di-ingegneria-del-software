@@ -2,8 +2,6 @@ package it.polimi.ingsw.Controller;
 
 import it.polimi.ingsw.DTOs.DTOMapper;
 import it.polimi.ingsw.DTOs.GameDTO;
-import it.polimi.ingsw.DTOs.LeaderBoardDTO;
-import it.polimi.ingsw.DTOs.OfferCardDTO;
 import it.polimi.ingsw.Events.*;
 import it.polimi.ingsw.Events.Handlers.GameEventBroker;
 import it.polimi.ingsw.Events.Handlers.GameFSM;
@@ -210,15 +208,27 @@ public class Controller
 	}
 
 	/**
-	 * Return the winner(s) after the game has ended.
-	 * @return the list of winners
+	 * Determines the winner(s) of the match after the game has ended.<p>
+	 * Extracts the sorted leaderboard and identifies the top-ranked player.
+	 * If multiple players share the exact highest score in both prestige points and food, they are
+	 * proclaimed co-winners.
+	 * @return the list of winning players
 	 * @throws InvalidGameStateException if the game is not in {@link EndGameState}
 	 */
 	public List<Player> getWinners()
 	{
         validateState(EndGameState.class);
 
-		return game.getWinners();
+		List<Player> leaderBoard=getLeaderBoard();
+		if(leaderBoard.isEmpty())
+			return new ArrayList<>();
+
+		Player firstPlace=leaderBoard.getFirst();
+
+		return leaderBoard.stream()
+				.filter(p -> p.getPrestigePoint()==firstPlace.getPrestigePoint()
+						&& p.getFood()==firstPlace.getFood())
+				.toList();
 	}
 
     /**
@@ -272,11 +282,12 @@ public class Controller
         String playerID = UUID.nameUUIDFromBytes(lastManStanding.getNickname().getBytes()).toString();
         db.insertNewPlayer(playerID, lastManStanding.getNickname());
         db.insertPlayerPoints(gameUUID, playerID, lastManStanding.getPrestigePoint() + lastManStanding.getFood());
-
     }
 
 	/**
-	 * Returns the DTO containing the game leaderboard.
+	 * Calculates and returns the final match leaderboard sorted in descending order.<p>
+	 * Players are ranked primarily by their accumulated prestige points. In case of a tie in prestige points,
+	 * the tie-breaker rule is applied by comparing the amount of food remaining in each player's supply.
 	 * @return as ordered list of players, sorted by their final score
 	 * @throws InvalidGameStateException if the game is not in {@link EndGameState}
 	 */
@@ -284,46 +295,57 @@ public class Controller
 	{
 		validateState(EndGameState.class);
 
-		return game.getLeaderBoard();
+		return game.getPlayers().stream().sorted((p1, p2) -> {
+			int scoreCompare=Integer.compare(p2.getPrestigePoint(), p1.getPrestigePoint());
+			if(scoreCompare!=0)
+				return scoreCompare;
+
+			return Integer.compare(p2.getFood(), p1.getFood());
+		}).toList();
 	}
 
 	//------------------PLAYERS ACTIONS------------------
 	/**
-	 * Takes cards from the board by their IDs ({@code CARD_number}).<p>
-	 * Each ID is looked up first in the upper row, then in the lower row.
-	 * Once all cards have been taken, the player's path action is completed.
-	 * @param player the acting player
-	 * @param cardIDs list of cardIDs chosen by the player
+	 * Execute the path resolution action for the active player, processing potential instant reward
+	 * and allowing them to collect selected cards from the board.<p>
+	 * This method triggers the execution of any instant effect associated with the player's
+	 * current path card through the model. IF the player has selected cards to draft, it validates the selection
+	 * against the current board state using the {@link InputValidator} and dispatches the collection indices
+	 * between upper and lower rows. Finally, it completes the player's turn and triggers a phase transition if
+	 * all player have resolved their actions.
+	 * @param player the player performing the path resolution action
+	 * @param cardIDs list of cardIDs chosen by the player, or an empty list if none
 	 * @throws InvalidCardSelectionException if a chosen card is an event card
      * @throws InvalidGameStateException if the game is not in {@link PickCardState}
 	 * @throws IndexOutOfBoundsException if a card isn't found on the board
 	 */
-	public void takeCards(Player player, List<String> cardIDs)
+	public void executeAction(Player player, List<String> cardIDs)
 	{
         validateState(PickCardState.class);
-
 		validateTurn(player);
 
-		List<Card> currentRows=new ArrayList<>(game.getBoard().getUpperRow());
-		currentRows.addAll(game.getBoard().getLowerRow());
+		game.executeInstantAction(player);
 
-		InputValidator.validate(player, cardIDs, currentRows);
-
-		for(String cardID: cardIDs)
+		if(!cardIDs.isEmpty())
 		{
-			int upperIndex=getIndex(cardID, game.getBoard().getUpperRow());
+			List<Card> currentRows=new ArrayList<>(game.getBoard().getUpperRow());
+			currentRows.addAll(game.getBoard().getLowerRow());
 
-			if(upperIndex>=0)
-				game.takeFromUpperRow(player, upperIndex);
-			else
-				game.takeFromLowerRow(player, getIndex(cardID, game.getBoard().getLowerRow()));
+			InputValidator.validate(player, cardIDs, currentRows);
 
+			for(String cardID: cardIDs)
+			{
+				int upperIndex=getIndex(cardID, game.getBoard().getUpperRow());
+
+				if(upperIndex>=0) game.takeFromUpperRow(player, upperIndex);
+				else game.takeFromLowerRow(player, getIndex(cardID, game.getBoard().getLowerRow()));
+			}
 		}
 
 		game.completePathAction(player);
 		reconnectedPlayer.remove(player);
 
-		if(game.getPathOrder().isEmpty())
+		if(getPlayerOrder().isEmpty())
 			gameEventBroker.publish(new ResolveEvent("Controller"));
 	}
 
@@ -338,7 +360,6 @@ public class Controller
 	public void placeTotem(Player player, char pathID)
 	{
         validateState(TotemPlacingState.class);
-
 		validateTurn(player);
 
 		int index=-1;
@@ -357,27 +378,11 @@ public class Controller
 		if(path.get(index).isOccupied())
 			throw new SlotAlreadyOccupiedException(index);
 
-
 		game.placeTotem(player, path.get(index).getId());
 		reconnectedPlayer.remove(player);
 
-		if(game.getTotemOrder().isEmpty())
+		if(getPlayerOrder().isEmpty())
 			gameEventBroker.publish(new TakeCardsEvent("Controller"));
-	}
-
-	/**
-	 * Executes the actions of the offer card occupied by the given player.<p>
-	 * The instant food reward is applied immediately; the caller must use the
-	 * returned DTO to resolve any pending card selections.
-	 * @param player the acting player
-	 * @return as {@link OfferCardDTO} describing the number of cards the player
-	 * may pick from the upper or lower row
-	 * @throws IllegalStateException if the game isn't in the correct phase
-	 */
-	public OfferCardDTO executeActions(Player player)
-	{
-        validateState(PickCardState.class);
-		return game.executePathAction(player);
 	}
 
 	/**
@@ -551,15 +556,6 @@ public class Controller
 	public GameDTO gameSnapshot()
 	{
 		return DTOMapper.toDTO(game, gameFSM, getPlayerOrder());
-	}
-
-	/**
-	 * Creates a DTO representation of the final leaderboard.
-	 * @return the leaderboard DTO
-	 */
-	public LeaderBoardDTO leaderBoardDTO()
-	{
-		return DTOMapper.toDTO(getLeaderBoard());
 	}
 
     /**

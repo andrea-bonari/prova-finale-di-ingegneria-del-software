@@ -1,14 +1,7 @@
 @startuml
 !pragma imagemap_hp 16384
-
-' 2. Riduci i DPI a 150 (ottimo compromesso per non polverizzare il testo)
-'    e imposta una dimensione di pagina bilanciata
 skinparam DOT_PARAMS -Gsize=25,25 -Gdpi=150
-
-' 3. Forza l'antialias e la qualità del rendering del testo
 skinparam RenderAntiAliasing true
-
-' 4. Configura una dimensione minima leggibile per tutti i font del diagramma
 skinparam DefaultFontSize 14
 skinparam ClassFontSize 16
 skinparam AttributeFontSize 13
@@ -393,6 +386,7 @@ package "Model"
         + draw(): Card
         + drawBuildings(era: int): List<BuildingCard>
         + isEmpty(): boolean
+        + currentEra(): int
     }
 
     class Game {
@@ -410,11 +404,9 @@ package "Model"
         - refillUpperRow(): void
         - handleEraChange(newEra: int): void
         - calculateFinalScore(): void
-        + getWinners(): List<Player>
-        + getLeaderBoard(): List<Player>
         - resolveEvents(): void
         - resolveAllEvents(): void
-        + executePathAction(player: Player): OfferCardDTO
+        + executeInstantAction(player: Player): void
         + completePathAction(player: Player): void
         + takeFromUpperRow(player: Player, index: int): void
         + takeFromLowerRow(player: Player, index: int): void

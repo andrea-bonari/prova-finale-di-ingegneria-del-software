@@ -103,4 +103,13 @@ public class TribeDeck
 	{
 		return cards.isEmpty();
 	}
+
+	/**
+	 * Retrieves the era of the card on the top of the deck;
+	 * @return the current era value
+	 */
+	public int currentEra()
+	{
+		return cards.getFirst().getEra();
+	}
 }

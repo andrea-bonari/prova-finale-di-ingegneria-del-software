@@ -13,7 +13,6 @@
     {
       "id": "C",
       "playersNumber": 2,
-      "action": "TAKE_UPPER_ROW",
       "upperAmount": 1
     },
     {

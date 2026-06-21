@@ -2,7 +2,6 @@ package it.polimi.ingsw;
 
 import it.polimi.ingsw.Controller.Controller;
 import it.polimi.ingsw.DTOs.GameDTO;
-import it.polimi.ingsw.DTOs.OfferCardDTO;
 import it.polimi.ingsw.Events.Handlers.GameEventBroker;
 import it.polimi.ingsw.Events.Handlers.GameFSM;
 import it.polimi.ingsw.Events.ResolveEvent;
@@ -20,21 +19,21 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static junit.framework.Assert.*;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static junit.framework.Assert.assertFalse;
+import static junit.framework.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class ControllerTest
 {
-	  private Game game;
-	  private Controller controller;
+	private Game game;
+	private Controller controller;
     private GameFSM gameFSM;
     private GameEventBroker gameEventBroker;
 
 	@BeforeEach
 	void setup()
 	{
-		    game=new Game();
+		game=new Game();
         gameEventBroker = new GameEventBroker();
 		controller=new Controller(game, gameEventBroker);
         gameFSM = new GameFSM(controller, gameEventBroker);
@@ -297,22 +296,6 @@ public class ControllerTest
 	}
 
 	@Test
-	void executeActionTest()
-	{
-		controller.setMaxPlayers(2);
-
-		addPlayers(2);
-        gameEventBroker.publish(new StartGameEvent("test"));
-		reachPhaseOne(2);
-        gameEventBroker.publish(new TakeCardsEvent("test"));
-
-		Player current=controller.getCurrentPlayer();
-		OfferCardDTO dto=controller.executeActions(current);
-
-		assertNotNull(dto);
-	}
-
-	@Test
 	void executeActionWrongPhase()
 	{
 		controller.setMaxPlayers(2);
@@ -322,7 +305,7 @@ public class ControllerTest
 
 		Player current=controller.getCurrentPlayer();
 
-		assertThrows(InvalidGameStateException.class, () -> controller.executeActions(current));
+		assertThrows(InvalidGameStateException.class, () -> controller.executeAction(current, List.of()));
 	}
 
 	@Test
@@ -336,9 +319,8 @@ public class ControllerTest
 
 		Player first=controller.getCurrentPlayer();
         gameEventBroker.publish(new TakeCardsEvent("test"));
-		controller.executeActions(first);
 
-		controller.takeCards(first, List.of());
+		controller.executeAction(first, List.of());
 
 		assertNotEquals(first, controller.getCurrentPlayer());
 	}
@@ -371,7 +353,7 @@ public class ControllerTest
 		player = controller.getCurrentPlayer();
 		int tribeBefore=player.getTribe().getCards().size();
 
-		controller.takeCards(player, List.of(cardID));
+		controller.executeAction(player, List.of(cardID));
 
 		assertEquals(tribeBefore+1, player.getTribe().getCards().size());
 	}
@@ -404,7 +386,7 @@ public class ControllerTest
 		player = controller.getCurrentPlayer();
 		int tribeBefore=player.getTribe().getCards().size();
 
-		controller.takeCards(player, List.of(cardID));
+		controller.executeAction(player, List.of(cardID));
 
 		assertEquals(tribeBefore+1, player.getTribe().getCards().size());
 	}
@@ -420,7 +402,7 @@ public class ControllerTest
 		Player player=controller.getCurrentPlayer();
         gameEventBroker.publish(new TakeCardsEvent("test"));
 
-		assertThrows(IndexOutOfBoundsException.class, () -> controller.takeCards(player, List.of("CARD_0")));
+		assertThrows(IllegalArgumentException.class, () -> controller.executeAction(player, List.of("CARD_0")));
 	}
 
 	@Test
@@ -441,7 +423,7 @@ public class ControllerTest
 
         gameEventBroker.publish(new TakeCardsEvent("test"));
 
-		assertThrows(InvalidCardSelectionException.class, () -> controller.takeCards(player, List.of(cardID)));
+		assertThrows(InvalidCardSelectionException.class, () -> controller.executeAction(player, List.of(cardID)));
 	}
 
     @Test

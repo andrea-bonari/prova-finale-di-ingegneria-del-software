@@ -35,7 +35,7 @@ public class TakeCardEvent implements Event {
                 return;
             }
 
-            controller.takeCards(player, cardIds);
+            controller.executeAction(player, cardIds);
 
 			if(controller.isGameOver())
             {
