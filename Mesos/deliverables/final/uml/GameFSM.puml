@@ -1,0 +1,14 @@
+@startuml
+state start <<start>>
+state end <<end>>
+start -d-> WaitForPlayer
+WaitForPlayer -r-> WaitForPlayer : AddPlayerEvent
+WaitForPlayer -d-> Setup : StartGameEvent
+Setup -r-> TotemPlacing : TotemPlacingEvent
+TotemPlacing -d-> PickCard : PickCardsEvent
+PickCard -d-> BuildingEffects : BuildingEffectsEvent
+BuildingEffects -d-> SolveEvents : ResolveEvent
+SolveEvents -d-> TotemPlacing : TotemPlacingEvent
+SolveEvents -r-> EndGame : EndGameEvent
+EndGame -r-> end
+@enduml

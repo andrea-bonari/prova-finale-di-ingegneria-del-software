@@ -1,0 +1,443 @@
+@startuml
+!pragma imagemap_hp 16384
+
+' 2. Riduci i DPI a 150 (ottimo compromesso per non polverizzare il testo)
+'    e imposta una dimensione di pagina bilanciata
+skinparam DOT_PARAMS -Gsize=25,25 -Gdpi=150
+
+' 3. Forza l'antialias e la qualità del rendering del testo
+skinparam RenderAntiAliasing true
+
+' 4. Configura una dimensione minima leggibile per tutti i font del diagramma
+skinparam DefaultFontSize 14
+skinparam ClassFontSize 16
+skinparam AttributeFontSize 13
+skinparam MethodFontSize 13
+skinparam linetype ortho
+hide empty members
+
+package "Model.Cards"
+{
+    abstract class Card {
+        - era: int
+        - id: String
+        + getEra(): int
+        + getId(): String
+        + isBuilding(): boolean
+        + isEvent(): boolean
+    }
+
+    abstract class TribeCard extends Card {
+        + asCharacter(): List<CharacterCard>
+        + asBuilding(): List<BuildingCard>
+        + getPrestigePoints(): int
+        + getBuilderDiscount(): int
+        + getRitualIcons(): int
+        + getCost(): int
+        + onAcquire(player: Player): void
+    }
+
+    abstract class CharacterCard extends TribeCard {
+        - playersNumber: int
+        + getPlayersNumber(): int
+        + asCharacter(): List<CharacterCard>
+        + getInventionIcon(): InventorIconType
+        + {abstract} accept(visitor: CharacterCardVisitor): void
+    }
+
+    class Character.ArtistCard extends CharacterCard {
+        + accept(visitor: CharacterCardVisitor): void
+    }
+
+    class Character.BuilderCard extends CharacterCard {
+        - discount: int
+        - prestigePoints: int
+        + getBuilderDiscount(): int
+        + getPrestigePoints(): int
+        + accept(visitor: CharacterCardVisitor): void
+    }
+
+    class Character.GathererCard extends CharacterCard {
+        + accept(visitor: CharacterCardVisitor): void
+    }
+
+    class Character.HunterCard extends CharacterCard {
+        - hasImmediateFoodBonus: boolean
+        + accept(visitor: CharacterCardVisitor): void
+    }
+
+    class Character.InventorCard extends CharacterCard {
+        - inventionIcon: InventorIconType
+        + getInventionIcon(): InventorIconType
+        + accept(visitor: CharacterCardVisitor): void
+    }
+
+    class Character.ShamanCard extends CharacterCard {
+        - ritualIcons: int
+        + getRitualIcons(): int
+        + accept(visitor: CharacterCardVisitor): void
+    }
+
+    enum Character.InventorIconType {
+        BOAT
+        ARROW
+        HOOK
+        NECKLACE
+        BOWL
+        ROPE
+        DOLL
+        FLUTE
+        LEATHER
+        BREAD
+    }
+
+    Character.InventorCard +-- InventorIconType
+
+    class BuildingCard extends TribeCard {
+        - cost: int
+        - prestigePoints: int
+        - effect: BuildingEffect
+        + getCost(): int
+        + getPrestigePoints(): int
+        + getEffect(): BuildingEffect
+        + onAcquire(player: Player): void
+        + isBuilding(): boolean
+        + asBuilding(): List<BuildingCard>
+    }
+
+    interface Building.BuildingEffect {
+        + onAcquire(player: Player): void
+        + onEvent(card: CavePaintingEventCard, player: Player): void
+        + onEvent(card: HuntEventCard, player: Player): void
+        + onEvent(card: ShamanRitualEventCard, player: Player): void
+        + onEvent(card: SustenanceEventCard, player: Player): void
+        + onCharacterAdded(player: Player, card: CharacterCard): void
+        + onEndGame(player: Player): void
+        + onEndRound(): OfferCardDTO
+        + onEndTurn(player: Player, hasFoodBonus: boolean): void
+    }
+
+    ' ==========================================
+    ' SUB-PACKAGES CON STRUTTURA CORRETTA
+    ' ==========================================
+
+    package "Building.OnAddingCardEffects" {
+        class FoodPerInventorPair {
+            - iconsPair: Map<InventorIconType, Integer>
+            + onCharacterAdded(player: Player, card: CharacterCard): void
+            + onAcquire(player: Player): void
+            - countPairsForIcons(player: Player, icon: InventorIconType): int
+        }
+
+        class SixDifferentCharacterSetFoodEffect {
+            - completedSet: int
+            + onCharacterAdded(player: Player, card: CharacterCard): void
+            + onAcquire(player: Player): void
+        }
+    }
+
+    package "Building.OnEndGameEffects" {
+        class Add25Points {
+            + onEndGame(player: Player): void
+        }
+
+        class AddPPType {
+            - prestigePoints: int
+            - type: CharacterTypeCollector
+            + onEndGame(player: Player): void
+        }
+
+        class DoubleBuilderPP {
+            + onEndGame(player: Player): void
+        }
+
+        class SixDifferentCharacterSetPPEffect {
+            + onEndGame(player: Player): void
+        }
+    }
+
+    package "Building.OnEventCardEffects" {
+        class onHuntingEventEffect {
+            + onEvent(card: HuntEventCard, player: Player): void
+        }
+
+        class onPaintingEventEffect {
+            + onEvent(card: CavePaintingEventCard, player: Player): void
+        }
+
+        class onShamanEventDoublePrestige {
+            + onEvent(card: ShamanRitualEventCard, player: Player): void
+        }
+
+        class onShamanEventNoPenaltyEffect {
+            + onEvent(card: ShamanRitualEventCard, player: Player): void
+        }
+
+        class onShamanEventThreeStarsEffect {
+            + onEvent(card: ShamanRitualEventCard, player: Player): void
+        }
+
+        class onSustenanceEventEffect {
+            - type: CharacterTypeCollector
+            + onEvent(card: SustenanceEventCard, player: Player): void
+        }
+    }
+
+    class Building.onEndRoundEffect
+    {
+        - action: OfferCard
+        + onAcquire(player: Player): void
+        + onEndRound(): OfferCardDTO
+    }
+
+    class Building.onEndTurnEffect
+    {
+        - amount: int
+        + onEndTurn(player: Player, hasImmediateFoodBonus: boolean): void
+    }
+
+    Building.onEndRoundEffect -down-|> Building.BuildingEffect
+    Building.onEndTurnEffect -up-|> Building.BuildingEffect
+
+    FoodPerInventorPair -down-|> Building.BuildingEffect
+    SixDifferentCharacterSetFoodEffect -down-|> Building.BuildingEffect
+
+    Add25Points -down-|> Building.BuildingEffect
+    AddPPType -down-|> Building.BuildingEffect
+    DoubleBuilderPP -down-|> Building.BuildingEffect
+    SixDifferentCharacterSetPPEffect -down-|> Building.BuildingEffect
+
+    onHuntingEventEffect -up-|> Building.BuildingEffect
+    onPaintingEventEffect -up-|> Building.BuildingEffect
+    onShamanEventDoublePrestige -up-|> Building.BuildingEffect
+    onShamanEventNoPenaltyEffect -up-|> Building.BuildingEffect
+    onShamanEventThreeStarsEffect -up-|> Building.BuildingEffect
+    onSustenanceEventEffect -up-|> Building.BuildingEffect
+
+    class TurnOrderCard {
+        - slots: List<Player>
+        - slotsWithBonus: List<Integer>
+        - getBonusForPlayer(size: int): List<Integer>
+        + getSlot(): List<Player>
+        + getSlotWithBonus(): List<Integer>
+        + placeTotem(player: Player): void
+        + removeTotem(player: Player): void
+        - findFirstFreeSlot(): int
+        - applyLastSlotPenalty(player: Player): void
+        + getTurnOrder(): List<Player>
+        + isEmpty(): boolean
+    }
+
+    class OfferCard {
+        - id: char
+        - playersNumber: int
+        - foodAmount: int
+        - upperAmount: int
+        - lowerAmount: int
+        - occupant: Player
+        + getId(): char
+        + getOccupant(): Player
+        + getOccupantId(): String
+        + getPlayersNumber(): int
+        + getFoodAmount(): int
+        + getUpperAmount(): int
+        + getLowerAmount(): int
+        + isOccupied(): boolean
+        + removeTotem(): void
+        + placeTotem(player: Player): void
+    }
+
+    class EventCard extends Card{
+        - isFinal: boolean
+        + isFinal(): boolean
+        + {abstract} resolve(game: Game): void
+        + isEvent(): boolean
+        + isSustenance(): boolean
+    }
+
+    class Event.CavePaintingEventCard extends EventCard {
+        - minArtist: int
+        - prestigePerArtist: int
+        - penalty: int
+        + resolve(game: Game): void
+    }
+
+    class Event.HuntEventCard extends EventCard {
+        - prestigePerHunter: int
+        + resolve(game: Game): void
+    }
+
+    class Event.ShamanRitualEventCard extends EventCard {
+        - reward: int
+        - penalty: int
+        + resolve(game: Game): void
+    }
+
+    class Event.SustenanceEventCard extends EventCard {
+        - penaltyPerUnfed: int
+        + resolve(game: Game): void
+    }
+
+    interface Visitor.Character.CharacterCardVisitor {
+        + visit(card: ArtistCard): void
+        + visit(card: BuilderCard): void
+        + visit(card: GathererCard): void
+        + visit(card: HunterCard): void
+        + visit(card: InventorCard): void
+        + visit(card: ShamanCard): void
+    }
+
+    abstract class Visitor.Character.CharacterTypeCollector implements Visitor.Character.CharacterCardVisitor{
+        # collected: List<CharacterCard>
+        + {static} ALL: List<Supplier<CharacterTypeCollector>>
+        + getCollected(): List<CharacterCard>
+    }
+
+    class Visitor.Character.ArtistCollector extends Visitor.Character.CharacterTypeCollector {
+        + visit(card: ArtistCard): void
+    }
+
+    class Visitor.Character.BuilderCollector extends Visitor.Character.CharacterTypeCollector {
+        + visit(card: BuilderCard): void
+    }
+
+    class Visitor.Character.GathererCollector extends Visitor.Character.CharacterTypeCollector {
+        + visit(card: GathererCard): void
+    }
+
+    class Visitor.Character.HunterCollector extends Visitor.Character.CharacterTypeCollector {
+        + visit(card: HunterCard): void
+    }
+
+    class Visitor.Character.InventorCollector extends Visitor.Character.CharacterTypeCollector {
+        + visit(card: InventorCard): void
+    }
+
+    class Visitor.Character.ShamanCollector extends Visitor.Character.CharacterTypeCollector {
+        + visit(card: ShamanCard): void
+    }
+
+    CharacterCard <-- Visitor.Character.CharacterCardVisitor
+}
+
+package "Model"
+{
+    class Board {
+        - upperRow: List<Card>
+        - lowerRow: List<Card>
+        + getUpperRow(): List<Card>
+        + getLowerRow(): List<Card>
+        + addToUpperRow(card: Card): void
+        + addToLowerRow(card: Card): void
+        + removeFromUpperRow(index: int): Card
+        + removeFromUpperRow(card: Card): void
+        + removeFromLowerRow(index: int): Card
+        + discardLowerBuildings(): void
+        + discardLowerRowNoBuildings(): void
+        + moveToLowerRow(): void
+    }
+
+    class Path {
+        - path: List<OfferCard>
+        + getTurnOrder(): List<Player>
+        + getFirstOccupiedCard(): OfferCard
+        + getPath(): List<OfferCard>
+        + getAt(index: int): OfferCard
+        + placeTotem(player: Player, pathID: char): void
+        + removeTotem(player: Player): void
+        + getOfferCard(player: Player): OfferCard
+    }
+
+    class Player {
+        - id: String
+        - nickname: String
+        - tribe: Tribe
+        - food: int
+        - prestigePoint: int
+        + connected: boolean
+        - sustenanceDiscount: int
+        - shamanPenaltyImmune: boolean
+        - shamanDoublePP: boolean
+        - bonusShamanIcons: int
+        + addFood(amount: int): void
+        + spendFood(amount: int): void
+        + spendFoodUpTo(amount: int): int
+        + losePrestige(amount: int): void
+        + addPrestige(amount: int): void
+        + countCharacter(collector: CharacterTypeCollector): int
+        + getTotalCharacter(): int
+        + getTotalBuilderDiscount(): int
+        + getTotalShamanIcons(): int
+        + calculateFinalScore(): void
+        + addToTribe(card: TribeCard): void
+        + getBuildings(): List<BuildingCard>
+    }
+
+    class Tribe {
+        - cards: List<TribeCard>
+        + addCard(card: TribeCard): void
+        + getCards(): List<TribeCard>
+        + getCharacters(): List<CharacterCard>
+        + getBuildings(): List<BuildingCard>
+        + countCharacterType(type: CharacterTypeCollector): int
+        + getCharacterType(collector: CharacterTypeCollector): List<CharacterCard>
+        + getBuilderDiscount(): int
+        + getTotalShamanIcons(): int
+        + calculateScore(): int
+        - calculateInventorsScore(): int
+    }
+
+    class TribeDeck {
+        - cards: Deque<Card>
+        - buildings: Map<Integer, List<Card>>
+        + draw(): Card
+        + drawBuildings(era: int): List<BuildingCard>
+        + isEmpty(): boolean
+    }
+
+    class Game {
+        + {static} MAX_ROUND: int
+        - players: List<Player>
+        - board: Board
+        - tribeDeck: TribeDeck
+        - path: Path
+        - turnOrder: TurnOrderCard
+        - currentEra: int
+        - currentRound: int
+        + start(): void
+        + nextRound(): void
+        + end(): void
+        - refillUpperRow(): void
+        - handleEraChange(newEra: int): void
+        - calculateFinalScore(): void
+        + getWinners(): List<Player>
+        + getLeaderBoard(): List<Player>
+        - resolveEvents(): void
+        - resolveAllEvents(): void
+        + executePathAction(player: Player): OfferCardDTO
+        + completePathAction(player: Player): void
+        + takeFromUpperRow(player: Player, index: int): void
+        + takeFromLowerRow(player: Player, index: int): void
+        + placeTotem(player: Player, pathID: char): void
+        + addPlayer(player: Player): void
+        + removePlayer(player: Player): boolean
+        + getTotemOrder(): List<Player>
+        + getPathOrder(): List<Player>
+    }
+
+BuildingEffect -down-|> TribeCard
+Game "1" *-- "1" Board
+Game "1" *-- "1" TribeDeck
+Game "1" *-- "1" Path
+Game "1" *-- "1..5" Player
+Game "1" *-- "1" TurnOrderCard
+Player "1" *-- "1" Tribe
+Tribe "1" o-- "0..*" TribeCard
+Path o-- "4..7" OfferCard
+Board o-- "0..*" Cards.Card
+TribeDeck o-- "0..*" Cards.Card
+TurnOrderCard o-- "1..5" Player
+Cards.BuildingCard <-- Cards.Building.BuildingEffect
+}
+
+@enduml
