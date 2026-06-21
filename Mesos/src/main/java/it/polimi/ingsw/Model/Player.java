@@ -259,5 +259,6 @@ public class Player
 		this.shamanDoublePP=source.shamanDoublePP;
 		this.bonusShamanIcons=source.bonusShamanIcons;
 		this.tribe=new Tribe(source.tribe);
+		this.connected=source.connected;
 	}
 }

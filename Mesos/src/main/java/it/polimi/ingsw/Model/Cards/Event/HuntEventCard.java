@@ -70,9 +70,9 @@ public class HuntEventCard extends EventCard {
     @Override
     public String getDescription() {
         return """
-Take 1 Food token and gain the amount of Prestige Points indicated on the card for each Hunter in your tribe.
-
-In this case, you would gain %d Prestige Points for each Hunter in your tribe.
-""".formatted(prestigePerHunter);
+				Take 1 Food token and gain the amount of Prestige Points indicated on the card for each Hunter in your tribe.
+				
+				In this case, you would gain %d Prestige Points for each Hunter in your tribe.
+				""".formatted(prestigePerHunter);
     }
 }

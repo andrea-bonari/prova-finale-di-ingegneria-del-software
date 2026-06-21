@@ -20,7 +20,7 @@ import java.util.List;
  */
 public class Game
 {
-	public static final int MAX_ROUND=10;
+	public static final int MAX_ROUND=2;
 
 	private final List<Player> players;
 	private Board board;

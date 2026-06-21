@@ -28,18 +28,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Utility class responsible for loading cads from JSON configuration files.<p>
- * This class parses external JSON resource and converts them into the corresponding in-memory object
+ * Utility class responsible for loading cards from JSON configuration files.<p>
+ * This class parses external JSON resources and converts them into the corresponding in-memory object
  * used in the game model ({@link OfferCard}, {@link Card} and its subclasses).<p>
  * The loader supports different categories of cards:
  * <ul>
- *     <li>Offer cards: define available action during a turn</li>
+ *     <li>Offer cards: define available actions during a turn</li>
  *     <li>Character cards: represent tribe members with specific abilities</li>
  *      <li>Building cards: provide passive or triggered effects</li>
- *     <li>Event cards: define game event and their effects</li>
+ *     <li>Event cards: define game events and their effects</li>
  * </ul><p>
- * Card definitions are read from JSON file located in the resource folder.<p>
- * Note: the method assume that the JSON structure is valid and consistent with
+ * Card definitions are read from JSON files located in the resource folder.<p>
+ * Note: the methods assume that the JSON structure is valid and consistent with
  * the expected schema. Invalid or unexpected values may result in runtime exceptions.
  */
 public class CardLoader
@@ -77,7 +77,7 @@ public class CardLoader
 	 *      <li>Building cards: instantiated with their associated effects</li>
 	 *     <li>Event cards: instantiated based on the event type</li>
 	 * </ul>
-	 * @return a list contains all loaded {@link Card} objects
+	 * @return a list containing all loaded {@link Card} objects
 	 * @throws IOException if an error occurs while reading or parsing the JSON file
 	 */
 	public static List<Card> loadTribeCard() throws IOException
@@ -102,6 +102,14 @@ public class CardLoader
 		return result;
 	}
 
+	/**
+	 * Parses a JSON node representing a character card and create corresponding {@link Card} instance.<p>
+	 * The concrete card type is determined by the value of the {@code type} filled in the JSON object.
+	 * @param node the JSON node containing the character card definition
+	 * @param id the unique ID assigned to the card
+	 * @return the instantiated character card
+	 * @throws IllegalStateException if the character type isn't recognized
+	 */
 	private static Card parseCharacter(JsonNode node, String id)
 	{
 		int era=node.get("era").asInt();
@@ -120,6 +128,14 @@ public class CardLoader
 		};
 	}
 
+	/**
+	 * Parses a JSON node representing an event card and create corresponding {@link Card} instance.<p>
+	 * The concrete event type is determined by the value of the {@code type} filled in the JSON object.
+	 * @param node the JSON node containing the event card definition
+	 * @param id the unique ID assigned to the card
+	 * @return the instantiated event card
+	 * @throws IllegalStateException if the event type isn't recognized
+	 */
 	private static Card parseEvent(JsonNode node, String id)
 	{
 		int era=node.get("era").asInt();
@@ -136,6 +152,15 @@ public class CardLoader
 		};
 	}
 
+	/**
+	 * Parses a JSON node representing a building card and create corresponding {@link Card} instance
+	 * with its associated {@link BuildingEffect}.<p>
+	 * The effect is selected according to the value of the {@code effect} field in the JSON object.
+	 * @param node the JSON node containing the building card definition
+	 * @param id the unique ID assigned to the card
+	 * @return the instantiated building card
+	 * @throws IllegalStateException if the building effect type isn't recognized
+	 */
 	private static Card parseBuilding(JsonNode node, String id)
 	{
 		int era=node.get("era").asInt();
@@ -165,6 +190,13 @@ public class CardLoader
 		return new BuildingCard(era, id, cost, prestige, effect);
 	}
 
+	/**
+	 * Create appropriated {@link CharacterTypeCollector} implementation based on
+	 * the specified character type.
+	 * @param type the character type read from the JSON
+	 * @return the corresponding {@link CharacterTypeCollector}
+	 * @throws IllegalArgumentException if the character type isn't recognized
+	 */
 	private static CharacterTypeCollector collectorParser(String type)
 	{
 		return switch(type.toUpperCase())
@@ -179,6 +211,12 @@ public class CardLoader
 		};
 	}
 
+	/**
+	 * Read a JSON resource file from the classpath and converts it into a Jackson {@link JsonNode} tree.
+	 * @param resourceName the name of the JSON resource file
+	 * @return the root node of the parsed JSON document
+	 * @throws IOException if the resource cannot be found or parsed
+	 */
 	private static JsonNode readJson(String resourceName) throws IOException
 	{
 		ObjectMapper mapper = new ObjectMapper();

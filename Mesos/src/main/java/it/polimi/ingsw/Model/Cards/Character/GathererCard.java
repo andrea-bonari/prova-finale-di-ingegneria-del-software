@@ -52,10 +52,10 @@ public class GathererCard extends CharacterCard
 	@Override
 	public String getDescription() {
 		return """
-During the Sustenance Event (see __Event tutorial__), they provide a discount of 3 Food tokens on the total you would have to pay.
-
-**Note: You do not take any Food from the Gatherers under any circumstances.**
-""";
+				During the Sustenance Event (see __Event tutorial__), they provide a discount of 3 Food tokens on the total you would have to pay.
+				
+				**Note: You do not take any Food from the Gatherers under any circumstances.**
+				""";
 	}
 
 }

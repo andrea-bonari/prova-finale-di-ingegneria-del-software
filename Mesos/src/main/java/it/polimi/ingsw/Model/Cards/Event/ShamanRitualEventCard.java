@@ -101,13 +101,13 @@ public class ShamanRitualEventCard extends EventCard {
     @Override
     public String getDescription() {
         return """
-The player with the most star icons in their tribe gains the Prestige Points indicated on the Event card.
-
-The player with the fewest star icons in their tribe loses the indicated Prestige Points.
-
-In case of a tie, all tied players gain or lose the indicated Prestige Points.
-
-In this case, the player(s) with the most star icons in their tribe would gain %d Prestige Points, while the player(s) with the fewest star icons in their tribe would lose %d Prestige Points.
-""".formatted(reward, penalty);
+				The player with the most star icons in their tribe gains the Prestige Points indicated on the Event card.
+				
+				The player with the fewest star icons in their tribe loses the indicated Prestige Points.
+				
+				In case of a tie, all tied players gain or lose the indicated Prestige Points.
+				
+				In this case, the player(s) with the most star icons in their tribe would gain %d Prestige Points, while the player(s) with the fewest star icons in their tribe would lose %d Prestige Points.
+				""".formatted(reward, penalty);
     }
 }

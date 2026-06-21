@@ -80,13 +80,13 @@ public class CavePaintingEventCard extends EventCard {
     @Override
     public String getDescription() {
         return """
-To gain Prestige Points with this Event, you must have a minimum number of Artists, as indicated by the Event card.
-
-If you have the number of Artists indicated by the Event Card in the top line, you lose the amount of Prestige Points indicated.
-
-If, on the other hand, you have the number of Artists indicated in the lower line, you gain the indicated amount of Prestige Points for each of your Artists.
-
-In this case, you would gain %d Prestige Points if you have %d or more Artists, otherwise you would lose %d Prestige Points.
-""".formatted(prestigePerArtist, minArtists, penalty);
+				To gain Prestige Points with this Event, you must have a minimum number of Artists, as indicated by the Event card.
+				
+				If you have the number of Artists indicated by the Event Card in the top line, you lose the amount of Prestige Points indicated.
+				
+				If, on the other hand, you have the number of Artists indicated in the lower line, you gain the indicated amount of Prestige Points for each of your Artists.
+				
+				In this case, you would gain %d Prestige Points if you have %d or more Artists, otherwise you would lose %d Prestige Points.
+				""".formatted(prestigePerArtist, minArtists, penalty);
     }
 }

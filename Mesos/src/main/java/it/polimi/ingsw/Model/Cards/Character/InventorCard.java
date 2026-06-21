@@ -73,9 +73,9 @@ public class InventorCard extends CharacterCard
 	@Override
 	public String getDescription() {
 		return """
-At the end of the game, Inventors provide a number of Prestige Points equal to the number of Inventors in your tribe multiplied by the number of different Invention icons you have.
-
-There are 10 different Invention icons.
+				At the end of the game, Inventors provide a number of Prestige Points equal to the number of Inventors in your tribe multiplied by the number of different Invention icons you have.
+				
+				There are 10 different Invention icons.
 				""";
 	}
 }

@@ -58,9 +58,9 @@ public class ShamanCard extends CharacterCard
 	@Override
 	public String getDescription() {
 		return """
-Shamans can show from 1 to 3 star icons.
-
-During the Shamanic Ritual Event, having the majority of these icons provides Prestige Points; having the minority, on the other hand, results in losing Prestige Points (see __Event tutorial__ for more details).
+				Shamans can show from 1 to 3 star icons.
+				
+				During the Shamanic Ritual Event, having the majority of these icons provides Prestige Points; having the minority, on the other hand, results in losing Prestige Points (see __Event tutorial__ for more details).
 				""";
 	}
 }

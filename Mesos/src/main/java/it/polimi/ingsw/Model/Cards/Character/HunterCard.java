@@ -80,8 +80,9 @@ public class HunterCard extends CharacterCard
 	@Override
 	public String getDescription() {
 		return """
-Whenever you add a Hunter without a Food icon to your tribe, you get nothing. Whenever you add a Hunter with a food icon to your tribe, immediately take 1 Food token for each Huner in your tribe (with or without a Food icon).
-
-During the Hunt Event, you take Food and gain Prestige Points based on the number of Hunters in your tribe (see __Event tutorial__).""";
+				Whenever you add a Hunter without a Food icon to your tribe, you get nothing. Whenever you add a Hunter with a food icon to your tribe, immediately take 1 Food token for each Huner in your tribe (with or without a Food icon).
+				
+				During the Hunt Event, you take Food and gain Prestige Points based on the number of Hunters in your tribe (see __Event tutorial__).
+				""";
 	}
 }

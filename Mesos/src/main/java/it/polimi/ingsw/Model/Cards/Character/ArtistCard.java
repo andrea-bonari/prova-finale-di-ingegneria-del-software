@@ -50,8 +50,9 @@ public class ArtistCard extends CharacterCard
 	@Override
 	public String getDescription() {
 		return """
-During the Cave Paintings Event, you can gain or lose Prestige Points based on the number of Artists in your tribe. (see __Event tutorial__)
-				
-At the end of the game, you gain 10 Prestige Points for every two Artists in your tribe.""";
+				During the Cave Paintings Event, you can gain or lose Prestige Points based on the number of Artists in your tribe. (see __Event tutorial__)
+								
+				At the end of the game, you gain 10 Prestige Points for every two Artists in your tribe.
+				""";
 	}
 }

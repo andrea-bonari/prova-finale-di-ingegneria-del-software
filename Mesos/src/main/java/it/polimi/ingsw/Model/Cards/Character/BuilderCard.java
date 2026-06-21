@@ -64,9 +64,9 @@ public class BuilderCard extends CharacterCard
 	@Override
 	public String getDescription() {
 		return """
-During the game, each Builder reduces the Food cost of every Building card you take by the amount indicated in top right corner.
-
-At the end of the game, each Builder provides the Prestige Points indicated in the lower left corner of the card.
+				During the game, each Builder reduces the Food cost of every Building card you take by the amount indicated in top right corner.
+				
+				At the end of the game, each Builder provides the Prestige Points indicated in the lower left corner of the card.
 				""";
 	}
 }

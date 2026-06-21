@@ -11,7 +11,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 /**
  * Represents the player's tribe during the game.<p>
@@ -49,7 +48,7 @@ public class Tribe
 	{
 		return cards.stream()
 					.flatMap(c->c.asBuilding().stream())
-					.collect(Collectors.toUnmodifiableList());
+					.toList();
 	}
 
 	/**
