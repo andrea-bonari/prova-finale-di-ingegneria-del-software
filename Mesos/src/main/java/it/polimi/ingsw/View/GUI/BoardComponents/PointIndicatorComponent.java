@@ -19,7 +19,7 @@ public class PointIndicatorComponent extends HBox {
     }
 
     private void buildLayout(int sizeY, int fontSize) {
-        setAlignment(Pos.CENTER_LEFT);
+        setAlignment(Pos.CENTER);
 
         HBox foodPane = GUICommons.build(new HBox(), box -> {
             box.setAlignment(Pos.CENTER_LEFT);
