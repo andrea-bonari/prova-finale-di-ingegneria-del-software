@@ -34,7 +34,7 @@ import java.util.HashMap;
 import java.util.List;
 
 public class GUIView extends Application implements ViewInterface {
-    private Pane currentScreen;
+    private volatile Pane currentScreen;
     private StackPane content;
     private Stage primaryStage;
     private Player me;
@@ -43,8 +43,14 @@ public class GUIView extends Application implements ViewInterface {
     private List<OfferCard> path;
     private ClientController controller;
 
+    private static final Object instanceLock = new Object();
+    private final Object screenStateLock = new Object();
+
     public GUIView() {
-        instance = this;
+        synchronized (instanceLock) {
+            instance = this;
+            instanceLock.notifyAll();
+        }
     }
 
     @Override
@@ -62,10 +68,8 @@ public class GUIView extends Application implements ViewInterface {
         root.getChildren().addAll(background, content);
 
         primaryStage.setScene(GUICommons.createScene(root, 1280, 720));
-
         primaryStage.setFullScreen(true);
         primaryStage.setFullScreenExitHint("");
-
         primaryStage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
 
         root.setOnKeyPressed(e -> {
@@ -81,16 +85,21 @@ public class GUIView extends Application implements ViewInterface {
         primaryStage.getIcons().add(new Image(GUICommons.resourceUrl("proprietary/ui/icon.png")));
     }
 
-    private static GUIView instance;
+    private static volatile GUIView instance;
 
     public static GUIView getInstance() {
         if (instance == null) {
-            new Thread(() -> launch()).start();
-            while(instance == null) {
-                try {
-                    Thread.sleep(100);
-                } catch (InterruptedException e) {
-                    e.printStackTrace();
+            synchronized (instanceLock) {
+                if (instance == null) {
+                    new Thread(() -> launch(GUIView.class)).start();
+                    while (instance == null) {
+                        try {
+                            instanceLock.wait();
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
+                            e.printStackTrace();
+                        }
+                    }
                 }
             }
         }
@@ -103,30 +112,25 @@ public class GUIView extends Application implements ViewInterface {
             if (!(currentScreen instanceof BoardScreen)) {
                 showScreen(new BoardScreen(gameDTO, cards, path, me));
             }
-
             ((BoardScreen) currentScreen).update(gameDTO);
         });
     }
 
     @Override
     public void showMessage(String message) {
-        runOnFxThread(() -> {
-            Modal.show(content, new MessageModal("Message", message));
-        });
+        runOnFxThread(() -> Modal.show(content, new MessageModal("Message", message)));
     }
 
     @Override
     public void showError(String error) {
-        runOnFxThread(() -> {
-            Modal.show(content, new MessageModal("Error", error));
-        });
+        runOnFxThread(() -> Modal.show(content, new MessageModal("Error", error)));
     }
 
     @Override
     public void setDependencies(HashMap<String, Card> cards, List<OfferCard> path, ClientController controller) {
         this.cards = cards;
         this.path = path;
-        this.controller=controller;
+        this.controller = controller;
     }
 
     @Override
@@ -135,42 +139,54 @@ public class GUIView extends Application implements ViewInterface {
             showError("Cannot pick cards right now");
             return;
         }
-
-        runOnFxThread(() -> {
-            ((BoardScreen) currentScreen).askPickCards(session, cardsAmount);
-        });
+        runOnFxThread(() -> ((BoardScreen) currentScreen).askPickCards(session, cardsAmount));
     }
 
     @Override
     public void askPlaceTotem(Session session) {
-        while(!(currentScreen instanceof BoardScreen)) {
-            try {
-                Thread.sleep(100);
-            } catch (InterruptedException e) {
-                e.printStackTrace();
+        synchronized (screenStateLock) {
+            while (!(currentScreen instanceof BoardScreen)) {
+                try {
+                    screenStateLock.wait();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    e.printStackTrace();
+                    return;
+                }
             }
         }
 
-        runOnFxThread(() -> {
-            ((BoardScreen) currentScreen).askPlaceTotem(session);
-        });
+        runOnFxThread(() -> ((BoardScreen) currentScreen).askPlaceTotem(session));
     }
 
     @Override
     public void askLobbySelection(Session session, LobbyStatusDTO dto) {
-        runOnFxThread(() -> {
-            showScreen(new LobbySelectScreen(dto, session));
-        });
+        runOnFxThread(() -> showScreen(new LobbySelectScreen(dto, session)));
     }
 
     @Override
-    public void askReturnToLobby(Session session)
-    {
-        while(!currentScreen.getClass().equals(EndScreen.class) || !((EndScreen) currentScreen).hasFinished()) {
-            try {
-                Thread.sleep(100);
-            } catch (InterruptedException e) {
-                e.printStackTrace();
+    public void askReturnToLobby(Session session) {
+        new Thread(() -> {
+            while (currentScreen == null || !currentScreen.getClass().equals(EndScreen.class) || !((EndScreen) currentScreen).hasFinished()) {
+                try {
+                    Thread.sleep(50);
+                } catch (InterruptedException ignored) {}
+            }
+            
+            synchronized (screenStateLock) {
+                screenStateLock.notifyAll();
+            }
+        }).start();
+
+        synchronized (screenStateLock) {
+            while (currentScreen == null || !currentScreen.getClass().equals(EndScreen.class) || !((EndScreen) currentScreen).hasFinished()) {
+                try {
+                    screenStateLock.wait();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    e.printStackTrace();
+                    return;
+                }
             }
         }
 
@@ -178,15 +194,12 @@ public class GUIView extends Application implements ViewInterface {
             session.requestLobbyList();
         } catch (Exception e) {
             showError("Failed to return to lobby selection: " + e.getMessage());
-            return;
         }
     }
 
     @Override
     public void updateLobbyStatus(LobbyStatusDTO.LobbyEntryDTO dto) {
-        runOnFxThread(() -> {
-            showScreen(new LobbyStatusScreen(dto, me));
-        });
+        runOnFxThread(() -> showScreen(new LobbyStatusScreen(dto, me)));
     }
 
     @Override
@@ -210,59 +223,73 @@ public class GUIView extends Application implements ViewInterface {
 
     @Override
     public void showLeaderBoard(LeaderBoardDTO winners) {
-        runOnFxThread(() -> {
-            showScreen(new EndScreen(winners));
-        });
+        runOnFxThread(() -> showScreen(new EndScreen(winners)));
     }
 
     @Override
     public void setPlayer(Player me) {
         this.me = me;
-
         if (currentScreen instanceof BoardScreen) {
-            runOnFxThread(() -> {
-                ((BoardScreen) currentScreen).setPlayer(me);
-            });
+            runOnFxThread(() -> ((BoardScreen) currentScreen).setPlayer(me));
         }
     }
 
     @Override
     public void showGlobalLeaderBoard(DatabaseDTO winners) {
-        runOnFxThread(() -> {
-            ((EndScreen) currentScreen).enableLeaderboardButton(winners);
-        });
+        runOnFxThread(() -> ((EndScreen) currentScreen).enableLeaderboardButton(winners));
     }
 
     @Override
     public void intro() {
         runOnFxThread(() -> {
-            showScreen(new IntroScreen());
+            IntroScreen introScreen = new IntroScreen();
+            showScreen(introScreen);
             primaryStage.show();
+
+            new Thread(() -> {
+                while (!introScreen.hasFinished()) {
+                    try {
+                        Thread.sleep(50);
+                    } catch (InterruptedException ignored) {}
+                }
+                synchronized (screenStateLock) {
+                    screenStateLock.notifyAll();
+                }
+            }).start();
         });
 
-        while (currentScreen == null || !((IntroScreen) currentScreen).hasFinished()) {
-            try {
-                Thread.sleep(100);
-            } catch (InterruptedException e) {
-                e.printStackTrace();
+        synchronized (screenStateLock) {
+            while (currentScreen == null || !(currentScreen instanceof IntroScreen) || !((IntroScreen) currentScreen).hasFinished()) {
+                try {
+                    screenStateLock.wait();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    e.printStackTrace();
+                    return;
+                }
             }
         }
 
         runOnFxThread(() -> {
-            try
-            {
-                Image cursorImage=new Image(GUICommons.resourceUrl("proprietary/cursors/cursor.png"), 32, 32, true, true);
-                ImageCursor customCursor=new ImageCursor(cursorImage, 0, 0);
+            try {
+                Image cursorImage = new Image(GUICommons.resourceUrl("proprietary/cursors/cursor.png"), 32, 32, true, true);
+                ImageCursor customCursor = new ImageCursor(cursorImage, 0, 0);
                 primaryStage.getScene().setCursor(customCursor);
-            } catch(Exception e)
-            {
+            } catch(Exception e) {
                 primaryStage.getScene().setCursor(Cursor.DEFAULT);
             }
         });
     }
 
     public void showScreen(Pane screen) {
-        content.getChildren().setAll(screen);
-        currentScreen = screen;
+        if (!Platform.isFxApplicationThread()) {
+            throw new IllegalStateException("showScreen must be called from the JavaFX Application Thread");
+        }
+        
+        synchronized (screenStateLock) {
+            content.getChildren().setAll(screen);
+            currentScreen = screen;
+            screenStateLock.notifyAll();
+        }
     }
 }

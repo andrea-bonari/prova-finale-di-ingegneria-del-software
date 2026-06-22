@@ -16,6 +16,10 @@ import javafx.scene.shape.Rectangle;
 
 public class DatabaseListModal extends StackPane {
 
+    private static final double RANK_COL_WIDTH = 40;
+    private static final double PRESTIGE_COL_WIDTH = 130; 
+    private static final double MODAL_WIDTH = 600; 
+
     public DatabaseListModal(DatabaseDTO database) {
         buildLayout(database);
     }
@@ -40,6 +44,10 @@ public class DatabaseListModal extends StackPane {
             sp.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
             sp.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
             sp.setMaxHeight(420);
+            
+            sp.setMinWidth(MODAL_WIDTH);
+            sp.setMaxWidth(MODAL_WIDTH);
+            
             sp.getStyleClass().add("leaderboard-scroll");
         }));
     }
@@ -51,15 +59,18 @@ public class DatabaseListModal extends StackPane {
 
             h.getChildren().addAll(
                     GUICommons.build(styledHeaderLabel("#"), lbl -> {
-                        lbl.setMinWidth(40);
+                        lbl.setMinWidth(RANK_COL_WIDTH);
+                        lbl.setMaxWidth(RANK_COL_WIDTH);
                         lbl.setAlignment(Pos.CENTER);
                     }),
                     GUICommons.build(styledHeaderLabel("Nickname"), lbl -> {
                         HBox.setHgrow(lbl, Priority.ALWAYS);
                         lbl.setMaxWidth(Double.MAX_VALUE);
+                        lbl.setAlignment(Pos.CENTER_LEFT);
                     }),
                     GUICommons.build(styledHeaderLabel("Prestige"), lbl -> {
-                        HBox.setHgrow(lbl, Priority.NEVER);
+                        lbl.setMinWidth(PRESTIGE_COL_WIDTH);
+                        lbl.setMaxWidth(PRESTIGE_COL_WIDTH);
                         lbl.setAlignment(Pos.CENTER_RIGHT);
                     })
             );
@@ -82,10 +93,12 @@ public class DatabaseListModal extends StackPane {
             Label nickLabel = GUICommons.build(new Label(entry.nickname()), lbl -> {
                 lbl.setStyle("-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: white;");
                 HBox.setHgrow(lbl, Priority.ALWAYS);
+                lbl.setMaxWidth(Double.MAX_VALUE);
             });
 
             HBox prestigeBox = GUICommons.build(createPrestigeBar(entry.prestige(), maxPrestige), box -> {
-                HBox.setHgrow(box, Priority.NEVER);
+                box.setMinWidth(PRESTIGE_COL_WIDTH);
+                box.setMaxWidth(PRESTIGE_COL_WIDTH);
                 box.setAlignment(Pos.CENTER_RIGHT);
             });
 
@@ -95,7 +108,8 @@ public class DatabaseListModal extends StackPane {
 
     private StackPane createPositionBadge(int position) {
         return GUICommons.build(new StackPane(), badge -> {
-            badge.setMinWidth(40);
+            badge.setMinWidth(RANK_COL_WIDTH);
+            badge.setMaxWidth(RANK_COL_WIDTH);
             badge.setAlignment(Pos.CENTER);
 
             Circle circle = GUICommons.build(new Circle(14), c -> {

@@ -15,7 +15,7 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
 import javafx.util.Duration;
 
-public class IntroScreen extends StackPane {
+public class IntroScreen extends StackPane implements Screen {
     private final String[] images={
         GUICommons.resourceUrl("proprietary/ui/cranio_logo.gif"),
         GUICommons.resourceUrl("proprietary/ui/authors.png"),

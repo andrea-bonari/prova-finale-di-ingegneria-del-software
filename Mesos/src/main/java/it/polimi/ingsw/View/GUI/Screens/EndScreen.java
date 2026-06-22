@@ -26,7 +26,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 
-public class EndScreen extends VBox {
+public class EndScreen extends VBox implements Screen {
     private Button checkLeaderboardButton;
     private boolean hasFinished = false;
 

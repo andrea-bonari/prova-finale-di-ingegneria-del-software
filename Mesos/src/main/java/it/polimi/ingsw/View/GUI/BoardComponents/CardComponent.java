@@ -2,6 +2,7 @@ package it.polimi.ingsw.View.GUI.BoardComponents;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 import it.polimi.ingsw.View.GUI.Utils.Constants;
@@ -193,7 +194,10 @@ public class CardComponent extends Pane {
         moveShrinkingTo(targetScenePos, overlayParent, millis, finalScale, millisBeforeDestruction, null);
     }
 
-    public void moveToHbox(HBox hbox, Pane parent, int millis, Consumer<CardComponent> slotInserter) {
+    // Replace your existing moveToHbox method with this:
+    public void moveToHbox(HBox hbox, Pane parent, int millis, 
+                        BiConsumer<HBox, Pane> slotPlacementLogic, 
+                        Consumer<CardComponent> slotInserter) {
         Pane placeholder = null;
         Pane originalParent = getParent() instanceof Pane p ? p : null;
         Bounds boundsInScene = localToScene(getBoundsInLocal());
@@ -218,15 +222,13 @@ public class CardComponent extends Pane {
         setLayoutX(localInParent.getX());
         setLayoutY(localInParent.getY());
 
-        hbox.applyCss();
-        hbox.layout();
-
         Pane hboxSlot = new Pane();
         hboxSlot.setPrefWidth(getPrefWidth());
         hboxSlot.setPrefHeight(getPrefHeight());
         hboxSlot.setVisible(false);
         hboxSlot.setMouseTransparent(true);
-        hbox.getChildren().add(hboxSlot);
+
+        slotPlacementLogic.accept(hbox, hboxSlot);
 
         hbox.applyCss();
         hbox.layout();
@@ -267,8 +269,18 @@ public class CardComponent extends Pane {
         }.start();
     }
 
+    public void moveToHbox(HBox hbox, Pane parent, int millis, Consumer<CardComponent> slotInserter) {
+        moveToHbox(hbox, parent, millis, (row, slot) -> row.getChildren().add(slot), slotInserter);
+    }
+
     public void moveToHbox(HBox hbox, Pane parent, int millis) {
-        moveToHbox(hbox, parent, millis, c -> hbox.getChildren().add(c));
+        moveToHbox(
+            hbox, 
+            parent, 
+            millis, 
+            (row, slot) -> row.getChildren().add(slot), 
+            c -> hbox.getChildren().add(c)
+        );
     }
 
     public void destroy() {
