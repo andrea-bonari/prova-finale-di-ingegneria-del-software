@@ -12,7 +12,6 @@ import it.polimi.ingsw.Utils.Logger;
 import javafx.util.Pair;
 
 import java.io.IOException;
-import java.net.Inet4Address;
 import java.util.*;
 import java.util.function.Consumer;
 
@@ -40,7 +39,7 @@ public class ConnectionManager {
 		rmiConnector = new RMIConnector(rmiPort, this);
 		socketConnector.start();
 
-		Logger.info("Server is running on ip:"+Inet4Address.getLocalHost().getHostAddress()+", socket port:"+socketPort+", RMI port:"+rmiPort);
+		Logger.info("Server is running on ip: "+ GetLocalIP.getLocalIP() + ", socket port:"+socketPort+", RMI port:"+rmiPort);
 	}
 
     public synchronized void refreshPlayerConnection(UUID netUUID) {
