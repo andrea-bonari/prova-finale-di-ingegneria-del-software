@@ -109,7 +109,7 @@
                             <goal>shade</goal>
                         </goals>
                         <configuration>
-                            <minimizeJar>true</minimizeJar>
+                            <minimizeJar>false</minimizeJar>
                             <shadedArtifactAttached>true</shadedArtifactAttached>
                             <shadedClassifierName>mesos-server</shadedClassifierName>
                             <createDependencyReducedPom>false</createDependencyReducedPom>
@@ -127,7 +127,7 @@
                             <goal>shade</goal>
                         </goals>
                         <configuration>
-                            <minimizeJar>true</minimizeJar>
+                            <minimizeJar>false</minimizeJar>
                             <shadedArtifactAttached>true</shadedArtifactAttached>
                             <shadedClassifierName>mesos-client</shadedClassifierName>
                             <createDependencyReducedPom>false</createDependencyReducedPom>

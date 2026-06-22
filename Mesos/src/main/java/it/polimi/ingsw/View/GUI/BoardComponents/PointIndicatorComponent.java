@@ -26,7 +26,7 @@ public class PointIndicatorComponent extends HBox {
             box.setSpacing(5);
         });
 
-        ImageView foodIcon = GUICommons.build(new ImageView(GUICommons.resourceUrl("/proprietary/symbols/food.png")), img -> {
+        ImageView foodIcon = GUICommons.build(new ImageView(GUICommons.resourceUrl("proprietary/symbols/food.png")), img -> {
             img.setFitHeight(sizeY);
             img.setFitWidth(sizeY);
         });
@@ -38,7 +38,7 @@ public class PointIndicatorComponent extends HBox {
 
         foodPane.getChildren().addAll(foodIcon, foodLabel);
 
-        ImageView prestigeIcon = GUICommons.build(new ImageView(GUICommons.resourceUrl("/proprietary/symbols/prestige.png")), img -> {
+        ImageView prestigeIcon = GUICommons.build(new ImageView(GUICommons.resourceUrl("proprietary/symbols/prestige.png")), img -> {
             img.setFitHeight(sizeY);
             img.setFitWidth(sizeY);
         });
