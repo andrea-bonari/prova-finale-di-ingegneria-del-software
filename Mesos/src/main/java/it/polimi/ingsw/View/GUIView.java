@@ -166,7 +166,7 @@ public class GUIView extends Application implements ViewInterface {
     @Override
     public void askReturnToLobby(Session session)
     {
-        while(!((EndScreen) currentScreen).hasFinished()) {
+        while(!currentScreen.getClass().equals(EndScreen.class) || !((EndScreen) currentScreen).hasFinished()) {
             try {
                 Thread.sleep(100);
             } catch (InterruptedException e) {

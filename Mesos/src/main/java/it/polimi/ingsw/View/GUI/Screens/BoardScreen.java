@@ -488,9 +488,13 @@ public class BoardScreen extends Pane {
         handComponent.setInstruction("Place your totem on an offer card!");
 
         this.session = session;
-        offerCards.stream()
-                .filter(oc -> oc.getOccupant() == null)
-                .forEach(oc -> oc.setHighlighted(true));
+        
+        previousDTO.path().forEach(dto -> {
+            if (dto.occupantID() == null)
+                offerCards.stream()
+                    .filter(oc -> oc.getOfferCardId() == dto.id())
+                    .forEach(oc -> oc.setHighlighted(true));
+        });
     }
 
     private void moveTotem(char offerCardId) {
@@ -517,18 +521,6 @@ public class BoardScreen extends Pane {
                 me.getTribe().getCards().stream().map(Card::getId).toList());
     }
 
-    private void destroyCard(String cardId) {
-        topRowCards.stream()
-                .filter(c -> c.getCardId().equals(cardId))
-                .forEach(CardComponent::destroy);
-        topRowCards.removeIf(c -> c.getCardId().equals(cardId));
-
-        bottomRowCards.stream()
-                .filter(c -> c.getCardId().equals(cardId))
-                .forEach(CardComponent::destroy);
-        bottomRowCards.removeIf(c -> c.getCardId().equals(cardId));
-    }
-
     private void addCardToRow(PickableCardComponent component, HBox row) {
         boolean isBuilding = cards.get(component.getCardId()).isBuilding();
 
@@ -544,10 +536,6 @@ public class BoardScreen extends Pane {
             int spacerIndex = row.getChildren().indexOf(spacer);
             row.getChildren().add(spacerIndex, component);
         }
-    }
-
-    private void moveCardToPlayer(PickableCardComponent card, Vector2 finalPos) {
-
     }
 
     private PickableCardComponent buildBoardCard(String cardId) {

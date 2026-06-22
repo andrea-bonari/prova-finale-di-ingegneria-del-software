@@ -56,12 +56,11 @@ public class DatabaseListModal extends StackPane {
                     }),
                     GUICommons.build(styledHeaderLabel("Nickname"), lbl -> {
                         HBox.setHgrow(lbl, Priority.ALWAYS);
+                        lbl.setMaxWidth(Double.MAX_VALUE);
                     }),
                     GUICommons.build(styledHeaderLabel("Prestige"), lbl -> {
-                        lbl.setMinWidth(160);
-                        lbl.setAlignment(Pos.CENTER);
-                        // take remaining space
-                        HBox.setHgrow(lbl, Priority.ALWAYS);
+                        HBox.setHgrow(lbl, Priority.NEVER);
+                        lbl.setAlignment(Pos.CENTER_RIGHT);
                     })
             );
         });
@@ -86,7 +85,7 @@ public class DatabaseListModal extends StackPane {
             });
 
             HBox prestigeBox = GUICommons.build(createPrestigeBar(entry.prestige(), maxPrestige), box -> {
-                box.setMinWidth(160);
+                HBox.setHgrow(box, Priority.NEVER);
                 box.setAlignment(Pos.CENTER_RIGHT);
             });
 
