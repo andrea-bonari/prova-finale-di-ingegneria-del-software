@@ -1,7 +1,14 @@
 package it.polimi.ingsw.View.GUI.Screens;
 
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.IntStream;
+
+import it.polimi.ingsw.DTOs.DatabaseDTO;
 import it.polimi.ingsw.DTOs.LeaderBoardDTO;
 import it.polimi.ingsw.View.GUI.BoardComponents.PointIndicatorComponent;
+import it.polimi.ingsw.View.GUI.Modals.DatabaseListModal;
+import it.polimi.ingsw.View.GUI.Modals.Modal;
 import it.polimi.ingsw.View.GUI.Utils.GUICommons;
 import javafx.animation.Animation;
 import javafx.animation.Interpolator;
@@ -9,6 +16,7 @@ import javafx.animation.ParallelTransition;
 import javafx.animation.ScaleTransition;
 import javafx.animation.TranslateTransition;
 import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -19,6 +27,9 @@ import javafx.scene.layout.VBox;
 import javafx.util.Duration;
 
 public class EndScreen extends VBox {
+    private Button checkLeaderboardButton;
+    private boolean hasFinished = false;
+
     public EndScreen(LeaderBoardDTO players) {
         buildLayout(players);
         setAlignment(Pos.CENTER);
@@ -28,40 +39,67 @@ public class EndScreen extends VBox {
         HBox container = new HBox(5);
         container.setAlignment(Pos.BOTTOM_CENTER);
 
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < players.entries().size(); i++) {
             container.getChildren().add(new Pane());
         }
 
-        players.entries().forEach(entry -> {
+        int[][] orders = {
+                {},
+                {0},
+                {1, 0},
+                {1, 0, 2},
+                {2, 1, 3, 0},
+                {2, 1, 3, 0, 4}
+        };
+
+        int[] order = orders[players.entries().size()];
+
+        List<LeaderBoardDTO.LeaderBoardEntryDTO> sorted = players.entries().stream()
+                .sorted(Comparator.comparingInt(LeaderBoardDTO.LeaderBoardEntryDTO::position))
+                .toList();
+
+        IntStream.range(0, sorted.size()).forEach(i -> {
+            LeaderBoardDTO.LeaderBoardEntryDTO entry = sorted.get(i);
             VBox podiumBlock = GUICommons.build(new VBox(), vb -> {
                 vb.setAlignment(Pos.BOTTOM_CENTER);
-
                 vb.getChildren().addAll(
-                        createTotem(entry),
-                        createPodiumSlot(entry.position()),
+                        createTotem(i),
+                        createPodiumSlot(i, sorted.size()),
                         createPlayerName(entry.nickname()),
                         new PointIndicatorComponent(entry.food(), entry.prestigePoints(), 40, 18)
                 );
             });
 
-            int[] order = {2, 1, 3, 0, 4};
-            int containerPos = order[entry.position()];
-
-            container.getChildren().set(containerPos, podiumBlock);
+            container.getChildren().set(order[i], podiumBlock);
         });
 
-        getChildren().add(GUICommons.build(new ImageView(
-                GUICommons.resourceUrl("proprietary/ui/title.png")
-        ), image -> {
-            image.setFitWidth(520);
-            image.setPreserveRatio(true);
-        }));
+        checkLeaderboardButton = GUICommons.build(GUICommons.createActionButton("Check Leaderboard"), btn -> {
+            btn.setDisable(true);
+        });
 
-        getChildren().add(container);
+        Button returnButton = GUICommons.build(GUICommons.createActionButton("Return to Lobby"), btn -> {
+            btn.setOnAction(e -> {
+                hasFinished = true;
+            });
+        });
+
+        getChildren().addAll(
+                GUICommons.build(new ImageView(
+                        GUICommons.resourceUrl("proprietary/ui/title.png")
+                ), image -> {
+                    image.setFitWidth(520);
+                    image.setPreserveRatio(true);
+                }),
+                container,
+                new HBox(12, checkLeaderboardButton, returnButton) {{
+                    setAlignment(Pos.CENTER);
+                    setPadding(new javafx.geometry.Insets(30, 0, 0, 0));
+                }}
+        );
     }
 
-    private StackPane createPodiumSlot(int place) {
-        int height = 160 + (4 - place) * 40;
+    private StackPane createPodiumSlot(int rank, int total) {
+        int height = 160 + (total - 1 - rank) * 40;  // rank 0 = tallest, scales to actual player count
 
         ImageView texture = GUICommons.build(new ImageView(GUICommons.resourceUrl("proprietary/ui/podium_slot.png")), img -> {
             img.setFitHeight(height);
@@ -69,7 +107,7 @@ public class EndScreen extends VBox {
             img.setFitWidth(150);
         });
 
-        Label placeLabel = GUICommons.build(new Label(String.valueOf(place + 1)), lbl -> {
+        Label placeLabel = GUICommons.build(new Label(String.valueOf(rank + 1)), lbl -> {
             lbl.setAlignment(Pos.CENTER);
             lbl.setStyle("""
                 -fx-text-fill: #f6d33b;
@@ -82,8 +120,8 @@ public class EndScreen extends VBox {
         return new StackPane(texture, placeLabel);
     }
 
-    private ImageView createTotem(LeaderBoardDTO.LeaderBoardEntryDTO result){
-        ImageView totem = GUICommons.build(new ImageView(new Image(GUICommons.resourceUrl("proprietary/totems/totem_place_%d.png", result.position()))), t -> {
+    private ImageView createTotem(int rank){
+        ImageView totem = GUICommons.build(new ImageView(new Image(GUICommons.resourceUrl("proprietary/totems/totem_place_%d.png", rank))), t -> {
             t.setFitWidth(150);
             t.setFitHeight(150);
             t.setPreserveRatio(true);
@@ -124,126 +162,14 @@ public class EndScreen extends VBox {
         });
     }
 
-    // private void createServerLeaderBoard(DatabaseDTO DBDatas){
-    //     VBox board=new VBox(6);
-    //     board.setPrefSize(330,330);
-    //     board.relocate(1540,40);
-    //     board.setStyle( "-fx-background-color: #5b1f35;" +
-    //             "-fx-border-color: white;" +
-    //             "-fx-border-width: 2;" +
-    //             "-fx-padding: 10;" +
-    //             "-fx-background-radius: 8;" +
-    //             "-fx-border-radius: 8;");
-    //     Label title=new Label("Server Ranking");
-    //     title.setPrefWidth(300);
-    //     title.setAlignment(Pos.CENTER);
-    //     title.setStyle("-fx-text-fill: #f6d33b;" +
-    //             "-fx-font-size: 20px;" +
-    //             "-fx-font-weight: bold;");
+    public void enableLeaderboardButton(DatabaseDTO dbDTO) {
+        checkLeaderboardButton.setDisable(false);
+        checkLeaderboardButton.setOnAction(_ -> {
+            Modal.show(this, new DatabaseListModal(dbDTO));
+        });
+    }
 
-    //     String[][]allPlayers={{"1", "Zortak", "92"},
-    //             {"2", "Mokhado", "87"},
-    //             {"3", "Fumarson", "81"},
-    //             {"4", "Gruk", "76"},
-    //             {"5", "Thalara", "71"},
-    //             {"6", "Koro", "68"},
-    //             {"7", "Nara", "65"},
-    //             {"8", "Tuma", "61"},
-    //             {"9", "Boro", "58"},
-    //             {"10", "Laka", "54"}};
-    //     VBox rankingRows=new VBox(6);
-    //     ScrollPane scroll=new ScrollPane(rankingRows);
-    //     scroll.setPrefSize(310,185);
-    //     scroll.setFitToWidth(true);
-    //     scroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-    //     scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-    //     scroll.setStyle( "-fx-background: transparent;" +
-    //             "-fx-background-color: transparent;" +
-    //             "-fx-control-inner-background: transparent;");
-    //     Runnable loadTopFive=()->{
-    //         rankingRows.getChildren().clear();
-    //         int limit=Math.min(5,allPlayers.length);
-    //         for (int i=0;i<limit;i++){
-    //             String[] player=allPlayers[i];
-    //             boolean isYou=player[1].equalsIgnoreCase(yourNickname);
-    //             rankingRows.getChildren().add(createRankingRow(player[0],isYou?player[1]+" (YOU) :":player[1],Integer.parseInt(player[2]),isYou));
-    //         }
-    //     };
-    //     Runnable loadAll=()->{
-    //         rankingRows.getChildren().clear();
-    //         for(String[] player: allPlayers){
-    //             boolean isYou=player[1].equalsIgnoreCase(yourNickname);
-    //             rankingRows.getChildren().add(createRankingRow(player[0],isYou?player[1]+" (YOU)":player[1],Integer.parseInt(player[2]),isYou));
-    //         }
-    //     };
-    //     loadTopFive.run();
-    //     Button toggleButton=new Button("Mostra di più ▼");
-    //     toggleButton.setPrefSize(130, 28);
-    //     toggleButton.setStyle("-fx-background-color: rgba(255,255,255,0.12);" +
-    //             "-fx-background-radius: 8;" +
-    //             "-fx-border-color: rgba(255,255,255,0.25);" +
-    //             "-fx-border-radius: 8;" +
-    //             "-fx-text-fill: white;" +
-    //             "-fx-font-size: 12px;" +
-    //             "-fx-font-weight: bold;" +
-    //             "-fx-cursor: hand;");
-    //     ScaleTransition hoverIn=new ScaleTransition(Duration.millis(120),toggleButton);
-    //     hoverIn.setToX(1.05);
-    //     hoverIn.setToY(1.05);
-    //     ScaleTransition hoverOut=new ScaleTransition(Duration.millis(120),toggleButton);
-    //     hoverOut.setToX(1);
-    //     hoverOut.setToY(1);
-    //     toggleButton.setOnMouseClicked(e->hoverIn.playFromStart());
-    //     toggleButton.setOnMouseClicked(e->hoverOut.playFromStart());
-    //     boolean[]expanded={false};
-    //     toggleButton.setOnAction(e->{
-    //         expanded[0]=!expanded[0];
-    //         if(expanded[0]){
-    //             loadAll.run();
-    //             board.setPrefHeight(520);
-    //             scroll.setPrefHeight(370);
-    //             scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
-    //             toggleButton.setText("Mostra meno ▲");
-    //         }else{
-    //             loadTopFive.run();
-    //             board.setPrefHeight(330);
-    //             scroll.setPrefHeight(185);
-    //             scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
-    //             toggleButton.setText("Mostra di più ▼");
-    //         }
-    //     });
-    //     Region spacer=new Region();
-    //     spacer.setPrefHeight(14);
-    //     HBox yourRow=createRankingRow(String.valueOf(yourServerPosition),yourNickname+" (YOU)",yourScore,true);
-    //     board.getChildren().addAll(title,scroll,toggleButton,spacer,yourRow);
-    //     getChildren().add(board);
-    // }
-    // private HBox createRankingRow(String position,String nickname,int score,boolean highlight){
-    //     HBox row=new HBox(10);
-    //     row.setAlignment(Pos.CENTER_LEFT);
-    //     row.setPrefSize(300,34);
-    //     row.setStyle("-fx-background-color: " + (highlight ? "#f6d33b" : "rgba(255,255,255,0.08)") + ";" +
-    //             "-fx-background-radius: 6;" +
-    //             "-fx-padding: 4 8 4 8;");
-    //     String textColor=highlight?"black" : "white";
-    //     Label pos=new Label(position);
-    //     pos.setPrefWidth(38);
-    //     pos.setAlignment(Pos.CENTER);
-    //     pos.setStyle("-fx-text-fill: " + textColor + ";" +
-    //             "-fx-font-size: 16px;" +
-    //             "-fx-font-weight: bold;");
-    //     Label name=new Label(nickname);
-    //     name.setPrefWidth(170);
-    //     name.setStyle("-fx-text-fill: " + textColor + ";" +
-    //             "-fx-font-size: 16px;" +
-    //             "-fx-font-weight: bold;");
-    //     Label points=new Label(String.valueOf(score));
-    //     points.setPrefWidth(60);
-    //     points.setAlignment(Pos.CENTER_RIGHT);
-    //     points.setStyle( "-fx-text-fill: " + textColor + ";" +
-    //             "-fx-font-size: 16px;" +
-    //             "-fx-font-weight: bold;");
-    //     row.getChildren().addAll(pos,name,points);
-    //     return row;
-    // }
+    public boolean hasFinished() {
+        return hasFinished;
+    }
 }

@@ -12,6 +12,7 @@ import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.View.GUI.Modals.MessageModal;
 import it.polimi.ingsw.View.GUI.Modals.Modal;
 import it.polimi.ingsw.View.GUI.Screens.BoardScreen;
+import it.polimi.ingsw.View.GUI.Screens.EndScreen;
 import it.polimi.ingsw.View.GUI.Screens.IntroScreen;
 import it.polimi.ingsw.View.GUI.Screens.LobbySelectScreen;
 import it.polimi.ingsw.View.GUI.Screens.LobbyStatusScreen;
@@ -36,11 +37,11 @@ public class GUIView extends Application implements ViewInterface {
     private Pane currentScreen;
     private StackPane content;
     private Stage primaryStage;
-	private Player me;
-    
+    private Player me;
+
     private HashMap<String, Card> cards;
     private List<OfferCard> path;
-	private ClientController controller;
+    private ClientController controller;
 
     public GUIView() {
         instance = this;
@@ -54,7 +55,7 @@ public class GUIView extends Application implements ViewInterface {
         content = new StackPane();
         StackPane root = new StackPane();
         ImageView background = GUICommons.createBackground("proprietary/ui/animated_background.gif", 1280, 720);
-        
+
         background.fitWidthProperty().bind(root.widthProperty());
         background.fitHeightProperty().bind(root.heightProperty());
 
@@ -62,15 +63,15 @@ public class GUIView extends Application implements ViewInterface {
 
         primaryStage.setScene(GUICommons.createScene(root, 1280, 720));
 
-		primaryStage.setFullScreen(true);
-		primaryStage.setFullScreenExitHint("");
+        primaryStage.setFullScreen(true);
+        primaryStage.setFullScreenExitHint("");
 
         primaryStage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
 
-		root.setOnKeyPressed(e -> {
+        root.setOnKeyPressed(e -> {
             if(e.getCode() == KeyCode.F11)
                 primaryStage.setFullScreen(!primaryStage.isFullScreen());
-		});
+        });
 
         primaryStage.setOnCloseRequest(e -> {
             Platform.exit();
@@ -125,7 +126,7 @@ public class GUIView extends Application implements ViewInterface {
     public void setDependencies(HashMap<String, Card> cards, List<OfferCard> path, ClientController controller) {
         this.cards = cards;
         this.path = path;
-		this.controller=controller;
+        this.controller=controller;
     }
 
     @Override
@@ -162,18 +163,26 @@ public class GUIView extends Application implements ViewInterface {
         });
     }
 
-	@Override
-	public void askReturnToLobby(Session session)
-	{
+    @Override
+    public void askReturnToLobby(Session session)
+    {
+        while(!((EndScreen) currentScreen).hasFinished()) {
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+
         try {
             session.requestLobbyList();
         } catch (Exception e) {
             showError("Failed to return to lobby selection: " + e.getMessage());
             return;
         }
-	}
+    }
 
-	@Override
+    @Override
     public void updateLobbyStatus(LobbyStatusDTO.LobbyEntryDTO dto) {
         runOnFxThread(() -> {
             showScreen(new LobbyStatusScreen(dto, me));
@@ -201,7 +210,9 @@ public class GUIView extends Application implements ViewInterface {
 
     @Override
     public void showLeaderBoard(LeaderBoardDTO winners) {
-        // TODO Auto-generated method stub
+        runOnFxThread(() -> {
+            showScreen(new EndScreen(winners));
+        });
     }
 
     @Override
@@ -217,7 +228,9 @@ public class GUIView extends Application implements ViewInterface {
 
     @Override
     public void showGlobalLeaderBoard(DatabaseDTO winners) {
-        // TODO Auto-generated method stub
+        runOnFxThread(() -> {
+            ((EndScreen) currentScreen).enableLeaderboardButton(winners);
+        });
     }
 
     @Override
@@ -235,17 +248,17 @@ public class GUIView extends Application implements ViewInterface {
             }
         }
 
-		runOnFxThread(() -> {
-			try
-			{
-				Image cursorImage=new Image(GUICommons.resourceUrl("proprietary/cursors/cursor.png"), 32, 32, true, true);
-				ImageCursor customCursor=new ImageCursor(cursorImage, 0, 0);
-				primaryStage.getScene().setCursor(customCursor);
-			} catch(Exception e)
-			{
-				primaryStage.getScene().setCursor(Cursor.DEFAULT);
-			}
-		});
+        runOnFxThread(() -> {
+            try
+            {
+                Image cursorImage=new Image(GUICommons.resourceUrl("proprietary/cursors/cursor.png"), 32, 32, true, true);
+                ImageCursor customCursor=new ImageCursor(cursorImage, 0, 0);
+                primaryStage.getScene().setCursor(customCursor);
+            } catch(Exception e)
+            {
+                primaryStage.getScene().setCursor(Cursor.DEFAULT);
+            }
+        });
     }
 
     public void showScreen(Pane screen) {
