@@ -2,6 +2,7 @@ package it.polimi.ingsw.Main;
 
 import it.polimi.ingsw.Exceptions.DatabaseConnectionFailureException;
 import it.polimi.ingsw.Network.server.ConnectionManager;
+import it.polimi.ingsw.Utils.Database;
 import it.polimi.ingsw.Utils.Logger;
 
 import java.io.IOException;
@@ -66,19 +67,19 @@ public class MainServer
 		}
 
 		//Database
-//		try
-//		{
-//			Logger.info("Verifying database connectivity and initializing schema...");
-//			Database.getInstance().getConnection();
-//			Logger.info("Database validation successful.");
-//		}
-//		catch(DatabaseConnectionFailureException e)
-//		{
-//			Logger.error("Database initialization failed! Aborting server startup. Reason: "+e.getMessage());
-//
-//			System.exit(1);
-//			return;
-//		}
+		try
+		{
+			Logger.info("Verifying database connectivity and initializing schema...");
+			Database.getInstance().getConnection();
+			Logger.info("Database validation successful.");
+		}
+		catch(DatabaseConnectionFailureException e)
+		{
+			Logger.error("Database initialization failed! Aborting server startup. Reason: "+e.getMessage());
+
+			System.exit(1);
+			return;
+		}
 
 		try
 		{

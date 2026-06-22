@@ -73,6 +73,7 @@ public class TUIView implements ViewInterface
 	public void intro()
 	{
 		renderer.intro();
+		input.readReturn();
 	}
 
 	/**

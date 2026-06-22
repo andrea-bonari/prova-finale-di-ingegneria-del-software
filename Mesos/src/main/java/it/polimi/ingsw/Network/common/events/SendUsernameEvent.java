@@ -24,7 +24,7 @@ public class SendUsernameEvent implements Event {
             }
 
 			//Reconnection or duplicate username
-            if (connectionManager.hasPlayer(username))
+            if(connectionManager.hasPlayer(username))
 			{
 				GameLobby lobbyTmp=connectionManager.getPlayerLobby(username);
 

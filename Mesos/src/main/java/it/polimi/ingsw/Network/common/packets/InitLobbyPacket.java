@@ -43,6 +43,7 @@ public class InitLobbyPacket implements Packet {
 			Player newPlayer=new Player(id.toString(), context.getPendingUsername());
 			context.setLocalPlayer(newPlayer);
 			context.getView().setPlayer(newPlayer);
+			context.setInUsernamePhase(false);
 		}
 
 		if(retry)

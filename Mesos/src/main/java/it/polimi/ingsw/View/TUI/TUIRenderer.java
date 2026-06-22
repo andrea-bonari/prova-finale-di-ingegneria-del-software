@@ -55,6 +55,7 @@ public class TUIRenderer
 				 ▀             ▀     ▀████████▌  ▀▀▀▀                             ▀▀▀▀   \s""");
 
 		System.out.println(ANSI.ITALIC+"© Cranio Creations"+ANSI.RESET+"\n");
+		System.out.println("Press ENTER to continue");
 	}
 
 	/**
@@ -100,9 +101,9 @@ public class TUIRenderer
 
 		for(String player:dto.playerNames()) {
 			if(player.equals(me.getNickname())) 
-				System.out.println("\t>"+ANSI.GREEN+player+" (you)"+ANSI.RESET);
+				System.out.println(">"+ANSI.GREEN+player+" (you)"+ANSI.RESET);
 			else 
-				System.out.println("\t>"+ANSI.CYAN+player+ANSI.RESET);
+				System.out.println(">"+ANSI.CYAN+player+ANSI.RESET);
 		}
 
 		System.out.println("\n"+ANSI.YELLOW+"Waiting for other players..."+ANSI.RESET);
