@@ -33,7 +33,7 @@ public class PointIndicatorComponent extends HBox {
 
         foodLabel = GUICommons.build(new Label("0"), label -> {
             label.setAlignment(Pos.CENTER);
-            label.setStyle("-fx-text-fill: white; -fx-font-size: %dpx; -fx-font-family: 'toxjjl';".formatted(fontSize + 8));
+            label.setStyle("-fx-text-fill: white; -fx-font-size: %dpx; -fx-font-family: 'TOXJJL+ChristmasChalk';".formatted(fontSize + 8));
         });
 
         foodPane.getChildren().addAll(foodIcon, foodLabel);
@@ -44,7 +44,7 @@ public class PointIndicatorComponent extends HBox {
         });
 
         prestigeLabel = GUICommons.build(new Label("0"), label -> {
-            label.setStyle("-fx-text-fill: white; -fx-font-size: %dpx; -fx-font-family: 'toxjjl';".formatted(fontSize));
+            label.setStyle("-fx-text-fill: white; -fx-font-size: %dpx; -fx-font-family: 'TOXJJL+ChristmasChalk';".formatted(fontSize));
             label.setAlignment(Pos.CENTER);
             label.setTranslateY(-sizeY * 0.15);
         });
