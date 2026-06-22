@@ -18,6 +18,7 @@ import it.polimi.ingsw.View.GUI.Utils.Vector2;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.*;
 
@@ -38,6 +39,7 @@ public class BoardScreen extends Pane implements Screen {
     private GameDTO previousDTO;
     private List<PickableCardComponent> topRowCards;
     private List<PickableCardComponent> bottomRowCards;
+    private Label counterLabel;
     private HBox topRow;
     private HBox bottomRow;
     private Pane overlayLayer;
@@ -102,12 +104,26 @@ public class BoardScreen extends Pane implements Screen {
             HBox.setMargin(box, new Insets(70, 0, 0, 0));
         });
 
+        HBox counterHeader = GUICommons.build(new HBox(), header -> {
+            header.setAlignment(Pos.CENTER);
+            header.setPadding(new Insets(4, 0, 8, 0));
+            header.setStyle("-fx-border-color: rgba(255,255,255,0.1); -fx-border-width: 0 0 1 0;");
+
+            counterLabel = GUICommons.build(new Label(gameDTO.round() + "/10"), lbl -> {
+                lbl.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: white;");
+            });
+            
+            header.getChildren().add(counterLabel);
+        });
+
+        playerInfo.getChildren().add(counterHeader);
+
         playerComponents = gameDTO.players().stream()
                 .map(dto -> new PlayerComponent(dto, cards))
                 .collect(Collectors.toList());
 
         playerInfo.getChildren().addAll(playerComponents);
-
+        
         Region hSpacer = GUICommons.build(new Region(), r -> HBox.setHgrow(r, Priority.ALWAYS));
         topPart.getChildren().addAll(gameBoard, hSpacer, playerInfo);
 
@@ -249,12 +265,12 @@ public class BoardScreen extends Pane implements Screen {
     private void applyUpdate(GameDTO gameDTO) {
         GameDTODiff diff = new GameDTODiff(previousDTO, gameDTO);
 
-        // Commit the new base state only after the diff is computed, so any
-        // update queued while this one is animating diffs against the right snapshot.
         previousDTO = gameDTO;
 
         Platform.runLater(() -> {
             deckCard.updateImage("proprietary/cards_backs/card_back_%s.png".formatted(diff.getEraCardName()));
+
+            counterLabel.setText(gameDTO.round() + "/10");
         });
 
         // Player panels
