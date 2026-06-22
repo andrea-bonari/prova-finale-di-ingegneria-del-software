@@ -8,7 +8,10 @@ import it.polimi.ingsw.Events.ResolveEvent;
 import it.polimi.ingsw.Events.StartGameEvent;
 import it.polimi.ingsw.Events.TakeCardsEvent;
 import it.polimi.ingsw.Exceptions.*;
+import it.polimi.ingsw.Model.Cards.Building.onEndRoundEffect;
+import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Cards.Card;
+import it.polimi.ingsw.Model.Cards.OfferCard;
 import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Utils.States.EndGameState;
@@ -455,4 +458,84 @@ public class ControllerTest
         GameDTO dto =  controller.gameSnapshot();
         assertEquals("PickCardState", dto.gameState());
     }
+
+	@Test
+	void turnOrderWithBuildingOnEndRoundEffectTest()
+	{
+		controller.setMaxPlayers(2);
+
+		addPlayers(2);
+		gameEventBroker.publish(new StartGameEvent("test"));
+
+		reachPhaseOne(2);
+
+		Player p=controller.getPlayers().getFirst();
+
+		p.addToTribe(new BuildingCard(1, "", 0, 0, new onEndRoundEffect(new OfferCard(' ', 2, 0, 1, 0))));
+
+		assertEquals(3, controller.getPlayerOrder().size(), "There must be 3 players in the turn order");
+		assertEquals(p, controller.getPlayerOrder().getLast());
+	}
+
+	@Test
+	void disconnectionTurnOrderTest()
+	{
+		controller.setMaxPlayers(3);
+
+		addPlayers(3);
+		gameEventBroker.publish(new StartGameEvent("test"));
+
+		reachPhaseOne(3);
+
+		List<Player> turnOrderBefore=controller.getPlayers();
+		Player p=turnOrderBefore.getFirst();
+
+		controller.disconnect(p);
+
+		assertFalse("Player ", controller.getPlayerOrder().contains(p));
+	}
+
+	@Test
+	void reconnectionTurnOrderTest1()
+	{
+		controller.setMaxPlayers(3);
+
+		addPlayers(3);
+		gameEventBroker.publish(new StartGameEvent("test"));
+
+		reachPhaseOne(3);
+
+		List<Player> turnOrderBefore=controller.getPlayerOrder();
+		Player p=turnOrderBefore.getFirst();
+
+		controller.disconnect(p);
+		controller.reconnect(p);
+
+		assertFalse("There must be 2 players in the turn order", controller.getPlayerOrder().equals(turnOrderBefore));
+	}
+
+	@Test
+	void reconnectionTurnOrderTest2()
+	{
+		controller.setMaxPlayers(3);
+
+		addPlayers(3);
+		gameEventBroker.publish(new StartGameEvent("test"));
+
+		reachPhaseOne(3);
+
+		List<Player> turnOrderBefore=controller.getPlayerOrder();
+		Player p0=turnOrderBefore.getFirst();
+		Player p1=turnOrderBefore.get(1);
+		Player p2=turnOrderBefore.get(2);
+
+		controller.disconnect(p0);
+		controller.reconnect(p0);
+
+		List<Player> turnPostReconnection=controller.getPlayerOrder();
+
+		assertEquals(p1, turnPostReconnection.get(0), "P1 must be the current player");
+		assertEquals(p2, turnPostReconnection.get(1), "P2 must be the 2nd player");
+		assertEquals(p0, turnPostReconnection.get(2), "P0 must be the last after reconnection");
+	}
 }

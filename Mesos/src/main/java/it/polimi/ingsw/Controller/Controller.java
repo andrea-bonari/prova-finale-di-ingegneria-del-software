@@ -457,13 +457,13 @@ public class Controller
 
 			//Player whose already connected
 			order.forEach(p -> {
-				if(!reconnectedPlayer.contains(p))
+				if(!reconnectedPlayer.contains(p) && p.connected)
 					finalOrder.add(p);
 			});
 
 			//Reconnected player add last
 			reconnectedPlayer.forEach(p -> {
-				if(order.contains(p))
+				if(order.contains(p) && p.connected)
 					finalOrder.add(p);
 			});
 

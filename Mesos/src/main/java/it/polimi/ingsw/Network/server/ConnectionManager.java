@@ -39,7 +39,7 @@ public class ConnectionManager {
 		rmiConnector = new RMIConnector(rmiPort, this);
 		socketConnector.start();
 
-		Logger.info("Server is running on ip: "+ GetLocalIP.getLocalIP() + ", socket port:"+socketPort+", RMI port:"+rmiPort);
+		Logger.info("Server is running on ip: "+ GetLocalIP.getLocalIP() + ", socket port: "+socketPort+", RMI port: "+rmiPort);
 	}
 
     public synchronized void refreshPlayerConnection(UUID netUUID) {
