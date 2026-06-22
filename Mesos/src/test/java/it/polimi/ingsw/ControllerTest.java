@@ -305,7 +305,7 @@ public class ControllerTest
 
 		Player current=controller.getCurrentPlayer();
 
-		assertThrows(InvalidGameStateException.class, () -> controller.executeAction(current, List.of()));
+		assertThrows(InvalidGameStateException.class, () -> controller.takeCards(current, List.of()));
 	}
 
 	@Test
@@ -320,7 +320,7 @@ public class ControllerTest
 		Player first=controller.getCurrentPlayer();
         gameEventBroker.publish(new TakeCardsEvent("test"));
 
-		controller.executeAction(first, List.of());
+		controller.takeCards(first, List.of());
 
 		assertNotEquals(first, controller.getCurrentPlayer());
 	}
@@ -353,7 +353,7 @@ public class ControllerTest
 		player = controller.getCurrentPlayer();
 		int tribeBefore=player.getTribe().getCards().size();
 
-		controller.executeAction(player, List.of(cardID));
+		controller.takeCards(player, List.of(cardID));
 
 		assertEquals(tribeBefore+1, player.getTribe().getCards().size());
 	}
@@ -386,7 +386,7 @@ public class ControllerTest
 		player = controller.getCurrentPlayer();
 		int tribeBefore=player.getTribe().getCards().size();
 
-		controller.executeAction(player, List.of(cardID));
+		controller.takeCards(player, List.of(cardID));
 
 		assertEquals(tribeBefore+1, player.getTribe().getCards().size());
 	}
@@ -402,7 +402,7 @@ public class ControllerTest
 		Player player=controller.getCurrentPlayer();
         gameEventBroker.publish(new TakeCardsEvent("test"));
 
-		assertThrows(IllegalArgumentException.class, () -> controller.executeAction(player, List.of("CARD_0")));
+		assertThrows(IllegalArgumentException.class, () -> controller.takeCards(player, List.of("CARD_0")));
 	}
 
 	@Test
@@ -423,7 +423,7 @@ public class ControllerTest
 
         gameEventBroker.publish(new TakeCardsEvent("test"));
 
-		assertThrows(InvalidCardSelectionException.class, () -> controller.executeAction(player, List.of(cardID)));
+		assertThrows(InvalidCardSelectionException.class, () -> controller.takeCards(player, List.of(cardID)));
 	}
 
     @Test
