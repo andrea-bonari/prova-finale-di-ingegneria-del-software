@@ -12,6 +12,7 @@ import it.polimi.ingsw.Network.common.events.Event;
 import it.polimi.ingsw.Network.common.events.Event.EventSender;
 import it.polimi.ingsw.Network.common.packets.EndGamePacket;
 import it.polimi.ingsw.Network.common.packets.GamePacket;
+import it.polimi.ingsw.Network.common.packets.LobbyStatusPacket;
 import it.polimi.ingsw.Network.common.packets.Packet;
 import it.polimi.ingsw.Network.server.ConnectionManager;
 import it.polimi.ingsw.Utils.Database;
@@ -75,6 +76,18 @@ public class GameLobby extends Lobby {
     public void handleDisconnection(String username) {
         synchronized (controller) {
 			if(disconnectedPlayers.contains(username)) return;
+
+			if(!controller.hasGameStarted())
+			{
+				controller.removePlayer(username);
+				removePlayer(username);
+
+				broadcast(new LobbyStatusPacket(getStatus()));
+
+				if(controller.getPlayers().isEmpty()) connectionManager.destroyGameLobby(getLobbyId());
+
+				return;
+			}
 
 			boolean wasCurrentPlayer=controller.getCurrentPlayer().getNickname().equals(username);
 			controller.disconnect(controller.getPlayer(username));

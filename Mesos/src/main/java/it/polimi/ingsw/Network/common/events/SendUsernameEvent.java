@@ -29,7 +29,7 @@ public class SendUsernameEvent implements Event {
 				GameLobby lobbyTmp=connectionManager.getPlayerLobby(username);
 
 				//RECONNECT: disconnected player already in a game
-                if(lobbyTmp!=null && lobbyTmp.getController().getPlayer(username)!=null)
+                if(lobbyTmp!=null && lobbyTmp.getController().hasGameStarted() && lobbyTmp.getController().getPlayer(username)!=null)
 				{
 					connectionManager.reconnectRemap(username, lobbyTmp, sender.uuid());
 					return;
