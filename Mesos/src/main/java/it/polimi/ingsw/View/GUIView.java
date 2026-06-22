@@ -166,14 +166,13 @@ public class GUIView extends Application implements ViewInterface {
 
     @Override
     public void askReturnToLobby(Session session) {
-        // Spin up a thread to monitor the EndScreen completion state safely
         new Thread(() -> {
             while (currentScreen == null || !currentScreen.getClass().equals(EndScreen.class) || !((EndScreen) currentScreen).hasFinished()) {
                 try {
                     Thread.sleep(50);
                 } catch (InterruptedException ignored) {}
             }
-            // Once the EndScreen signals it's finished, kick the lock to wake up the block below
+            
             synchronized (screenStateLock) {
                 screenStateLock.notifyAll();
             }
