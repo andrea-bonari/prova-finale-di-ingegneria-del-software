@@ -5,15 +5,12 @@ import javafx.geometry.Point2D;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
-import javafx.util.Duration;
-import javafx.animation.ScaleTransition;
 
 import java.util.function.Supplier;
 
 import it.polimi.ingsw.View.GUI.Utils.Constants;
 import it.polimi.ingsw.View.GUI.Utils.GUICommons;
 import it.polimi.ingsw.View.GUI.Utils.Vector2;
-import javafx.animation.Animation;
 import javafx.animation.AnimationTimer;
 
 public class TotemComponent extends StackPane {
@@ -21,7 +18,6 @@ public class TotemComponent extends StackPane {
 
     private AnimationTimer activeAnimation;
     private final ImageView imageView;
-    private ScaleTransition pulseAnimation;
     private final String playerId;
     private final double size;
     private Supplier<Vector2> positionSupplier;
@@ -87,25 +83,6 @@ public class TotemComponent extends StackPane {
             millis, 
             () -> activeAnimation = null
         );
-    }
-
-    public void startPulse() {
-        pulseAnimation = new ScaleTransition(Duration.millis(900), this);
-        pulseAnimation.setFromX(1.0);
-        pulseAnimation.setFromY(1.0);
-        pulseAnimation.setToY(1.08);
-        pulseAnimation.setToX(1.08);
-        pulseAnimation.setCycleCount(Animation.INDEFINITE);
-        pulseAnimation.setAutoReverse(true);
-        pulseAnimation.play();
-    }
-
-    public void stopPulse() {
-        if (pulseAnimation != null) {
-            pulseAnimation.stop();
-        }
-        setScaleX(1.0);
-        setScaleY(1.0);
     }
 
     public String getPlayerId() {
