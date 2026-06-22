@@ -11,7 +11,7 @@ import javafx.scene.layout.VBox;
 
 import java.util.List;
 
-public class LobbyStatusScreen extends Pane {
+public class LobbyStatusScreen extends Pane implements Screen {
 
 	private VBox contentBox;
 

@@ -11,7 +11,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
 
-public class LobbySelectScreen extends Pane {
+public class LobbySelectScreen extends Pane implements Screen {
 
     private static final double COMPACT_LAYOUT_BREAKPOINT = 920;
 

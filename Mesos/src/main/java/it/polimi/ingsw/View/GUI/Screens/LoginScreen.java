@@ -8,7 +8,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 
-public class LoginScreen extends VBox {
+public class LoginScreen extends VBox implements Screen {
     private final TextField usernameField;
     private final Button loginButton;
     private Session session;

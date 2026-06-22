@@ -25,7 +25,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public class BoardScreen extends Pane {
+public class BoardScreen extends Pane implements Screen {
     private static final double OFFER_CARD_SCALE = 0.2;
     private static final double NORMAL_CARD_SCALE = 0.2;
     private static final int TRANSITION_DURATION = 300;
