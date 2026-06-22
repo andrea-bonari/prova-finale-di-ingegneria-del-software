@@ -23,6 +23,7 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.*;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -51,6 +52,8 @@ public class BoardScreen extends Pane implements Screen {
     private final Object updateLock = new Object();
     private boolean updateRunning = false;
     private final Deque<GameDTO> queuedUpdates = new ArrayDeque<>();
+    
+    private final Map<Character, String> liveOfferOccupants = new ConcurrentHashMap<>();
 
     private int cardsToTakeUpper = 0;
     private int cardsToTakeLower = 0;
@@ -235,6 +238,14 @@ public class BoardScreen extends Pane implements Screen {
 
     // Update pipeline
     public void update(GameDTO gameDTO) {
+        gameDTO.path().forEach(dto -> {
+            if (dto.occupantID() != null) {
+                liveOfferOccupants.put(dto.id(), dto.occupantID());
+            } else {
+                liveOfferOccupants.remove(dto.id());
+            }
+        });
+
         synchronized (updateLock) {
             queuedUpdates.addLast(gameDTO);
             if (updateRunning)
@@ -503,15 +514,23 @@ public class BoardScreen extends Pane implements Screen {
         handComponent.setInstruction("Place your totem on an offer card!");
         this.session = session;
         
-        previousDTO.path().forEach(dto -> {
-            if (dto.occupantID() == null)
-                offerCards.stream()
-                    .filter(oc -> oc.getOfferCardId() == dto.id())
-                    .forEach(oc -> oc.setHighlighted(true));
+        offerCards.forEach(oc -> {
+            char cardId = oc.getOfferCardId();
+            if (!liveOfferOccupants.containsKey(cardId)) {
+                oc.setHighlighted(true);
+            } else {
+                oc.setHighlighted(false);
+            }
         });
     }
 
     private void moveTotem(char offerCardId) {
+        if (liveOfferOccupants.containsKey(offerCardId)) {
+            handComponent.setInstruction("That slot was just taken! Pick another available card.");
+            askPlaceTotem(this.session);
+            return;
+        }
+
         offerCards.forEach(oc -> oc.setHighlighted(false));
         try {
             session.placeTotem(offerCardId);
