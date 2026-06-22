@@ -1,7 +1,9 @@
 package it.polimi.ingsw.Controller;
 
-import it.polimi.ingsw.DTOs.*;
-import it.polimi.ingsw.Utils.Database;
+import it.polimi.ingsw.DTOs.DTOMapper;
+import it.polimi.ingsw.DTOs.GameDTO;
+import it.polimi.ingsw.DTOs.LeaderBoardDTO;
+import it.polimi.ingsw.DTOs.OfferCardDTO;
 import it.polimi.ingsw.Events.*;
 import it.polimi.ingsw.Events.Handlers.GameEventBroker;
 import it.polimi.ingsw.Events.Handlers.GameFSM;
@@ -12,6 +14,7 @@ import it.polimi.ingsw.Model.Cards.OfferCard;
 import it.polimi.ingsw.Model.Cards.TurnOrderCard;
 import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
+import it.polimi.ingsw.Utils.Database;
 import it.polimi.ingsw.Utils.InputValidator;
 import it.polimi.ingsw.Utils.States.*;
 
@@ -42,9 +45,14 @@ public class Controller
         this.gameEventBroker = gameEventBroker;
 	}
 
+	/**
+	 * Set the finite-state machine used to manage game phases.
+	 * @param gameFSM the game FSD
+	 */
     public void setGameFSM(GameFSM gameFSM) {
         this.gameFSM = gameFSM;
     }
+
 	//------------------GAME TRANSITION------------------
 	/**
 	 * Initialise the board and distributes starting resources and start the game.
@@ -93,23 +101,40 @@ public class Controller
         gameEventBroker.publish(new EndGameEvent("Controller"));
 	}
 
+	/**
+	 * Checks whether the game has already started.
+	 * @return {@code true} if the game is no longer in the lobby state, {@code false} otherwise
+	 */
 	public boolean hasGameStarted() {
 		return !gameFSM.getCurrentState().getClass().equals(WaitingForPlayersState.class);
 	}
 
 	//------------------OPERATION WITH PLAYER------------------
-	public void setMaxPlayers(int maxPlayers) throws IllegalArgumentException {
+	/**
+	 * Sets the maximum number of players allowed in the game.
+	 * @param maxPlayers the maximum number of player
+	 * @throws InvalidPlayerCountException if the value is outside the range [2, 5]
+	 */
+	public void setMaxPlayers(int maxPlayers) throws InvalidPlayerCountException {
 		if (maxPlayers < MIN_PLAYERS || maxPlayers > MAX_PLAYERS) {
-			throw new IllegalArgumentException("Max players must be between " + MIN_PLAYERS + " and " + MAX_PLAYERS);
+			throw new InvalidPlayerCountException("Max players must be between " + MIN_PLAYERS + " and " + MAX_PLAYERS);
 		}
 
 		this.maxPlayers = maxPlayers;
 	}
 
+	/**
+	 * Returns the maximum number of player allowed in the game.
+	 * @return the configured player limit
+	 */
 	public int getMaxPlayers() {
 		return maxPlayers;
 	}
 
+	/**
+	 * Returns the current number of registered players.
+	 * @return the number of players currently in the game (both connected and not)
+	 */
 	public int getPlayerCount() {
 		return game.getPlayers().size();
 	}
@@ -142,7 +167,7 @@ public class Controller
 	/**
 	 * Removes a player while the game is still in lobby.
 	 * @param nickname player nickname
-	 * @return true if removed, false otherwise
+	 * @return {@code true} if removed, {@code false} otherwise
 	 */
 	public boolean removePlayer(String nickname)
 	{
@@ -151,13 +176,12 @@ public class Controller
 	}
 
 	/**
-	 * Checks if the lobby can start the game.
-	 * @return true if minimum players joined and all are ready
+	 * Checks whether the lobby contains the exact number of players required to start.
+	 * @return {@code true} if the player count equals the configured maximum player limit
 	 */
 	public boolean canStartGame()
 	{
-		return game.getPlayers().size()>= MIN_PLAYERS
-				&& game.getPlayers().size()<= maxPlayers;
+		return game.getPlayers().size() == maxPlayers;
 	}
 
 	/**
@@ -179,21 +203,35 @@ public class Controller
 	 */
 	public Player getPlayer(String nickname)
 	{
-		return game.getPlayer(nickname);
+		return game.getPlayers().stream()
+				.filter(p -> p.getNickname().equals(nickname))
+				.findFirst()
+				.orElse(null);
 	}
 
 	/**
-	 * Return the winner(s) after the game has ended.
-	 * @return the list of winners
+	 * Determines the winner(s) of the match after the game has ended.<p>
+	 * Extracts the sorted leaderboard and identifies the top-ranked player.
+	 * If multiple players share the exact highest score in both prestige points and food, they are
+	 * proclaimed co-winners.
+	 * @return the list of winning players
 	 * @throws InvalidGameStateException if the game is not in {@link EndGameState}
 	 */
 	public List<Player> getWinners()
 	{
         validateState(EndGameState.class);
 
-		return game.getWinners();
-	}
+		List<Player> leaderBoard=getLeaderBoard();
+		if(leaderBoard.isEmpty())
+			return new ArrayList<>();
 
+		Player firstPlace=leaderBoard.getFirst();
+
+		return leaderBoard.stream()
+				.filter(p -> p.getPrestigePoint()==firstPlace.getPrestigePoint()
+						&& p.getFood()==firstPlace.getFood())
+				.toList();
+	}
 
     /**
      * Updates the DB entry on the end of the game
@@ -220,11 +258,8 @@ public class Controller
 			String playerID=UUID.nameUUIDFromBytes(player.getNickname().getBytes()).toString();
 			db.insertNewPlayer(playerID, player.getNickname());
 			db.insertPlayerPoints(gameUUID, playerID, player.getPrestigePoint() + player.getFood());
-
-			db.getLeaderBoard(maxPlayers);
 		}
     }
-
 
     /**
      * Updates the DB entry on the end of the game in case all players but one disconnected
@@ -249,11 +284,12 @@ public class Controller
         String playerID = UUID.nameUUIDFromBytes(lastManStanding.getNickname().getBytes()).toString();
         db.insertNewPlayer(playerID, lastManStanding.getNickname());
         db.insertPlayerPoints(gameUUID, playerID, lastManStanding.getPrestigePoint() + lastManStanding.getFood());
-
     }
 
 	/**
-	 * Returns the DTO containing the game leaderboard.
+	 * Calculates and returns the final match leaderboard sorted in descending order.<p>
+	 * Players are ranked primarily by their accumulated prestige points. In case of a tie in prestige points,
+	 * the tie-breaker rule is applied by comparing the amount of food remaining in each player's supply.
 	 * @return as ordered list of players, sorted by their final score
 	 * @throws InvalidGameStateException if the game is not in {@link EndGameState}
 	 */
@@ -261,7 +297,13 @@ public class Controller
 	{
 		validateState(EndGameState.class);
 
-		return game.getLeaderBoard();
+		return game.getPlayers().stream().sorted((p1, p2) -> {
+			int scoreCompare=Integer.compare(p2.getPrestigePoint(), p1.getPrestigePoint());
+			if(scoreCompare!=0)
+				return scoreCompare;
+
+			return Integer.compare(p2.getFood(), p1.getFood());
+		}).toList();
 	}
 
 	//------------------PLAYERS ACTIONS------------------
@@ -284,7 +326,7 @@ public class Controller
 		List<Card> currentRows=new ArrayList<>(game.getBoard().getUpperRow());
 		currentRows.addAll(game.getBoard().getLowerRow());
 
-		InputValidator.validate(new Player(player), cardIDs, currentRows);
+		InputValidator.validate(player, cardIDs, currentRows);
 
 		for(String cardID: cardIDs)
 		{
@@ -302,6 +344,29 @@ public class Controller
 
 		if(game.getPathOrder().isEmpty())
 			gameEventBroker.publish(new ResolveEvent("Controller"));
+	}
+
+	/**
+	 * Executes the actions of the offer card occupied by the given player.<p>
+	 * The instant food reward is applied immediately; the caller must use the
+	 * returned DTO to resolve any pending card selections.
+	 * @param player the acting player
+	 * @return as {@link OfferCardDTO} describing the number of cards the player
+	 * may pick from the upper or lower row
+	 * @throws IllegalStateException if the game isn't in the correct phase
+	 */
+	public OfferCardDTO executeActions(Player player)
+	{
+        validateState(PickCardState.class);
+		validateTurn(player);
+		
+		game.executeInstantAction(player);
+		OfferCard offerCard = game.getPath().stream()
+				.filter(card -> card.getOccupant() != null && card.getOccupant().equals(player))
+				.findFirst()
+				.orElse(null);
+		
+		return offerCard != null ? DTOMapper.toDTO(offerCard) : new OfferCardDTO(' ', null, 0, 0, 0);
 	}
 
 	/**
@@ -343,25 +408,11 @@ public class Controller
 	}
 
 	/**
-	 * Executes the actions of the offer card occupied by the given player.<p>
-	 * The instant food reward is applied immediately; the caller must use the
-	 * returned DTO to resolve any pending card selections.
-	 * @param player the acting player
-	 * @return as {@link OfferCardDTO} describing the number of cards the player
-	 * may pick from the upper or lower row
-	 * @throws IllegalStateException if the game isn't in the correct phase
-	 */
-	public OfferCardDTO executeActions(Player player)
-	{
-        validateState(PickCardState.class);
-		return game.executePathAction(player);
-	}
-
-	/**
 	 * Return the ordered list of players that are expected to act in the current game phases.<p>
 	 * During {@link TotemPlacingState}, the order corresponds to the {@link TurnOrderCard}.
 	 * During {@link PickCardState}, the order corresponds to the path resolution order, followed by players that
 	 * still have buildings with end-round effect.
+	 * The reconnected players are add at the end of the natural order.
 	 * @return the ordered list of players for the current phase
 	 */
 	public List<Player> getPlayerOrder() {
@@ -382,7 +433,7 @@ public class Controller
 					}
 		}
 
-		if(order==null || order.isEmpty())
+		if(order.isEmpty())
 		{
 			if (gameFSM.getCurrentState().getClass().equals(PickCardState.class)) {
 				order.addAll(game.getTotemOrder());
@@ -406,13 +457,13 @@ public class Controller
 
 			//Player whose already connected
 			order.forEach(p -> {
-				if(!reconnectedPlayer.contains(p))
+				if(!reconnectedPlayer.contains(p) && p.connected)
 					finalOrder.add(p);
 			});
 
 			//Reconnected player add last
 			reconnectedPlayer.forEach(p -> {
-				if(order.contains(p))
+				if(order.contains(p) && p.connected)
 					finalOrder.add(p);
 			});
 
@@ -422,12 +473,22 @@ public class Controller
 		return order;
 	}
 
+	/**
+	 * Marks a player as disconnected.
+	 * @param player the disconnected player
+	 */
     public void disconnect(Player player)
     {
         player.connected=false;
 		reconnectedPlayer.remove(player);
     }
 
+	/**
+	 * Marks a player as reconnected.
+	 * Reconnected players are temporarily moved to the end of the
+	 * action order for the current phase.
+	 * @param player the reconnected player
+	 */
     public void reconnect(Player player)
     {
         player.connected=true;
@@ -435,16 +496,6 @@ public class Controller
     }
 
 	//------------------HELPERS------------------
-	/**
-	 * Checks whether the given players is the next one expected to act.
-	 * @param player the player to check
-	 * @return {@code true} if the player is the current active player, {@code false} otherwise
-	 */
-	private boolean isMyTurn(Player player)
-	{
-		return getPlayerOrder().getFirst().equals(player);
-	}
-
 	/**
 	 * Searches for a card ID inside the specified row.
 	 * @param cardID the identifier of the card to search
@@ -486,16 +537,28 @@ public class Controller
 			throw new InvalidPlayerTurnException("");
 	}
 
+	/**
+	 * Return the player currently expected to act.
+	 * @return the current active player
+	 */
     public Player getCurrentPlayer()
     {
         return getPlayerOrder().getFirst();
     }
 
+	/**
+	 * Checks whether the game has reached the end-game state.
+	 * @return {@code true} if the game is over, {@code false} otherwise
+	 */
 	public boolean isGameOver()
 	{
 		return gameFSM.getCurrentState().getClass().equals(EndGameState.class);
 	}
 
+	/**
+	 * Forces the current game phase to end by publishing the corresponding transition event.
+	 * Intended for exceptional situation such as player disconnections.
+	 */
     public void skipState() {
         if (this.gameFSM.getCurrentState().getClass().equals(TotemPlacingState.class)) {
             gameEventBroker.publish(new TakeCardsEvent("Controller"));
@@ -517,25 +580,21 @@ public class Controller
 		return DTOMapper.toDTO(game, gameFSM, getPlayerOrder());
 	}
 
-	public LobbyStatusDTO lobbyStatusSnapshot()
-	{
-		return DTOMapper.toDTO(game.getPlayers(), maxPlayers);
-	}
-
+	/**
+	 * Creates a DTO representation of the final leaderboard.
+	 * @return the leaderboard DTO
+	 */
 	public LeaderBoardDTO leaderBoardDTO()
 	{
 		return DTOMapper.toDTO(getLeaderBoard());
 	}
 
     /**
-     * Get all players in the game
-     * @return
+     * Returns all players currently participating in the game.
+     * @return a copy of the players list
      */
     public List<Player> getPlayers()
     {
-        List<Player> players = new ArrayList<>();
-        game.getPlayers().forEach(player -> players.add(player));
-
-        return players;
+        return new ArrayList<>(game.getPlayers());
     }
 }

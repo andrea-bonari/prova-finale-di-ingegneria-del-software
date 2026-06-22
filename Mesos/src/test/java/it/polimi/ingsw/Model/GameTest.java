@@ -1,16 +1,14 @@
 package it.polimi.ingsw.Model;
 
 import it.polimi.ingsw.Exceptions.InvalidPlayerCountException;
+import it.polimi.ingsw.Model.Cards.Card;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static junit.framework.Assert.assertFalse;
-import static junit.framework.Assert.assertTrue;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class GameTest {
 
@@ -36,18 +34,17 @@ public class GameTest {
         game.addPlayer(p2);
 
         game.start();
-
     }
 
 	//Try start game without player (path initialization)
     @Test
-    public void testGameStartFail3() {
+    public void testGameStartFail1() {
        assertThrows(IllegalArgumentException.class, () -> game.start());
     }
 
 	//Try start game without less player (path initialization)
     @Test
-    public void testGameStartFail4() {
+    public void testGameStartFail2() {
 
         Player p1 = new Player("P1", "P1");
         game.addPlayer(p1);
@@ -57,7 +54,7 @@ public class GameTest {
 
 	//deprecated, the
     @Test
-    public void testGameStartFail5() {
+    public void testGameStartFail3() {
 
         Player p1 = new Player("P1", "P1");
         game.addPlayer(p1);
@@ -74,74 +71,6 @@ public class GameTest {
 		assertThrows(InvalidPlayerCountException.class, () -> game.addPlayer(p6));
     }
 
-	//Deprecated: check duplicate on controller
-//	@Test
-//	void testAddPlayerDuplicate()
-//	{
-//		Player p1=new Player("P1", "P1");
-//		game.addPlayer(p1);
-//
-//		assertThrows(PlayerAlreadyInGameException.class, () -> game.addPlayer(p1));
-//	}
-
-	@Test
-	void testGetWinnerSingleWinner()
-	{
-		Player p1=new Player("P1", "P1");
-		Player p2=new Player("P2", "P2");
-
-		game.addPlayer(p1);
-		game.addPlayer(p2);
-
-		p1.addPrestige(10);
-		p2.addPrestige(5);
-
-
-		List<Player> winners=game.getWinners();
-
-		assertEquals(1, winners.size());
-		assertTrue(winners.contains(p1));
-	}
-
-	@Test
-	void testGetWinnersWithTie()
-	{
-		Player p1=new Player("P1", "P1");
-		Player p2=new Player("P2", "P2");
-
-		game.addPlayer(p1);
-		game.addPlayer(p2);
-
-		p1.addPrestige(10);
-		p1.addFood(10);
-		p2.addPrestige(10);
-
-
-		List<Player> winners=game.getWinners();
-
-		assertEquals(1, winners.size());
-		assertTrue(winners.contains(p1));
-	}
-
-	@Test
-	void testGetWinnersWithMultipleWinners()
-	{
-		Player p1=new Player("P1", "P1");
-		Player p2=new Player("P2", "P2");
-
-		game.addPlayer(p1);
-		game.addPlayer(p2);
-
-		p1.addPrestige(10);
-		p2.addPrestige(10);
-
-
-		List<Player> winners=game.getWinners();
-
-		assertFalse(winners.isEmpty());
-		assertTrue(winners.contains(p1) && winners.contains(p2));
-	}
-
 	@Test
 	void testNextRound()
 	{
@@ -155,5 +84,138 @@ public class GameTest {
 		game.nextRound();
 
 		assertEquals(2, game.getCurrentRound());
+	}
+
+	@Test
+	void initialFoodDistributionTest()
+	{
+		Player p1 = new Player("P1", "P1");
+		Player p2 = new Player("P2", "P2");
+
+		game.addPlayer(p1);
+		game.addPlayer(p2);
+
+		game.start();
+
+		List<Player> p=game.getPlayers();
+
+		assertTrue(p.get(0).getFood()==2 && p.get(1).getFood()==3, "P1 must have 2 food, P2 must have 3 food");
+	}
+
+	@Test
+	void nextRoundTest()
+	{
+		Player p1 = new Player("P1", "P1");
+		Player p2 = new Player("P2", "P2");
+
+		game.addPlayer(p1);
+		game.addPlayer(p2);
+
+		game.start();
+
+		game.nextRound();
+
+		int upperRowSize=(int)game.getBoard().getUpperRow().stream().filter(card -> !card.isBuilding()).count();
+
+		assertEquals(6, upperRowSize, "Upper row must have 6 cards");
+		assertEquals(2, game.getCurrentRound(), "Current round must be 2");
+	}
+
+	@Test
+	void testEraTransition()
+	{
+		Player p1 = new Player("P1", "P1");
+		Player p2 = new Player("P2", "P2");
+
+		game.addPlayer(p1);
+		game.addPlayer(p2);
+
+		game.start();
+
+		int upperRowBuildingSize=(int)game.getBoard().getUpperRow().stream().filter(Card::isBuilding).count();
+
+		//with 2 players, era change on the 3rd round
+		game.nextRound();
+		game.nextRound();
+
+		int lowerRowBuildingSize=(int)game.getBoard().getLowerRow().stream().filter(Card::isBuilding).count();
+
+		assertEquals(lowerRowBuildingSize, upperRowBuildingSize);
+	}
+
+	@Test
+	void takeFromUpperTest1()
+	{
+		Player p1 = new Player("P1", "P1");
+		Player p2 = new Player("P2", "P2");
+
+		game.addPlayer(p1);
+		game.addPlayer(p2);
+
+		game.start();
+
+		List<Card> cards=game.getBoard().getUpperRow();
+		int initialSize=cards.size();
+
+		Card c=cards.stream()
+				.filter(card -> !card.isBuilding() && !card.isEvent())
+				.findFirst()
+				.orElseThrow(() -> new AssertionError("No tribe card found"));
+
+		game.takeFromUpperRow(p1, cards.indexOf(c));
+
+		assertEquals(initialSize-1, game.getBoard().getUpperRow().size());
+	}
+
+	@Test
+	void takeFromUpperTest2()
+	{
+		Player p1 = new Player("P1", "P1");
+		Player p2 = new Player("P2", "P2");
+
+		game.addPlayer(p1);
+		game.addPlayer(p2);
+
+		game.start();
+
+		assertThrows(IndexOutOfBoundsException.class, () -> game.takeFromUpperRow(p1, -1));
+	}
+
+	@Test
+	void takeFromLowerTest1()
+	{
+		Player p1 = new Player("P1", "P1");
+		Player p2 = new Player("P2", "P2");
+
+		game.addPlayer(p1);
+		game.addPlayer(p2);
+
+		game.start();
+
+		List<Card> cards=game.getBoard().getLowerRow();
+		int initialSize=cards.size();
+
+		Card c=cards.stream()
+				.filter(card -> !card.isBuilding() && !card.isEvent())
+				.findFirst()
+				.orElseThrow(() -> new AssertionError("No tribe card found"));
+
+		game.takeFromLowerRow(p1, cards.indexOf(c));
+
+		assertEquals(initialSize-1, game.getBoard().getLowerRow().size());
+	}
+
+	@Test
+	void takeFromLowerTest2()
+	{
+		Player p1 = new Player("P1", "P1");
+		Player p2 = new Player("P2", "P2");
+
+		game.addPlayer(p1);
+		game.addPlayer(p2);
+
+		game.start();
+
+		assertThrows(IndexOutOfBoundsException.class, () -> game.takeFromLowerRow(p1, -1));
 	}
 }

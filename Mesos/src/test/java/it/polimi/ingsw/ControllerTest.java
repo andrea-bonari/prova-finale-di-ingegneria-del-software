@@ -2,14 +2,16 @@ package it.polimi.ingsw;
 
 import it.polimi.ingsw.Controller.Controller;
 import it.polimi.ingsw.DTOs.GameDTO;
-import it.polimi.ingsw.DTOs.OfferCardDTO;
 import it.polimi.ingsw.Events.Handlers.GameEventBroker;
 import it.polimi.ingsw.Events.Handlers.GameFSM;
 import it.polimi.ingsw.Events.ResolveEvent;
 import it.polimi.ingsw.Events.StartGameEvent;
 import it.polimi.ingsw.Events.TakeCardsEvent;
 import it.polimi.ingsw.Exceptions.*;
+import it.polimi.ingsw.Model.Cards.Building.onEndRoundEffect;
+import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Cards.Card;
+import it.polimi.ingsw.Model.Cards.OfferCard;
 import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Utils.States.EndGameState;
@@ -20,21 +22,21 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
-import static junit.framework.Assert.*;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static junit.framework.Assert.assertFalse;
+import static junit.framework.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class ControllerTest
 {
-	  private Game game;
-	  private Controller controller;
+	private Game game;
+	private Controller controller;
     private GameFSM gameFSM;
     private GameEventBroker gameEventBroker;
 
 	@BeforeEach
 	void setup()
 	{
-		    game=new Game();
+		game=new Game();
         gameEventBroker = new GameEventBroker();
 		controller=new Controller(game, gameEventBroker);
         gameFSM = new GameFSM(controller, gameEventBroker);
@@ -88,6 +90,8 @@ public class ControllerTest
 	@Test
 	void addPlayerAfterGameStartTest()
 	{
+		controller.setMaxPlayers(2);
+
 		addPlayers(2);
         gameEventBroker.publish(new StartGameEvent("test"));
 
@@ -97,7 +101,8 @@ public class ControllerTest
 	@Test
 	void startGameTest()
 	{
-        // Parla di questo
+
+		controller.setMaxPlayers(2);
 		addPlayers(2);
 		gameEventBroker.publish(new StartGameEvent("test"));
 
@@ -120,6 +125,7 @@ public class ControllerTest
 	@Test
 	void startGameTwiceTest()
 	{
+		controller.setMaxPlayers(2);
 		addPlayers(2);
         gameEventBroker.publish(new StartGameEvent("test"));
 
@@ -129,6 +135,7 @@ public class ControllerTest
 	@Test
 	void nextRoundTest()
 	{
+		controller.setMaxPlayers(2);
 		addPlayers(2);
 		gameEventBroker.publish(new StartGameEvent("test"));
         gameEventBroker.publish(new TakeCardsEvent("test"));
@@ -148,6 +155,7 @@ public class ControllerTest
 	@Test
 	void endGameTest()
 	{
+		controller.setMaxPlayers(2);
 		addPlayers(2);
         gameEventBroker.publish(new StartGameEvent("test"));
         gameEventBroker.publish(new TakeCardsEvent("test"));
@@ -160,6 +168,7 @@ public class ControllerTest
 	@Test
 	void endGameBeforeStartTest()
 	{
+		controller.setMaxPlayers(2);
 		addPlayers(2);
 
 		assertThrows(InvalidGameStateException.class, () -> controller.endGame());
@@ -168,6 +177,8 @@ public class ControllerTest
 	@Test
 	void singleWinnerTest()
 	{
+		controller.setMaxPlayers(2);
+
 		Player p1=new Player("P1", "P1");
 		Player p2=new Player("P2", "P2");
 
@@ -190,6 +201,8 @@ public class ControllerTest
 	@Test
 	void winnersWithTieTest()
 	{
+		controller.setMaxPlayers(2);
+
 		Player p1=new Player("P1", "P1");
 		Player p2=new Player("P2", "P2");
 
@@ -213,6 +226,8 @@ public class ControllerTest
 	@Test
 	void multipleWinnerTest()
 	{
+		controller.setMaxPlayers(3);
+
 		Player p1=new Player("P1", "P1");
 		Player p2=new Player("P2", "P2");
 		Player p3=new Player("P3", "P3");
@@ -241,6 +256,8 @@ public class ControllerTest
 	@Test
 	void getWinnersBeforeGameEndTest()
 	{
+		controller.setMaxPlayers(2);
+
 		Player p1=new Player("P1", "P1");
 		Player p2=new Player("P2", "P2");
 
@@ -258,6 +275,8 @@ public class ControllerTest
 	@Test
 	void placeTotemTest()
 	{
+		controller.setMaxPlayers(2);
+
 		addPlayers(2);
 		gameEventBroker.publish(new StartGameEvent("test"));
 
@@ -270,6 +289,8 @@ public class ControllerTest
 	@Test
 	void placeTotemOutOfRangeTest()
 	{
+		controller.setMaxPlayers(2);
+
 		addPlayers(2);
         gameEventBroker.publish(new StartGameEvent("test"));
 
@@ -278,40 +299,29 @@ public class ControllerTest
 	}
 
 	@Test
-	void executeActionTest()
-	{
-		addPlayers(2);
-        gameEventBroker.publish(new StartGameEvent("test"));
-		reachPhaseOne(2);
-        gameEventBroker.publish(new TakeCardsEvent("test"));
-
-		Player current=controller.getCurrentPlayer();
-		OfferCardDTO dto=controller.executeActions(current);
-
-		assertNotNull(dto);
-	}
-
-	@Test
 	void executeActionWrongPhase()
 	{
+		controller.setMaxPlayers(2);
+
 		addPlayers(2);
         gameEventBroker.publish(new StartGameEvent("test"));
 
 		Player current=controller.getCurrentPlayer();
 
-		assertThrows(InvalidGameStateException.class, () -> controller.executeActions(current));
+		assertThrows(InvalidGameStateException.class, () -> controller.takeCards(current, List.of()));
 	}
 
 	@Test
 	void completeActionTest()
 	{
+		controller.setMaxPlayers(2);
+
 		addPlayers(2);
         gameEventBroker.publish(new StartGameEvent("test"));
 		reachPhaseOne(2);
 
 		Player first=controller.getCurrentPlayer();
         gameEventBroker.publish(new TakeCardsEvent("test"));
-		controller.executeActions(first);
 
 		controller.takeCards(first, List.of());
 
@@ -321,6 +331,8 @@ public class ControllerTest
 	@Test
 	void takeFromUpperTest()
 	{
+		controller.setMaxPlayers(2);
+
 		addPlayers(2);
         gameEventBroker.publish(new StartGameEvent("test"));
 
@@ -352,6 +364,8 @@ public class ControllerTest
 	@Test
 	void takeFromLowerTest()
 	{
+		controller.setMaxPlayers(2);
+
 		addPlayers(2);
         gameEventBroker.publish(new StartGameEvent("test"));
 
@@ -383,18 +397,22 @@ public class ControllerTest
 	@Test
 	void takeUnknownCardTest()
 	{
+		controller.setMaxPlayers(2);
+
 		addPlayers(2);
         gameEventBroker.publish(new StartGameEvent("test"));
 
 		Player player=controller.getCurrentPlayer();
         gameEventBroker.publish(new TakeCardsEvent("test"));
 
-		assertThrows(IndexOutOfBoundsException.class, () -> controller.takeCards(player, List.of("CARD_0")));
+		assertThrows(IllegalArgumentException.class, () -> controller.takeCards(player, List.of("CARD_0")));
 	}
 
 	@Test
 	void takeEventCard()
 	{
+		controller.setMaxPlayers(2);
+
 		addPlayers(2);
         gameEventBroker.publish(new StartGameEvent("test"));
 
@@ -412,7 +430,9 @@ public class ControllerTest
 	}
 
     @Test
-    void getDTOTest1() {
+    void getDTOTest1()
+	{
+		controller.setMaxPlayers(2);
 
         addPlayers(2);
         gameEventBroker.publish(new StartGameEvent("test"));
@@ -424,7 +444,9 @@ public class ControllerTest
 
 
     @Test
-    void getDTOTest2() {
+    void getDTOTest2()
+	{
+		controller.setMaxPlayers(2);
 
         addPlayers(2);
         gameEventBroker.publish(new StartGameEvent("test"));
@@ -436,4 +458,84 @@ public class ControllerTest
         GameDTO dto =  controller.gameSnapshot();
         assertEquals("PickCardState", dto.gameState());
     }
+
+	@Test
+	void turnOrderWithBuildingOnEndRoundEffectTest()
+	{
+		controller.setMaxPlayers(2);
+
+		addPlayers(2);
+		gameEventBroker.publish(new StartGameEvent("test"));
+
+		reachPhaseOne(2);
+
+		Player p=controller.getPlayers().getFirst();
+
+		p.addToTribe(new BuildingCard(1, "", 0, 0, new onEndRoundEffect(new OfferCard(' ', 2, 0, 1, 0))));
+
+		assertEquals(3, controller.getPlayerOrder().size(), "There must be 3 players in the turn order");
+		assertEquals(p, controller.getPlayerOrder().getLast());
+	}
+
+	@Test
+	void disconnectionTurnOrderTest()
+	{
+		controller.setMaxPlayers(3);
+
+		addPlayers(3);
+		gameEventBroker.publish(new StartGameEvent("test"));
+
+		reachPhaseOne(3);
+
+		List<Player> turnOrderBefore=controller.getPlayers();
+		Player p=turnOrderBefore.getFirst();
+
+		controller.disconnect(p);
+
+		assertFalse("Player ", controller.getPlayerOrder().contains(p));
+	}
+
+	@Test
+	void reconnectionTurnOrderTest1()
+	{
+		controller.setMaxPlayers(3);
+
+		addPlayers(3);
+		gameEventBroker.publish(new StartGameEvent("test"));
+
+		reachPhaseOne(3);
+
+		List<Player> turnOrderBefore=controller.getPlayerOrder();
+		Player p=turnOrderBefore.getFirst();
+
+		controller.disconnect(p);
+		controller.reconnect(p);
+
+		assertFalse("There must be 2 players in the turn order", controller.getPlayerOrder().equals(turnOrderBefore));
+	}
+
+	@Test
+	void reconnectionTurnOrderTest2()
+	{
+		controller.setMaxPlayers(3);
+
+		addPlayers(3);
+		gameEventBroker.publish(new StartGameEvent("test"));
+
+		reachPhaseOne(3);
+
+		List<Player> turnOrderBefore=controller.getPlayerOrder();
+		Player p0=turnOrderBefore.getFirst();
+		Player p1=turnOrderBefore.get(1);
+		Player p2=turnOrderBefore.get(2);
+
+		controller.disconnect(p0);
+		controller.reconnect(p0);
+
+		List<Player> turnPostReconnection=controller.getPlayerOrder();
+
+		assertEquals(p1, turnPostReconnection.get(0), "P1 must be the current player");
+		assertEquals(p2, turnPostReconnection.get(1), "P2 must be the 2nd player");
+		assertEquals(p0, turnPostReconnection.get(2), "P0 must be the last after reconnection");
+	}
 }

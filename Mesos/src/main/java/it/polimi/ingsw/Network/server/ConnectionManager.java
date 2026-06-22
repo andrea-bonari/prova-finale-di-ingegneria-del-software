@@ -1,6 +1,8 @@
 package it.polimi.ingsw.Network.server;
 
+import it.polimi.ingsw.DTOs.LobbyStatusDTO;
 import it.polimi.ingsw.Network.common.events.Event;
+import it.polimi.ingsw.Network.common.packets.InitLobbyPacket;
 import it.polimi.ingsw.Network.common.packets.Packet;
 import it.polimi.ingsw.Network.server.Lobby.GameLobby;
 import it.polimi.ingsw.Network.server.Lobby.Lobby;
@@ -10,7 +12,6 @@ import it.polimi.ingsw.Utils.Logger;
 import javafx.util.Pair;
 
 import java.io.IOException;
-import java.net.Inet4Address;
 import java.util.*;
 import java.util.function.Consumer;
 
@@ -20,10 +21,11 @@ import java.util.function.Consumer;
 public class ConnectionManager {
 	private final Lobby tempLobby = new Lobby(null, this);
 	private final HashMap<String, GameLobby> lobbyMap = new HashMap<>();
-	private final HashMap<UUID, Pair<String, String>> handlers = new HashMap<>();
+	private final HashMap<UUID, Pair<String, String>> handlers = new HashMap<>(); //<UUID, <Lobby, Player>>
 	private final SocketConnector socketConnector;
 	private final RMIConnector rmiConnector;
 	private final HashMap<UUID, Timer> disconnectionTimers = new HashMap<>();
+    private final int DISCONNECTION_TIMER = 15000;
 
 	/**
 	 * Starts socket and RMI connectors and prepares the routing table.
@@ -37,7 +39,7 @@ public class ConnectionManager {
 		rmiConnector = new RMIConnector(rmiPort, this);
 		socketConnector.start();
 
-		Logger.info("Server is running on ip:"+Inet4Address.getLocalHost().getHostAddress()+", socket port:"+socketPort+", RMI port:"+rmiPort);
+		Logger.info("Server is running on ip: "+ GetLocalIP.getLocalIP() + ", socket port: "+socketPort+", RMI port: "+rmiPort);
 	}
 
     public synchronized void refreshPlayerConnection(UUID netUUID) {
@@ -50,18 +52,26 @@ public class ConnectionManager {
         newTimer.schedule(new TimerTask() {
             @Override
             public void run() {
+				synchronized(ConnectionManager.this)
+				{
+					String username=getUsername(netUUID);
+					Pair<String, String> info=handlers.get(netUUID);
 
-                String username = getUsername(netUUID);
-                GameLobby lobby = getGameLobby(netUUID.toString());
+					if(info!=null && info.getKey()!=null && username!=null)
+					{
+						GameLobby lobby=getGameLobby(info.getKey());
 
-                if (lobby != null && username != null) {
-                    lobby.handleDisconnection(username);
-                    Logger.warn("Player with UUID " + netUUID + " disconnected due to timeout.");
-                }
+						if(lobby!=null)
+						{
+							lobby.handleDisconnection(username);
+							Logger.warn("Player with UUID "+netUUID+" disconnected due to timeout.");
+						}
+					}
 
-                removePlayer(netUUID);
+					removePlayer(netUUID);
+				}
             }
-        }, 30000);
+        }, DISCONNECTION_TIMER);
 
 		disconnectionTimers.put(netUUID, newTimer);
 	}
@@ -85,38 +95,38 @@ public class ConnectionManager {
 			lobbyMap.put(lobbyId, lobby);
 		}
 
-		Consumer<Packet> sendHandler = tempLobby.getSendHandler(username);
-		tempLobby.removePlayer(username);
+        Consumer<Packet> sendHandler = tempLobby.getSendHandler(username);
+        tempLobby.removePlayer(username);
 
-		lobby.registerPlayer(username, sendHandler);
-		handlers.put(playerID, new Pair<>(lobbyId, username));
+        lobby.registerPlayer(username, sendHandler);
+        handlers.put(playerID, new Pair<>(lobbyId, username));
 
-		return lobby;
-	}
+        return lobby;
+    }
 
-	public void sendToPlayer(UUID id, Packet packet) {
-		Pair<String, String> info = handlers.get(id);
+    public void sendToPlayer(UUID id, Packet packet) {
+        Pair<String, String> info = handlers.get(id);
 
-		if(info != null) {
-			String lobbyId = info.getKey();
+        if(info != null) {
+            String lobbyId = info.getKey();
 			String username=info.getValue();
 
-			if(lobbyId != null) {
-				GameLobby lobby = lobbyMap.get(lobbyId);
+            if(lobbyId != null) {
+                GameLobby lobby = lobbyMap.get(lobbyId);
 
-				if(lobby != null) {
-					lobby.sendToPlayer(username, packet);
-				} else {
-					Logger.warn("Attempted to send packet to non-existent lobby: " + lobbyId);
-				}
-			} else {
+                if(lobby != null) {
+                    lobby.sendToPlayer(username, packet);
+                } else {
+                    Logger.warn("Attempted to send packet to non-existent lobby: " + lobbyId);
+                }
+            } else {
 				String key=username!=null?username:id.toString();
-				tempLobby.sendToPlayer(key, packet);
-			}
-		} else {
-			Logger.warn("Attempted to send packet to non-existent player with id: " + id);
-		}
-	}
+                tempLobby.sendToPlayer(key, packet);
+            }
+        } else {
+            Logger.warn("Attempted to send packet to non-existent player with id: " + id);
+        }
+    }
 
     /**
      * Removes a player from the lobby, if the lobby is empty after the player's removal,
@@ -124,6 +134,10 @@ public class ConnectionManager {
      * @param id UUID of the Player
      */
 	public void removePlayer(UUID id) {
+
+		Timer networkTimer = disconnectionTimers.remove(id);
+		if (networkTimer != null) networkTimer.cancel();
+
 		Pair<String, String> info = handlers.remove(id);
 
 		if(info != null) {
@@ -140,6 +154,8 @@ public class ConnectionManager {
 					if(lobby.getPlayerCount() == 0) {
 						lobbyMap.remove(lobbyId);
 						try { lobby.close(); } catch (Exception _) {}
+
+						Logger.info("Close lobby: "+lobbyId+", game ended or all players are disconnected.");
 					}
 				}
 			} else {
@@ -149,6 +165,7 @@ public class ConnectionManager {
 			Logger.warn("Attempted to remove non-existent player with id: " + id);
 		}
 	}
+
 
 
     public void reconnectRemap(String username, GameLobby lobby, UUID playerID) {
@@ -164,28 +181,27 @@ public class ConnectionManager {
 		for(Map.Entry<UUID, Pair<String, String>> entry: handlers.entrySet())
 		{
 			if(username.equals(entry.getValue().getValue()))
+			{
 				oldUUID=entry.getKey();
+				break;
+			}
 		}
 
 		if(oldUUID!=null)
 		{
 			Timer oldTimer=disconnectionTimers.remove(oldUUID);
 			if(oldTimer!=null) oldTimer.cancel();
+			handlers.remove(oldUUID);
 		}
-
-		//Rimozione vecchio uuid da mappa delle lobby
-		handlers.entrySet().removeIf(entry -> username.equals(entry.getValue().getValue()));
 
         //Registrazione handler nella lobby di gioco
         lobby.registerPlayer(username, sendHandler);
 
 		//Remap
-        handlers.put(playerID, new Pair<>(lobby.getLobbyId(), username));
+		handlers.put(playerID, new Pair<>(lobby.getLobbyId(), username));
 
 		//HB
 		refreshPlayerConnection(playerID);
-
-		Logger.info("Player reconnection remapped "+oldUUID+" -> "+playerID);
     }
 
 	/**
@@ -302,24 +318,69 @@ public class ConnectionManager {
 	public synchronized GameLobby createNewLobby(String lobbyID, int maxPlayer) {
 		GameLobby newLobby=new GameLobby(lobbyID, this);
 
-		newLobby.getController().setMaxPlayers(maxPlayer);
 		lobbyMap.put(lobbyID, newLobby);
+		newLobby.getController().setMaxPlayers(maxPlayer);
 
 		return newLobby;
 	}
 
-	/**
-	 * Closes network connectors and releases resources.
-	 */
-	public synchronized void close() {
-		Logger.info("Shutting down ConnectionManager...");
-		try {
-			for (Timer timer : disconnectionTimers.values()) {
-				timer.cancel();
+	public synchronized void destroyGameLobby(String lobbyID)
+	{
+		GameLobby lobby=lobbyMap.get(lobbyID);
+
+		if(lobby!=null)
+		{
+			try
+			{
+				for(Map.Entry<UUID, Pair<String, String>> entry: handlers.entrySet())
+				{
+					Pair<String, String> info=entry.getValue();
+
+					if(lobbyID.equals(info.getKey()))
+					{
+						tempLobby.registerPlayer(info.getValue(), lobby.getSendHandler(info.getValue()));
+						handlers.put(entry.getKey(), new Pair<>(null, info.getValue()));
+//						refreshPlayerConnection(entry.getKey());
+					}
+				}
+
+				lobbyMap.remove(lobbyID);
+				lobby.close();
 			}
-		} catch (Exception e) {
-			Logger.error("Error while cancelling disconnection timers: " + e.getMessage());
+			catch(Exception e)
+			{
+				Logger.error("Error while cancelling lobby "+e.getMessage());
+			}
 		}
+	}
+
+    public synchronized void broadcastLobbyListToWaitingPlayers() {
+        handlers.entrySet().stream()
+                .filter(entry -> entry.getValue().getKey() == null)
+                .forEach(entry -> sendToPlayer(entry.getKey(), new InitLobbyPacket(lobbiesStatus(), entry.getKey(), true)));
+    }
+
+	public LobbyStatusDTO lobbiesStatus()
+	{
+		List<LobbyStatusDTO.LobbyEntryDTO> entries=lobbyMap.values().stream()
+				.map(GameLobby::getStatus)
+				.toList();
+
+		return new LobbyStatusDTO(entries);
+	}
+
+    /**
+     * Closes network connectors and releases resources.
+     */
+    public synchronized void close() {
+        Logger.info("Shutting down ConnectionManager...");
+        try {
+            for (Timer timer : disconnectionTimers.values()) {
+                timer.cancel();
+            }
+        } catch (Exception e) {
+            Logger.error("Error while cancelling disconnection timers: " + e.getMessage());
+        }
 
 		try {
 			for (GameLobby lobby : lobbyMap.values()) {

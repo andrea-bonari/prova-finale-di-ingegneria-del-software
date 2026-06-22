@@ -27,7 +27,6 @@ public abstract class FSM <T extends State<?>> {
      */
     private final Map<T, Map<Class<? extends Event>, Function<Event, T>>> transitions = new HashMap<>();
 
-
     /**
      * Creates a new FSM initialized in the given state.
      *
@@ -50,7 +49,6 @@ public abstract class FSM <T extends State<?>> {
         transitions.computeIfAbsent(from, k -> new HashMap<>()).put(eventType, e -> factory.apply(eventType.cast(e)));
     }
 
-
     /**
      * Handles an incoming event and performs a transition if one is registered.
      * <p>
@@ -69,9 +67,7 @@ public abstract class FSM <T extends State<?>> {
         currentState.onExit();
         currentState = factory.apply(e);
         currentState.onEntry();
-
     }
-
 
     /**
      * Forces a transition to the provided state.
@@ -89,8 +85,6 @@ public abstract class FSM <T extends State<?>> {
         currentState = initialState;
     }
 
-
-
     /**
      * Returns the current state.
      *
@@ -104,5 +98,4 @@ public abstract class FSM <T extends State<?>> {
      * @return initial state
      */
     public synchronized T getInitialState() { return initialState; }
-
 }

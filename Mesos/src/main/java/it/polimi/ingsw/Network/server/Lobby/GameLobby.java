@@ -2,6 +2,8 @@ package it.polimi.ingsw.Network.server.Lobby;
 
 import it.polimi.ingsw.Controller.Controller;
 import it.polimi.ingsw.DTOs.DTOMapper;
+import it.polimi.ingsw.DTOs.DatabaseDTO;
+import it.polimi.ingsw.DTOs.LobbyStatusDTO;
 import it.polimi.ingsw.Events.Handlers.GameEventBroker;
 import it.polimi.ingsw.Events.Handlers.GameFSM;
 import it.polimi.ingsw.Model.Game;
@@ -10,8 +12,10 @@ import it.polimi.ingsw.Network.common.events.Event;
 import it.polimi.ingsw.Network.common.events.Event.EventSender;
 import it.polimi.ingsw.Network.common.packets.EndGamePacket;
 import it.polimi.ingsw.Network.common.packets.GamePacket;
+import it.polimi.ingsw.Network.common.packets.LobbyStatusPacket;
 import it.polimi.ingsw.Network.common.packets.Packet;
 import it.polimi.ingsw.Network.server.ConnectionManager;
+import it.polimi.ingsw.Utils.Database;
 import it.polimi.ingsw.Utils.Logger;
 
 import java.util.*;
@@ -21,7 +25,9 @@ public class GameLobby extends Lobby {
     private final Controller controller;
     private final Set<String> disconnectedPlayers;
     private Timer soloTimer = null;
-    private final int SOLO_TIMEOUT = 30000;
+	private final int SOLO_TIMEOUT = 30000;
+	private Timer emptyLobbyTimer=null;
+	private final int EMPTY_TIMEOUT=10000;
 
     public GameLobby(String lobbyId, ConnectionManager connectionManager) {
         super(lobbyId, connectionManager);
@@ -32,6 +38,15 @@ public class GameLobby extends Lobby {
         this.controller.setGameFSM(new GameFSM(this.controller, eventBroker));
         this.disconnectedPlayers = new HashSet<>();
     }
+
+	public LobbyStatusDTO.LobbyEntryDTO getStatus()
+	{
+		return new LobbyStatusDTO.LobbyEntryDTO(
+				this.getLobbyId(),
+				this.controller.getPlayers().stream().map(Player::getNickname).toList(),
+				this.controller.getMaxPlayers()
+		);
+	}
 
     @Override
     public synchronized void registerPlayer(String username, Consumer<Packet> sendHandler) throws IllegalStateException {
@@ -60,6 +75,19 @@ public class GameLobby extends Lobby {
 
     public void handleDisconnection(String username) {
         synchronized (controller) {
+			if(disconnectedPlayers.contains(username)) return;
+
+			if(!controller.hasGameStarted())
+			{
+				controller.removePlayer(username);
+				removePlayer(username);
+
+				broadcast(new LobbyStatusPacket(getStatus()));
+
+				if(controller.getPlayers().isEmpty()) connectionManager.destroyGameLobby(getLobbyId());
+
+				return;
+			}
 
 			boolean wasCurrentPlayer=controller.getCurrentPlayer().getNickname().equals(username);
 			controller.disconnect(controller.getPlayer(username));
@@ -69,19 +97,45 @@ public class GameLobby extends Lobby {
 			if (wasCurrentPlayer)
 			{
 				//Se era ultimo del turno, forza cambio stato
-
-				controller.getPlayerOrder().forEach(p -> System.out.println(p.getNickname()));
-				if (controller.getPlayerOrder().isEmpty()) {
-					controller.skipState();
-					Logger.debug("Skip State");
-				}
+				if (controller.getPlayerOrder().isEmpty()) controller.skipState();
 
 				broadcast(new GamePacket(controller.gameSnapshot()));
-			} else {
-				Logger.debug("Silent disconnection");
 			}
 
-            if (controller.getPlayers().size() - disconnectedPlayers.size() == 1) {
+			int activePlayers=controller.getPlayers().size()-disconnectedPlayers.size();
+
+			if(activePlayers==0)
+			{
+				if(soloTimer!=null)
+				{
+					soloTimer.cancel();
+					soloTimer=null;
+				}
+
+				if(emptyLobbyTimer==null)
+				{
+					Logger.info("Lobby "+getLobbyId()+" is empty. Start remove timer.");
+					emptyLobbyTimer=new Timer();
+					emptyLobbyTimer.schedule(new TimerTask() {
+						@Override
+						public void run()
+						{
+							synchronized(controller)
+							{
+								if(controller.getPlayers().size()-disconnectedPlayers.size()==0)
+								{
+									Logger.info("Closing lobby: "+getLobbyId());
+									connectionManager.destroyGameLobby(getLobbyId());
+								}
+							}
+						}
+					}, EMPTY_TIMEOUT);
+					return;
+				}
+			}
+
+            if(activePlayers==1)
+			{
 
                 if (soloTimer==null) {
                     soloTimer = new Timer();
@@ -104,9 +158,16 @@ public class GameLobby extends Lobby {
 
     public void handleReconnection(String username) {
         synchronized (controller) {
+
+			if(emptyLobbyTimer!=null)
+			{
+				emptyLobbyTimer.cancel();
+				emptyLobbyTimer=null;
+			}
+
 			disconnectedPlayers.remove(username);
 			controller.reconnect(controller.getPlayer(username));
-			sendToPlayer(username, new GamePacket(controller.gameSnapshot()));
+			broadcast(new GamePacket(controller.gameSnapshot()));
 
 			if(soloTimer!=null)
 			{
@@ -119,7 +180,11 @@ public class GameLobby extends Lobby {
     public void endGameForSoloPlayer() {
         Player lastManStanding = controller.getPlayers()
                 .stream()
-                .filter(p -> !disconnectedPlayers.contains(p.getNickname())).toList().getFirst();
+                .filter(p -> !disconnectedPlayers.contains(p.getNickname()))
+				.findFirst()
+				.orElse(null);
+
+		if(lastManStanding==null) return;
 
         lastManStanding.calculateFinalScore();
         controller.lastManStandingToDB(lastManStanding);
@@ -127,8 +192,10 @@ public class GameLobby extends Lobby {
         controller.getPlayers()
                 .stream()
                 .filter(p -> !disconnectedPlayers.contains(p.getNickname()))
-                .findFirst().ifPresent(winner -> broadcast(new EndGamePacket(DTOMapper.toDTO(List.of(winner)))));
+                .findFirst().ifPresent(winner -> broadcast(new EndGamePacket(DTOMapper.toDTO(List.of(winner)),
+						new DatabaseDTO(Database.getInstance().getLeaderBoard(controller.getMaxPlayers())))));
 
+		connectionManager.destroyGameLobby(getLobbyId());
     }
 
     public Controller getController() {

@@ -29,9 +29,9 @@ public interface ViewInterface
 	/**
 	 * Asks the player to enter a username (blocking).<p>
 	 * Called in a retry loop until the server accepts it.
-	 * 
+	 * @param session active network session
+	 * @param controller client controller managing local state
 	 * @param retry {@code true} if the previous attempt was rejected (e.g., due to a duplicate username)
-	 * @return the username chosen by the player
 	 */
 	void askPlayerUsername(Session session, ClientController controller, boolean retry);
 
@@ -68,16 +68,19 @@ public interface ViewInterface
 	 * Injects the required domain model and asset dependencies into the view.
 	 * @param cards the complete catalogue of cards
 	 * @param path the complete setup of offer cards
+	 * @param controller the reference of the clientController
 	 */
-	void setDependencies(HashMap<String, Card> cards, List<OfferCard> path);
+	void setDependencies(HashMap<String, Card> cards, List<OfferCard> path, ClientController controller);
 
 	void askPickCards(Session session, int[] cardsAmount);
 
 	void askPlaceTotem(Session session);
 
-	void askLobbySelection(Session session, List<String> availableLobbies);
+	void askLobbySelection(Session session, LobbyStatusDTO dto);
 
-	void updateLobbyStatus(LobbyStatusDTO dto);
+	void askReturnToLobby(Session session);
+
+	void updateLobbyStatus(LobbyStatusDTO.LobbyEntryDTO dto);
 
 	void setPlayer(Player me);
 

@@ -74,7 +74,6 @@ public class SocketConnector extends Thread implements AutoCloseable {
                         }
 					} catch (Exception _) {
                     } finally {
-                        connectionManager.removePlayer(uuid);
                         clientSockets.remove(socket);
                         try { socket.close(); } catch (IOException _) {}
                     }

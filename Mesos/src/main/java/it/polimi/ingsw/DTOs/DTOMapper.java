@@ -37,6 +37,7 @@ public class DTOMapper
 				player.getNickname(),
 				player.getFood(),
 				player.getPrestigePoint(),
+				player.connected,
 				player.getTribe().getCards().stream().map(Card::getId).toList());
 	}
 
@@ -141,18 +142,6 @@ public class DTOMapper
 		List<Integer> bonus=toc.getSlotsWithBonus();
 
 		return new TurnOrderCardDTO(slots, bonus);
-	}
-
-	public static LobbyStatusDTO toDTO(List<Player> players, int maxPlayers)
-	{
-		if(players==null)
-			throw new NullPointerException("Players list can't be null");
-
-		List<String> lobbyPlayers=players.stream()
-				.map(Player::getNickname)
-				.toList();
-
-		return new LobbyStatusDTO("", lobbyPlayers, maxPlayers);
 	}
 
 	public static LeaderBoardDTO toDTO(List<Player> players)

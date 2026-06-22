@@ -2,7 +2,12 @@ package it.polimi.ingsw.View.TUI;
 
 import it.polimi.ingsw.DTOs.GameDTO;
 import it.polimi.ingsw.DTOs.OfferCardDTO;
+import it.polimi.ingsw.Exceptions.InvalidCardSelectionException;
+import it.polimi.ingsw.Exceptions.NotEnoughFoodException;
 import it.polimi.ingsw.Model.Cards.Card;
+import it.polimi.ingsw.Model.Cards.TribeCard;
+import it.polimi.ingsw.Model.Player;
+import it.polimi.ingsw.Utils.InputValidator;
 
 import java.util.*;
 
@@ -10,12 +15,14 @@ import java.util.*;
  * Handles all console input reading for the TUI.<p>
  * This class know nothing about networking on rendering: it read raw input
  * from {@link Scanner}, validates it and returns typed results.
- * Error message are delegating to {@link TUIRenderer} so that formatting stays contralised.
+ * Error message are delegating to {@link TUIRenderer} so that formatting stays centralised.
  */
 public class InputHandler 
 {
 	private final Scanner scanner;
 	private final TUIRenderer renderer;
+	private Player me;
+	private HashMap<String, Card> cards;
 
 	public InputHandler(Scanner scanner, TUIRenderer renderer)
 	{
@@ -23,9 +30,20 @@ public class InputHandler
 		this.renderer=renderer;
 	}
 
+	/**
+	 * Sets the contextual game dependencies needed to validate specific input steps.
+	 * @param me the local player instance representing the user
+	 * @param cards the complete registry mapping card IDs to {@link Card} objects
+	 */
+	public void setDependencies(Player me, HashMap<String, Card> cards)
+	{
+		this.me=me;
+		this.cards=cards;
+	}
+
 	//GENERIC INPUT
 	/**
-	 * Blocks untill the user types exactly one character that belongs to {@code valid}.
+	 * Blocks until the user types exactly one character that belongs to {@code valid}.
 	 * @param valid list of valid characters
 	 * @return the chosen character
 	 */
@@ -45,6 +63,7 @@ public class InputHandler
 	/**
 	 * Reads a non-blank line, re-prompting on empty input.
 	 * @param errorMessage message to display if input is empty
+	 * @return the non-blank string entered by the user
 	 */
 	public String readNonBlankLine(String errorMessage)
 	{
@@ -58,6 +77,15 @@ public class InputHandler
 
 			renderer.showError(errorMessage);
 		}
+	}
+
+	/**
+	 * Blocks until the user presses Enter.
+	 */
+	public void readReturn()
+	{
+		renderer.showPrompt();
+		scanner.nextLine();
 	}
 
 	//DOMAIN SPECIFIC INPUT
@@ -83,27 +111,26 @@ public class InputHandler
 	/**
 	 * Asks a player to choose cards from the upper/lower row.
 	 * @param state current game state (used to read the rows)
-	 * @param cards full card catalogue (used to filter out event cards)
 	 * @param amount how many cards must be picked from the rows, index 0: upper, index 1: lower
 	 * @return the list of chosen card IDs
 	 */
-	public List<String> readCardPicks(GameDTO state, HashMap<String, Card> cards ,int[] amount)
+	public List<String> readCardPicks(GameDTO state ,int[] amount)
 	{
-		Map<Integer, String> pickableUpper=buildPickable(state.upperRow(), cards, amount[0]>0);
-		Map<Integer, String> pickableLower=buildPickable(state.lowerRow(), cards, amount[1]>0);
+		Map<Integer, String> pickableUpper=buildPickable(state.upperRow(), amount[0]>0);
+		Map<Integer, String> pickableLower=buildPickable(state.lowerRow(), amount[1]>0);
 
-		renderer.showPickCardsPrompt(amount[0], amount[1], pickableUpper, pickableLower);
+		renderer.showPickCardsPrompt(amount[0], amount[1]);
 
 		return pickCards(pickableUpper, pickableLower, amount[0], amount[1]);
 	}
 
 	/**
 	 * Interactive loop that collects the exact number of cards requested.
-	 * @param upperRow
-	 * @param lowerRow
-	 * @param upperAmount
-	 * @param lowerAmount
-	 * @return
+	 * @param upperRow map of available of upper row positions to card IDs
+	 * @param lowerRow map of available of lower row positions to card IDs
+	 * @param upperAmount exact number of cards required from the upper row
+	 * @param lowerAmount exact number of cards required from the lower row
+	 * @return a list containing the chosen card IDs
 	 */
 	private List<String> pickCards(Map<Integer, String> upperRow, Map<Integer, String> lowerRow, int upperAmount, int lowerAmount)
 	{
@@ -141,9 +168,15 @@ public class InputHandler
 					else if(!upperRow.containsKey(index)) renderer.showError("Invalid upper position.");
 					else
 					{
-						chosen.add(upperRow.get(index));
-						upperRow.remove(index);
-						pickedUpper++;
+						Card card=cards.get(upperRow.get(index));
+
+						if(isValidCard(card))
+						{
+							me.addToTribe((TribeCard)card);
+							chosen.add(upperRow.get(index));
+							upperRow.remove(index);
+							pickedUpper++;
+						}
 					}
 				}
 				case "L" -> {
@@ -151,9 +184,15 @@ public class InputHandler
 					else if(!lowerRow.containsKey(index)) renderer.showError("Invalid lower position.");
 					else
 					{
-						chosen.add(lowerRow.get(index));
-						lowerRow.remove(index);
-						pickedLower++;
+						Card card=cards.get(lowerRow.get(index));
+
+						if(isValidCard(card))
+						{
+							me.addToTribe((TribeCard)card);
+							chosen.add(lowerRow.get(index));
+							lowerRow.remove(index);
+							pickedLower++;
+						}
 					}
 				}
 				default -> renderer.showError("Row must be 'u' or 'l'.");
@@ -167,22 +206,41 @@ public class InputHandler
 	/**
 	 * Builds a position->id map for one row, excluding event cards.
 	 * @param row the row to use
-	 * @param cards lockup table of all cards
-	 * @param active
+	 * @param active checks if this row is currently pickable
 	 * @return a map built on the row card, an empty map if {@code active} is false
 	 */
-	private Map<Integer, String> buildPickable(List<String> row, HashMap<String, Card> cards, boolean active)
+	private Map<Integer, String> buildPickable(List<String> row, boolean active)
 	{
 		if(!active) return Collections.emptyMap();
 
 		Map<Integer, String> map=new LinkedHashMap<>();
 		for(int i=0; i<row.size(); i++)
-		{
-			String id=row.get(i);
-			if(!cards.get(id).isEvent())
-				map.put(i+1, id);
-		}
+			map.put(i+1, row.get(i));
 
 		return map;
+	}
+
+	/**
+	 * Validates whether a specific card can be selected by the player based on game rules.
+	 * @param card the Card entry to validate
+	 * @return {@code true} if the card is eligible for selection, false otherwise
+	 */
+	public boolean isValidCard(Card card)
+	{
+		try
+		{
+			InputValidator.validate(me, card);
+			return true;
+		}
+		catch(InvalidCardSelectionException _)
+		{
+			renderer.showError("You can't pick an event card.");
+		}
+		catch(NotEnoughFoodException _)
+		{
+			renderer.showError("You don't have enough food to buy this building.");
+		}
+
+		return false;
 	}
 }

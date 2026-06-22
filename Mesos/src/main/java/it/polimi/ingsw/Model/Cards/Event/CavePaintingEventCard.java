@@ -5,6 +5,8 @@ import it.polimi.ingsw.Model.Cards.Visitors.Character.ArtistCollector;
 import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
 
+import java.util.List;
+
 /**
  * Class defining the Cave Painting Event Card
  */
@@ -61,4 +63,30 @@ public class CavePaintingEventCard extends EventCard {
 	{
 		return "EVENT, cave painting: gain "+prestigePerArtist+" Prestige Points if you have >="+minArtists+" artists. Lose "+penalty+" if you have fewer artists.";
 	}
+
+    @Override
+    public List<String> getTexturePaths() {
+        return List.of(
+				"proprietary/cards_fronts/cave_painting.png",
+				String.format("proprietary/cards_details/cave_painting_icons_%d_%d.png", penalty, prestigePerArtist)
+        );
+    }
+
+    @Override
+    public String getName() {
+        return "Cave Painting";
+    }
+
+    @Override
+    public String getDescription() {
+        return """
+				To gain Prestige Points with this Event, you must have a minimum number of Artists, as indicated by the Event card.
+				
+				If you have the number of Artists indicated by the Event Card in the top line, you lose the amount of Prestige Points indicated.
+				
+				If, on the other hand, you have the number of Artists indicated in the lower line, you gain the indicated amount of Prestige Points for each of your Artists.
+				
+				In this case, you would gain %d Prestige Points if you have %d or more Artists, otherwise you would lose %d Prestige Points.
+				""".formatted(prestigePerArtist, minArtists, penalty);
+    }
 }

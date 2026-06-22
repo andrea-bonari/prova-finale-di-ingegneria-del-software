@@ -2,6 +2,7 @@ package it.polimi.ingsw.Main;
 
 import it.polimi.ingsw.Client.ClientConfig;
 import it.polimi.ingsw.Client.ClientController;
+import it.polimi.ingsw.View.GUIView;
 import it.polimi.ingsw.View.TUIView;
 import it.polimi.ingsw.View.ViewInterface;
 
@@ -48,7 +49,7 @@ public class MainClient
 
 		ViewInterface view = switch (config.UI) {
 			case "tui" -> new TUIView();
-			case "gui" -> /* REPLACE WHEN GUI IS IMPLEMENTED */ new TUIView();
+			case "gui" -> GUIView.getInstance();
 			default -> throw new IllegalStateException("Unexpected UI type: " + config.UI);
 		};
 

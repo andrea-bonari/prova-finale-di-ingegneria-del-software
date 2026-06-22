@@ -1,7 +1,5 @@
 package it.polimi.ingsw.Model;
 
-import it.polimi.ingsw.DTOs.DTOMapper;
-import it.polimi.ingsw.DTOs.OfferCardDTO;
 import it.polimi.ingsw.Exceptions.InvalidCardSelectionException;
 import it.polimi.ingsw.Exceptions.InvalidGameStateException;
 import it.polimi.ingsw.Exceptions.InvalidPlayerCountException;
@@ -20,7 +18,7 @@ import java.util.List;
  */
 public class Game
 {
-	public static final int MAX_ROUND=10;
+	public static final int MAX_ROUND=2;
 
 	private final List<Player> players;
 	private Board board;
@@ -125,20 +123,18 @@ public class Game
 	//------------------GAME STATE HELPERS------------------
 	/**
 	 * Refills the upper row of the board by drawing cards from the tribe deck
-	 * until it reaches the expected size based on the number oof players.<p>
-	 * If a card from a new era is drawn, {@link #handleEraChange} is triggered
+	 * until it reaches the expected size based on the number of players.<p>
+	 * If a card from a new era shown, {@link #handleEraChange} is triggered
 	 */
 	private void refillUpperRow()
 	{
-		int currentUpperRowSize=(int) board.getUpperRow().stream().filter(c -> !c.isBuilding()).count();
-
-		for(int i=currentUpperRowSize; i<players.size()+4 && !tribeDeck.isEmpty(); i++)
+		for(int i=0; i<players.size()+4 && !tribeDeck.isEmpty(); i++)
 		{
 			Card c=tribeDeck.draw();
 			board.addToUpperRow(c);
 
-			if(c.getEra()!=currentEra)
-				handleEraChange(c.getEra());
+			if(c.getEra()!=tribeDeck.currentEra())
+				handleEraChange(tribeDeck.currentEra());
 		}
 	}
 
@@ -172,42 +168,6 @@ public class Game
 		players.forEach(Player::calculateFinalScore);
 	}
 
-	/**
-	 * Return the winner(s) of the game.<p>
-	 * In case of a tie on prestige points, the player(s) with the most food win.
-	 * @return the list of the winning players
-	 */
-	public List<Player> getWinners()
-	{
-		List<Player> leaderBoard=getLeaderBoard();
-		if(leaderBoard.isEmpty())
-			return new ArrayList<>();
-
-		Player firstPlace=leaderBoard.getFirst();
-
-		return leaderBoard.stream()
-				.filter(p -> p.getPrestigePoint()==firstPlace.getPrestigePoint()
-									&& p.getFood()==firstPlace.getFood())
-				.toList();
-	}
-
-	/**
-	 * Return the complete leaderboard of the players.<p>
-	 * Ordered in descending order of prestige points amount.
-	 * In case of a tie on prestige points, the player(s) with the most food win.
-	 * @return ordered list of players (the first in the winner)
-	 */
-	public List<Player> getLeaderBoard()
-	{
-		return players.stream().sorted((p1, p2) -> {
-			int scoreCompare=Integer.compare(p2.getPrestigePoint(), p1.getPrestigePoint());
-			if(scoreCompare!=0)
-				return scoreCompare;
-
-			return Integer.compare(p2.getFood(), p1.getFood());
-		}).toList();
-	}
-
 	//------------------EVENTS MANAGER------------------
 	/**
 	 * Resolve all events cards in the lower row for the current round.<p>
@@ -217,8 +177,6 @@ public class Game
 	 */
 	private void resolveEvents()
 	{
-		// Note, check state in controller
-
 		List<EventCard> sustenanceEvent=new ArrayList<>();
 		List<EventCard> otherEvent=new ArrayList<>();
 
@@ -272,25 +230,19 @@ public class Game
 	//------------------PATH CARD MANAGER------------------
     /**
 	 * Execute the action associated with the offer card occupied by the given player.<p>
-	 * Applies the instant food reward directly to the player and returns a DTO describing
-	 * the card selection actions to be resolved by the caller.
+	 * Applies the instant food reward directly to the player that occupied the card
 	 * @param player the player whose offer card action is being executed
-	 * @return an {@link OfferCardDTO} containing the number of cards
-	 * selectable from the upper and lower rows
 	 */
-    public OfferCardDTO executePathAction(Player player)
+    public void executeInstantAction(Player player)
 	{
 		OfferCard offerCard=path.getOfferCard(player);
-
-        player.addFood(offerCard.getFoodAmount());
-
-		return DTOMapper.toDTO(offerCard);
+		if(offerCard!=null)
+			player.addFood(offerCard.getFoodAmount());
 	}
 
 	/**
 	 * Complete the current player's path action by removing their totem from the
 	 * path and placing it back on the turn order card.<p>
-	 * If all players have completed their actions, the game return to PLACE TOTEM phase.
 	 * @param player the player completing the action
 	 * @throws IllegalStateException if the game isn't in the correct phase
 	 */
@@ -376,20 +328,6 @@ public class Game
 	public boolean removePlayer(String nickname)
 	{
 		return players.removeIf(p -> p.getNickname().equals(nickname));
-	}
-
-	/**
-	 * Returns the player with the given nickname, or null if not found.
-	 * 
-	 * @param nickname
-	 * @return the player with the given nickname, or null if not found
-	 */
-	public Player getPlayer(String nickname)
-	{
-		return players.stream()
-					  .filter(p -> p.getNickname().equals(nickname))
-					  .findFirst()
-					  .orElse(null);
 	}
 
 	/**

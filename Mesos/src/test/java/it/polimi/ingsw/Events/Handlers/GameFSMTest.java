@@ -30,6 +30,7 @@ public class GameFSMTest {
         controller = new Controller(game, broker);
         fsm = new GameFSM(controller, broker);
         controller.setGameFSM(fsm);
+		controller.setMaxPlayers(2);
     }
 
     @AfterEach
@@ -201,6 +202,7 @@ public class GameFSMTest {
      */
     @Test
     void concurrentAdding() {
+		controller.setMaxPlayers(4);
 
         Thread t1 = new Thread(() -> {
             controller.addPlayer(new Player("Gandalf", "The Gray"));

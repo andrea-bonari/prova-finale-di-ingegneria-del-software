@@ -5,6 +5,7 @@ import it.polimi.ingsw.Model.Game;
 import it.polimi.ingsw.Model.Player;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -58,6 +59,9 @@ public class ShamanRitualEventCard extends EventCard {
 
         for(Player p:game.getPlayers())
         {
+			if (!p.connected)
+				continue;
+
             int value=icons.get(p);
 
             //double if the player have most stars icons, else nothing is added
@@ -80,4 +84,30 @@ public class ShamanRitualEventCard extends EventCard {
 		return "EVENT, shamanic ritual: the player with the most icons in their tribe gains "+reward+" Prestige Points. The player with the fewest icons in their tribe loses "+penalty+" Prestige Points. " +
 				"In case of a tie, all tied players gain or lose the indicate Prestige Points.";
 	}
+
+    @Override
+    public List<String> getTexturePaths() {
+        return List.of(
+				"proprietary/cards_fronts/shamanic_ritual.png",
+            	String.format("proprietary/cards_details/shamanic_ritual_icons_%d_%d.png", reward, penalty)
+        );
+    }
+
+    @Override
+    public String getName() {
+        return "Shamanic Ritual";
+    }
+
+    @Override
+    public String getDescription() {
+        return """
+				The player with the most star icons in their tribe gains the Prestige Points indicated on the Event card.
+				
+				The player with the fewest star icons in their tribe loses the indicated Prestige Points.
+				
+				In case of a tie, all tied players gain or lose the indicated Prestige Points.
+				
+				In this case, the player(s) with the most star icons in their tribe would gain %d Prestige Points, while the player(s) with the fewest star icons in their tribe would lose %d Prestige Points.
+				""".formatted(reward, penalty);
+    }
 }

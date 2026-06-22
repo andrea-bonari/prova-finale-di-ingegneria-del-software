@@ -3,6 +3,9 @@ package it.polimi.ingsw.Model.Cards.Character;
 import it.polimi.ingsw.Model.Cards.CharacterCard;
 import it.polimi.ingsw.Model.Cards.Visitors.Character.CharacterCardVisitor;
 
+import java.util.List;
+import java.util.Random;
+
 /**
  * Class defining the inventor character card
  */
@@ -50,4 +53,29 @@ public class InventorCard extends CharacterCard
     public void accept(CharacterCardVisitor visitor) {
         visitor.visit(this);
     }
+
+	@Override
+	public List<String> getTexturePaths() {
+		int variant = new Random(getId().hashCode()).nextInt(2) + 1;
+		
+		return List.of(
+			String.format("proprietary/cards_fronts/inventor_%d.png", variant),
+				"proprietary/cards_fronts/card_wrapper_trl.png",
+				String.format("proprietary/cards_details/inventor_icons_%s.png", inventionIcon.toString().toLowerCase())
+		);
+	}
+
+	@Override
+	public String getName() {
+		return "Inventor";
+	}
+
+	@Override
+	public String getDescription() {
+		return """
+				At the end of the game, Inventors provide a number of Prestige Points equal to the number of Inventors in your tribe multiplied by the number of different Invention icons you have.
+				
+				There are 10 different Invention icons.
+				""";
+	}
 }

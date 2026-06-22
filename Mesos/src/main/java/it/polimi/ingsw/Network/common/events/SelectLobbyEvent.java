@@ -26,8 +26,7 @@ public class SelectLobbyEvent implements Event {
 				gameLobby=connectionManager.createNewLobby(selectedLobbyId, maxPlayers);
 			else { //existing lobby
 				if(gameLobby.getPlayerCount()>=gameLobby.getController().getMaxPlayers()) {
-					connectionManager.sendToPlayer(sender.uuid(), new ErrorPacket("Lobby is full."));
-					connectionManager.sendToPlayer(sender.uuid(), new InitLobbyPacket(connectionManager.getAvailableLobbies(), sender.uuid()));
+					connectionManager.sendToPlayer(sender.uuid(), new InitLobbyPacket(connectionManager.lobbiesStatus(), sender.uuid(), true));
 					return;
 				}
 			}
@@ -41,11 +40,10 @@ public class SelectLobbyEvent implements Event {
 			//game start or lobby state
 			if(gameLobby.getController().canStartGame()) {
 				gameLobby.getController().requestStartGame();
-
 				gameLobby.broadcast(new GamePacket(gameLobby.getController().gameSnapshot()));
 			}
 			else
-				gameLobby.broadcast(new LobbyStatusPacket(gameLobby.getController().lobbyStatusSnapshot()));
+				gameLobby.broadcast(new LobbyStatusPacket(gameLobby.getStatus()));
 
 		} catch (Exception e) {
 			connectionManager.sendToPlayer(sender.uuid(),

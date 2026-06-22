@@ -3,8 +3,16 @@ package it.polimi.ingsw.Model.Cards.Building.OnEndGameEffect;
 import it.polimi.ingsw.Model.Cards.Building.BuildingEffect;
 import it.polimi.ingsw.Model.Player;
 
+/**
+ * Endgame scoring building effect that adds a flat, unconditional bonus
+ * to the player's score.
+ */
 public class Add25Points implements BuildingEffect
 {
+	/**
+	 * Awards a static bonus of 25 Prestige Points to the player.
+	 * @param player the {@link Player} whose endgame score is being calculated
+	 */
 	@Override
 	public void onEndGame(Player player)
 	{
@@ -14,6 +22,6 @@ public class Add25Points implements BuildingEffect
 	@Override
 	public String toString()
 	{
-		return "At the end of the game, you gain 25 PP.";
+		return "At the end of the game, you gain 25 Prestige Points.";
 	}
 }

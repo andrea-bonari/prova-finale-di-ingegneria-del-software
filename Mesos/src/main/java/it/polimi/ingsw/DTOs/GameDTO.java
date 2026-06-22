@@ -1,6 +1,7 @@
 package it.polimi.ingsw.DTOs;
 
 import it.polimi.ingsw.Model.Cards.OfferCard;
+import it.polimi.ingsw.Model.Cards.TurnOrderCard;
 import it.polimi.ingsw.Model.Game;
 
 import java.io.Serializable;
@@ -11,7 +12,7 @@ import java.util.List;
  * @param gameState the current state of the game
  * @param round the current round number
  * @param era the current era of the game
- * @param turnOrderCard snapshot of the {@link it.polimi.ingsw.Model.Cards.TurnOrderCard}, including slot occupancy and bonuses
+ * @param turnOrderCard snapshot of the {@link TurnOrderCard}, including slot occupancy and bonuses
  * @param path list of {@link OfferCardDTO} representing the path; the building effect (onEndRound) is a custom {@link OfferCard} in the last position
  * @param upperRow list of card IDs representing the upper row of the board
  * @param lowerRow list of card IDs representing the lower row of the board
@@ -26,4 +27,10 @@ public record GameDTO(String gameState,
 					  List<String> upperRow,
 					  List<String> lowerRow,
 					  List<String> turnOrder,
-					  List<PlayerDTO> players) implements Serializable {}
+					  List<PlayerDTO> players) implements Serializable
+{
+	public int connectedPlayers()
+	{
+		return (int)players.stream().filter(PlayerDTO::isConnected).count();
+	}
+}

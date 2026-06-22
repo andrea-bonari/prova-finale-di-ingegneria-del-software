@@ -1,14 +1,12 @@
 package it.polimi.ingsw.Client;
 
-import it.polimi.ingsw.DTOs.DatabaseDTO;
 import it.polimi.ingsw.DTOs.GameDTO;
-import it.polimi.ingsw.DTOs.LeaderBoardDTO;
-import it.polimi.ingsw.DTOs.LobbyStatusDTO;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.TribeCard;
 import it.polimi.ingsw.Model.Player;
 import it.polimi.ingsw.Network.client.Session;
 import it.polimi.ingsw.Network.client.SessionFactory;
+import it.polimi.ingsw.Network.common.packets.Packet;
 import it.polimi.ingsw.Network.common.packets.PacketHandlerContext;
 import it.polimi.ingsw.Utils.CardLoader;
 import it.polimi.ingsw.Utils.States.PickCardState;
@@ -18,7 +16,6 @@ import it.polimi.ingsw.View.ViewInterface;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
-import java.util.UUID;
 
 /**
  * Controller responsible for coordinating the communication between the server, the local game state, and the user view.<p>
@@ -34,7 +31,7 @@ import java.util.UUID;
  * The controller maintains a local copy of:
  * <ul>
  *     <li>The current {@link GameDTO}</li>
- *     <li>The local {@link ClientPlayer}</li>
+ *     <li>The local {@link Player}</li>
  *     <li>All available cards loaded from resources</li>
  * </ul>
  * Communication with the server is event-driven and relies on packets received
@@ -56,6 +53,7 @@ public class ClientController implements PacketHandlerContext
 	private String pendingUsername;
     private Runnable pendingAction=null;
 
+	private boolean lobbySelectionActive=false;
 	private boolean inUsernamePhase=true;
 
 	public ClientController(ClientConfig config, ViewInterface view) throws IOException
@@ -69,21 +67,35 @@ public class ClientController implements PacketHandlerContext
 	 * The execution flow consists of:
 	 * <ol>
 	 *     <li>Initializing the view dependencies</li>
-	 *     <li>Connecting to the server</li>
+	 *     <li>Starting the heartbeat background task</li>
 	 *     <li>Executing the username handshake</li>
+	 *     <li>Connecting to the server</li>
 	 *     <li>Entering the main packet-processing loop</li>
 	 * </ol>
 	 * Incoming packets are consumed from the {@link EventBus} and delegated
 	 * to the appropriate view or local synchronization logic.
+	 * This method blocks indefinitely until the client is terminated
 	 * @throws InterruptedException if the client thread is interrupted while waiting for packets
 	 * @throws IOException if an I/O error occurs during initialization
 	 */
 	public void run() throws InterruptedException, IOException
 	{
-		view.setDependencies(cards, CardLoader.loadPath());
+		//SHUTDOWN hook
+		Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+			try {session.disconnect();}
+			catch(Exception ignored) { }
+		}));
 
-		//connection
+		view.setDependencies(cards, CardLoader.loadPath(), this);
+
+		//CONNECTION
 		session=connectToServer();
+
+		//HB start
+		Heartbeat heartbeat = new Heartbeat(() -> view.showError("Lost connection to server"));
+		Thread heartbeatThread = new Thread(heartbeat);
+		heartbeatThread.setDaemon(true);
+		heartbeatThread.start();
 
 		Thread pingThread = new Thread(() -> {
 			while (true) {
@@ -93,23 +105,31 @@ public class ClientController implements PacketHandlerContext
 				} catch (Exception _) { }
 			}
 		});
-
-        pingThread.setDaemon(true);
+		pingThread.setDaemon(true);
 		pingThread.start();
-
-        Heartbeat heartbeat = new Heartbeat(() -> view.showError("Lost connection to server"));
-        Thread heartbeatThread = new Thread(heartbeat);
-        heartbeatThread.setDaemon(true);
-        heartbeatThread.start();
 
 		view.intro();
 		view.askPlayerUsername(session, this, false);
 
-		//game loop
-		while(true)
+		//MAIN LOOP
+		while(!Thread.currentThread().isInterrupted())
 		{
-			bus.take().execute(this);
+			try
+			{
+				Packet packet=bus.take();
+
+				if(packet==null) break;
+
+				packet.execute(this);
+			}
+			catch(Exception e)
+			{
+				e.printStackTrace();
+			}
 		}
+
+		heartbeatThread.interrupt();
+		pingThread.interrupt();
 	}
 
 	//CONNECTION
@@ -146,61 +166,71 @@ public class ClientController implements PacketHandlerContext
 		}
 	}
 
-	//TURN LOGIC
+	//GETTER & SETTER
+	@Override
+	public Session getSession() {return session;}
+
+	@Override
+	public ViewInterface getView() {return view;}
+
+	@Override
+	public ClientController getClientController() {return this;}
+
+	@Override
+	public Player getLocalPlayer() {return me;}
+
+	@Override
+	public void setLocalPlayer(Player player) {me=player;}
+
+	@Override
+	public String getPendingUsername() {return pendingUsername;}
+
+	/**
+	 * Sets the temporary username chosen by the user during the initial handshake phase,
+	 * pending availability confirmation and official registration from the server.
+	 * @param username the username requested by the local player
+	 */
+	public void setPendingUsername(String username) {pendingUsername=username;}
+
+	@Override
+	public boolean isInUsernamePhase() {return inUsernamePhase;}
+
+	@Override
+	public void setInUsernamePhase(boolean active) {inUsernamePhase=active;}
+
+	@Override
+	public void setLobbySelectionActive(boolean active) {lobbySelectionActive=active;}
+
+	@Override
+	public Runnable getPendingAction() {return pendingAction;}
+
+	@Override
+	public void clearPendingAction() {pendingAction=null;}
+
+	@Override
+	public void setLastGameState(GameDTO dto) {lastState=dto;}
+
+	//DOMAIN LOGIC
 	/**
 	 * Checks whether the local player is currently the active player.<p>
 	 * The active player is assumed to be the first player in the turn order list.
 	 * @return {@code true} if it is the local player's turn; {@code false} otherwise
 	 */
-	private boolean isMyTurn()
+	@Override
+	public synchronized boolean isMyTurn()
 	{
-		if(lastState.turnOrder()==null || lastState.turnOrder().isEmpty())
+		if(lastState==null || lastState.turnOrder()==null || lastState.turnOrder().isEmpty())
 			return false;
 
 		return lastState.players().getFirst().id().equals(me.getId());
 	}
 
 	/**
-	 * Execute the action requested by the current game state.<p>
-	 * Depending on the active state, the controller delegates the
-	 * interaction to the corresponding view method
-	 */
-	private void performAction()
-	{
-		switch(lastState.gameState())
-		{
-			case TotemPlacingState.STATE_NAME -> pendingAction=() -> view.askPlaceTotem(session);
-			case PickCardState.STATE_NAME -> pendingAction=() ->view.askPickCards(session, getRequestAmount());
-			default -> pendingAction=null;
-		}
-        if(pendingAction!=null)
-            pendingAction.run();
-	}
-
-	/**
-	 * Retrieves the amount of cards that the local player is allowed to pick from the upper and lower boards row.<p>
-	 * The information is extracted from the path cell currently occupied by the local player.
-	 * @return an array where:
-	 * <ul>
-	 *     <li>index: {@code 0} represents the allowed upper-row amount</li>
-	 *     <li>index: {@code 1} represents the allowed lower-row amount</li>
-	 * </ul>
-	 */
-	private int[] getRequestAmount()
-	{
-		return lastState.path().stream()
-				.filter(c -> (c.occupantID()!=null && c.occupantID().equals(me.getId())))
-				.findFirst()
-				.map(c -> new int[] {c.upperAmount(), c.lowerAmount()})
-				.orElse(new int[]{0,0});
-	}
-
-	//LOCAL STATE SYNC
-	/**
-	 * Syncs the local {@link ClientPlayer} (food, prestige, new tribe cards)
+	 * Syncs the local {@link Player} (food, prestige, new tribe cards)
 	 * @param dto the latest {@link GameDTO} to sync
 	 */
-	private void updateLocalPlayer(GameDTO dto)
+	@Override
+	public synchronized void updateLocalPlayer(GameDTO dto)
 	{
 		if(me==null)
 		{
@@ -231,6 +261,59 @@ public class ClientController implements PacketHandlerContext
 	}
 
 	/**
+	 * Execute the action requested by the current game state.<p>
+	 * Depending on the active state, the controller delegates the
+	 * interaction to the corresponding view method
+	 */
+	@Override
+	public synchronized void executeCurrentTurnAction()
+	{
+		if(lastState==null) return;
+
+		if(lastState.connectedPlayers()==1)
+		{
+			clearPendingAction();
+			view.showMessage("You're the last player in game, so your turn is suspended. Waiting for players reconnection");
+			return;
+		}
+
+		switch(lastState.gameState())
+		{
+			case TotemPlacingState.STATE_NAME -> {
+				pendingAction= () -> view.askPlaceTotem(session);
+				pendingAction.run();
+			}
+			case PickCardState.STATE_NAME -> {
+				pendingAction= () -> view.askPickCards(session, getRequestAmount());
+				pendingAction.run();
+			}
+			default -> clearPendingAction();
+		}
+	}
+
+	/**
+	 * Retrieves the amount of cards that the local player is allowed to pick from the upper and lower boards row.<p>
+	 * The information is extracted from the path cell currently occupied by the local player.
+	 * @return an array where:
+	 * <ul>
+	 *     <li>index: {@code 0} represents the allowed upper-row amount</li>
+	 *     <li>index: {@code 1} represents the allowed lower-row amount</li>
+	 * </ul>
+	 */
+	private int[] getRequestAmount()
+	{
+		if(me==null || lastState==null)
+			return new int[] {0,0};
+
+		return lastState.path().stream()
+				.filter(c -> (c.occupantID()!=null && c.occupantID().equals(me.getId())))
+				.findFirst()
+				.map(c -> new int[] {c.upperAmount(), c.lowerAmount()})
+				.orElse(new int[]{0,0});
+	}
+
+	//HELPER
+	/**
 	 * Creates a lookup table that associates each card ID with its corresponding card instance.
 	 * @param cards the list of cards to index
 	 * @return a {@link HashMap} mapping card IDs to cards
@@ -244,77 +327,4 @@ public class ClientController implements PacketHandlerContext
 
 		return table;
 	}
-
-	public void setPendingUsername(String username)
-	{
-		this.pendingUsername=username;
-	}
-
-	public String getPendingUsername()
-	{
-		return pendingUsername;
-	}
-
-    public Session  getSession()
-    {
-        return session;
-    }
-
-    @Override
-    public void askLobbySelection(List<String> lobbies, UUID id)
-    {
-		inUsernamePhase=false;
-
-		if(this.me==null)
-		{
-			this.me=new Player(id.toString(), this.pendingUsername);
-			view.setPlayer(me);
-		}
-        view.askLobbySelection(session, lobbies);
-    }
-
-    @Override
-    public void updateLobbyStatus(LobbyStatusDTO dto) {
-        view.updateLobbyStatus(dto);
-    }
-
-    @Override
-    public void onGameUpdate(GameDTO dto) {
-		pendingAction=null;
-
-        updateLocalPlayer(dto);
-        lastState = dto;
-        view.update(dto);
-
-        if (isMyTurn())
-		{
-			try{
-				Thread.sleep(100);
-			}
-			catch(InterruptedException ignored) {}
-
-			performAction();
-		}
-    }
-
-    @Override
-    public void showError(String error) {
-        view.showError(error);
-
-		if(inUsernamePhase)
-			view.askPlayerUsername(session, this, true);
-
-		if(pendingAction!=null)
-			pendingAction.run();
-    }
-
-    @Override
-    public void onEndGame(LeaderBoardDTO dto) {
-        view.showLeaderBoard(dto);
-    }
-
-    public void sendLeaderBoard(DatabaseDTO dto)
-    {
-        view.showGlobalLeaderBoard(dto);
-    }
 }
