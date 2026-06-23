@@ -1,8 +1,9 @@
 package it.polimi.ingsw.Events;
 
+/**
+ * Event that is sent when a player places a totem on the board.
+ */
 public class PlaceTotemEvent extends Event {
-
-
     /**
      * Class Constructor.
      *

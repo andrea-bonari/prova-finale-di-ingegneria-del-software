@@ -11,6 +11,10 @@ public class GamePacket implements Packet {
 
     private final GameDTO dto;
 
+	/**
+	 * Constructs a new GamePacket with the specified game state data transfer object.
+	 * @param dto the game state data transfer object
+	 */
     public GamePacket(GameDTO dto) {
         this.dto = dto;
     }

@@ -26,19 +26,34 @@ public class ShamanCard extends CharacterCard
 		this.ritualIcons=ritualIcons;
 	}
 
+	/**
+	 * @return the number of ritual icons of the shaman card
+	 */
 	public int getRitualIcons() {return ritualIcons;}
 
+	/**
+	 * @return a string representation of the card, including its type and the number of ritual icons.
+	 */
 	@Override
 	public String toString()
 	{
 		return "SHAMAN, ritual icons: "+ritualIcons+".";
 	}
 
+	/**
+	 * Accepts a visitor that can perform operations on this card, following the Visitor design pattern.
+	 * 
+	 * @param visitor the visitor that will visit this card
+	 */
     @Override
     public void accept(CharacterCardVisitor visitor) {
         visitor.visit(this);
     }
 
+	/**
+	 * Provides the texture paths for the shaman card, typically used for rendering the card's visual representation in the game interface.
+	 * @return a list of strings representing the file paths to the textures associated with this shaman
+	 */
 	@Override
 	public List<String> getTexturePaths() {
 		int variant = new Random(getId().hashCode()).nextInt(2) + 1;
@@ -50,11 +65,19 @@ public class ShamanCard extends CharacterCard
 		);
 	}
 
+	/**
+	 * Returns the name of the character card, which is "Shaman" in this case.
+	 * @return the name of the character card
+	 */
 	@Override
 	public String getName() {
 		return "Shaman";
 	}
 
+	/**
+	 * Provides a detailed description of the shaman card's effects and interactions within the game, particularly regarding its role in the Shamanic Ritual Event and how the number of ritual icons affects prestige points.
+	 * @return a string containing the description of the shaman card's effects
+	 */
 	@Override
 	public String getDescription() {
 		return """

@@ -24,14 +24,31 @@ public abstract class CharacterCard extends TribeCard
 		this.playersNumber=playersNumber;
 	}
 
+	/**
+	 * @return the minimum number of players this card can be played with
+	 */
 	public int getPlayersNumber() {return playersNumber;}
 
+	/**
+	 * @return a list containing this card instance, allowing for polymorphic treatment of character cards
+	 * in contexts where a collection of character cards is expected.
+	 */
 	@Override
 	public List<CharacterCard> asCharacter() {return List.of(this);}
 
 	//methods for derived classes
+	/**
+	 * @return the number of shaman icons present on this card, defaulting to 0 for cards without shaman icons
+	 */
 	public int getShamanIcons() {return 0;}
+	/**
+	 * @return the type of invention icon present on this card, defaulting to null for cards without invention icons
+	 */
 	public InventorCard.InventorIconType getInventionIcon() {return null;}
 
+	/**
+	 * @param visitor the visitor instance implementing the operation to be performed on this card
+	 * @return the result of the visitor's operation on this card, allowing for double dispatch
+	 */
     public abstract void accept(CharacterCardVisitor visitor);
 }

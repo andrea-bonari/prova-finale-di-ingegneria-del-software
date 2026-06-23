@@ -1,14 +1,11 @@
 package it.polimi.ingsw.Utils.States;
 
 import it.polimi.ingsw.Controller.Controller;
-import it.polimi.ingsw.Events.Handlers.EventBroker;
 
 /**
  * State in which the current player chooses where to place the totem.
  */
 public class TotemPlacingState extends State<Controller> {
-
-    private final EventBroker<?> gameEventBroker;
 
 	public static final String STATE_NAME="TotemPlacingState";
 
@@ -16,13 +13,14 @@ public class TotemPlacingState extends State<Controller> {
      * Creates the totem-placing state.
      *
      * @param controller game controller context
-     * @param gameEventBroker event broker associated with the game lifecycle
      */
-    public TotemPlacingState(Controller controller, EventBroker<?> gameEventBroker) {
+    public TotemPlacingState(Controller controller) {
         super(controller);
-        this.gameEventBroker = gameEventBroker;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -30,12 +28,17 @@ public class TotemPlacingState extends State<Controller> {
         return true;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int hashCode() {
         return getClass().hashCode();
     }
 
-
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String toString() {
         return  "TotemPlacingState";

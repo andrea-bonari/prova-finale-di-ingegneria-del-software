@@ -21,17 +21,29 @@ public class ArtistCard extends CharacterCard
 		super(era, id, playersNumber);
 	}
 
+	/**
+	 * @return a string representation of the card.
+	 */
 	@Override
 	public String toString()
 	{
 		return "ARTIST.";
 	}
 
+	/**
+	 * Accepts a visitor that can perform operations on this card, following the Visitor design pattern.
+	 * 
+	 * @param visitor the visitor that will visit this card
+	 */
     @Override
     public void accept(CharacterCardVisitor visitor) {
         visitor.visit(this);
     }
 
+	/**
+	 * Provides the texture paths for the artist card, typically used for rendering the card's visual representation in the game interface.
+	 * @return a list of strings representing the file paths to the textures associated with this artist
+	 */
 	@Override
 	public List<String> getTexturePaths() {
 		int variant = new Random(getId().hashCode()).nextInt(2) + 1;
@@ -42,11 +54,19 @@ public class ArtistCard extends CharacterCard
 				"proprietary/cards_details/artist_icons.png");
 	}
 
+	/**
+	 * Returns the name of the character card, which is "Artist" in this case.
+	 * @return the name of the character card
+	 */
 	@Override
 	public String getName() {
 		return "Artist";
 	}
 
+	/**
+	 * Provides a detailed description of the artist card's effects and interactions within the game, particularly during the Cave Paintings Event and at the end of the game.
+	 * @return a string containing the description of the artist card's effects
+	 */
 	@Override
 	public String getDescription() {
 		return """

@@ -5,11 +5,19 @@ package it.polimi.ingsw.Exceptions;
  */
 public class SlotAlreadyOccupiedException extends RuntimeException
 {
+	/**
+	 * Class Constructor
+	 * @param message the message to be shown when the exception is thrown.
+	 */
 	public SlotAlreadyOccupiedException(String message)
 	{
 		super(message);
 	}
 
+	/**
+	 * Class Constructor
+	 * @param slot the slot number that is already occupied.
+	 */
 	public SlotAlreadyOccupiedException(int slot)
 	{
 		super("Slot "+slot+" is already occupied.");

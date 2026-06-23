@@ -30,6 +30,9 @@ public class Game
 	private int currentEra;
 	private int currentRound;
 
+	/**
+	 * Constructs a new Game instance with an empty player list and initializes the game state variables.
+	 */
 	public Game()
 	{
 		this.players=new ArrayList<>();

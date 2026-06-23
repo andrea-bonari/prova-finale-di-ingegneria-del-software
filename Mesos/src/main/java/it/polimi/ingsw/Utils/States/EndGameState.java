@@ -1,33 +1,33 @@
 package it.polimi.ingsw.Utils.States;
 
 import it.polimi.ingsw.Controller.Controller;
-import it.polimi.ingsw.Events.Handlers.EventBroker;
 
 /**
  * Final state reached when the game ends.
  */
 public class EndGameState extends State<Controller> {
 
-    private EventBroker<?> gameEventBroker;
-
     /**
      * Creates the end-game state.
      *
      * @param controller game controller context
-     * @param gameEventBroker event broker associated with the game lifecycle
      */
-    public EndGameState(Controller controller, EventBroker<?> gameEventBroker) {
+    public EndGameState(Controller controller) {
         super(controller);
-        this.gameEventBroker = gameEventBroker;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public void onEntry() {
         context.endGame();
         context.updateDB();
     }
 
-
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -35,11 +35,17 @@ public class EndGameState extends State<Controller> {
         return true;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int hashCode() {
         return getClass().hashCode();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String toString() {
         return  "EndGameState";

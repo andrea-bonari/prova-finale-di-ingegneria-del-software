@@ -1,14 +1,11 @@
 package it.polimi.ingsw.Utils.States;
 
 import it.polimi.ingsw.Controller.Controller;
-import it.polimi.ingsw.Events.Handlers.EventBroker;
 
 /**
  * State in which players resolve card-picking actions.
  */
 public class PickCardState extends State<Controller> {
-
-	private final EventBroker<?> gameEventBroker;
 
 	public static final String STATE_NAME="PickCardState";
 
@@ -16,14 +13,14 @@ public class PickCardState extends State<Controller> {
      * Creates the pick-card state.
      *
      * @param controller game controller context
-     * @param gameEventBroker event broker associated with the game lifecycle
      */
-    public PickCardState(Controller controller, EventBroker<?> gameEventBroker) {
+    public PickCardState(Controller controller) {
         super(controller);
-        this.gameEventBroker = gameEventBroker;
     }
 
-
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -31,12 +28,17 @@ public class PickCardState extends State<Controller> {
         return true;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int hashCode() {
         return getClass().hashCode();
     }
 
-
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String toString() {
         return  "PickCardState";

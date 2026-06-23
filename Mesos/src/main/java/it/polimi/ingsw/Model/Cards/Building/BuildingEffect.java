@@ -76,6 +76,10 @@ public interface BuildingEffect
 	 */
 	default void onEndTurn(Player player,boolean hasFoodBonus) {}
 
+	/**
+	 * Provides the texture paths for the building effect, typically used for rendering the card's visual representation in the game interface.
+	 * @return a list of strings representing the file paths to the textures associated with this building effect
+	 */
 	default List<String> getTexturePaths() {
 		return List.of(String.format("proprietary/cards_details/building_%s.png", getClass().getSimpleName().toLowerCase()));
 	}

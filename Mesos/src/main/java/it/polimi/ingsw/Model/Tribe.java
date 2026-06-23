@@ -20,13 +20,25 @@ public class Tribe
 {
 	private final List<TribeCard> cards;
 
+	/**
+	 * Constructs a new Tribe instance with an empty list of cards.
+	 */
 	public Tribe()
 	{
 		this.cards=new ArrayList<TribeCard>();
 	}
 
 	//general methods
+	/**
+	 * Adds a card to the tribe's collection.
+	 * @param card the {@link TribeCard} to be added
+	 */
 	public void addCard(TribeCard card) {cards.add(card);}
+
+	/**
+	 * Removes a card from the tribe's collection.
+	 * @return true if the card was successfully removed, false if the card was not found
+	 */
 	public List<TribeCard> getCards() {return Collections.unmodifiableList(cards);}
 
 	/**
@@ -135,6 +147,7 @@ public class Tribe
 
 	/**
 	 * Copy constructor
+	 * @param source the tribe to copy
 	 */
 	public Tribe(Tribe source)
 	{

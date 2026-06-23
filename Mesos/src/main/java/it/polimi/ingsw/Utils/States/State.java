@@ -18,7 +18,6 @@ public abstract class State <T> {
         this.context = context;
     }
 
-
     /**
      * Hook invoked when the FSM enters this state.
      */

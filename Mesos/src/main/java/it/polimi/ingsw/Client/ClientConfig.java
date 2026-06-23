@@ -1,5 +1,8 @@
 package it.polimi.ingsw.Client;
 
+/**
+ * Configuration class for the client.
+ */
 public class ClientConfig
 {
 	public final String connectionType;
@@ -7,6 +10,13 @@ public class ClientConfig
 	public final int port;
 	public final String UI;
 
+	/**
+	 * Class Constructor
+	 * @param connectionType Whether the client should connect to the server via RMI or Socket.
+	 * @param host The host of the server to connect to.
+	 * @param port The port of the server to connect to.
+	 * @param UI The type of UI to use for the client (TUI or GUI).
+	 */
 	public ClientConfig(String connectionType, String host, int port, String UI)
 	{
 		this.connectionType=connectionType;

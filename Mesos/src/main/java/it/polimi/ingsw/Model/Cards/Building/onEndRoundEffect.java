@@ -41,6 +41,9 @@ public class onEndRoundEffect implements BuildingEffect
 		return DTOMapper.toDTO(action);
 	}
 
+	/**
+	 * 
+	 */
 	@Override
 	public String toString()
 	{

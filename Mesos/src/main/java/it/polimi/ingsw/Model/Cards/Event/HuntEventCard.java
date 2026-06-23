@@ -26,6 +26,9 @@ public class HuntEventCard extends EventCard {
         this.prestigePerHunter = prestigePerHunter;
     }
 
+    /**
+     * @return the prestige points obtained for each hunter
+     */
     public int getPrestigePerHunter() { return prestigePerHunter; }
 
     /**
@@ -48,12 +51,19 @@ public class HuntEventCard extends EventCard {
         }
     }
 
+    /**
+     * @return a string representation of the card, including its type and the associated prestige points for each hunter.
+     */
 	@Override
 	public String toString()
 	{
 		return "EVENT, hunt: take 1 Food token and gain the amount of "+prestigePerHunter+" Prestige Points for each Hunter in your tribe.";
 	}
 
+    /**
+     * Provides the texture paths for the hunt event card, typically used for rendering the card's visual representation in the game interface.
+     * @return a list of strings representing the file paths to the textures associated with this event
+     */
     @Override
     public List<String> getTexturePaths() {
         return List.of(
@@ -62,11 +72,18 @@ public class HuntEventCard extends EventCard {
         );
     }
 
+    /**
+     * @return the name of the event card, which is "Hunt" in this case.
+     */
     @Override
     public String getName() {
         return "Hunt";
     }
 
+    /**
+     * Provides a detailed description of the hunt event card's effects and interactions within the game, particularly regarding its role in awarding prestige points based on the number of hunters a player has.
+     * @return a string containing the description of the hunt event card's effects
+     */
     @Override
     public String getDescription() {
         return """

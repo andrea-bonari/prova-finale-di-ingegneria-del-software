@@ -53,9 +53,15 @@ public class ClientController implements PacketHandlerContext
 	private String pendingUsername;
     private Runnable pendingAction=null;
 
-	private boolean lobbySelectionActive=false;
 	private boolean inUsernamePhase=true;
 
+	/** 
+	 * Class Constructor
+	 * 
+	 * @param config The configuration settings for the client, including connection type, host, port, and UI preference.
+	 * @param view The user interface implementation that will be used for interaction with the player.
+	 * @throws IOException if an I/O error occurs during initialization of the client controller.
+	 */
 	public ClientController(ClientConfig config, ViewInterface view) throws IOException
 	{
 		this.config=config;
@@ -199,7 +205,7 @@ public class ClientController implements PacketHandlerContext
 	public void setInUsernamePhase(boolean active) {inUsernamePhase=active;}
 
 	@Override
-	public void setLobbySelectionActive(boolean active) {lobbySelectionActive=active;}
+	public void setLobbySelectionActive(boolean active) { }
 
 	@Override
 	public Runnable getPendingAction() {return pendingAction;}

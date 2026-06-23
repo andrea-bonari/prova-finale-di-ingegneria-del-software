@@ -29,6 +29,10 @@ public record GameDTO(String gameState,
 					  List<String> turnOrder,
 					  List<PlayerDTO> players) implements Serializable
 {
+	/**
+	 * Counts the number of connected players in the game.
+	 * @return the number of connected players
+	 */
 	public int connectedPlayers()
 	{
 		return (int)players.stream().filter(PlayerDTO::isConnected).count();

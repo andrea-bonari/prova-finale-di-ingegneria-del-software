@@ -11,6 +11,11 @@ public class EndGamePacket implements Packet {
     private final LeaderBoardDTO leaderBoard;
 	private final DatabaseDTO databaseDTO;
 
+	/**
+	 * Constructs a new EndGamePacket with the specified leaderboard and database information.
+	 * @param leaderBoardDTO the leaderboard information for the match that just ended
+	 * @param databaseDTO the global leaderboard information from the database
+	 */
     public EndGamePacket(LeaderBoardDTO leaderBoardDTO, DatabaseDTO databaseDTO) {
 		this.leaderBoard=leaderBoardDTO;
 		this.databaseDTO=databaseDTO;

@@ -40,14 +40,49 @@ public class OfferCard
 		this.occupant=null;
 	}
 
+	/**
+	 * @return the identifier of the card
+	 */
 	public char getId() {return id;}
+
+	/**
+	 * @return the player occupying the card, or null if the card is not occupied
+	 */
 	public Player getOccupant() {return occupant;}
+
+	/**
+	 * @return the unique identifier string of the player occupying the card, or null if the card is not occupied
+	 */
 	public String getOccupantId() {return occupant!=null ? occupant.getId() : null;}
+
+	/**
+	 * @return the minimum number of players required for this card to be used
+	 */
 	public int getPlayersNumber() {return playersNumber;}
+
+	/**
+	 * @return the amount of food the card gives
+	 */
 	public int getFoodAmount() {return foodAmount;}
+
+	/**
+	 * @return the amount of cards the player can choose from the upper row
+	 */
 	public int getUpperAmount() {return upperAmount;}
+
+	/**
+	 * @return the amount of cards the player can choose from the lower row
+	 */
 	public int getLowerAmount() {return lowerAmount;}
+
+	/**
+	 * @return true if the card is occupied, false otherwise
+	 */
 	public boolean isOccupied() {return occupant!=null;}
+
+	/**
+	 * Removes the player's totem from this card, making it unoccupied.
+	 */
 	public void removeTotem() {this.occupant=null;}
 
 	/**
@@ -62,6 +97,9 @@ public class OfferCard
 		this.occupant=player;
 	}
 
+	/**
+	 * @return a string representation of the card's effects, describing the resources or cards it provides
+	 */
 	@Override
 	public String toString()
 	{

@@ -19,6 +19,9 @@ public class Add25Points implements BuildingEffect
 		player.addPrestige(25);
 	}
 
+	/**
+	 * Provides a string representation of the building effect, describing its functionality in terms of game mechanics.
+	 */
 	@Override
 	public String toString()
 	{

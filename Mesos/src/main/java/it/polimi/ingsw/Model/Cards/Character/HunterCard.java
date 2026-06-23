@@ -42,17 +42,30 @@ public class HunterCard extends CharacterCard
 		}
 	}
 
+	/**
+	 * @return a string representation of the card, indicating whether it has an immediate food bonus.
+	 */
 	@Override
 	public String toString()
 	{
 		return "HUNTER"+(hasImmediateFoodBonus?", has immediate food.":".");
 	}
 
+	/**
+	 * Accepts a visitor that can perform operations on this card, following the Visitor design pattern.
+	 * 
+	 * @param visitor the visitor that will visit this card
+	 */
     @Override
     public void accept(CharacterCardVisitor visitor) {
         visitor.visit(this);
     }
 
+	/**
+	 * Provides the texture paths for the hunter card, typically used for rendering the card's visual representation in the game interface.
+	 *
+	 * @return a list of strings representing the file paths to the textures associated with this hunter
+	 */
 	@Override
 	public List<String> getTexturePaths() {
 		int variant = new Random(getId().hashCode()).nextInt(2) + 1;
@@ -72,11 +85,19 @@ public class HunterCard extends CharacterCard
 		}
 	}
 
+	/**
+	 * Returns the name of the character card, which is "Hunter" in this case.
+	 * 
+	 * @return the name of the character card
+	 */
 	@Override
 	public String getName() {
 		return "Hunter";
 	}
 
+	/**
+	 * Provides a detailed description of the hunter card's effects and interactions within the game, particularly regarding its immediate food bonus and its role during the Hunt Event.
+	 */
 	@Override
 	public String getDescription() {
 		return """

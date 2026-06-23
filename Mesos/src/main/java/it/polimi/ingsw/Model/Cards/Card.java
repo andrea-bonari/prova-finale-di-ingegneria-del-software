@@ -25,22 +25,38 @@ public abstract class Card implements TexturedAsset
 		this.id=id;
 	}
 
+	/**
+	 * @return the texture paths associated with this card for GUI rendering
+	 */
     @Override
     public List<String> getTexturePaths() {
         return null;
     }
 
+	/**
+	 * @return the name of this card for GUI display
+	 */
     @Override
     public String getName() {
         return null;
     }
 
+	/**
+	 * @return the description of this card for GUI display
+	 */
     @Override
     public String getDescription() {
         return null;
     }
 
+	/**
+	 * @return the game era classification of this card
+	 */
 	public int getEra() {return this.era;}
+
+	/**
+	 * @return the unique identifier string of this card
+	 */
 	public String getId() {return this.id;}
 
 	/**

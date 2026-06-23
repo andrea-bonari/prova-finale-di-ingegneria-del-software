@@ -53,11 +53,17 @@ public class TurnOrderCard
 		};
 	}
 
+	/**
+	 * @return the list of slots, where each slot can be occupied by a player or be empty (null)
+	 */
 	public List<Player> getSlots()
 	{
 		return slots;
 	}
 
+	/**
+	 * @return the list of bonuses for each slot
+	 */
 	public List<Integer> getSlotsWithBonus()
 	{
 		return slotsWithBonus;

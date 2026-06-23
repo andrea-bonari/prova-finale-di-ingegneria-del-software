@@ -31,14 +31,44 @@ public class Player
 	private boolean shamanDoublePP=false;
 	private int bonusShamanIcons=0;
 
+	/**
+	 * @return true if the player is immune to shaman penalties, false otherwise
+	 */
 	public boolean hasShamanPenaltyImmune() {return shamanPenaltyImmune;}
+
+	/**
+	 * Sets the player's immunity to shaman penalties.
+	 * @param shamanPenaltyImmune true to grant immunity, false to remove it
+	 */
 	public void setShamanPenaltyImmune(boolean shamanPenaltyImmune) {this.shamanPenaltyImmune=shamanPenaltyImmune;}
+
+	/**
+	 * @return true if the player has the shaman double prestige points effect, false otherwise
+	 */
 	public boolean hasShamanDoublePP() {return shamanDoublePP;}
+
+	/**
+	 * Sets the player's shaman double prestige points effect.
+	 * @param shamanDoublePP true to enable double prestige points, false to disable it
+	 */
 	public void setShamanDoublePP(boolean shamanDoublePP) {this.shamanDoublePP=shamanDoublePP;}
+
+	/**
+	 * @return the bonus shaman icons granted to the player
+	 */
 	public int getBonusShamanIcons() {return bonusShamanIcons;}
+
+	/**
+	 * @param amount the new amount of bonus shaman icons to set for the player
+	 */
 	public void setBonusShamanIcons(int amount) {this.bonusShamanIcons=amount;}
 
 
+	/**
+	 * Constructs a new Player instance with the specified identifier and nickname, initializing the player's tribe, food, and prestige points.
+	 * @param id the unique identifier of the player
+	 * @param nickname the display nickname of the player
+	 */
 	public Player(String id, String nickname)
 	{
 		this.id=id;
@@ -48,7 +78,14 @@ public class Player
 		this.prestigePoint=0;
 	}
 
+	/**
+	 * @return the unique identifier of the player
+	 */
 	public String getId() {return id;}
+
+	/**
+	 * @return the display nickname of the player
+	 */
 	public String getNickname() {return nickname;}
 
 	/**
@@ -240,6 +277,10 @@ public class Player
 		return tribe.getBuildings();
 	}
 
+	/**
+	 * @param player the player to compare with
+	 * @return true if both players have the same id and nickname, false otherwise
+	 */
 	public boolean equals(Player player)
 	{
 		return this.id.equals(player.getId()) && this.nickname.equals(player.getNickname());
@@ -247,6 +288,7 @@ public class Player
 
 	/**
 	 * Copy constructor for input validation
+	 * @param source the player to copy
 	 */
 	public Player(Player source)
 	{

@@ -15,12 +15,16 @@ public class Heartbeat implements Runnable {
     private Runnable onTimeout;
     private volatile long lastHeartbeat = System.currentTimeMillis();
 
+    /**
+     * Class Constructor
+     * @param onTimeout Action to execute when the heartbeat timeout is exceeded.
+     */
     public Heartbeat(Runnable onTimeout) {
         this.onTimeout = onTimeout;
     }
 
 	/**
-	 * Updates the timestamp of the last received heartbeat.<p>
+	 * Updates the timestamp of the last received heartbeat.
 	 * Should be called whenever a valid "pong" message is received from the server.
 	 */
     private void recordPong() {

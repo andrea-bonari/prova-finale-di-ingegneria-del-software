@@ -30,7 +30,14 @@ public class ShamanRitualEventCard extends EventCard {
         this.penalty = penalty;
     }
 
+    /**
+     * @return the reward gained from the event
+     */
     public int getReward() { return reward; }
+
+    /**
+     * @return the penalty inflicted from the event (if not rewarded)
+     */
     public int getPenalty() { return penalty; }
 
     /**
@@ -78,6 +85,9 @@ public class ShamanRitualEventCard extends EventCard {
         }
     }
 
+    /**
+     * @return a string representation of the card, including its type and the associated reward and penalty for the shaman ritual event.
+     */
 	@Override
 	public String toString()
 	{
@@ -85,6 +95,10 @@ public class ShamanRitualEventCard extends EventCard {
 				"In case of a tie, all tied players gain or lose the indicate Prestige Points.";
 	}
 
+    /**
+     * Provides the texture paths for the shaman ritual event card, typically used for rendering the card's visual representation in the game interface.
+     * @return a list of strings representing the file paths to the textures associated with this event
+     */
     @Override
     public List<String> getTexturePaths() {
         return List.of(
@@ -93,11 +107,18 @@ public class ShamanRitualEventCard extends EventCard {
         );
     }
 
+    /**
+     * @return the name of the event card, which is "Shamanic Ritual" in this case.
+     */
     @Override
     public String getName() {
         return "Shamanic Ritual";
     }
 
+    /**
+     * Provides a detailed description of the shaman ritual event card's effects and interactions within the game, particularly regarding its role in awarding or penalizing prestige points based on the number of shaman icons a player has.
+     * @return a string containing the description of the shaman ritual event card's effects
+     */
     @Override
     public String getDescription() {
         return """

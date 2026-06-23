@@ -5,6 +5,10 @@ package it.polimi.ingsw.Exceptions;
  */
 public class NotEnoughPlayersException extends RuntimeException
 {
+	/**
+	 * Class Constructor
+	 * @param message the message to be shown when the exception is thrown.
+	 */
 	public NotEnoughPlayersException(String message)
 	{
 		super(message);

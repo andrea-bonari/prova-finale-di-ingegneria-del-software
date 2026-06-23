@@ -6,13 +6,27 @@ import it.polimi.ingsw.Network.server.ConnectionManager;
 import it.polimi.ingsw.Network.server.Lobby.GameLobby;
 import it.polimi.ingsw.Network.server.Lobby.Lobby;
 
+/**
+ * Event sent by the client to register a username with the server. This event handles both new user registration and reconnection of previously disconnected players.
+ */
 public class SendUsernameEvent implements Event {
     public final String username;
 
+    /**
+     * Constructs a new SendUsernameEvent with the specified username.
+     * @param username the username to register
+     */
     public SendUsernameEvent(String username) {
         this.username = username;
     }
 
+    /**
+     * Executes the send username event logic by validating the username, checking for reconnections or duplicate usernames, and either registering the new username or sending an error packet back to the client.
+     * 
+     * @param connectionManager the server's connection manager, for sending responses or broadcasting
+     * @param lobby the lobby context in which the event is executed
+     * @param sender the unique identifier of the player who sent the event
+     */
     @Override
     public void execute(ConnectionManager connectionManager, Lobby lobby, EventSender sender) {
         try {

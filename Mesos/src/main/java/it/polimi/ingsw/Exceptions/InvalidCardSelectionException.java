@@ -6,6 +6,10 @@ package it.polimi.ingsw.Exceptions;
  */
 public class InvalidCardSelectionException extends RuntimeException
 {
+	/**
+	 * Class Constructor
+	 * @param message the message to be shown when the exception is thrown.
+	 */
 	public InvalidCardSelectionException(String message)
 	{
 		super(message);

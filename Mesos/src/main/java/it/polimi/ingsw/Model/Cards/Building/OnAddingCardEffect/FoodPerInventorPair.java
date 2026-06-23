@@ -70,6 +70,9 @@ public class FoodPerInventorPair implements BuildingEffect
 		return (int)collector.getCollected().stream().filter(c -> c.getInventionIcon()==icon).count()/2;
 	}
 
+	/**
+	 * Provides a string representation of the building effect, describing its functionality in terms of game mechanics.
+	 */
 	@Override
 	public String toString()
 	{

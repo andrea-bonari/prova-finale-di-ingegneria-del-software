@@ -83,6 +83,9 @@ public class Database
         }
     }
 
+    /**
+     * Initializes the database schema by creating the necessary tables if they do not already exist.
+     */
     private synchronized void initSchema()
     {
         try(Statement stmt=connection.createStatement())
