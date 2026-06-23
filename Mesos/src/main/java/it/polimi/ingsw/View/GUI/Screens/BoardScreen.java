@@ -406,6 +406,8 @@ public class BoardScreen extends Pane implements Screen {
             Platform.runLater(() -> {
                 PickableCardComponent component = buildBoardCard(cardId);
                 topRowCards.add(component);
+
+                component.setLeftClickCallbackToRightClick();
                 deckCard.getChildren().add(component);
                 component.moveToHbox(
                     topRow, 
@@ -418,6 +420,10 @@ public class BoardScreen extends Pane implements Screen {
             sleep(TRANSITION_DURATION);
         });
 
+        Platform.runLater(() -> {
+            topRow.getChildren().forEach(c -> ((PickableCardComponent)c).setLeftClickCallbackToRightClick());
+        });
+        
         Platform.runLater(this::syncHandWithPlayer);
     }
 
