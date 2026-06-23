@@ -24,7 +24,7 @@ public class Heartbeat implements Runnable {
     }
 
 	/**
-	 * Updates the timestamp of the last received heartbeat.<p>
+	 * Updates the timestamp of the last received heartbeat.
 	 * Should be called whenever a valid "pong" message is received from the server.
 	 */
     private void recordPong() {
