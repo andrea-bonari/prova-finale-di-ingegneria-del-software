@@ -76,6 +76,32 @@ The server automatically start both connectors on the default ports:
 - **Socket (TCP):** 56789
 - **RMI:** 1099
 
+#### Database setup
+To setup the database, you need to create a Mysql database named `mesosdb` and a user with the following credentials:
+- **User**: `root`
+- **Password**: unset
+
+We also provide a pre-configured docker-compose.yml file for convenience, you can run the database with:
+
+```sh
+cd Mesos
+docker compose up # runs the DB, press CTRL + C to exit
+```
+
+If you want to run the database in background you can use:
+
+```sh
+cd Mesos
+docker compose up -d # Runs the DB
+docker compose down # Shuts down the DB
+```
+
+We provide a dump pre loaded with some test data, importable with:
+```sh
+mysql -u root -p mesosdb < "deliverables/final/dump/mesos db dump.sql" # Native Mysql
+docker exec -i mesos_db mysql -u root -p mesosdb < "deliverables/final/dump/mesos db dump.sql" # With docker
+```
+
 #### Server with custom port
 ```
 java -jar MainServer.jar --socket-port <port> --rmi-port <port>
