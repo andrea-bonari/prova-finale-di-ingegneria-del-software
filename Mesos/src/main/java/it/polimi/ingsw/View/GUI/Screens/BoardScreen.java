@@ -358,8 +358,6 @@ public class BoardScreen extends Pane implements Screen {
         // Block background loop briefly to let JavaFX finish updating the visual layout tree indices
         sleep(50); 
 
-        // --- STEP 2: RUN ADDITIONS AND SLIDES ---
-        
         // Cards entering the lower row from the deck
         diff.getCardsAddedToLower().forEach(cardId -> {
             Platform.runLater(() -> {
@@ -386,6 +384,8 @@ public class BoardScreen extends Pane implements Screen {
                     .orElse(null);
 
                 if (component == null) return;
+
+                component.setLeftClickCallbackToRightClick();
 
                 topRowCards.remove(component);
                 bottomRowCards.add(component);
@@ -423,33 +423,60 @@ public class BoardScreen extends Pane implements Screen {
 
     // Card picking
     public void askPickCards(Session session, int[] cardsAmount) {
-        this.session = session;
-        cardsToTakeUpper = cardsAmount[0];
-        cardsToTakeLower = cardsAmount[1];
-
-        handComponent.setInstruction(getCardInstruction());
-
-        synchronized (topRowCards) {
-            if (cardsToTakeUpper > 0) {
-                topRowCards.stream()
-                        .filter(c -> !cards.get(c.getCardId()).isEvent())
-                        .forEach(c -> c.setLeftClickCallback(() -> {
-                            if (tryPickCardCallback(c))
-                                takeCard(true, c);
-                        }));
+        // 1. Run on a background thread to wait for visual animations to finish
+        new Thread(() -> {
+            while (true) {
+                synchronized (updateLock) {
+                    if (!updateRunning) break;
+                }
+                try {
+                    Thread.sleep(50);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
             }
-        }
 
-        synchronized (bottomRowCards) {
-            if (cardsToTakeLower > 0) {
-                bottomRowCards.stream()
-                        .filter(c -> !cards.get(c.getCardId()).isEvent())
-                        .forEach(c -> c.setLeftClickCallback(() -> {
-                            if (tryPickCardCallback(c))
-                                takeCard(false, c);
-                        }));
-            }
-        }
+            // 2. Once the board is updated and lists are stable, set the UI state
+            Platform.runLater(() -> {
+                this.session = session;
+                cardsToTakeUpper = cardsAmount[0];
+                cardsToTakeLower = cardsAmount[1];
+
+                handComponent.setInstruction(getCardInstruction());
+
+                synchronized (topRowCards) {
+                    // Clear stale callbacks from previous turns
+                    topRowCards.forEach(c -> c.setLeftClickCallbackToRightClick());
+                    
+                    if (cardsToTakeUpper > 0) {
+                        topRowCards.stream()
+                                .filter(c -> !cards.get(c.getCardId()).isEvent())
+                                .forEach(c -> c.setLeftClickCallback(() -> {
+                                    // Safeguard against rapid double-clicks
+                                    if (cardsToTakeUpper > 0 && tryPickCardCallback(c)) {
+                                        takeCard(true, c);
+                                    }
+                                }));
+                    }
+                }
+
+                synchronized (bottomRowCards) {
+                    // Clear stale callbacks from previous turns
+                    bottomRowCards.forEach(c -> c.setLeftClickCallbackToRightClick());
+                    
+                    if (cardsToTakeLower > 0) {
+                        bottomRowCards.stream()
+                                .filter(c -> !cards.get(c.getCardId()).isEvent())
+                                .forEach(c -> c.setLeftClickCallback(() -> {
+                                    // Safeguard against rapid double-clicks
+                                    if (cardsToTakeLower > 0 && tryPickCardCallback(c)) {
+                                        takeCard(false, c);
+                                    }
+                                }));
+                    }
+                }
+            });
+        }).start();
     }
 
     public boolean tryPickCardCallback(PickableCardComponent card) {
