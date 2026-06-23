@@ -566,7 +566,7 @@ public class BoardScreen extends Pane implements Screen {
         removeCardFromLists(component);
         moveCardToDeck(component);
 
-        if (cardsToTakeUpper <= 0 && cardsToTakeLower <= 0 || cantTakeMoreCards()) {
+        if ((cardsToTakeUpper <= 0 || cantTakeMoreCards(topRowCards)) && cardsToTakeLower <= 0 || cantTakeMoreCards(bottomRowCards)) {
             syncHandWithPlayer();
             try {
                 // Ensure array copy to avoid wiping reference
@@ -578,33 +578,18 @@ public class BoardScreen extends Pane implements Screen {
         }
     }
 
-    public boolean cantTakeMoreCards() {
-        long cardAmounts = 0;
-        synchronized (topRowCards) {
-            synchronized (bottomRowCards) {
-                cardAmounts += topRowCards.stream().filter(c -> {
-                    try {
-                        InputValidator.validate(me, cards.get(c.getCardId()));
-                    } catch (Exception _) {
-                        return false;
-                    }
+    public boolean cantTakeMoreCards(List<PickableCardComponent> row) {
+        synchronized (row) {
+            return row.stream().noneMatch(c -> {
+                try {
+                    InputValidator.validate(me, cards.get(c.getCardId()));
+                } catch (Exception _) {
+                    return false;
+                }
 
-                    return true;
-                }).count();
-
-                cardAmounts += bottomRowCards.stream().filter(c -> {
-                    try {
-                        InputValidator.validate(me, cards.get(c.getCardId()));
-                    } catch (Exception _) {
-                        return false;
-                    }
-
-                    return true;
-                }).count();
-            }
+                return true;
+            });
         }
-
-        return cardAmounts <= 0;
     }
 
     // Totem placement
