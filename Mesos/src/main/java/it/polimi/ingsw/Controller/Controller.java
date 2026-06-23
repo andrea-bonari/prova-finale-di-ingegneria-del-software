@@ -583,7 +583,7 @@ public class Controller
 	 */
 	public GameDTO gameSnapshot()
 	{
-		return DTOMapper.toDTO(game, gameFSM, turnOrder);
+		return DTOMapper.toDTO(game, gameFSM, getPlayerOrder());
 	}
 
 	/**
