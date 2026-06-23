@@ -290,7 +290,6 @@ public class BoardScreen extends Pane implements Screen {
         // Totem positions
         Platform.runLater(() -> {
             diff.getTotemMovesToOfferCard().forEach((playerId, offerCardIndex) -> {
-                OfferCardComponent offerCard = offerCards.get(offerCardIndex);
                 offerCards.stream()
                         .filter(oc -> playerId.equals(oc.getOccupant()))
                         .findFirst()
@@ -299,6 +298,8 @@ public class BoardScreen extends Pane implements Screen {
                 if(offerCardIndex == -1) {
                     return;
                 }
+
+                OfferCardComponent offerCard = offerCards.get(offerCardIndex);
 
                 TotemComponent totem = totemFor(playerId);
                 totem.MoveTo(offerCard.getAbsoluteAnchor(), TRANSITION_DURATION);

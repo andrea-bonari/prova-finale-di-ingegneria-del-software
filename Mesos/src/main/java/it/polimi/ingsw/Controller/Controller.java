@@ -348,7 +348,7 @@ public class Controller
 		game.completePathAction(player);
 		reconnectedPlayer.remove(player);
 
-		if(game.getPathOrder().isEmpty())
+		if(getPlayerOrder().isEmpty())
 			gameEventBroker.publish(new ResolveEvent("Controller"));
 	}
 
@@ -409,7 +409,7 @@ public class Controller
 		game.placeTotem(player, path.get(index).getId());
 		reconnectedPlayer.remove(player);
 
-		if(game.getTotemOrder().isEmpty())
+		if(getPlayerOrder().isEmpty())
 			gameEventBroker.publish(new TakeCardsEvent("Controller"));
 	}
 
@@ -439,23 +439,23 @@ public class Controller
 					}
 		}
 
-		if(order.isEmpty())
-		{
-			if (gameFSM.getCurrentState().getClass().equals(PickCardState.class)) {
-				order.addAll(game.getTotemOrder());
-			}
-			else if (gameFSM.getCurrentState().getClass().equals(TotemPlacingState.class)) {
-				order.addAll(game.getPathOrder());
+		// if(order.isEmpty())
+		// {
+		// 	if (gameFSM.getCurrentState().getClass().equals(PickCardState.class)) {
+		// 		order.addAll(game.getTotemOrder());
+		// 	}
+		// 	else if (gameFSM.getCurrentState().getClass().equals(TotemPlacingState.class)) {
+		// 		order.addAll(game.getPathOrder());
 
-				for(Player p: game.getPlayers())
-					for(BuildingCard bc:p.getBuildings())
-						if(bc.getEffect().onEndRound()!=null)
-						{
-							order.add(p);
-							break;
-						}
-			}
-		}
+		// 		for(Player p: game.getPlayers())
+		// 			for(BuildingCard bc:p.getBuildings())
+		// 				if(bc.getEffect().onEndRound()!=null)
+		// 				{
+		// 					order.add(p);
+		// 					break;
+		// 				}
+		// 	}
+		// }
 
 		if(!reconnectedPlayer.isEmpty())
 		{
@@ -475,6 +475,9 @@ public class Controller
 
 			return finalOrder;
 		}
+
+		order.stream().map(Player::getNickname).forEach(n -> System.out.print(n + " "));
+		System.out.println();
 
 		return order;
 	}
