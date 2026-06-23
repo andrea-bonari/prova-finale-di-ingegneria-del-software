@@ -316,15 +316,18 @@ public class BoardScreen extends Pane implements Screen {
 
         sleep(TRANSITION_DURATION + 50);
 
-        // --- STEP 1: CLEAN ALL REMOVALS FIRST ---
         Platform.runLater(() -> {
-            // Cards taken from offer
             diff.getCardsTakenFromOffer().forEach((cardId, playerId) -> {
-                PickableCardComponent component = Stream.of(topRowCards, bottomRowCards)
-                    .flatMap(List::stream)
-                    .filter(c -> c.getCardId().equals(cardId))
-                    .findFirst()
-                    .orElse(null);
+                PickableCardComponent component;
+                
+                synchronized (topRowCards) {
+                    synchronized (bottomRowCards) {
+                        component = Stream.concat(topRowCards.stream(), bottomRowCards.stream())
+                                .filter(c -> c.getCardId().equals(cardId))
+                                .findFirst()
+                                .orElse(null);
+                    }
+                }
 
                 if (component == null) return;
                 removeCardFromLists(component);
@@ -342,11 +345,16 @@ public class BoardScreen extends Pane implements Screen {
 
             // Cards discarded
             diff.getDiscardedCards().forEach(cardId -> {
-                PickableCardComponent component = Stream.of(topRowCards, bottomRowCards)
-                    .flatMap(List::stream)
-                    .filter(c -> c.getCardId().equals(cardId))
-                    .findFirst()
-                    .orElse(null);
+                PickableCardComponent component;
+
+                synchronized (topRowCards) {
+                    synchronized (bottomRowCards) {
+                        component = Stream.concat(topRowCards.stream(), bottomRowCards.stream())
+                                .filter(c -> c.getCardId().equals(cardId))
+                                .findFirst()
+                                .orElse(null);
+                    }
+                }
 
                 if (component != null) {
                     removeCardFromLists(component);
@@ -372,16 +380,20 @@ public class BoardScreen extends Pane implements Screen {
                     target -> addCardToRow((PickableCardComponent) target, bottomRow)
                 );
             });
+
             sleep(TRANSITION_DURATION);
         });
 
         // Cards sliding from upper to lower row
         diff.getCardsMovedToLower().forEach(cardId -> {
             Platform.runLater(() -> {
-                PickableCardComponent component = topRowCards.stream()
-                    .filter(c -> c.getCardId().equals(cardId))
-                    .findFirst()
-                    .orElse(null);
+                PickableCardComponent component;
+                synchronized (topRowCards) {
+                    component = topRowCards.stream()
+                        .filter(c -> c.getCardId().equals(cardId))
+                        .findFirst()
+                        .orElse(null);
+                }
 
                 if (component == null) return;
 
@@ -398,6 +410,7 @@ public class BoardScreen extends Pane implements Screen {
                     target -> addCardToRow((PickableCardComponent) target, bottomRow)
                 );
             });
+            
             sleep(TRANSITION_DURATION);
         });
 
@@ -421,7 +434,15 @@ public class BoardScreen extends Pane implements Screen {
         });
 
         Platform.runLater(() -> {
-            topRow.getChildren().forEach(c -> ((PickableCardComponent)c).setLeftClickCallbackToRightClick());
+            topRow.getChildren().stream()
+                .filter(c -> c instanceof PickableCardComponent)
+                .map(c -> (PickableCardComponent) c)
+                .forEach(PickableCardComponent::setLeftClickCallbackToRightClick);
+                
+            bottomRow.getChildren().stream()
+                .filter(c -> c instanceof PickableCardComponent)
+                .map(c -> (PickableCardComponent) c)
+                .forEach(PickableCardComponent::setLeftClickCallbackToRightClick);
         });
         
         Platform.runLater(this::syncHandWithPlayer);
@@ -431,7 +452,6 @@ public class BoardScreen extends Pane implements Screen {
 
     // Card picking
     public void askPickCards(Session session, int[] cardsAmount) {
-        // 1. Run on a background thread to wait for visual animations to finish
         new Thread(() -> {
             while (true) {
                 synchronized (updateLock) {
@@ -444,7 +464,6 @@ public class BoardScreen extends Pane implements Screen {
                 }
             }
 
-            // 2. Once the board is updated and lists are stable, set the UI state
             Platform.runLater(() -> {
                 this.session = session;
                 cardsToTakeUpper = cardsAmount[0];
@@ -453,15 +472,14 @@ public class BoardScreen extends Pane implements Screen {
                 handComponent.setInstruction(getCardInstruction());
 
                 synchronized (topRowCards) {
-                    // Clear stale callbacks from previous turns
                     topRowCards.forEach(c -> c.setLeftClickCallbackToRightClick());
                     
                     if (cardsToTakeUpper > 0) {
                         topRowCards.stream()
                                 .filter(c -> !cards.get(c.getCardId()).isEvent())
                                 .forEach(c -> c.setLeftClickCallback(() -> {
-                                    // Safeguard against rapid double-clicks
-                                    if (cardsToTakeUpper > 0 && tryPickCardCallback(c)) {
+                                    // Verify double-click guard
+                                    if (cardsToTakeUpper > 0 && !selectedCards.contains(c.getCardId()) && tryPickCardCallback(c)) {
                                         takeCard(true, c);
                                     }
                                 }));
@@ -469,15 +487,14 @@ public class BoardScreen extends Pane implements Screen {
                 }
 
                 synchronized (bottomRowCards) {
-                    // Clear stale callbacks from previous turns
                     bottomRowCards.forEach(c -> c.setLeftClickCallbackToRightClick());
                     
                     if (cardsToTakeLower > 0) {
                         bottomRowCards.stream()
                                 .filter(c -> !cards.get(c.getCardId()).isEvent())
                                 .forEach(c -> c.setLeftClickCallback(() -> {
-                                    // Safeguard against rapid double-clicks
-                                    if (cardsToTakeLower > 0 && tryPickCardCallback(c)) {
+                                    // Verify double-click guard
+                                    if (cardsToTakeLower > 0 && !selectedCards.contains(c.getCardId()) && tryPickCardCallback(c)) {
                                         takeCard(false, c);
                                     }
                                 }));
@@ -499,10 +516,10 @@ public class BoardScreen extends Pane implements Screen {
     }
 
     private String getCardInstruction() {
-        if (cardsToTakeUpper == 0) {
+        if (cardsToTakeUpper <= 0) {
             return String.format("Pick %d card%s from the lower row",
                     cardsToTakeLower, cardsToTakeLower == 1 ? "" : "s");
-        } else if (cardsToTakeLower == 0) {
+        } else if (cardsToTakeLower <= 0) {
             return String.format("Pick %d card%s from the upper row",
                     cardsToTakeUpper, cardsToTakeUpper == 1 ? "" : "s");
         } else {
@@ -514,17 +531,23 @@ public class BoardScreen extends Pane implements Screen {
 
     private void takeCard(boolean isUpper, PickableCardComponent component) {
         String cardId = component.getCardId();
+        
+        // Final sanity check for double-click logic
+        if (selectedCards.contains(cardId)) return;
+        
+        // Instantly disallow further clicks on the same UI element
+        component.setLeftClickCallbackToRightClick();
 
         if (isUpper) {
             cardsToTakeUpper--;
-            if (cardsToTakeUpper == 0) {
+            if (cardsToTakeUpper <= 0) {
                 synchronized (topRowCards) {
                     topRowCards.forEach(c -> c.setLeftClickCallbackToRightClick());
                 }
             }
         } else {
             cardsToTakeLower--;
-            if (cardsToTakeLower == 0) {
+            if (cardsToTakeLower <= 0) {
                 synchronized (bottomRowCards) {
                     bottomRowCards.forEach(c -> c.setLeftClickCallbackToRightClick());
                 }
@@ -537,10 +560,12 @@ public class BoardScreen extends Pane implements Screen {
         removeCardFromLists(component);
         moveCardToDeck(component);
 
-        if (cardsToTakeUpper == 0 && cardsToTakeLower == 0) {
+        // Safety operator `<=` ensures no frozen state occurs
+        if (cardsToTakeUpper <= 0 && cardsToTakeLower <= 0) {
             syncHandWithPlayer();
             try {
-                session.takeCard(selectedCards);
+                // Ensure array copy to avoid wiping reference
+                session.takeCard(new ArrayList<>(selectedCards)); 
             } catch (Exception _) {
             }
             selectedCards.clear();
