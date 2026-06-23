@@ -24,7 +24,7 @@ public class GetLocalIP {
             while (addresses.hasMoreElements()) {
                 InetAddress addr = addresses.nextElement();
 
-                if (addr instanceof Inet4Address) {
+                if (addr.getClass().equals(Inet4Address.class)) {
                     return addr.getHostAddress();
                 }
             }
