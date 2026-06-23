@@ -24,7 +24,7 @@ public class SetMaxPlayerPerLobby implements Event {
     /**
      * Executes the set max players per lobby event logic by updating the maximum number of players in the game lobby and broadcasting the updated lobby status to all players. If an error occurs, an error packet is sent back to the requesting client.
      *
-     *  @param connectionManager the server's connection manager, for sending responses or broadcasting
+     * @param connectionManager the server's connection manager, for sending responses or broadcasting
      * @param lobby the lobby context in which the event is executed
      * @param sender the unique identifier of the player who sent the event
      */

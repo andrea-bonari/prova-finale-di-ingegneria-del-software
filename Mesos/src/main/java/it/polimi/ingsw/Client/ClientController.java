@@ -1,6 +1,7 @@
 package it.polimi.ingsw.Client;
 
 import it.polimi.ingsw.DTOs.GameDTO;
+import it.polimi.ingsw.Model.Cards.BuildingCard;
 import it.polimi.ingsw.Model.Cards.Card;
 import it.polimi.ingsw.Model.Cards.TribeCard;
 import it.polimi.ingsw.Model.Player;
@@ -290,7 +291,7 @@ public class ClientController implements PacketHandlerContext
 				pendingAction.run();
 			}
 			case PickCardState.STATE_NAME -> {
-				pendingAction= () -> view.askPickCards(session, getRequestAmount());
+				pendingAction= () -> view.askPickCards(session, getRequestAmount(lastState));
 				pendingAction.run();
 			}
 			default -> clearPendingAction();
@@ -306,7 +307,7 @@ public class ClientController implements PacketHandlerContext
 	 *     <li>index: {@code 1} represents the allowed lower-row amount</li>
 	 * </ul>
 	 */
-	private int[] getRequestAmount()
+	private int[] getRequestAmount(GameDTO lastState)
 	{
 		if(me==null || lastState==null)
 			return new int[] {0,0};
@@ -314,8 +315,21 @@ public class ClientController implements PacketHandlerContext
 		return lastState.path().stream()
 				.filter(c -> (c.occupantID()!=null && c.occupantID().equals(me.getId())))
 				.findFirst()
-				.map(c -> new int[] {c.upperAmount(), c.lowerAmount()})
+				.map(c -> new int[] {
+					getRequestAmountFromRow(c.upperAmount(), lastState.upperRow()),
+					getRequestAmountFromRow(c.lowerAmount(), lastState.lowerRow())})
 				.orElse(new int[]{0,0});
+	}
+
+	private int getRequestAmountFromRow(int max, List<String> row) {
+		int count = row.stream()
+			.map(id -> cards.get(id))
+			.filter(card -> !card.isEvent())
+			.filter(card -> card.isBuilding() && ((BuildingCard) card).getCost() <= me.getFood())
+			.toList()
+			.size();
+
+		return Math.min(count, max);
 	}
 
 	//HELPER
