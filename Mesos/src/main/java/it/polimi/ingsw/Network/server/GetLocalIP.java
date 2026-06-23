@@ -12,6 +12,12 @@ import java.util.Enumeration;
  * the connection process
  */
 public class GetLocalIP {
+
+    /**
+     * Returns the local IP address of the server by iterating through the network interfaces and their associated IP addresses. It filters out loopback and inactive interfaces, returning the first IPv4 address found. If no suitable IP address is found, it returns a message indicating that the IP was not found.
+     * @return the local IP address or an error message
+     * @throws SocketException if an error occurs while accessing network interfaces
+     */
     public static String getLocalIP() throws SocketException {
         Enumeration<NetworkInterface> interfaces = NetworkInterface.getNetworkInterfaces();
 
@@ -30,6 +36,6 @@ public class GetLocalIP {
             }
         }
 
-        return "IP non trovato";
+        return "IP not found";
     }
 }

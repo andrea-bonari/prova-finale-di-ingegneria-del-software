@@ -7,7 +7,6 @@ import it.polimi.ingsw.Model.Player;
 
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Handles all console rendering for the TUI.<p>
@@ -20,6 +19,11 @@ public class TUIRenderer
 	private final HashMap<String, Card> cards;
 	private final List<OfferCard> path;
 
+	/**
+	 * Constructs a new TUIRenderer with the provided card catalogues.
+	 * @param cards full card catalogue (for name/type lookup)
+	 * @param path full offerCard catalogue (for offer rendering)
+	 */
 	public TUIRenderer(HashMap<String, Card> cards, List<OfferCard> path)
 	{
 		this.cards=cards;
@@ -401,15 +405,6 @@ public class TUIRenderer
 		}
 	}
 
-	private void printPickable(Map<Integer, String> pickable, String prefix)
-	{
-		pickable.forEach((pos, id) -> {
-			Card card=cards.get(id);
-			System.out.printf("%s\t%s%d) %s%s%s%n",
-				ANSI.CYAN, prefix.toUpperCase(), pos, colorCard(card), card.toString(), ANSI.RESET);
-		});
-	}
-
 	/**
 	 * Color selection router providing distinct formatting wrappers matched to abstract card type variants.
 	 * @param card the card object instance targeted for style coloring evaluation
@@ -437,6 +432,9 @@ public class TUIRenderer
 				.orElse("?");
 	}
 
+	/**
+	 * Clears the console viewport by sending ANSI escape sequences to reset the terminal display.
+	 */
 	private void clear()
 	{
 		System.out.println("\u001B[2J\u001B[H");

@@ -54,13 +54,8 @@ public interface ViewInterface
 	void showError(String error);
 
 	/**
-	 * Display lobby information and possibly prompt user actions.
-	 * @param lobby lobby snapshot
-	 */
-//	void showLobby(LobbyDTO lobby);
-
-	/**
-	 *
+	 * Display the leaderboard at the end of the game, showing the winners and their scores.
+	 * @param winners the data transfer object containing the leaderboard information
 	 */
 	void showLeaderBoard(LeaderBoardDTO winners);
 
@@ -72,19 +67,53 @@ public interface ViewInterface
 	 */
 	void setDependencies(HashMap<String, Card> cards, List<OfferCard> path, ClientController controller);
 
+	/**
+	 * Asks the player to pick cards from the available offer cards on the path.<p>
+	 * The player must select a number of cards equal to the specified {@code cardsAmount}.
+	 * @param session the active network session
+	 * @param cardsAmount the number of cards the player is required to pick
+	 */
 	void askPickCards(Session session, int[] cardsAmount);
 
+	/**
+	 * Asks the player to place a totem on an offer card on the path.
+	 * @param session the active network session
+	 */
 	void askPlaceTotem(Session session);
 
+	/**
+	 * Asks the player to select a lobby from the list of available lobbies. 
+	 * @param session the active network session
+	 * @param dto the data transfer object containing the list of available lobbies
+	 */
 	void askLobbySelection(Session session, LobbyStatusDTO dto);
 
+	/**
+	 * Asks the player to return to the lobby after a game has ended.
+	 * @param session the active network session
+	 */
 	void askReturnToLobby(Session session);
 
+	/**
+	 * Updates the view with the current status of the lobby, including player list and game settings.
+	 * @param dto the data transfer object containing the lobby status information
+	 */
 	void updateLobbyStatus(LobbyStatusDTO.LobbyEntryDTO dto);
 
+	/**
+	 * Sets the reference to the local player instance in the view, allowing the view to personalize the display and interactions for that player.
+	 * @param me the local player instance
+	 */
 	void setPlayer(Player me);
 
+	/**
+	 * Displays the global leaderboard, showing the top players across all games.
+	 * @param winners the data transfer object containing the global leaderboard information
+	 */
     void showGlobalLeaderBoard(DatabaseDTO winners);
 
+	/**
+	 * Displays an introductory message or animation to the player when they first connect to the game.
+	 */
 	void intro();
 }

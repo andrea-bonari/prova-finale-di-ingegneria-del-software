@@ -32,8 +32,19 @@ public class CavePaintingEventCard extends EventCard {
         this.penalty = penalty;
     }
 
+    /**
+     * @return the minimum number of artists required
+     */
     public int getMinArtists() { return minArtists; }
+
+    /**
+     * @return the prestige points obtained for each artist
+     */
     public int getPrestigePerArtist() { return prestigePerArtist; }
+
+    /**
+     * @return the penalty to be inflicted
+     */
     public int getPenalty() { return penalty; }
 
     /**
@@ -58,12 +69,19 @@ public class CavePaintingEventCard extends EventCard {
         }
     }
 
+    /**
+     * @return a string representation of the card, including its type and the associated prestige points and penalties.
+     */
 	@Override
 	public String toString()
 	{
 		return "EVENT, cave painting: gain "+prestigePerArtist+" Prestige Points if you have >="+minArtists+" artists. Lose "+penalty+" if you have fewer artists.";
 	}
 
+    /**
+     * Provides the texture paths for the cave painting event card, typically used for rendering the card's visual representation in the game interface.
+     * @return a list of strings representing the file paths to the textures associated with this event
+     */
     @Override
     public List<String> getTexturePaths() {
         return List.of(
@@ -72,11 +90,18 @@ public class CavePaintingEventCard extends EventCard {
         );
     }
 
+    /**
+     * @return the name of the event card, which is "Cave Painting" in this case.
+     */
     @Override
     public String getName() {
         return "Cave Painting";
     }
 
+    /**
+     * Provides a detailed description of the cave painting event card's effects and interactions within the game, particularly regarding its role in awarding or penalizing prestige points based on the number of artists a player has.
+     * @return a string containing the description of the cave painting event card's effects
+     */
     @Override
     public String getDescription() {
         return """

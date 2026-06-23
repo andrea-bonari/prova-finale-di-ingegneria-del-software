@@ -26,6 +26,9 @@ public class SixDifferentCharacterSetPPEffect implements BuildingEffect
 		player.addPrestige(sets*6);
 	}
 
+	/**
+	 * Provides a string representation of the building effect, describing its functionality in terms of game mechanics.
+	 */
 	@Override
 	public String toString()
 	{

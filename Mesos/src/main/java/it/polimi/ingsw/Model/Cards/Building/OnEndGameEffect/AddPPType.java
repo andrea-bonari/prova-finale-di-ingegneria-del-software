@@ -43,6 +43,9 @@ public class AddPPType implements BuildingEffect
 		return "At the end of the game, you gain %d Prestige Points for each %s in your tribe.".formatted(prestigePoint, type.toString());
 	}
 
+	/**
+	 * Provides the texture paths for the building card, dynamically generated based on the class name and character type.
+	 */
 	@Override
 	public List<String> getTexturePaths() {
 		return List.of(

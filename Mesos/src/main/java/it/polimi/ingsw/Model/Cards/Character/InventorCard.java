@@ -14,6 +14,9 @@ public class InventorCard extends CharacterCard
 {
 	private final InventorIconType inventionIcon;
 
+	/**
+	 * Enumeration representing the different types of invention icons that can be associated with an Inventor card. Each icon type corresponds to a specific invention that can be represented on the card.
+	 */
 	public enum InventorIconType
 	{
 		BOAT,
@@ -41,19 +44,34 @@ public class InventorCard extends CharacterCard
         this.inventionIcon=inventionIcon;
     }
 
+	/**
+	 * @return the icon type of the invention associated with this Inventor card
+	 */
     public InventorCard.InventorIconType getInventionIcon() {return inventionIcon;}
 
+	/**
+	 * @return a string representation of the card, including its type and the associated invention icon.
+	 */
 	@Override
 	public String toString()
 	{
 		return "INVENTOR, invention: "+inventionIcon+".";
 	}
 
+	/**
+	 * Accepts a visitor that can perform operations on this card, following the Visitor design pattern.
+	 * 
+	 * @param visitor the visitor that will visit this card
+	 */
     @Override
     public void accept(CharacterCardVisitor visitor) {
         visitor.visit(this);
     }
 
+	/**
+	 * Provides the texture paths for the inventor card, typically used for rendering the card's visual representation in the game interface.
+	 * @return a list of strings representing the file paths to the textures associated with this inventor
+	 */
 	@Override
 	public List<String> getTexturePaths() {
 		int variant = new Random(getId().hashCode()).nextInt(2) + 1;
@@ -65,11 +83,19 @@ public class InventorCard extends CharacterCard
 		);
 	}
 
+	/**
+	 * Returns the name of the character card, which is "Inventor" in this case.
+	 * @return the name of the character card
+	 */
 	@Override
 	public String getName() {
 		return "Inventor";
 	}
 
+	/**
+	 * Provides a detailed description of the inventor card's effects and interactions within the game, particularly regarding its role in providing prestige points based on the number of different invention icons collected by the player.
+	 * @return a string containing the description of the inventor card's effects
+	 */
 	@Override
 	public String getDescription() {
 		return """

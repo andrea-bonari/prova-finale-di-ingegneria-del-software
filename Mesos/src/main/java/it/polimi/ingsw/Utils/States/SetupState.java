@@ -1,7 +1,6 @@
 package it.polimi.ingsw.Utils.States;
 
 import it.polimi.ingsw.Controller.Controller;
-import it.polimi.ingsw.Events.Handlers.EventBroker;
 
 /**
  * Game setup state.
@@ -10,17 +9,13 @@ import it.polimi.ingsw.Events.Handlers.EventBroker;
  */
 public class SetupState extends State<Controller> {
 
-    private final EventBroker<?> gameEventBroker;
-
     /**
      * Creates the setup state.
      *
      * @param controller game controller context
-     * @param gameEventBroker event broker associated with the game lifecycle
      */
-    public SetupState(Controller controller, EventBroker<?> gameEventBroker) {
+    public SetupState(Controller controller) {
         super(controller);
-        this.gameEventBroker = gameEventBroker;
     }
 
     /**
@@ -31,6 +26,9 @@ public class SetupState extends State<Controller> {
         context.startGame();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -38,11 +36,17 @@ public class SetupState extends State<Controller> {
         return true;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int hashCode() {
         return getClass().hashCode();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String toString() {
         return  "SetupState";

@@ -40,19 +40,23 @@ public class TUIView implements ViewInterface
 	
 	//Cards catalogues
 	private HashMap<String, Card> cards;
-	private List<OfferCard> path;
 
 	/**
 	 * Single-thread executor for all blocking input tasks.
 	 */
 	private final ExecutorService inputExecutor=Executors.newSingleThreadExecutor();
 	
+	/**
+	 * Constructs a new instance of the TUI view, initializing the input executor and preparing the view for dependency injection.
+	 * @throws IOException if an I/O error occurs during initialization
+	 */
 	public TUIView() throws IOException {}
 
 	/**
 	 * Provides the runtime dependencies required by the TUI after initialization.
 	 * @param cards full card catalogue (for name/type lookup)
 	 * @param path full offerCard catalogue (for offer rendering)
+	 * @param controller reference to the client controller for sending user actions
 	 */
 	@Override
 	public void setDependencies(HashMap<String, Card> cards, List<OfferCard> path, ClientController controller)
@@ -60,7 +64,6 @@ public class TUIView implements ViewInterface
 		Scanner scanner=new Scanner(System.in);
 
 		this.cards=cards;
-		this.path=path;
 		this.renderer=new TUIRenderer(cards, path);
 		this.input=new InputHandler(scanner, this.renderer);
 		this.controller=controller;

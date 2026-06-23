@@ -24,6 +24,14 @@ public class MainServer
 	private static final int RMI_PORT = 1099;
 	private static final int SOCKET_PORT = 56789;
 
+	/**
+	 * The main method serves as the entry point for the Server application. It initializes the server environment,
+	 * configures the default network ports for both RMI and Socket communication, and starts the centralized {@link ConnectionManager}. It also validates the database connectivity and schema initialization before exposing any network listeners
+	 * 
+	 * @param args the command-line arguments
+	 * @throws IOException if an I/O error occurs
+	 * @throws SQLException if a database error occurs
+	 */
 	public static void main(String[] args) throws IOException, SQLException
 	{
 		Logger.info("Server starting...");
@@ -105,6 +113,9 @@ public class MainServer
 		}
 	}
 
+	/**
+	 * Prints the usage help message to the console, providing guidance on how to run the server application with the appropriate command-line arguments. It includes options for specifying custom ports for RMI and Socket communication, as well as a help flag for displaying this information.
+	 */
 	private static void printHelp()
 	{
 		System.out.println("""
@@ -114,7 +125,7 @@ public class MainServer
 					--help, -h
 				
 				Example (default):
-					java ClientMain --socket 56789 --rmi 1099
+					java ServerMain --socket 56789 --rmi 1099
 				""");
 	}
 

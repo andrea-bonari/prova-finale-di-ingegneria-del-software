@@ -8,7 +8,6 @@ import java.io.Serializable;
  */
 public abstract class Event implements Serializable {
     private final String senderID;
-    private final long timestamp;
     // private final UUID uuid = UUID.randomUUID();
 
     /**
@@ -17,9 +16,12 @@ public abstract class Event implements Serializable {
      */
     public Event(String senderID) {
         this.senderID = senderID;
-        this.timestamp = System.currentTimeMillis();
     }
 
+    /**
+     * Getter for the ID of the sender of such event.
+     * @return the ID of the sender of such event.
+     */
     public String getSenderID() {
         return senderID;
     }

@@ -9,6 +9,10 @@ public class LobbyStatusPacket implements Packet {
 
     private final LobbyStatusDTO.LobbyEntryDTO dto;
 
+    /**
+     * Constructs a new LobbyStatusPacket with the specified lobby entry data transfer object.
+     * @param dto the lobby entry data transfer object containing the state of a specific game lobby
+     */
     public LobbyStatusPacket(LobbyStatusDTO.LobbyEntryDTO dto) {
         this.dto=dto;
     }

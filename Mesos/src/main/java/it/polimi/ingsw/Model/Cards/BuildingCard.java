@@ -32,9 +32,15 @@ public class BuildingCard extends TribeCard
 		this.effect=effect;
 	}
 
+	/**
+	 * @return the resource cost in food tokens required to acquire this card
+	 */
 	@Override
 	public int getCost() {return cost;}
 
+	/**
+	 * @return the base endgame prestige points granted by this card
+	 */
 	@Override
 	public int getPrestigePoint() {return prestigePoint;}
 
@@ -55,23 +61,35 @@ public class BuildingCard extends TribeCard
 		effect.onAcquire(player);
 	}
 
+	/**
+	 * @return true if this card is a building card, false otherwise
+	 */
 	@Override
 	public boolean isBuilding() {
 		return true;
 	}
 
+	/**
+	 * @return a list containing this card instance, as it is a building card
+	 */
 	@Override
 	public List<BuildingCard> asBuilding()
 	{
 		return List.of(this);
 	}
 
+	/**
+	 * @return a string representation of the building card, including its cost, prestige points, and effect description
+	 */
 	@Override
 	public String toString()
 	{
 		return "BUILDING, cost: "+cost+" foods, prestige point: "+prestigePoint+", effect: "+effect.toString();
 	}
 
+	/**
+	 * @return a list of texture paths for rendering this building card, including its front image, effect textures, and detail images for cost and prestige points
+	 */
 	@Override
 	public List<String> getTexturePaths() {
 		List<String> paths = new ArrayList<>(List.of(
@@ -88,11 +106,17 @@ public class BuildingCard extends TribeCard
 		return paths;
 	}
 
+	/**
+	 * @inheritDoc
+	 */
 	@Override
 	public String getName() {
 		return "Building Card";
 	}
 
+	/**
+	 * @inheritDoc
+	 */
 	@Override
 	public String getDescription() {
 		return effect.toString();

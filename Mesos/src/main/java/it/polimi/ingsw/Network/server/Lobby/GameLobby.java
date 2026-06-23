@@ -21,6 +21,9 @@ import it.polimi.ingsw.Utils.Logger;
 import java.util.*;
 import java.util.function.Consumer;
 
+/**
+ * Represents a game lobby where players can join, play the game, and handle disconnections and reconnections. The GameLobby class manages the game state through a Controller, tracks disconnected players, and handles events related to player actions and game progression.
+ */
 public class GameLobby extends Lobby {
     private final Controller controller;
     private final Set<String> disconnectedPlayers;
@@ -29,6 +32,11 @@ public class GameLobby extends Lobby {
 	private Timer emptyLobbyTimer=null;
 	private final int EMPTY_TIMEOUT=10000;
 
+	/**
+	 * Constructs a new GameLobby with the specified lobby identifier and connection manager. Initializes the game controller, event broker, and sets up the game finite state machine (FSM). Also initializes the set of disconnected players.
+	 * @param lobbyId the unique identifier for the lobby
+	 * @param connectionManager the connection manager responsible for managing player connections and events
+	 */
     public GameLobby(String lobbyId, ConnectionManager connectionManager) {
         super(lobbyId, connectionManager);
 
@@ -39,6 +47,10 @@ public class GameLobby extends Lobby {
         this.disconnectedPlayers = new HashSet<>();
     }
 
+	/**
+	 * Returns the current status of the lobby, including the lobby identifier, the list of player nicknames, and the maximum number of players allowed in the lobby. This method creates a LobbyEntryDTO object that encapsulates the relevant information about the lobby's state.
+	 * @return a LobbyEntryDTO object representing the current status of the lobby
+	 */
 	public LobbyStatusDTO.LobbyEntryDTO getStatus()
 	{
 		return new LobbyStatusDTO.LobbyEntryDTO(
@@ -48,11 +60,16 @@ public class GameLobby extends Lobby {
 		);
 	}
 
+	/**
+	 * Registers a player in the lobby with the specified username and send handler. If the player was previously disconnected, it handles their reconnection. If the game has already started, it throws an IllegalStateException. Otherwise, it registers the player using the superclass method.
+	 * @param username the username of the player to register
+	 * @param sendHandler a Consumer that handles sending packets to the player
+	 * @throws IllegalStateException if the game has already started and the player cannot be registered
+	 */
     @Override
     public synchronized void registerPlayer(String username, Consumer<Packet> sendHandler) throws IllegalStateException {
 
         if (disconnectedPlayers.contains(username)) {
-//            removePlayer(username);
             super.registerPlayer(username, sendHandler);
             handleReconnection(username);
             return;
@@ -65,6 +82,12 @@ public class GameLobby extends Lobby {
         super.registerPlayer(username, sendHandler);
     }
 
+	/**
+	 * Handles an event sent by a player in the lobby. The method synchronizes on the controller to ensure thread safety while executing the event. It creates an EventSender object with the player's UUID and username, and then executes the event using the provided connection manager and lobby context.
+	 * @param username the username of the player sending the event
+	 * @param event the event to be handled
+	 * @param playerId the UUID of the player sending the event
+	 */
     @Override
     public void handleEvent(String username, Event event, UUID playerId)
     {
@@ -73,6 +96,10 @@ public class GameLobby extends Lobby {
         }
     }
 
+	/**
+	 * Handles the disconnection of a player from the lobby. If the player was already disconnected, it does nothing. If the game has not started, it removes the player from the controller and the lobby, broadcasts the updated lobby status, and destroys the lobby if it becomes empty. If the game has started, it marks the player as disconnected in the controller and manages the game state accordingly, including handling solo player scenarios and starting timers for empty lobbies.
+	 * @param username the username of the player disconnecting
+	 */
     public void handleDisconnection(String username) {
         synchronized (controller) {
 			if(disconnectedPlayers.contains(username)) return;
@@ -156,6 +183,10 @@ public class GameLobby extends Lobby {
         }
     }
 
+	/**
+	 * Handles the reconnection of a player to the lobby. If the player was previously disconnected, it cancels any timers related to empty lobbies, removes the player from the disconnected players set, reconnects the player in the controller, and broadcasts the updated game state to all players in the lobby. If there is a solo timer running, it cancels that timer as well.
+	 * @param username the username of the player reconnecting
+	 */
     public void handleReconnection(String username) {
         synchronized (controller) {
 
@@ -177,6 +208,11 @@ public class GameLobby extends Lobby {
         }
     }
 
+	/**
+	 * Ends the game for the last remaining player in a solo scenario. It calculates the final score for the last player standing, updates the database with their score, and broadcasts an EndGamePacket to all players in the lobby. Finally, it destroys the game lobby to clean up resources.
+	 * This method is called when there is only one active player left in the game, and it ensures that the game concludes properly, allowing the last player to receive their final score and leaderboard information.
+	 * It is synchronized to ensure thread safety when accessing the controller and managing the game state.
+	 */
     public void endGameForSoloPlayer() {
         Player lastManStanding = controller.getPlayers()
                 .stream()
@@ -198,10 +234,19 @@ public class GameLobby extends Lobby {
 		connectionManager.destroyGameLobby(getLobbyId());
     }
 
+	/**
+	 * Returns the controller associated with the game lobby. The controller manages the game logic, including player actions, game state transitions, and event handling. This method provides access to the controller for external components that may need to interact with the game logic or retrieve information about the current game state.
+	 * @return the controller associated with the game lobby
+	 */
     public Controller getController() {
         return controller;
     }
 
+	/**
+	 * Checks if a player with the specified username is present in the game lobby. This method searches through the list of players managed by the controller and returns true if a player with the given username exists, or false otherwise. It is synchronized to ensure thread safety when accessing the controller's player list.
+	 * @param username the username of the player to check for presence in the lobby
+	 * @return true if a player with the specified username is present in the lobby, false otherwise
+	 */
 	public synchronized boolean hasPlayer(String username)
 	{
 		return getController().getPlayers().stream().anyMatch(p -> p.getNickname().equals(username));

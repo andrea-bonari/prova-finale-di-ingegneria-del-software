@@ -13,6 +13,7 @@ public class BuilderCard extends CharacterCard
 {
 	private final int discount;
 	private final int prestigePoint;
+
 	/**
 	 * Class constructor
 	 * @param era Card's era
@@ -28,23 +29,47 @@ public class BuilderCard extends CharacterCard
 		this.prestigePoint=prestigePoint;
 	}
 
+	/**
+	 * Gets the discount value provided by this Builder card when acquiring Building cards.
+	 * 
+	 * @return the discount value for Building cards
+	 */
 	@Override
 	public int getBuilderDiscount() {return discount;}
 
+	/**
+	 * Gets the prestige points awarded by this Builder card at the end of the game.
+	 * 
+	 * @return the prestige points value for this Builder card
+	 */
 	@Override
 	public int getPrestigePoint() {return prestigePoint;}
 
+	/**
+	 * Provides a string representation of the card, including its type, discount, and prestige points.
+	 * 
+	 * @return a string describing the Builder card
+	 */
 	@Override
 	public String toString()
 	{
 		return "BUILDER, discount: "+discount+", PP: "+prestigePoint+".";
 	}
 
+	/**
+	 * Accepts a visitor that can perform operations on this card, following the Visitor design pattern.
+	 * 
+	 * @param visitor the visitor that will visit this card
+	 */
     @Override
     public void accept(CharacterCardVisitor visitor) {
         visitor.visit(this);
     }
 
+	/**
+	 * Provides the texture paths for the builder card, typically used for rendering the card's visual representation in the game interface.
+	 * @return a list of strings representing the file paths to the textures associated with this builder
+	 */
 	@Override
 	public List<String> getTexturePaths() {
 		int variant = new Random(getId().hashCode()).nextInt(2) + 1;
@@ -56,11 +81,19 @@ public class BuilderCard extends CharacterCard
 		);
 	}
 
+	/**
+	 * Returns the name of the character card, which is "Builder" in this case.
+	 * @return the name of the character card
+	 */
 	@Override
 	public String getName() {
 		return "Builder";
 	}
 
+	/**
+	 * Provides a detailed description of the builder card's effects and interactions within the game, particularly regarding its discount on Building cards and prestige points at the end of the game.
+	 * @return a string containing the description of the builder card's effects
+	 */
 	@Override
 	public String getDescription() {
 		return """

@@ -22,6 +22,14 @@ import java.util.Scanner;
  */
 public class MainClient
 {
+	/**
+	 * The main method serves as the entry point for the Client application. It initializes the client configuration
+	 * either from command-line arguments or via an interactive TUI menu, and then starts the client controller with the selected view interface.
+	 * 
+	 * @param args the command-line arguments
+	 * @throws IOException if an I/O error occurs
+	 * @throws InterruptedException if the thread is interrupted
+	 */
 	public static void main(String[] args) throws IOException, InterruptedException
 	{
 		ClientConfig config;
@@ -64,7 +72,8 @@ public class MainClient
 	 */
 	private static ClientConfig promptFromTui()
 	{
-		Scanner scanner=new Scanner(System.in);
+		@SuppressWarnings("resource")
+		Scanner scanner = new Scanner(System.in);
 		System.out.println("=== Client Configuration Menu ===");
 
 		String connectionType;
@@ -258,6 +267,7 @@ public class MainClient
 	 * Validates whether a given string is a valid IPv4 address format.<p>
 	 * It verifies that the string contains exactly 4 dot-separated octets,
 	 * each ranging 0 to 255, without allowing zeros or non-numeric characters.
+	 * 
 	 * @param ip the string representation of the IP address to validate
 	 * @return {@code true} if the string matches a valid IPv4 format, {@code false} otherwise
 	 */

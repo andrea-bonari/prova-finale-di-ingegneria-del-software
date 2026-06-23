@@ -15,10 +15,19 @@ import java.util.concurrent.LinkedBlockingQueue;
 public class EventBus {
     private final BlockingQueue<Packet> queue = new LinkedBlockingQueue<>();
 
+    /**
+     * Posts a packet to the event bus.
+     * @param packet the packet to post
+     */
     public void post(Packet packet) {
         queue.offer(packet);
     }
 
+    /**
+     * Takes a packet from the event bus.
+     * @return the packet taken
+     * @throws InterruptedException if the thread is interrupted while waiting
+     */
     public Packet take() throws InterruptedException {
         return queue.take();
     }

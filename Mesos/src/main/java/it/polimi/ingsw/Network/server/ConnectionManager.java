@@ -42,6 +42,10 @@ public class ConnectionManager {
 		Logger.info("Server is running on ip: "+ GetLocalIP.getLocalIP() + ", socket port: "+socketPort+", RMI port: "+rmiPort);
 	}
 
+	/**
+	 * Refreshes the connection status for a player with the specified UUID.
+	 * @param netUUID the UUID of the player whose connection status to refresh
+	 */
     public synchronized void refreshPlayerConnection(UUID netUUID) {
         Timer timer = disconnectionTimers.get(netUUID);
         if (timer != null) {
@@ -76,6 +80,11 @@ public class ConnectionManager {
 		disconnectionTimers.put(netUUID, newTimer);
 	}
 
+	/**
+	 * Registers a new player with the specified UUID and send handler.
+	 * @param netUUID the UUID of the new player
+	 * @param sendHandler the handler for sending packets to the player
+	 */
 	public synchronized void registerNewPlayer(UUID netUUID, Consumer<Packet> sendHandler) {
 		tempLobby.registerPlayer(netUUID.toString(), sendHandler);
 		handlers.put(netUUID, new Pair<>(null, null));
@@ -84,6 +93,14 @@ public class ConnectionManager {
 		Logger.info("New connection registered with UUID: "+netUUID);
 	}
 
+	/**
+	 * Adds a player to a lobby, creating the lobby if it does not exist.
+	 * @param playerID the UUID of the player to add
+	 * @param lobbyId the unique identifier for the lobby
+	 * @param username the username of the player to add
+	 * @return the GameLobby instance
+	 * @throws IllegalStateException if the lobby is not a GameLobby
+	 */
 	public synchronized GameLobby addPlayerToLobby(UUID playerID, String lobbyId, String username) throws IllegalStateException {
 
 		GameLobby lobby=lobbyMap.get(lobbyId);
@@ -104,6 +121,11 @@ public class ConnectionManager {
         return lobby;
     }
 
+	/**
+	 * Sends a packet to a specific player identified by their UUID.
+	 * @param id the UUID of the player to send the packet to
+	 * @param packet the packet to send
+	 */
     public void sendToPlayer(UUID id, Packet packet) {
         Pair<String, String> info = handlers.get(id);
 
@@ -166,8 +188,12 @@ public class ConnectionManager {
 		}
 	}
 
-
-
+	/**
+	 * Reconnects a player to a lobby, remapping their session.
+	 * @param username the username of the player to reconnect
+	 * @param lobby the lobby to which the player should be reconnected
+	 * @param playerID the UUID of the player to reconnect
+	 */
     public void reconnectRemap(String username, GameLobby lobby, UUID playerID) {
 
 		//Recupero dell'handler assegnato durante la connesssione
@@ -235,15 +261,30 @@ public class ConnectionManager {
 		}
 	}
 
+	/**
+	 * Returns the username associated with the given UUID.
+	 * @param id the UUID of the player
+	 * @return the username of the player, or null if not found
+	 */
 	public synchronized String getUsername(UUID id) {
 		Pair<String, String> info = handlers.get(id);
 		return info != null ? info.getValue() : null;
 	}
 
+	/** 
+	 * Checks if a player with the specified UUID is currently connected.
+	 * @param id the UUID of the player to check
+	 * @return true if the player is connected, false otherwise
+	 */
 	public Boolean hasPlayer(UUID id) {
 		return handlers.containsKey(id);
 	}
 
+	/**
+	 * Checks if a player with the specified username is currently connected.
+	 * @param username the username of the player to check
+	 * @return true if the player is connected, false otherwise
+	 */
 	public synchronized boolean hasPlayer(String username)
 	{
 		if(tempLobby.hasPlayer(username)) return true;
@@ -251,6 +292,11 @@ public class ConnectionManager {
 		return lobbyMap.values().stream().anyMatch(lobby -> lobby.hasPlayer(username));
 	}
 
+	/**
+	 * Gets the GameLobby instance for the specified username, if the player is in a lobby.
+	 * @param username the username of the player
+	 * @return the GameLobby instance, or null if the player is not in a lobby
+	 */
 	public GameLobby getPlayerLobby(String username) {
         for (GameLobby lobby : lobbyMap.values()) {
             if (lobby.hasPlayer(username)) {
@@ -259,7 +305,6 @@ public class ConnectionManager {
         }
         return null;
     }
-
 
 	/**
 	 * Checks if username is already taken in any lobby, including the initial lobby.
@@ -303,6 +348,10 @@ public class ConnectionManager {
 		}
 	}
 
+	/**
+	 * Returns a list of available lobbies that are not full.
+	 * @return a list of lobby IDs for available lobbies
+	 */
 	public synchronized List<String> getAvailableLobbies()
 	{
 		return lobbyMap.values().stream()
@@ -311,10 +360,21 @@ public class ConnectionManager {
 				.toList();
 	}
 
+	/**
+	 * Gets the GameLobby instance for the specified lobby ID.
+	 * @param lobbyID the unique identifier of the lobby
+	 * @return the GameLobby instance, or null if not found
+	 */
 	public synchronized GameLobby getGameLobby(String lobbyID) {
 		return lobbyMap.get(lobbyID);
 	}
 
+	/**
+	 * Creates a new GameLobby with the specified lobby ID and maximum number of players, and adds it to the lobby map.
+	 * @param lobbyID the unique identifier for the new lobby
+	 * @param maxPlayer the maximum number of players allowed in the new lobby
+	 * @return the newly created GameLobby instance
+	 */
 	public synchronized GameLobby createNewLobby(String lobbyID, int maxPlayer) {
 		GameLobby newLobby=new GameLobby(lobbyID, this);
 
@@ -324,6 +384,11 @@ public class ConnectionManager {
 		return newLobby;
 	}
 
+	/**
+	 * Destroys the GameLobby with the specified lobby ID, removing it from the lobby map and closing it.
+	 * Players in the destroyed lobby are moved back to the temporary lobby.
+	 * @param lobbyID the unique identifier of the lobby to destroy
+	 */
 	public synchronized void destroyGameLobby(String lobbyID)
 	{
 		GameLobby lobby=lobbyMap.get(lobbyID);
@@ -340,7 +405,6 @@ public class ConnectionManager {
 					{
 						tempLobby.registerPlayer(info.getValue(), lobby.getSendHandler(info.getValue()));
 						handlers.put(entry.getKey(), new Pair<>(null, info.getValue()));
-//						refreshPlayerConnection(entry.getKey());
 					}
 				}
 
@@ -354,12 +418,19 @@ public class ConnectionManager {
 		}
 	}
 
+	/**
+	 * Broadcasts the current list of available lobbies to all players in the temporary lobby.
+	 */
     public synchronized void broadcastLobbyListToWaitingPlayers() {
         handlers.entrySet().stream()
                 .filter(entry -> entry.getValue().getKey() == null)
                 .forEach(entry -> sendToPlayer(entry.getKey(), new InitLobbyPacket(lobbiesStatus(), entry.getKey(), true)));
     }
 
+	/**
+	 * Returns the current status of all lobbies, including their IDs and player counts.
+	 * @return a LobbyStatusDTO containing the status of all lobbies
+	 */
 	public LobbyStatusDTO lobbiesStatus()
 	{
 		List<LobbyStatusDTO.LobbyEntryDTO> entries=lobbyMap.values().stream()

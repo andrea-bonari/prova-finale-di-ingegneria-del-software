@@ -49,9 +49,27 @@ public interface Session extends Remote {
      */
     Boolean isConnected() throws RemoteException;
 
+    /**
+     * Sets the username for the session.
+     *
+     * @param username the username to set
+     * @throws RemoteException when the remote transport fails
+     */
     void setUsername(String username) throws RemoteException;
 
+    /**
+     * Sets the lobby for the session.
+     *
+     * @param lobbyId the lobby identifier
+     * @param maxPlayers the maximum number of players in the lobby
+     * @throws RemoteException when the remote transport fails
+     */
     void setLobby(String lobbyId, int maxPlayers) throws RemoteException;
 
+    /**
+     * Requests the list of available lobbies from the server.
+     *
+     * @throws RemoteException when the remote transport fails
+     */
     void requestLobbyList() throws RemoteException;
 }

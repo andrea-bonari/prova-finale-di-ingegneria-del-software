@@ -57,6 +57,9 @@ public class Path
 				   .orElse(null);
 	}
 
+	/**
+	 * @return the list of offer cards in the path, filtered and sorted by identifier
+	 */
 	public List<OfferCard> getPath()
 	{
 		return path;

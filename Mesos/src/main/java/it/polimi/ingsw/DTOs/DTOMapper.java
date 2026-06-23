@@ -144,6 +144,14 @@ public class DTOMapper
 		return new TurnOrderCardDTO(slots, bonus);
 	}
 
+	/**
+	 * Converts a list of {@link Player} into a {@link LeaderBoardDTO}.
+	 * The resulting DTO represents a snapshot of the leaderboard, including:
+	 * each player's position, nickname, prestige points and food amount.
+	 * 
+	 * @param players the list of players to convert, sorted by prestige points and food amount
+	 * @return a {@link LeaderBoardDTO} containing the leaderboard data
+	 */
 	public static LeaderBoardDTO toDTO(List<Player> players)
 	{
 		List<LeaderBoardDTO.LeaderBoardEntryDTO> entries=new ArrayList<>();

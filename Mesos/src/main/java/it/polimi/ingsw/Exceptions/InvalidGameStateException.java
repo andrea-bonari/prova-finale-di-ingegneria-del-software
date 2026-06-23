@@ -8,6 +8,11 @@ import it.polimi.ingsw.Utils.States.*;
  */
 public class InvalidGameStateException extends RuntimeException
 {
+	/**
+	 * Class Constructor
+	 * @param expected the expected state of the game.
+	 * @param currentState the current state of the game.
+	 */
 	public InvalidGameStateException(Class<? extends State<Controller>> expected, Class<? extends State<Controller>> currentState)
 	{
 		super("The game is in "+currentState+", not in "+expected+".");

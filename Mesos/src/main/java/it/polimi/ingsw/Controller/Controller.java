@@ -39,6 +39,12 @@ public class Controller
 
 	private final List<Player> reconnectedPlayer=new ArrayList<>();
 
+	/**
+	 * Class Constructor
+	 * 
+	 * @param game The game model to control
+	 * @param gameEventBroker The event broker used to publish game events to the FSM.
+	 */
 	public Controller(Game game, GameEventBroker gameEventBroker)
 	{
 		this.game=game;

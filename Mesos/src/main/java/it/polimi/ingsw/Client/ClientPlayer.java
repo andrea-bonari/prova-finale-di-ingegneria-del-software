@@ -20,6 +20,11 @@ public class ClientPlayer
 	private int food;
 	private int prestigePoint;
 
+	/**
+	 * Class Constructor
+	 * @param id The unique identifier of the player.
+	 * @param nickname The nickname of the player.
+	 */
 	public ClientPlayer(String id, String nickname)
 	{
 		this.id=id;
@@ -29,7 +34,14 @@ public class ClientPlayer
 		this.prestigePoint=0;
 	}
 
+	/**
+	 * @return the unique identifier of the player.
+	 */
 	public String getId() {return id;}
+
+	/**
+	 * @return the nickname of the player.
+	 */
 	public String getNickname() {return nickname;}
 
 	/**
@@ -58,6 +70,7 @@ public class ClientPlayer
 
 	/**
 	 * Sets the food amount.
+	 * 
 	 * @param food new food value
 	 */
 	public void setFood(int food)
@@ -67,6 +80,7 @@ public class ClientPlayer
 
 	/**
 	 * Sets the prestige points.
+	 * 
 	 * @param prestigePoint new prestige value
 	 */
 	public void setPrestigePoint(int prestigePoint)
@@ -76,10 +90,11 @@ public class ClientPlayer
 
 	/**
 	 * Spends food from the player.
+	 * 
 	 * @param amount amount to spend (must be non-negative and available)
 	 * @throws IllegalArgumentException if amount is negative or insufficient food
 	 */
-	public void spendFood(int amount)
+	public void spendFood(int amount) throws IllegalArgumentException
 	{
 		if(amount<0)
 			throw new IllegalArgumentException("Food amount must be a positive number");
@@ -91,6 +106,7 @@ public class ClientPlayer
 	//tribe methods
 	/**
 	 * Count characters of a given type in the player's tribe.
+	 * 
 	 * @param collector the {@link CharacterTypeCollector} to count all objects of the same type
 	 * @return number of matching characters
 	 */

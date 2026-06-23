@@ -73,42 +73,69 @@ public class RMIConnector implements AutoCloseable {
 			try {UnicastRemoteObject.unexportObject(this, true);} catch(java.rmi.NoSuchObjectException _) {}
 		}
 
-			/**
-			 * Checks if the session is still registered.
-			 *
-			 * @return true if connected, false otherwise
-			 * @throws RemoteException when the remote call fails
-			 */
+        /**
+         * Checks if the session is still registered.
+         *
+         * @return true if connected, false otherwise
+         * @throws RemoteException when the remote call fails
+         */
         @Override
         public Boolean isConnected() throws RemoteException {
             return connectionManager.hasPlayer(uuid);
         }
 
+        /**
+         * Sends a ping event to the server to test the connection.
+         */
         @Override
         public void sendPing() throws RemoteException {
             connectionManager.handleEvent(uuid, new PingEvent());
         }
 
+        /**
+         * Sends a request to the server to place a totem on the specified path card.
+         */
         @Override
         public void placeTotem(char pos) throws RemoteException {
             connectionManager.handleEvent(uuid, new PlaceTotemEvent(pos));
         }
 
+        /**
+         * Sends a request to the server to take the specified cards.
+         */
         @Override
         public void takeCard(List<String> cardIds) throws RemoteException {
             connectionManager.handleEvent(uuid, new TakeCardEvent(cardIds));
         }
 
+        /**
+         * Sets the username for the session.
+         *
+         * @param username the username to set
+         * @throws RemoteException when the remote call fails
+         */
         @Override
         public void setUsername(String username) throws RemoteException {
             connectionManager.handleEvent(uuid, new SendUsernameEvent(username));
         }
 
+        /**
+         * Sets the lobby for the session.
+         *
+         * @param lobbyId the ID of the lobby to join
+         * @param maxPlayers the maximum number of players in the lobby
+         * @throws RemoteException when the remote call fails
+         */
         @Override
         public void setLobby(String lobbyId, int maxPlayers) throws RemoteException {
             connectionManager.handleEvent(uuid, new SelectLobbyEvent(lobbyId, maxPlayers));
         }
 
+        /**
+         * Requests the list of available lobbies from the server.
+         *
+         * @throws RemoteException when the remote call fails
+         */
         @Override
         public void requestLobbyList() throws RemoteException {
             connectionManager.handleEvent(uuid, new RequestLobbyListEvent());

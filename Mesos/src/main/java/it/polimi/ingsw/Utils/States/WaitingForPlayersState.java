@@ -21,6 +21,9 @@ public class WaitingForPlayersState extends State<Controller> {
         this.gameEventBroker = gameEventBroker;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -28,12 +31,17 @@ public class WaitingForPlayersState extends State<Controller> {
         return true;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int hashCode() {
         return getClass().hashCode();
     }
 
-
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String toString() {
         return  "WaitingForPlayersState";

@@ -13,16 +13,33 @@ public class Board
 	private final List<Card> upperRow;
 	private final List<Card> lowerRow;
 
+	/**
+	 * Constructs a new Board instance with empty upper and lower rows.
+	 */
 	public Board()
 	{
 		this.upperRow=new ArrayList<>();
 		this.lowerRow=new ArrayList<>();
 	}
 
+	/**
+	 * @return the list of cards in the upper row
+	 */
 	public List<Card> getUpperRow() {return upperRow;}
+
+	/**
+	 * @return the list of cards in the lower row
+	 */
 	public List<Card> getLowerRow() {return lowerRow;}
 
+	/**
+	 * @param card the card to be added to the upper row
+	 */
 	public void addToUpperRow(Card card) {upperRow.add(card);}
+
+	/**
+	 * @param card the card to be added to the lower row
+	 */
 	public void addToLowerRow(Card card) {lowerRow.add(card);}
 
 	/**

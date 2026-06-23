@@ -1,24 +1,19 @@
 package it.polimi.ingsw.Utils.States;
 
 import it.polimi.ingsw.Controller.Controller;
-import it.polimi.ingsw.Events.Handlers.EventBroker;
 
 /**
  * State that resolves pending event cards and advances to the next round.
  */
 public class SolveEventsState extends State<Controller> {
 
-    private final EventBroker<?> gameEventBroker;
-
     /**
      * Creates the solve-events state.
      *
      * @param controller game controller context
-     * @param gameEventBroker event broker associated with the game lifecycle
      */
-    public SolveEventsState(Controller controller, EventBroker<?> gameEventBroker) {
+    public SolveEventsState(Controller controller) {
         super(controller);
-        this.gameEventBroker = gameEventBroker;
     }
 
     /**
@@ -29,7 +24,9 @@ public class SolveEventsState extends State<Controller> {
         context.nextRound();
     }
 
-
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -37,11 +34,17 @@ public class SolveEventsState extends State<Controller> {
         return true;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public int hashCode() {
         return getClass().hashCode();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public String toString() {
         return  "SolveEventsState";

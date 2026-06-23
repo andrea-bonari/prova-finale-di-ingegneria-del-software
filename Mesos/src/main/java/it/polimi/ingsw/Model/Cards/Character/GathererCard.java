@@ -22,17 +22,29 @@ public class GathererCard extends CharacterCard
 		super(era, id, playersNumber);
 	}
 
+	/**
+	 * @return a string representation of the card.
+	 */
 	@Override
 	public String toString()
 	{
 		return "GATHERER.";
 	}
 
+	/**
+	 * Accepts a visitor that can perform operations on this card, following the Visitor design pattern.
+	 * 
+	 * @param visitor the visitor that will visit this card
+	 */
     @Override
     public void accept(CharacterCardVisitor visitor) {
         visitor.visit(this);
     }
 
+	/**
+	 * Provides the texture paths for the gatherer card, typically used for rendering the card's visual representation in the game interface.
+	 * @return a list of strings representing the file paths to the textures associated with this gather
+	 */
 	@Override
 	public List<String> getTexturePaths() {
 		int variant = new Random(getId().hashCode()).nextInt(2) + 1;
@@ -44,11 +56,19 @@ public class GathererCard extends CharacterCard
 		);
 	}
 
+	/**
+	 * Returns the name of the character card, which is "Gatherer" in this case.
+	 * @return the name of the character card
+	 */
 	@Override
 	public String getName() {
 		return "Gatherer";
 	}
 
+	/**
+	 * Provides a detailed description of the gatherer card's effects and interactions within the game, particularly regarding its discount on food costs during the Sustenance Event.
+	 * @return a string containing the description of the gatherer card's effects
+	 */
 	@Override
 	public String getDescription() {
 		return """

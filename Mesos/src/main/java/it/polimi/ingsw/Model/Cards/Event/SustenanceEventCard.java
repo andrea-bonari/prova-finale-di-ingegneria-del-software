@@ -26,6 +26,9 @@ public class SustenanceEventCard extends EventCard {
         this.penaltyPerUnfed = penaltyPerUnfed;
     }
 
+    /**
+     * @return the penalty inflicted from the event
+     */
     public int getPenaltyPerUnfed() { return penaltyPerUnfed; }
 
     /**
@@ -63,12 +66,18 @@ public class SustenanceEventCard extends EventCard {
 	@Override
 	public boolean isSustenance() {return true;}
 
+    /**
+     * @return a string representation of the card, including its type and the associated penalty for each unfed character.
+     */
 	@Override
 	public String toString()
 	{
 		return "EVENT, sustenance: you have to pay food for every character in your tribe. If you don't have enough food, you will pay "+penaltyPerUnfed+" PP for each unfed character.";
 	}
 
+    /**
+     * @return the name of the event card, which is "Sustenance" in this case.
+     */
     @Override
     public List<String> getTexturePaths() {
         return List.of(
@@ -77,11 +86,18 @@ public class SustenanceEventCard extends EventCard {
         );
     }
 
+    /**
+     * @return the name of the event card, which is "Sustenance" in this case.
+     */
     @Override
     public String getName() {
         return "Sustenance";
     }
 
+    /**
+     * Provides a detailed description of the sustenance event card's effects and interactions within the game, particularly regarding its role in penalizing players for unfed characters based on their available food resources.
+     * @return a string containing the description of the sustenance event card's effects
+     */
     @Override
     public String getDescription() {
         return """

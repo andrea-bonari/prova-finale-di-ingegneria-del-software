@@ -24,6 +24,11 @@ public class InputHandler
 	private Player me;
 	private HashMap<String, Card> cards;
 
+	/**
+	 * Constructs a new InputHandler with the provided scanner and renderer.
+	 * @param scanner the Scanner instance for reading console input
+	 * @param renderer the TUIRenderer instance for displaying prompts and error messages
+	 */
 	public InputHandler(Scanner scanner, TUIRenderer renderer)
 	{
 		this.scanner=scanner;

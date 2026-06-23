@@ -7,6 +7,10 @@ public class ErrorPacket implements Packet {
 
     private final String error;
 
+	/**
+	 * Constructs a new ErrorPacket with the specified error message.
+	 * @param error the error message to be sent
+	 */
     public ErrorPacket(String error) {
         this.error = error;
     }

@@ -28,6 +28,9 @@ public class onEndTurnEffect implements BuildingEffect
 		if(hasFoodBonus) player.addFood(amount);
 	}
 
+	/**
+	 * Provides a string representation of the building effect, describing its functionality in terms of game mechanics.
+	 */
 	@Override
 	public String toString()
 	{
