@@ -540,10 +540,8 @@ public class BoardScreen extends Pane implements Screen {
     private void takeCard(boolean isUpper, PickableCardComponent component) {
         String cardId = component.getCardId();
         
-        // Final sanity check for double-click logic
         if (selectedCards.contains(cardId)) return;
         
-        // Instantly disallow further clicks on the same UI element
         component.setLeftClickCallbackToRightClick();
 
         if (isUpper) {
@@ -568,8 +566,7 @@ public class BoardScreen extends Pane implements Screen {
         removeCardFromLists(component);
         moveCardToDeck(component);
 
-        // Safety operator `<=` ensures no frozen state occurs
-        if (cardsToTakeUpper <= 0 && cardsToTakeLower <= 0) {
+        if (cardsToTakeUpper <= 0 && cardsToTakeLower <= 0 || cantTakeMoreCards()) {
             syncHandWithPlayer();
             try {
                 // Ensure array copy to avoid wiping reference
@@ -579,6 +576,35 @@ public class BoardScreen extends Pane implements Screen {
             selectedCards.clear();
             handComponent.setInstruction("Wait for your turn to place your totem!");
         }
+    }
+
+    public boolean cantTakeMoreCards() {
+        long cardAmounts = 0;
+        synchronized (topRowCards) {
+            synchronized (bottomRowCards) {
+                cardAmounts += topRowCards.stream().filter(c -> {
+                    try {
+                        InputValidator.validate(me, cards.get(c.getCardId()));
+                    } catch (Exception _) {
+                        return false;
+                    }
+
+                    return true;
+                }).count();
+
+                cardAmounts += bottomRowCards.stream().filter(c -> {
+                    try {
+                        InputValidator.validate(me, cards.get(c.getCardId()));
+                    } catch (Exception _) {
+                        return false;
+                    }
+
+                    return true;
+                }).count();
+            }
+        }
+
+        return cardAmounts <= 0;
     }
 
     // Totem placement
