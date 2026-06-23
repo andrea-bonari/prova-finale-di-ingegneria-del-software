@@ -468,9 +468,6 @@ public class Controller
 			return finalOrder;
 		}
 
-		order.stream().map(Player::getNickname).forEach(n -> System.out.print(n + " "));
-		System.out.println();
-
 		return order;
 	}
 
