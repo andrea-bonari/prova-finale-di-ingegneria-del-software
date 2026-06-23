@@ -18,12 +18,18 @@ public class TribeTest
 {
 	private Tribe tribe;
 
+    /**
+     * Test Setup
+     */
 	@BeforeEach
 	void setup()
 	{
 		tribe=new Tribe();
 	}
 
+    /**
+     * Test getting character size
+     */
 	@Test
 	void getCharactersTest()
 	{
@@ -39,6 +45,9 @@ public class TribeTest
 		assertEquals(6, tribe.getCharacters().size());
 	}
 
+    /**
+     * Test getting buildings size
+     */
 	@Test
 	void getBuildingsTest()
 	{
@@ -54,6 +63,9 @@ public class TribeTest
 		assertEquals(2, tribe.getBuildings().size());
 	}
 
+    /**
+     * Test count characters with no characters of such type
+     */
 	@Test
 	void countCharacterTestWithNoType()
 	{
@@ -68,6 +80,9 @@ public class TribeTest
 		assertEquals(0, tribe.countCharacterType(new ArtistCollector()));
 	}
 
+    /**
+     * Test counting characters with only buildings
+     */
 	@Test
 	void countCharacterWithOnlyBuildingsTest()
 	{
@@ -77,7 +92,11 @@ public class TribeTest
 		assertEquals(0, tribe.countCharacterType(new BuilderCollector()));
 	}
 
-	@Test
+
+    /**
+     * Test getting empty character list if the type does not match any type
+     */
+    @Test
 	void getEmptyCharacterTypeListTest()
 	{
 		tribe.addCard(new ShamanCard(1, "c1", 2, 3));
@@ -87,6 +106,9 @@ public class TribeTest
 		assertEquals(0, tribe.getCharacterType(new InventorCollector()).size());
 	}
 
+    /**
+     * Test getting character type list
+     */
 	@Test
 	void getCharacterTypeListTest()
 	{
@@ -98,7 +120,11 @@ public class TribeTest
 		assertEquals(2, tribe.getCharacterType(new ShamanCollector()).size());
 	}
 
-	@Test
+
+    /**
+     * Test builder discount
+     */
+    @Test
 	void getBuilderDiscount()
 	{
 		tribe.addCard(new ShamanCard(1, "c1", 2, 3));
@@ -109,7 +135,11 @@ public class TribeTest
 		assertEquals(3, tribe.getBuilderDiscount());
 	}
 
-	@Test
+
+    /**
+     * Test getting total shaman icons
+     */
+    @Test
 	void getTotalShamanIconTest()
 	{
 		tribe.addCard(new ShamanCard(1, "c1", 2, 3));
@@ -120,7 +150,11 @@ public class TribeTest
 		assertEquals(4, tribe.getTotalShamanIcons());
 	}
 
-	@Test
+
+    /**
+     * Test getting calculate test
+     */
+    @Test
 	void calculateScoreTest()
 	{
 		tribe.addCard(new ShamanCard(1, "c1", 2, 3));

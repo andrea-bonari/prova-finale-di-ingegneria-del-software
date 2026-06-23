@@ -15,11 +15,17 @@ import it.polimi.ingsw.Model.Cards.Card;
 public class BoardTest {
     private Board board;
 
+    /**
+     * Test Initialization
+     */
     @BeforeAll
     static void initAll() {
         System.out.println("Starting BoardTest...");
     }
 
+    /**
+     * Test setup
+     */
     @BeforeEach
     void setUp() {
         board = new Board();
@@ -31,16 +37,26 @@ public class BoardTest {
         board.addToLowerRow(new Card(1, "Mock Lower Card 2") {});
     }
 
+
+    /**
+     * Test cleanup
+     */
     @AfterEach
     void tearDown() {
         board = null;
     }
 
+    /**
+     * Final message
+     */
     @AfterAll
     static void tearDownAll() {
         System.out.println("BoardTest completed.");
     }
 
+    /**
+     * Test removing cards from the board
+     */
     @Test
     void testBoardRemove() {
         Card removedUpperCard = board.removeFromUpperRow(1);
@@ -63,12 +79,18 @@ public class BoardTest {
         assert board.getUpperRow().stream().noneMatch(c -> c.getId().equals("New Mock Card"));
     }
 
+    /**
+     * Tests that an exception is thrown if an invalid card is removed
+     */
     @Test
     void testBoardRemoveException() {
         assertThrows(IndexOutOfBoundsException.class, () -> board.removeFromUpperRow(5));
         assertThrows(IndexOutOfBoundsException.class, () -> board.removeFromLowerRow(5));
     }
 
+    /**
+     * Tests moving cards to the lower row
+     */
     @Test
     void testMoveToLower() {
         board.moveToLowerRow();
@@ -82,6 +104,9 @@ public class BoardTest {
         assert board.getLowerRow().stream().anyMatch(c -> c.getId().equals("Mock Lower Card 2"));
     }
 
+    /**
+     * Tests discarding lower row with buildings
+     */
     @Test
     void testDiscardLowerBuildings() {
         board.addToLowerRow(new BuildingCard(0, "Mock building card", 0, 0, null));
@@ -90,6 +115,10 @@ public class BoardTest {
         assert board.getLowerRow().stream().noneMatch(Card::isBuilding);
     }
 
+
+    /**
+     * Tests discarding the lower row without buildings
+     */
     @Test
     void testDiscardLowerRowNoBuildings() {
         board.addToLowerRow(new BuildingCard(0, "Mock building card", 0, 0, new Add25Points()));

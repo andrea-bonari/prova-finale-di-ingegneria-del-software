@@ -19,6 +19,9 @@ public class PathTest
 	Player player1=new Player("123", "p1");
 	Player player2=new Player("132", "p2");
 
+    /**
+     * Setup before test
+     */
 	@BeforeEach
 	void setup()
 	{
@@ -26,6 +29,9 @@ public class PathTest
 		path=new Path(p, 3);
 	}
 
+    /**
+     * Test if path is ordered upon building
+     */
 	@Test
 	void isOrderedWhenBuiltTest()
 	{
@@ -37,12 +43,19 @@ public class PathTest
 		assertEquals(card3, res.get(2));
 	}
 
-	@Test
+
+    /**
+     * Test getting order without an occupant
+     */
+    @Test
 	void getOrderWithNoOccupant()
 	{
 		assertEquals(0, path.getTurnOrder().size());
 	}
 
+    /**
+     * Test if calling get returns an ordered result
+     */
 	@Test
 	void testIfGetOrderIsInOrder()
 	{
@@ -55,19 +68,30 @@ public class PathTest
 		assertEquals(player2, res.get(1));
 	}
 
-	@Test
+
+    /**
+     * Test place totem fail
+     */
+    @Test
 	void placeTotemFailTest()
 	{
 		assertThrows(IndexOutOfBoundsException.class, () -> path.placeTotem(player1, 'F'));
 	}
 
-	@Test
+
+    /**
+     * Tests placing a totem in an occupied card
+     */
+    @Test
 	void placeTotemOnOccupiedCardTest()
 	{
 		path.placeTotem(player2, 'B');
 		assertThrows(IllegalStateException.class, () -> path.placeTotem(player1, 'B'));
 	}
 
+    /**
+     * Test getting the first occupant of the path order card
+     */
 	@Test
 	void getFirstOccupantTest()
 	{
@@ -75,6 +99,9 @@ public class PathTest
 		assertEquals(player1, path.getFirstOccupiedCard().getOccupant());
 	}
 
+    /**
+     * Tests removing a totem
+     */
 	@Test
 	void removeTotemTest()
 	{
@@ -84,7 +111,11 @@ public class PathTest
 		assertEquals(0, path.getTurnOrder().size());
 	}
 
-	@Test
+
+    /**
+     * Test removing a totem that hasn't been placed
+     */
+    @Test
 	void removeUnplacedTotem()
 	{
 		path.placeTotem(player1, 'B');
@@ -92,6 +123,9 @@ public class PathTest
 		assertEquals(1, path.getTurnOrder().size());
 	}
 
+    /**
+     * Test building a path with an invalid number of players
+     */
 	@Test
 	void buildPathTest()
 	{

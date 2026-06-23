@@ -19,6 +19,9 @@ public class PlayerTest
 {
 	private Player player=new Player("123", "nick");
 
+    /**
+     * Setup before test
+     */
 	@BeforeEach
 	void setup()
 	{
@@ -26,6 +29,9 @@ public class PlayerTest
 		player.setPrestigePoint(100);
 	}
 
+    /**
+     * Test spending food
+     */
 	@Test
 	void spendFoodTest()
 	{
@@ -33,6 +39,9 @@ public class PlayerTest
 		assertEquals(90, player.getFood());
 	}
 
+    /**
+     * Test gaining a building
+     */
 	@Test
 	void getBuildingTest()
 	{
@@ -43,6 +52,9 @@ public class PlayerTest
 		assertEquals(2, player.getBuildings().size());
 	}
 
+    /**
+     * Test the calculation of the final score
+     */
 	@Test
 	void calculateFinalScoreTest()
 	{
@@ -54,7 +66,11 @@ public class PlayerTest
 		assertEquals(130, player.getPrestigePoint());
 	}
 
-	@Test
+
+    /**
+     * Test adding tribe with the food bonus
+     */
+    @Test
 	void addTribeTestWithFoodBonus()
 	{
 		player.addToTribe(new HunterCard(1, "1", 2, true));
@@ -63,6 +79,9 @@ public class PlayerTest
 		assertEquals(103, player.getFood());
 	}
 
+    /**
+     * Test adding a tribe card without food
+     */
 	@Test
 	void addTribeTestWithoutFood()
 	{
@@ -72,6 +91,9 @@ public class PlayerTest
 		assertEquals(102, player.getFood());
 	}
 
+    /**
+     * Test adding to tribe a building effect
+     */
 	@Test
 	void addToTribeBuildingEffect()
 	{
@@ -82,7 +104,11 @@ public class PlayerTest
 		assertEquals(102, player.getFood());
 	}
 
-	@Test
+
+    /**
+     * Test adding a building without food
+     */
+    @Test
 	void addingBuildingWithoutFood()
 	{
 		player.setFood(0);
@@ -90,12 +116,18 @@ public class PlayerTest
 		assertThrows(NotEnoughFoodException.class, () -> player.addToTribe(new BuildingCard(1, "b1", 1, 1, new Add25Points())));
 	}
 
+    /**
+     * Test spending food until a negative amount of food is reached
+     */
 	@Test
 	void spendFoodUpToNegativeAmountTest()
 	{
 		assertThrows(IllegalArgumentException.class, () -> player.spendFoodUpTo(-10));
 	}
 
+    /**
+     * Test spend food up to a certain quantity
+     */
 	@Test
 	void spendFoodUpToCorrectTest()
 	{
@@ -103,6 +135,9 @@ public class PlayerTest
 		assertEquals(90, player.getFood());
 	}
 
+    /**
+     * Test spend food up to a certain quantity with low food
+     */
 	@Test
 	void spendFoodUpToWithLowFood()
 	{
@@ -112,6 +147,9 @@ public class PlayerTest
 		assertEquals(0, player.getFood());
 	}
 
+    /**
+     * Testing shaman icons
+     */
 	@Test
 	void shamanIconsTest()
 	{

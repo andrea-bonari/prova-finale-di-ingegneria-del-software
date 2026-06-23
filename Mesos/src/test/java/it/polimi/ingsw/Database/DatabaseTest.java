@@ -22,6 +22,11 @@ public class DatabaseTest {
     private static final String PLAYER_ID_2="TEST_P02";
     private static final Database db = Database.getInstance();
 
+
+    /**
+     * Setup necessary to establish a connection with a DB service and setting up the tables cleaning them
+     * @throws Exception Exception thrown by the DB
+     */
     @BeforeEach
     void setup() throws Exception
     {
@@ -43,6 +48,10 @@ public class DatabaseTest {
         }
     }
 
+    /**
+     * Cleanup of the tables necessary for determinism's sake of the other tests
+     * @throws Exception Exception thrown by the DB
+     */
     @AfterEach
     void cleanup() throws Exception
     {
@@ -62,18 +71,31 @@ public class DatabaseTest {
         }
     }
 
+    /**
+     * Test DB Connection
+     * @throws SQLException Exception thrown by the DB
+     */
     @Test
     void testGetConnectionNotNull() throws SQLException
 	{
         assertNotNull(db.getConnection(), "La connessione non deve essere null");
     }
 
+    /**
+     * Test getting multiple connections returns the same instance
+     * @throws SQLException Exception thrown by the DB
+     */
     @Test
     void testGetConnectionReturnsSameInstance() throws SQLException
 	{
         assertSame(db.getConnection(), db.getConnection(), "getConnection() deve restituire sempre la stessa istanza");
     }
 
+
+    /**
+     * Tests Inserting a new game in the DB
+     * @throws Exception Exception thrown by the DB
+     */
     @Test
     void testInsertNewGame() throws Exception
     {
@@ -88,6 +110,11 @@ public class DatabaseTest {
         }
     }
 
+
+    /**
+     * Tests the insertion of a new player
+     * @throws Exception Exception thrown by the DB
+     */
     @Test
     void testInsertNewPlayer() throws Exception
     {
@@ -102,6 +129,10 @@ public class DatabaseTest {
         }
     }
 
+    /**
+     * Tests inserting player points to a player
+     * @throws Exception Exception thrown by the DB
+     */
     @Test
     void testInsertPlayerPoints() throws Exception
     {
@@ -120,6 +151,10 @@ public class DatabaseTest {
         }
     }
 
+    /**
+     * Tests that the insertion of a duplicate player throws an exception
+     * @throws Exception Exception thrown by the DB
+     */
     @Test
     void testInsertPlayerPointsDuplicateThrows() throws Exception
     {
@@ -130,6 +165,11 @@ public class DatabaseTest {
         assertThrows(RuntimeException.class,() -> db.insertPlayerPoints(GAME_ID_1, PLAYER_ID_1, 20), "Un punteggio duplicato deve lanciare RuntimeException");
     }
 
+
+    /**
+     * Tests trying to insert a player without a game related throws an exception
+     * @throws Exception Exception thrown by the DB
+     */
     @Test
     void testInsertPlayerPointsMissingGameThrows() throws Exception
     {
@@ -137,6 +177,11 @@ public class DatabaseTest {
         assertThrows(RuntimeException.class,() -> db.insertPlayerPoints("TEST_GHOST", PLAYER_ID_1, 5), "Partita inesistente deve lanciare RuntimeException per violazione FK");
     }
 
+
+    /**
+     * Tests trying to insert points to an inexistent player throws an exception
+     * @throws Exception Exception thrown by the DB
+     */
     @Test
     void testInsertPlayerPointsMissingPlayerThrows() throws Exception
     {
@@ -144,6 +189,10 @@ public class DatabaseTest {
         assertThrows(RuntimeException.class,() -> db.insertPlayerPoints(GAME_ID_1, "TEST_GHOST", 5), "Giocatore inesistente deve lanciare RuntimeException per violazione FK");
     }
 
+    /**
+     * Test player returns true if present in the DB
+     * @throws Exception Exception thrown by the DB
+     */
     @Test
     void testIsPlayerInReturnsTrueWhenPresent() throws Exception
     {
@@ -151,12 +200,20 @@ public class DatabaseTest {
         assertTrue(db.isPlayerIn(PLAYER_ID_1), "Deve restituire true per un giocatore esistente");
     }
 
+    /**
+     * Tests that player returns false if not present in the DB
+     * @throws Exception Exception thrown by the DB
+     */
     @Test
-    void testIsPlayerInReturnsFalseWhenAbsent()
+    void testIsPlayerInReturnsFalseWhenAbsent() throws Exception
     {
         assertFalse(db.isPlayerIn("TEST_NON_ESISTE"), "Deve restituire false per un giocatore assente");
     }
 
+    /**
+     * Tests getting the leaderboard format
+     * @throws Exception Exception thrown by the DB
+     */
     @Test
     void testGetLeaderBoardFormat() throws Exception
     {
@@ -174,6 +231,10 @@ public class DatabaseTest {
         assertEquals(new DatabaseDTO.DatabaseEntryDTO(2, "Alice", 100), board.get(1), "Il secondo deve essere Alice con 100 punti");
     }
 
+    /**
+     * Tests getting a player in top leaderboard returns only the top list
+     * @throws Exception
+     */
     @Test
     void testGetLeaderBoardPlayerInTopReturnsOnlyTopList() throws Exception
     {
@@ -187,6 +248,11 @@ public class DatabaseTest {
         assertEquals(new DatabaseDTO.DatabaseEntryDTO(1, "Giulia", 50), board.getFirst());
     }
 
+
+    /**
+     * Tests that the scores of the leaderboard actually aggregates all the scores across the games
+     * @throws Exception Exception thrown by the DB
+     */
     @Test
     void testGetLeaderBoardAggregatesScoresAcrossGames() throws Exception
     {
@@ -202,6 +268,10 @@ public class DatabaseTest {
         assertEquals(new DatabaseDTO.DatabaseEntryDTO(1, "Anna", 100), board.getFirst(), "Il punteggio deve essere la somma delle due partite");
     }
 
+    /**
+     * Tests getting a leaderboard returns an empty result for an unknown number of players
+     * @throws Exception Exception thrown by the DB
+     */
     @Test
     void testGetLeaderBoardEmptyForUnknownPlayersNumber() throws Exception
     {

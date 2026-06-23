@@ -14,16 +14,25 @@ public class GameTest {
 
     private static Game game;
 
+    /**
+     * Set up before each test
+     */
     @BeforeEach
     public void setUpClass() {
         game = new Game();
     }
+
+    /**
+     * Tear down after each
+     */
     @AfterEach
     public void tearDownClass() {
         game = null;
     }
 
-
+    /**
+     * Tests starting of the game
+     */
     @Test
     public void testGameStart() {
 
@@ -36,13 +45,17 @@ public class GameTest {
         game.start();
     }
 
-	//Try start game without player (path initialization)
+    /**
+     *  Try start game without player (path initialization)
+     */
     @Test
     public void testGameStartFail1() {
        assertThrows(IllegalArgumentException.class, () -> game.start());
     }
 
-	//Try start game without less player (path initialization)
+    /**
+     * Try start game without less player (path initialization)
+     */
     @Test
     public void testGameStartFail2() {
 
@@ -52,7 +65,9 @@ public class GameTest {
         assertThrows(IllegalArgumentException.class, () -> game.start());
     }
 
-	//deprecated, the
+    /**
+     * Deprecated, FSM came in clutch
+     */
     @Test
     public void testGameStartFail3() {
 
@@ -71,7 +86,10 @@ public class GameTest {
 		assertThrows(InvalidPlayerCountException.class, () -> game.addPlayer(p6));
     }
 
-	@Test
+    /**
+     * Tests next round, also deprecated
+     */
+    @Test
 	void testNextRound()
 	{
 		Player p1=new Player("P1", "P1");
@@ -86,6 +104,9 @@ public class GameTest {
 		assertEquals(2, game.getCurrentRound());
 	}
 
+    /**
+     * Test food distribution upon starting of the game
+     */
 	@Test
 	void initialFoodDistributionTest()
 	{
@@ -102,6 +123,9 @@ public class GameTest {
 		assertTrue(p.get(0).getFood()==2 && p.get(1).getFood()==3, "P1 must have 2 food, P2 must have 3 food");
 	}
 
+    /**
+     * Test next round
+     */
 	@Test
 	void nextRoundTest()
 	{
@@ -121,7 +145,11 @@ public class GameTest {
 		assertEquals(2, game.getCurrentRound(), "Current round must be 2");
 	}
 
-	@Test
+
+    /**
+     * Test ending era transition
+     */
+    @Test
 	void testEraTransition()
 	{
 		Player p1 = new Player("P1", "P1");
@@ -143,6 +171,9 @@ public class GameTest {
 		assertEquals(lowerRowBuildingSize, upperRowBuildingSize);
 	}
 
+    /**
+     * Test taking from upper row
+     */
 	@Test
 	void takeFromUpperTest1()
 	{
@@ -167,7 +198,11 @@ public class GameTest {
 		assertEquals(initialSize-1, game.getBoard().getUpperRow().size());
 	}
 
-	@Test
+
+    /**
+     * Test taking from upper row
+     */
+    @Test
 	void takeFromUpperTest2()
 	{
 		Player p1 = new Player("P1", "P1");
@@ -181,6 +216,9 @@ public class GameTest {
 		assertThrows(IndexOutOfBoundsException.class, () -> game.takeFromUpperRow(p1, -1));
 	}
 
+    /**
+     * Test taking from lower row
+     */
 	@Test
 	void takeFromLowerTest1()
 	{
@@ -205,7 +243,11 @@ public class GameTest {
 		assertEquals(initialSize-1, game.getBoard().getLowerRow().size());
 	}
 
-	@Test
+
+    /**
+     * Test taking from lower row
+     */
+    @Test
 	void takeFromLowerTest2()
 	{
 		Player p1 = new Player("P1", "P1");

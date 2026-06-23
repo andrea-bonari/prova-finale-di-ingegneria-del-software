@@ -17,6 +17,9 @@ public class TurnOrderCardTest
 	private TurnOrderCard toc;
 	private Player player=new Player("1", "123");
 
+    /**
+     * Test setup
+     */
 	@BeforeEach
 	void setup()
 	{
@@ -26,6 +29,9 @@ public class TurnOrderCardTest
 		player.setPrestigePoint(10);
 	}
 
+    /**
+     * Test the application of a penalty
+     */
 	@Test
 	void applyPenaltyTest()
 	{
@@ -36,7 +42,10 @@ public class TurnOrderCardTest
 		assertEquals(9, player.getFood());
 	}
 
-	@Test
+    /**
+     * Test placing a totem with no space
+     */
+    @Test
 	void placeTotemCardWithNoSpace()
 	{
 		toc.placeTotem(new Player("2", "123"));
@@ -45,6 +54,9 @@ public class TurnOrderCardTest
 		assertThrows(IllegalStateException.class, () -> toc.placeTotem(player));
 	}
 
+    /**
+     * Test remove totems
+     */
 	@Test
 	void removeTotemTest()
 	{
@@ -56,6 +68,9 @@ public class TurnOrderCardTest
 		assertEquals(1, toc.getTurnOrder().size());
 	}
 
+    /**
+     * Test placing totem with building effect
+     */
 	@Test
 	void placeTotemBuildingEffectTest()
 	{
@@ -67,6 +82,9 @@ public class TurnOrderCardTest
 		assertEquals(12, player.getFood());
 	}
 
+    /**
+     * Test placing a totem without building effects
+     */
 	@Test
 	void placeTotemBuildingNoEffectTest()
 	{

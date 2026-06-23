@@ -23,6 +23,9 @@ public class TribeDeckTest
 {
 	private TribeDeck td;
 
+    /**
+     * Test setup
+     */
 	@BeforeEach
 	void setup()
 	{
@@ -46,6 +49,9 @@ public class TribeDeckTest
 		td=new TribeDeck(cards, 2);
 	}
 
+    /**
+     * Test drawing a building
+     */
 	@Test
 	void buildingDrawTest()
 	{
@@ -53,6 +59,9 @@ public class TribeDeckTest
 		assertEquals(0, td.drawBuildings(3).size());
 	}
 
+    /**
+     * Test drawing an empty tribe deck
+     */
 	@Test
 	void drawEmptyTribeDeckTest()
 	{

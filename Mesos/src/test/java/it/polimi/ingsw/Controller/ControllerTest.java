@@ -22,6 +22,10 @@ import static junit.framework.Assert.assertFalse;
 import static junit.framework.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.*;
 
+
+/**
+ * Test Suite for the Controller
+ */
 public class ControllerTest
 {
 	private Game game;
@@ -29,6 +33,9 @@ public class ControllerTest
     private GameFSM gameFSM;
     private GameEventBroker gameEventBroker;
 
+    /**
+     * Setup necessary before each test - Initializes a new Game, EventBroker, FSM and Controller
+     */
 	@BeforeEach
 	void setup()
 	{
@@ -39,12 +46,21 @@ public class ControllerTest
         controller.setGameFSM(gameFSM);
 	}
 
+
+    /**
+     * Test adding players to the game
+     * @param n number of players to add
+     */
 	private void addPlayers(int n)
 	{
 		for(int i=0; i<n; i++)
 			controller.addPlayer(new Player("P"+i, "Player"+i));
 	}
 
+    /**
+     * Reach phase one -> note: this naming is deprecated
+     * @param n number of players
+     */
 	private void reachPhaseOne(int n)
 	{
 		for(int i=0; i<n; i++)
@@ -56,6 +72,9 @@ public class ControllerTest
 	}
 
 
+    /**
+     * Test adding a player
+     */
 	@Test
 	void testAddPlayer()
 	{
@@ -66,7 +85,11 @@ public class ControllerTest
 		assertTrue(game.getPlayers().contains(p));
 	}
 
-	@Test
+
+    /**
+     * Test adding a duplicate player
+     */
+    @Test
 	void addDuplicatePlayerTest()
 	{
 		Player p=new Player("P1", "Player1");
@@ -75,6 +98,9 @@ public class ControllerTest
 		assertThrows(PlayerAlreadyInGameException.class, () -> controller.addPlayer(p));
 	}
 
+    /**
+     * Tests adding too many players
+     */
 	@Test
 	void addSixthPlayerTest()
 	{
@@ -83,7 +109,12 @@ public class ControllerTest
 		assertThrows(InvalidPlayerCountException.class, () -> controller.addPlayer(new Player("P6", "Player6")));
 	}
 
-	@Test
+
+    /**
+     * Tests adding a player during a game that's already started -> this does not fall into
+     * the disconnection scenario
+     */
+    @Test
 	void addPlayerAfterGameStartTest()
 	{
 		controller.setMaxPlayers(2);
@@ -94,7 +125,11 @@ public class ControllerTest
 		assertThrows(InvalidGameStateException.class, () -> controller.addPlayer(new Player("Late", "Late")));
 	}
 
-	@Test
+
+    /**
+     * Tests starting the game
+     */
+    @Test
 	void startGameTest()
 	{
 
@@ -105,12 +140,19 @@ public class ControllerTest
 		assert(gameFSM.getCurrentState().getClass().equals(TotemPlacingState.class));
 	}
 
-	@Test
+
+    /**
+     * Trying to start a game with no players
+     */
+    @Test
 	void startGameNoPlayerTest()
 	{
 		assertThrows(NotEnoughPlayersException.class, () -> gameEventBroker.publish(new StartGameEvent("test")));
 	}
 
+    /**
+     * Trying to start a game with an insufficient number of players (1)
+     */
 	@Test
 	void startGameLessPlayerTest()
 	{
@@ -118,7 +160,11 @@ public class ControllerTest
 		assertThrows(InvalidPlayerCountException.class, () -> gameEventBroker.publish(new StartGameEvent("test")));
 	}
 
-	@Test
+
+    /**
+     * Tests trying to start a game twice (invalid transition)
+     */
+    @Test
 	void startGameTwiceTest()
 	{
 		controller.setMaxPlayers(2);
@@ -128,7 +174,11 @@ public class ControllerTest
 		assertThrows(InvalidGameStateException.class, () -> controller.startGame());
 	}
 
-	@Test
+
+    /**
+     * Tests next round
+     */
+    @Test
 	void nextRoundTest()
 	{
 		controller.setMaxPlayers(2);
@@ -140,14 +190,9 @@ public class ControllerTest
 		assertEquals(2, game.getCurrentRound());
 	}
 
-	@Test
-	void nextRoundBeforeStartTest()
-	{
-		addPlayers(2);
-
-
-	}
-
+    /**
+     * Tests endGame procedure
+     */
 	@Test
 	void endGameTest()
 	{
@@ -161,7 +206,11 @@ public class ControllerTest
         assert(gameFSM.getCurrentState().getClass().equals(EndGameState.class));
 	}
 
-	@Test
+
+    /**
+     * Tests ending the game before starting it (invalid transition)
+     */
+    @Test
 	void endGameBeforeStartTest()
 	{
 		controller.setMaxPlayers(2);
@@ -170,7 +219,12 @@ public class ControllerTest
 		assertThrows(InvalidGameStateException.class, () -> controller.endGame());
 	}
 
-	@Test
+
+    /**
+     * Tests winner evaluation
+     * Case with an absolute winner
+     */
+    @Test
 	void singleWinnerTest()
 	{
 		controller.setMaxPlayers(2);
@@ -194,7 +248,12 @@ public class ControllerTest
 		assertTrue(winners.contains(p1));
 	}
 
-	@Test
+
+    /**
+     * Tests winner evaluation
+     * Case with a tie
+     */
+    @Test
 	void winnersWithTieTest()
 	{
 		controller.setMaxPlayers(2);
@@ -219,7 +278,11 @@ public class ControllerTest
 		assertTrue(winners.contains(p1));
 	}
 
-	@Test
+
+    /**
+     * Tests the case with multiple winners and also a loser
+     */
+    @Test
 	void multipleWinnerTest()
 	{
 		controller.setMaxPlayers(3);
@@ -249,7 +312,11 @@ public class ControllerTest
 		assertTrue(winners.contains(p1) && winners.contains(p3));
 	}
 
-	@Test
+
+    /**
+     * Tests trying to get winners without proper game ending (Invalid state)
+     */
+    @Test
 	void getWinnersBeforeGameEndTest()
 	{
 		controller.setMaxPlayers(2);
@@ -268,7 +335,11 @@ public class ControllerTest
 		assertThrows(InvalidGameStateException.class, () -> controller.getWinners());
 	}
 
-	@Test
+
+    /**
+     * Test placing totem
+     */
+    @Test
 	void placeTotemTest()
 	{
 		controller.setMaxPlayers(2);
@@ -282,7 +353,11 @@ public class ControllerTest
 		assertFalse(controller.getPlayerOrder().contains(current));
 	}
 
-	@Test
+
+    /**
+     * Test placing totems out of range
+     */
+    @Test
 	void placeTotemOutOfRangeTest()
 	{
 		controller.setMaxPlayers(2);
@@ -294,7 +369,11 @@ public class ControllerTest
 		assertThrows(IndexOutOfBoundsException.class, () -> controller.placeTotem(current, 'A'));
 	}
 
-	@Test
+
+    /**
+     * Test executing an action in the wrong phase (Invalid state)
+     */
+    @Test
 	void executeActionWrongPhase()
 	{
 		controller.setMaxPlayers(2);
@@ -307,6 +386,9 @@ public class ControllerTest
 		assertThrows(InvalidGameStateException.class, () -> controller.takeCards(current, List.of()));
 	}
 
+    /**
+     * Test completing an action
+     */
 	@Test
 	void completeActionTest()
 	{
@@ -324,6 +406,9 @@ public class ControllerTest
 		assertNotEquals(first, controller.getCurrentPlayer());
 	}
 
+    /**
+     * Test trying to take from the upper row
+     */
 	@Test
 	void takeFromUpperTest()
 	{
@@ -357,7 +442,11 @@ public class ControllerTest
 		assertEquals(tribeBefore+1, player.getTribe().getCards().size());
 	}
 
-	@Test
+
+    /**
+     * Test trying to take from the lower row
+     */
+    @Test
 	void takeFromLowerTest()
 	{
 		controller.setMaxPlayers(2);
@@ -390,7 +479,11 @@ public class ControllerTest
 		assertEquals(tribeBefore+1, player.getTribe().getCards().size());
 	}
 
-	@Test
+
+    /**
+     * Test taking an unknown card -> not mapped
+     */
+    @Test
 	void takeUnknownCardTest()
 	{
 		controller.setMaxPlayers(2);
@@ -404,7 +497,11 @@ public class ControllerTest
 		assertThrows(IllegalArgumentException.class, () -> controller.takeCards(player, List.of("CARD_0")));
 	}
 
-	@Test
+
+    /**
+     * Test taking an event card
+     */
+    @Test
 	void takeEventCard()
 	{
 		controller.setMaxPlayers(2);
@@ -427,6 +524,10 @@ public class ControllerTest
 		assertThrows(InvalidCardSelectionException.class, () -> controller.takeCards(player, List.of(cardID)));
 	}
 
+
+    /**
+     * Test DTO
+     */
     @Test
     void getDTOTest1()
 	{
@@ -441,6 +542,9 @@ public class ControllerTest
     }
 
 
+    /**
+     * Test DTO
+     */
     @Test
     void getDTOTest2()
 	{
