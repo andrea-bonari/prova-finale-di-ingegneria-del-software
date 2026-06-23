@@ -38,8 +38,8 @@ public class BoardScreen extends Pane implements Screen {
     private TurnOrderCardComponent turnOrderCard;
     private List<TotemComponent> totems;
     private GameDTO previousDTO;
-    private List<PickableCardComponent> topRowCards;
-    private List<PickableCardComponent> bottomRowCards;
+    private final List<PickableCardComponent> topRowCards = Collections.synchronizedList(new ArrayList<>());
+    private final List<PickableCardComponent> bottomRowCards = Collections.synchronizedList(new ArrayList<>());
     private Label counterLabel;
     private HBox topRow;
     private HBox bottomRow;
@@ -52,7 +52,7 @@ public class BoardScreen extends Pane implements Screen {
     private final Object updateLock = new Object();
     private boolean updateRunning = false;
     private final Deque<GameDTO> queuedUpdates = new ArrayDeque<>();
-    
+
     private final Map<Character, String> liveOfferOccupants = new ConcurrentHashMap<>();
 
     private int cardsToTakeUpper = 0;
@@ -115,7 +115,7 @@ public class BoardScreen extends Pane implements Screen {
             counterLabel = GUICommons.build(new Label(gameDTO.round() + "/10"), lbl -> {
                 lbl.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: white;");
             });
-            
+
             header.getChildren().add(counterLabel);
         });
 
@@ -126,7 +126,7 @@ public class BoardScreen extends Pane implements Screen {
                 .collect(Collectors.toList());
 
         playerInfo.getChildren().addAll(playerComponents);
-        
+
         Region hSpacer = GUICommons.build(new Region(), r -> HBox.setHgrow(r, Priority.ALWAYS));
         topPart.getChildren().addAll(gameBoard, hSpacer, playerInfo);
 
@@ -178,9 +178,6 @@ public class BoardScreen extends Pane implements Screen {
         Region bottomSpacer = GUICommons.build(new Region(), r -> HBox.setHgrow(r, Priority.ALWAYS));
         topRow.getChildren().add(topSpacer);
         bottomRow.getChildren().add(bottomSpacer);
-
-        topRowCards = new ArrayList<>();
-        bottomRowCards = new ArrayList<>();
 
         topRow.getChildren().add(CardComponent.empty(NORMAL_CARD_SCALE));
         bottomRow.getChildren().add(CardComponent.empty(NORMAL_CARD_SCALE));
@@ -328,8 +325,8 @@ public class BoardScreen extends Pane implements Screen {
                     .findFirst()
                     .orElse(null);
 
-                removeCardFromLists(cardId);
                 if (component == null) return;
+                removeCardFromLists(component);
 
                 if (playerId.equals(me.getId())) {
                     moveCardToDeck(component);
@@ -352,8 +349,8 @@ public class BoardScreen extends Pane implements Screen {
                     .findFirst()
                     .orElse(null);
 
-                removeCardFromLists(cardId);
                 if (component != null) {
+                    removeCardFromLists(component);
                     component.moveShrinkingTo(component.getAbsolutePosition(), overlayLayer, TRANSITION_DURATION, 0.0, 0);
                 }
             });
@@ -361,10 +358,9 @@ public class BoardScreen extends Pane implements Screen {
 
         // Cards entering the lower row from the deck
         diff.getCardsAddedToLower().forEach(cardId -> {
-            PickableCardComponent component = buildBoardCard(cardId);
-            bottomRowCards.add(component);
-
             Platform.runLater(() -> {
+                PickableCardComponent component = buildBoardCard(cardId);
+                bottomRowCards.add(component);
                 deckCard.getChildren().add(component);
                 component.moveToHbox(
                     bottomRow, 
@@ -379,16 +375,18 @@ public class BoardScreen extends Pane implements Screen {
 
         // Cards sliding from upper to lower row
         diff.getCardsMovedToLower().forEach(cardId -> {
-            PickableCardComponent component = topRowCards.stream()
-                .filter(c -> c.getCardId().equals(cardId))
-                .findFirst()
-                .orElseThrow(() -> new IllegalStateException("Card not found in upper row: " + cardId));
-
-            topRowCards.remove(component);
-            bottomRowCards.add(component);
-
             Platform.runLater(() -> {
-                topRow.getChildren().remove(component);
+                // FIX: Gracefully ignore if the card was actually removed/taken instead of crashing
+                PickableCardComponent component = topRowCards.stream()
+                    .filter(c -> c.getCardId().equals(cardId))
+                    .findFirst()
+                    .orElse(null);
+
+                if (component == null) return;
+
+                topRowCards.remove(component);
+                bottomRowCards.add(component);
+                
                 component.moveToHbox(
                     bottomRow, 
                     overlayLayer, 
@@ -402,10 +400,9 @@ public class BoardScreen extends Pane implements Screen {
 
         // Cards entering the upper row from the deck
         diff.getCardsAddedToUpper().forEach(cardId -> {
-            PickableCardComponent component = buildBoardCard(cardId);
-            topRowCards.add(component);
-
             Platform.runLater(() -> {
+                PickableCardComponent component = buildBoardCard(cardId);
+                topRowCards.add(component);
                 deckCard.getChildren().add(component);
                 component.moveToHbox(
                     topRow, 
@@ -429,22 +426,26 @@ public class BoardScreen extends Pane implements Screen {
 
         handComponent.setInstruction(getCardInstruction());
 
-        if (cardsToTakeUpper > 0) {
-            topRowCards.stream()
-                    .filter(c -> !cards.get(c.getCardId()).isEvent())
-                    .forEach(c -> c.setLeftClickCallback(() -> {
-                        if (tryPickCardCallback(c))
-                            takeCard(true, c.getCardId());
-                    }));
+        synchronized (topRowCards) {
+            if (cardsToTakeUpper > 0) {
+                topRowCards.stream()
+                        .filter(c -> !cards.get(c.getCardId()).isEvent())
+                        .forEach(c -> c.setLeftClickCallback(() -> {
+                            if (tryPickCardCallback(c))
+                                takeCard(true, c);
+                        }));
+            }
         }
 
-        if (cardsToTakeLower > 0) {
-            bottomRowCards.stream()
-                    .filter(c -> !cards.get(c.getCardId()).isEvent())
-                    .forEach(c -> c.setLeftClickCallback(() -> {
-                        if (tryPickCardCallback(c))
-                            takeCard(false, c.getCardId());
-                    }));
+        synchronized (bottomRowCards) {
+            if (cardsToTakeLower > 0) {
+                bottomRowCards.stream()
+                        .filter(c -> !cards.get(c.getCardId()).isEvent())
+                        .forEach(c -> c.setLeftClickCallback(() -> {
+                            if (tryPickCardCallback(c))
+                                takeCard(false, c);
+                        }));
+            }
         }
     }
 
@@ -473,30 +474,30 @@ public class BoardScreen extends Pane implements Screen {
         }
     }
 
-    private void takeCard(boolean isUpper, String cardId) {
+    private void takeCard(boolean isUpper, PickableCardComponent component) {
+        String cardId = component.getCardId();
+
         if (isUpper) {
             cardsToTakeUpper--;
-            if (cardsToTakeUpper == 0)
-                topRowCards.forEach(c -> c.setLeftClickCallbackToRightClick());
+            if (cardsToTakeUpper == 0) {
+                synchronized (topRowCards) {
+                    topRowCards.forEach(c -> c.setLeftClickCallbackToRightClick());
+                }
+            }
         } else {
             cardsToTakeLower--;
-            if (cardsToTakeLower == 0)
-                bottomRowCards.forEach(c -> c.setLeftClickCallbackToRightClick());
+            if (cardsToTakeLower == 0) {
+                synchronized (bottomRowCards) {
+                    bottomRowCards.forEach(c -> c.setLeftClickCallbackToRightClick());
+                }
+            }
         }
 
         handComponent.setInstruction(getCardInstruction());
         selectedCards.add(cardId);
 
-        PickableCardComponent component = Stream.of(topRowCards, bottomRowCards)
-            .flatMap(List::stream)
-            .filter(c -> c.getCardId().equals(cardId))
-            .findFirst()
-            .orElse(null);
-
-        removeCardFromLists(cardId);
-        if (component != null) {
-            moveCardToDeck(component);
-        }
+        removeCardFromLists(component);
+        moveCardToDeck(component);
 
         if (cardsToTakeUpper == 0 && cardsToTakeLower == 0) {
             syncHandWithPlayer();
@@ -513,7 +514,7 @@ public class BoardScreen extends Pane implements Screen {
     public void askPlaceTotem(Session session) {
         handComponent.setInstruction("Place your totem on an offer card!");
         this.session = session;
-        
+
         offerCards.forEach(oc -> {
             char cardId = oc.getOfferCardId();
             if (!liveOfferOccupants.containsKey(cardId)) {
@@ -559,10 +560,10 @@ public class BoardScreen extends Pane implements Screen {
             row.getChildren().add(node);
         } else {
             Region spacer = row.getChildren().stream()
-                .filter(n -> n instanceof Region && HBox.getHgrow((Region) n) == Priority.ALWAYS)
-                .map(n -> (Region) n)
-                .findFirst()
-                .orElseThrow();
+                    .filter(n -> n instanceof Region && HBox.getHgrow((Region) n) == Priority.ALWAYS)
+                    .map(n -> (Region) n)
+                    .findFirst()
+                    .orElseThrow();
 
             int spacerIndex = row.getChildren().indexOf(spacer);
             row.getChildren().add(spacerIndex, node);
@@ -579,6 +580,7 @@ public class BoardScreen extends Pane implements Screen {
                 card.getTexturePaths(),
                 NORMAL_CARD_SCALE,
                 true,
+                () -> {},
                 () -> Modal.show(this, new CardModal(card)),
                 cardId);
     }
@@ -590,22 +592,22 @@ public class BoardScreen extends Pane implements Screen {
                 .orElseThrow(() -> new IllegalStateException("Totem not found for player: " + playerId));
     }
 
-    private void removeCardFromLists(String cardId) {
-        topRowCards.removeIf(c -> c.getCardId().equals(cardId));
-        bottomRowCards.removeIf(c -> c.getCardId().equals(cardId));
+    private void removeCardFromLists(PickableCardComponent component) {
+        topRowCards.remove(component);
+        bottomRowCards.remove(component);
     }
 
     private void moveCardToDeck(PickableCardComponent component) {
         Vector2 existingPos = handComponent.getExistingCardPosition(component.getCardId());
         if (existingPos != null) {
             component.moveShrinkingTo(existingPos, overlayLayer, TRANSITION_DURATION, 0.5, 0,
-                () -> Platform.runLater(this::syncHandWithPlayer));
+                    () -> Platform.runLater(this::syncHandWithPlayer));
         } else {
             component.moveToHbox(handComponent.getCardsBox(), overlayLayer, TRANSITION_DURATION,
-                target -> {
-                    handComponent.getCardsBox().getChildren().add(target);
-                    Platform.runLater(this::syncHandWithPlayer);
-                });
+                    target -> {
+                        handComponent.getCardsBox().getChildren().add(target);
+                        Platform.runLater(this::syncHandWithPlayer);
+                    });
         }
     }
 

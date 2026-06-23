@@ -48,6 +48,7 @@ public class TakeCardEvent implements Event {
             	lobby.broadcast(new GamePacket(controller.gameSnapshot()));
 
         } catch (Exception e) {
+            e.printStackTrace();
             connectionManager.sendToPlayer(sender.uuid(),
                     new ErrorPacket("Failed to execute TakeCardEvent: " + e.getMessage()));
         }

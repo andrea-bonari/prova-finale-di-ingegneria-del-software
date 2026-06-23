@@ -110,6 +110,10 @@ public class TribeDeck
 	 */
 	public int currentEra()
 	{
-		return cards.getFirst().getEra();
+		try {
+			return cards.getFirst().getEra();
+		} catch( NoSuchElementException e) {
+			return 3;
+		}
 	}
 }
