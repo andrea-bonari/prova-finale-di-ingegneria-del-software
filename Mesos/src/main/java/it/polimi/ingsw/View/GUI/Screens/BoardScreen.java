@@ -295,7 +295,7 @@ public class BoardScreen extends Pane implements Screen {
                         .findFirst()
                         .ifPresent(oc -> oc.setOccupant(null));
 
-                if(offerCardIndex == -1) {
+                if(offerCardIndex == -1 || offerCardIndex >= offerCards.size()) {
                     return;
                 }
 
@@ -312,7 +312,7 @@ public class BoardScreen extends Pane implements Screen {
                         .findFirst()
                         .ifPresent(oc -> oc.setOccupant(null));
 
-                if(turnOrderIndex == -1) {
+                if(turnOrderIndex == -1 || turnOrderIndex >= turnOrderCard.getAbsolutePositions().size()) {
                     return;
                 }
 
