@@ -320,10 +320,10 @@ public class BoardScreen extends Pane implements Screen {
         Platform.runLater(() -> {
             diff.getCardsTakenFromOffer().forEach((cardId, playerId) -> {
                 PickableCardComponent component = Stream.of(topRowCards, bottomRowCards)
-                        .flatMap(List::stream)
-                        .filter(c -> c.getCardId().equals(cardId))
-                        .findFirst()
-                        .orElse(null);
+                    .flatMap(List::stream)
+                    .filter(c -> c.getCardId().equals(cardId))
+                    .findFirst()
+                    .orElse(null);
 
                 if (component == null) return;
                 removeCardFromLists(component);
@@ -332,9 +332,9 @@ public class BoardScreen extends Pane implements Screen {
                     moveCardToDeck(component);
                 } else {
                     PlayerComponent player = playerComponents.stream()
-                            .filter(p -> p.getPlayerId().equals(playerId))
-                            .findFirst()
-                            .orElseThrow(() -> new IllegalStateException("Player not found: " + playerId));
+                        .filter(p -> p.getPlayerId().equals(playerId))
+                        .findFirst()
+                        .orElseThrow(() -> new IllegalStateException("Player not found: " + playerId));
                     component.moveShrinkingTo(player.getAbsolutePosition(), overlayLayer, TRANSITION_DURATION, 0.05, 50);
                 }
             });
@@ -344,10 +344,10 @@ public class BoardScreen extends Pane implements Screen {
         Platform.runLater(() -> {
             diff.getDiscardedCards().forEach(cardId -> {
                 PickableCardComponent component = Stream.of(topRowCards, bottomRowCards)
-                        .flatMap(List::stream)
-                        .filter(c -> c.getCardId().equals(cardId))
-                        .findFirst()
-                        .orElse(null);
+                    .flatMap(List::stream)
+                    .filter(c -> c.getCardId().equals(cardId))
+                    .findFirst()
+                    .orElse(null);
 
                 if (component != null) {
                     removeCardFromLists(component);
@@ -363,11 +363,11 @@ public class BoardScreen extends Pane implements Screen {
                 bottomRowCards.add(component);
                 deckCard.getChildren().add(component);
                 component.moveToHbox(
-                        bottomRow,
-                        overlayLayer,
-                        TRANSITION_DURATION,
-                        (row, dummySlot) -> insertNodeIntoRow(dummySlot, cardId, row),
-                        target -> addCardToRow((PickableCardComponent) target, bottomRow)
+                    bottomRow, 
+                    overlayLayer, 
+                    TRANSITION_DURATION,
+                    (row, dummySlot) -> insertNodeIntoRow(dummySlot, cardId, row),
+                    target -> addCardToRow((PickableCardComponent) target, bottomRow)
                 );
             });
             sleep(TRANSITION_DURATION);
@@ -378,21 +378,21 @@ public class BoardScreen extends Pane implements Screen {
             Platform.runLater(() -> {
                 // FIX: Gracefully ignore if the card was actually removed/taken instead of crashing
                 PickableCardComponent component = topRowCards.stream()
-                        .filter(c -> c.getCardId().equals(cardId))
-                        .findFirst()
-                        .orElse(null);
+                    .filter(c -> c.getCardId().equals(cardId))
+                    .findFirst()
+                    .orElse(null);
 
                 if (component == null) return;
 
                 topRowCards.remove(component);
                 bottomRowCards.add(component);
-
+                
                 component.moveToHbox(
-                        bottomRow,
-                        overlayLayer,
-                        TRANSITION_DURATION,
-                        (row, dummySlot) -> insertNodeIntoRow(dummySlot, cardId, row),
-                        target -> addCardToRow((PickableCardComponent) target, bottomRow)
+                    bottomRow, 
+                    overlayLayer, 
+                    TRANSITION_DURATION,
+                    (row, dummySlot) -> insertNodeIntoRow(dummySlot, cardId, row),
+                    target -> addCardToRow((PickableCardComponent) target, bottomRow)
                 );
             });
             sleep(TRANSITION_DURATION);
@@ -405,11 +405,11 @@ public class BoardScreen extends Pane implements Screen {
                 topRowCards.add(component);
                 deckCard.getChildren().add(component);
                 component.moveToHbox(
-                        topRow,
-                        overlayLayer,
-                        TRANSITION_DURATION,
-                        (row, dummySlot) -> insertNodeIntoRow(dummySlot, cardId, row),
-                        target -> addCardToRow((PickableCardComponent) target, topRow)
+                    topRow, 
+                    overlayLayer, 
+                    TRANSITION_DURATION,
+                    (row, dummySlot) -> insertNodeIntoRow(dummySlot, cardId, row),
+                    target -> addCardToRow((PickableCardComponent) target, topRow)
                 );
             });
             sleep(TRANSITION_DURATION);
