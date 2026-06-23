@@ -464,6 +464,14 @@ public class BoardScreen extends Pane implements Screen {
                 }
             }
 
+            if(cardsAmount[0] == 0 && cardsAmount[1] == 0) {
+                try {
+                    session.takeCard(new ArrayList<>());
+                } catch (Exception _) {
+                }
+                return;
+            }
+
             Platform.runLater(() -> {
                 this.session = session;
                 cardsToTakeUpper = cardsAmount[0];

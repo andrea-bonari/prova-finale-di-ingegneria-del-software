@@ -280,6 +280,18 @@ public class TUIView implements ViewInterface
 					return;
 				}
 
+				if(cardsAmount[0]==0 && cardsAmount[1]==0)
+				{
+					renderer.showMessage("You have no cards to pick.");
+					controller.clearPendingAction();
+
+					try {
+						session.takeCard(List.of());
+					} catch (Exception _) {
+					}
+					return;
+				}
+
 				try
 				{
 					List<String> selected=input.readCardPicks(lastState, cardsAmount);
