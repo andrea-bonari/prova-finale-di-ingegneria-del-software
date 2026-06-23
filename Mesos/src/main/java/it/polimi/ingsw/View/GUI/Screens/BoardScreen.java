@@ -425,6 +425,8 @@ public class BoardScreen extends Pane implements Screen {
         });
         
         Platform.runLater(this::syncHandWithPlayer);
+
+        sleep(500);
     }
 
     // Card picking
