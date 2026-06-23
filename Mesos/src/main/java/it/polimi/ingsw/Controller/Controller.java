@@ -39,6 +39,8 @@ public class Controller
 
 	private final List<Player> reconnectedPlayer=new ArrayList<>();
 
+	private List<Player> turnOrder=new ArrayList<>();
+
 	/**
 	 * Class Constructor
 	 * 
@@ -77,6 +79,7 @@ public class Controller
 			throw new InvalidPlayerCountException("Player number must be between 2 and "+maxPlayers);
 
         game.start();
+		turnOrder=new ArrayList<>(game.getTotemOrder());
         gameEventBroker.publish(new PlaceTotemEvent("Controller"));
 	}
 
@@ -88,12 +91,16 @@ public class Controller
 	public void nextRound()
 	{
         validateState(SolveEventsState.class);
+		turnOrder.clear();
         game.nextRound();
 
         if (game.getCurrentRound() > Game.MAX_ROUND)
             gameEventBroker.publish(new EndGameEvent("Controller"));
         else
-            gameEventBroker.publish(new PlaceTotemEvent("Controller"));
+		{
+			turnOrder=new ArrayList<>(game.getTotemOrder());
+			gameEventBroker.publish(new PlaceTotemEvent("Controller"));
+		}
 	}
 
 	/**
@@ -347,9 +354,13 @@ public class Controller
 
 		game.completePathAction(player);
 		reconnectedPlayer.remove(player);
+		turnOrder.remove(player);
 
-		if(game.getPathOrder().isEmpty())
+		if(turnOrder.isEmpty())
+		{
+			turnOrder=new ArrayList<>(game.getTotemOrder());
 			gameEventBroker.publish(new ResolveEvent("Controller"));
+		}
 	}
 
 	/**
@@ -408,9 +419,19 @@ public class Controller
 
 		game.placeTotem(player, path.get(index).getId());
 		reconnectedPlayer.remove(player);
+		turnOrder.remove(player);
 
-		if(game.getTotemOrder().isEmpty())
+		if(turnOrder.isEmpty())
+		{
+			turnOrder=new ArrayList<>(game.getPathOrder());
+
+			for(Player p:getPlayers())
+				for(BuildingCard bc:p.getBuildings())
+					if(bc.getEffect().onEndRound()!=null)
+						turnOrder.add(p);
+
 			gameEventBroker.publish(new TakeCardsEvent("Controller"));
+		}
 	}
 
 	/**
@@ -424,38 +445,9 @@ public class Controller
 	public List<Player> getPlayerOrder() {
 		List<Player> order = new ArrayList<>();
 
-		if (gameFSM.getCurrentState().getClass().equals(TotemPlacingState.class)) {
-			order.addAll(game.getTotemOrder());
-		}
-		else if (gameFSM.getCurrentState().getClass().equals(PickCardState.class)) {
-			order.addAll(game.getPathOrder());
-
-			for(Player p: game.getPlayers())
-				for(BuildingCard bc:p.getBuildings())
-					if(bc.getEffect().onEndRound()!=null)
-					{
-						order.add(p);
-						break;
-					}
-		}
-
-		if(order.isEmpty())
-		{
-			if (gameFSM.getCurrentState().getClass().equals(PickCardState.class)) {
-				order.addAll(game.getTotemOrder());
-			}
-			else if (gameFSM.getCurrentState().getClass().equals(TotemPlacingState.class)) {
-				order.addAll(game.getPathOrder());
-
-				for(Player p: game.getPlayers())
-					for(BuildingCard bc:p.getBuildings())
-						if(bc.getEffect().onEndRound()!=null)
-						{
-							order.add(p);
-							break;
-						}
-			}
-		}
+		for(Player p: turnOrder)
+			if(p.connected)
+				order.add(p);
 
 		if(!reconnectedPlayer.isEmpty())
 		{
@@ -567,11 +559,19 @@ public class Controller
 	 */
     public void skipState() {
         if (this.gameFSM.getCurrentState().getClass().equals(TotemPlacingState.class)) {
-            gameEventBroker.publish(new TakeCardsEvent("Controller"));
+			turnOrder=new ArrayList<>(game.getPathOrder());
+
+			for(Player p:getPlayers())
+				for(BuildingCard bc:p.getBuildings())
+					if(bc.getEffect().onEndRound()!=null)
+						turnOrder.add(p);
+
+			gameEventBroker.publish(new TakeCardsEvent("Controller"));
         }
 
         if (this.gameFSM.getCurrentState().getClass().equals(PickCardState.class)) {
-            gameEventBroker.publish(new ResolveEvent("Controller"));
+			turnOrder=new ArrayList<>(game.getTotemOrder());
+			gameEventBroker.publish(new ResolveEvent("Controller"));
         }
     }
 

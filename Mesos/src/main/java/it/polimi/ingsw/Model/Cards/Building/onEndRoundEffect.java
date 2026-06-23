@@ -26,6 +26,10 @@ public class onEndRoundEffect implements BuildingEffect
 	@Override
 	public void onAcquire(Player player)
 	{
+		if(action.getOccupant() != null) {
+			action.removeTotem();
+		}
+
 		action.placeTotem(player);
 	}
 

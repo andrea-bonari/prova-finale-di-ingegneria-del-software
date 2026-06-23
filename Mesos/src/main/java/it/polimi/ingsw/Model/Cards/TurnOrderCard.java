@@ -77,6 +77,9 @@ public class TurnOrderCard
 	 */
 	public void placeTotem(Player player)
 	{
+		if(slots.contains(player))
+			return;
+		
 		int freeSlot=findFirstFreeSlot();
 
 		if(freeSlot==-1)

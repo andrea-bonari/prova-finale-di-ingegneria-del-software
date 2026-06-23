@@ -314,7 +314,7 @@ public class ClientController implements PacketHandlerContext
 		return lastState.path().stream()
 				.filter(c -> (c.occupantID()!=null && c.occupantID().equals(me.getId())))
 				.findFirst()
-				.map(c -> new int[] {c.upperAmount(), c.lowerAmount()})
+				.map(c -> new int[] { c.upperAmount(), c.lowerAmount() })
 				.orElse(new int[]{0,0});
 	}
 
