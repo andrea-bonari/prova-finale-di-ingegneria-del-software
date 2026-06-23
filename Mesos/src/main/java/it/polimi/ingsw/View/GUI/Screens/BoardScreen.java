@@ -296,6 +296,10 @@ public class BoardScreen extends Pane implements Screen {
                         .findFirst()
                         .ifPresent(oc -> oc.setOccupant(null));
 
+                if(offerCardIndex == -1) {
+                    return;
+                }
+
                 TotemComponent totem = totemFor(playerId);
                 totem.MoveTo(offerCard.getAbsoluteAnchor(), TRANSITION_DURATION);
                 offerCard.setOccupant(playerId);
@@ -306,6 +310,10 @@ public class BoardScreen extends Pane implements Screen {
                         .filter(oc -> playerId.equals(oc.getOccupant()))
                         .findFirst()
                         .ifPresent(oc -> oc.setOccupant(null));
+
+                if(turnOrderIndex == -1) {
+                    return;
+                }
 
                 TotemComponent totem = totemFor(playerId);
                 totem.MoveTo(turnOrderCard.getAbsolutePositions().get(turnOrderIndex), TRANSITION_DURATION);

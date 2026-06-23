@@ -21,7 +21,7 @@ import it.polimi.ingsw.DTOs.PlayerDTO;
 public class GameDTODiff {
     private final HashMap<String, Integer> totemMovesToOfferCard;
     private final HashMap<String, Integer> totemMovesToTurnOrderCard;
-    private final HashMap<String, String> cardsTakenFromOffer; // card ID -> player ID
+    private final HashMap<String, String> cardsTakenFromOffer;
     private final List<String> discardedCards;
     private final List<String> cardsAddedToUpper;
     private final List<String> cardsMovedToLower;

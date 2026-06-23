@@ -348,7 +348,7 @@ public class Controller
 		game.completePathAction(player);
 		reconnectedPlayer.remove(player);
 
-		if(getPlayerOrder().isEmpty())
+		if(game.getPathOrder().isEmpty())
 			gameEventBroker.publish(new ResolveEvent("Controller"));
 	}
 
