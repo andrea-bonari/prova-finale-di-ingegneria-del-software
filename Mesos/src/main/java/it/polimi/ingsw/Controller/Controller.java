@@ -356,7 +356,7 @@ public class Controller
 		reconnectedPlayer.remove(player);
 		turnOrder.remove(player);
 
-		if(turnOrder.isEmpty())
+		if(getPlayerOrder().isEmpty())
 		{
 			turnOrder=new ArrayList<>(game.getTotemOrder());
 			gameEventBroker.publish(new ResolveEvent("Controller"));
@@ -421,7 +421,7 @@ public class Controller
 		reconnectedPlayer.remove(player);
 		turnOrder.remove(player);
 
-		if(turnOrder.isEmpty())
+		if(getPlayerOrder().isEmpty())
 		{
 			turnOrder=new ArrayList<>(game.getPathOrder());
 
@@ -446,7 +446,7 @@ public class Controller
 		List<Player> order = new ArrayList<>();
 
 		for(Player p: turnOrder)
-			if(p.connected)
+			if(p!=null && p.connected)
 				order.add(p);
 
 		if(!reconnectedPlayer.isEmpty())

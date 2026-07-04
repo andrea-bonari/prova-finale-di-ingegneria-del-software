@@ -5,6 +5,8 @@ Java implementation of a multiplayer stone-age board game, developed for the **S
 **Credits:** the original game, its rules and artwork where created and published by [**Cranio Creations**](https://www.craniocreations.it/). This repository is an 
 unofficial academic reimplementation developed for a university course.
 
+Final mark: 30 cum Laude
+
 ---
 
 ## Table of contents
@@ -30,7 +32,7 @@ In Mesos, players step into the shoes of a tribal leader, strategically guiding 
 ---
 ## Team
 - Bonari Andrea (10901914), andrea.bonari@mail.polimi.it
-- Fumagalli Alessandro (10937843), alessandrogiovanni.fumagalli@polimi.it
+- Fumagalli Alessandro (10937843), alessandrogiovanni.fumagalli@mail.polimi.it
 - Lamon Tommaso (10896350), tommaso.lamon@mail.polimi.it
 - Testa Lorenzo (10896361), lorenzo.testa@mail.polimi.it
 
