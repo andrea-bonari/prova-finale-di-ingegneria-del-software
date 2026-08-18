@@ -1,133 +1,156 @@
-# Final Project of Software Engineering
+# Progetto Finale di Ingegneria del Software
 
-Java implementation of a multiplayer stone-age board game, developed for the **Software Engineering** course (A.Y. 2025-2026) - Politecnico di Milano.
+Implementazione in Java di un gioco da tavolo multiplayer ambientato nell'Età della Pietra, sviluppato per il corso di **Ingegneria del Software** (A.A. 2025-2026) — Politecnico di Milano.
 
-**Credits:** the original game, its rules and artwork where created and published by [**Cranio Creations**](https://www.craniocreations.it/). This repository is an 
-unofficial academic reimplementation developed for a university course.
+**Crediti:** il gioco originale, le sue regole e le illustrazioni sono stati creati e pubblicati da [**Cranio Creations**](https://www.craniocreations.it/). Questo repository è una reimplementazione accademica non ufficiale, sviluppata nell'ambito di un corso universitario.
 
-Final mark: 30 cum Laude
+**Voto finale: 30 e Lode**
+
+---
+
+## Indice
+
+* [Note legali](#note-legali)
+* [Panoramica del progetto](#panoramica-del-progetto)
+* [Caratteristiche principali](#caratteristiche-principali)
+* [Componenti del team](#team)
+* [Requisiti del progetto](#requisiti-del-progetto)
+* [Funzionalità aggiuntive](#funzionalità-aggiuntive)
+* [Come eseguire il progetto tramite JAR](#come-eseguire-il-progetto-tramite-jar)
 
 ---
 
-## Table of contents
-- [Project Overview](#project-overview)
-- [Key Features](#key-features)
-- [Team components](#team)
-- [Project requirements](#project-requirements)
-- [Additional Features](#additional-features)
-- [How to run from JARs](#how-to-run-from-jars)
+## Note legali
+Questa repository contiene una reimplementazione accademica del gioco da tavolo **Mesos**, esso è un marchio registrato di **Cranio Creations**. Tutti i diritti relativi al gioco originale, alle sue regole e alle illustrazioni appartengono a **Cranio Creations**. Questo progetto è stato sviluppato esclusivamente per scopi accademici e non ha alcuna finalità commerciale.
+
+Pertanto, questo repository è privo degli asset originali del gioco, come le immagini e le illustrazioni. Gli utenti interessati a sperimentare il gioco originale sono incoraggiati a visitare il sito ufficiale di **Cranio Creations**.
+
+## Panoramica del progetto
+
+Questo repository contiene la versione digitale del gioco da tavolo **Mesos**, sviluppata come Progetto Finale per il corso di Ingegneria del Software del Politecnico di Milano (A.A. 2025/2026).
+
+In Mesos, i giocatori assumono il ruolo di un capo tribù e devono guidare strategicamente il proprio popolo per farlo crescere, adattarsi e prosperare agli albori dell'umanità. Posizionando i propri totem, scegliendo le carte e pianificando ogni mossa, gli utenti possono interagire con il gioco e viverne l'esperienza anche in formato digitale.
+
+### Caratteristiche principali
+
+* **Doppia interfaccia:** completamente giocabile sia tramite un'interfaccia utente testuale (TUI) sia tramite un'interfaccia grafica (GUI) basata su JavaFX.
+* **Networking:** architettura client-server che supporta partite concorrenti tramite i protocolli TCP (Socket) e RMI.
+* **Architettura e testing:** sviluppato interamente in Java seguendo i principali design pattern software (MVC, Singleton, Strategy e altri). Il codice garantisce affidabilità grazie a un'ampia suite di test JUnit e a test di integrazione.
+* **Database:** i dati raccolti dalle partite vengono utilizzati per creare una classifica, mostrata agli utenti.
+* **Architettura multi-lobby:** è possibile giocare contemporaneamente più partite.
+* **Fault tolerance e resilienza:** il sistema è progettato per gestire disconnessioni impreviste dei client senza interrompere le partite in corso. Gli altri giocatori possono continuare a giocare senza interruzioni e gli utenti disconnessi possono riconnettersi e riprendere la propria partita.
 
 ---
-## Project Overview
-This repository contains the digital reimagining of the board game **Mesos**, developed as the Final Project for the Software Engineering course at Politecnico di Milano (A.Y. 2025/2026).
-In Mesos, players step into the shoes of a tribal leader, strategically guiding their people to grow, adapt, and prosper during the dawn of humanity. By placing their totems, picking cards, and planning every move, users can interact with the game and experience it also digitally.
 
-### Key features
-- **Dual Interface:** Fully playable via both a Textual User Interface (TUI) and a Graphical User Interface (GUI) powered by JavaFX.
-- **Networking:** Client-server architecture supporting concurrent play through both TCP (Socket) and RMI protocols.
-- **Architecture & Testing:** Developed entirely in Java following standard software design patterns (MVC, Singleton, Strategy, and more...). The codebase ensures reliability through extensive JUnit testing and integration checks.
-- **Database:** Data collected from all games played, creating a leaderboard and prompting it to the users.
-- **Multi-lobby architecture:** Multiple games can be played concurrently.
-- **Fault-Tolerance & Resilience:** Designed to handle unexpected client disconnections without halting active matches. Other players can continue playing seamlessly, and disconnected users can reconnect and resume their game.
----
 ## Team
-- Bonari Andrea (10901914), andrea.bonari@mail.polimi.it
-- Fumagalli Alessandro (10937843), alessandrogiovanni.fumagalli@mail.polimi.it
-- Lamon Tommaso (10896350), tommaso.lamon@mail.polimi.it
-- Testa Lorenzo (10896361), lorenzo.testa@mail.polimi.it
+
+* Bonari Andrea (10901914)
+* Fumagalli Alessandro (10937843)
+* Lamon Tommaso (10896350)
+* Testa Lorenzo (10896361)
 
 ---
 
-## Project requirements
+## Requisiti del progetto
 
-| Requirements                                     |     |
-|--------------------------------------------------|:---:|
-| Simplified Rules + TUI + RMI o Socket            | 18  |
-| Complete Rules + TUI + RMI o Socket              | 20  |
-| Complete Rules + TUI + RMI o Socket + 1 FA       | 22  |
-| Complete Rules + TUI + GUI + RMI o Socket + 1 FA | 24  |
-| Complete Rules + TUI + GUI + RMI + Socket + 1 FA | 27  |
-| Complete Rules + TUI + GUI + RMI + Socket + 2 FA | 30  |
-| Complete Rules + TUI + GUI + RMI + Socket + 3 FA | 30L |
-
----
-
-## Additional features
-
-| Features              | Implemented |
-|-----------------------|:-----------:|
-| Database              |     YES     |
-| Multi-lobby           |     YES     |
-| Client Disconnection  |     YES     |
-| Server Persistence    |     NO      |
+| Requisiti                                         | Punteggio |
+| ------------------------------------------------- | :-------: |
+| Regole semplificate + TUI + RMI o Socket          |     18    |
+| Regole complete + TUI + RMI o Socket              |     20    |
+| Regole complete + TUI + RMI o Socket + 1 FA       |     22    |
+| Regole complete + TUI + GUI + RMI o Socket + 1 FA |     24    |
+| Regole complete + TUI + GUI + RMI + Socket + 1 FA |     27    |
+| Regole complete + TUI + GUI + RMI + Socket + 2 FA |     30    |
+| Regole complete + TUI + GUI + RMI + Socket + 3 FA |    30L    |
 
 ---
 
-## How to run from JARs
+## Funzionalità aggiuntive
 
-### Prerequisites
-For database connection, a reachable **MySQL** instance (database `mesosdb` on `localhost:3306`).
+| Funzionalità              | Implementata |
+| ------------------------- | :----------: |
+| Database                  |      SÌ      |
+| Multi-lobby               |      SÌ      |
+| Disconnessione del client |      SÌ      |
+| Persistenza del server    |      NO      |
+
+---
+
+## Come eseguire il progetto tramite JAR
+
+### Prerequisiti
+
+Per la connessione al database è necessaria un'istanza **MySQL** raggiungibile (database `mesosdb` su `localhost:3306`).
 
 ### Server
 
-#### Server with default ports
-```
+#### Server con porte predefinite
+
+```bash
 java -jar MainServer.jar
 ```
-The server automatically start both connectors on the default ports:
-- **Socket (TCP):** 56789
-- **RMI:** 1099
 
-#### Database setup
-To setup the database, you need to create a Mysql database named `mesosdb` and a user with the following credentials:
-- **User**: `root`
-- **Password**: unset
+Il server avvia automaticamente entrambi i connettori sulle porte predefinite:
 
-We also provide a pre-configured docker-compose.yml file for convenience, you can run the database with:
+* **Socket (TCP):** 56789
+* **RMI:** 1099
 
-```sh
+#### Configurazione del database
+
+Per configurare il database è necessario creare un database MySQL chiamato `mesosdb` e un utente con le seguenti credenziali:
+
+* **Utente:** `root`
+* **Password:** non impostata
+
+Per comodità, viene fornito un file `docker-compose.yml` preconfigurato. È possibile avviare il database con:
+
+```bash
 cd Mesos
-docker compose up # runs the DB, press CTRL + C to exit
+docker compose up # avvia il DB, premere CTRL + C per uscire
 ```
 
-If you want to run the database in background you can use:
+Per eseguire il database in background:
 
-```sh
+```bash
 cd Mesos
-docker compose up -d # Runs the DB
-docker compose down # Shuts down the DB
+docker compose up -d # avvia il DB
+docker compose down # arresta il DB
 ```
 
-We provide a dump pre loaded with some test data, importable with:
-```sh
-mysql -u root -p mesosdb < "deliverables/final/dump/mesos db dump.sql" # Native Mysql
-docker exec -i mesos_db mysql -u root -p mesosdb < "deliverables/final/dump/mesos db dump.sql" # With docker
+Viene inoltre fornito un dump pre-caricato con alcuni dati di test, importabile con:
+
+```bash
+mysql -u root -p mesosdb < "deliverables/final/dump/mesos db dump.sql" # MySQL nativo
+docker exec -i mesos_db mysql -u root -p mesosdb < "deliverables/final/dump/mesos db dump.sql" # Con Docker
 ```
 
-#### Server with custom port
-```
-java -jar MainServer.jar --socket-port <port> --rmi-port <port>
-```
-The server start connectors on provided ports. It uses the default port, if not provided.
+#### Server con porte personalizzate
 
-After starting the connectors, the server initializes the database schema (if needed) and wait for the clients connections. To stop it cleanly, 
-just interrupt it: a shutdown hook closes all active connections in an ordinary way.
+```bash
+java -jar MainServer.jar --socket-port <porta> --rmi-port <porta>
+```
 
-After the startup sequence, server shows ip, and ports of both connectors, useful for client connection.
+Il server avvia i connettori sulle porte specificate. Se una porta non viene indicata, viene utilizzata quella predefinita.
+
+Dopo aver avviato i connettori, il server inizializza lo schema del database, se necessario, e rimane in attesa delle connessioni dei client. Per arrestarlo correttamente è sufficiente interrompere il processo: uno **shutdown hook** chiude normalmente tutte le connessioni attive.
+
+Al termine della fase di avvio, il server mostra l'indirizzo IP e le porte di entrambi i connettori, utili per la connessione dei client.
 
 ### Client
-The client can be launched by passing parameters from the command line, or, if no arguments are provided, via interactive configuration menu.
-```
-java -jar MainClient.jar --connection <socket|rmi> --host <server-ip> --port <port> --gui|--tui
+
+Il client può essere avviato passando i parametri tramite la riga di comando oppure, se non vengono forniti argomenti, attraverso un menu di configurazione interattivo.
+
+```bash
+java -jar MainClient.jar --connection <socket|rmi> --host <server-ip> --port <porta> --gui|--tui
 ```
 
-**Available options:**
+**Opzioni disponibili:**
 
-| Flag                          | Description                                    |
-|-------------------------------|------------------------------------------------|
-| `--connection <socket\|rmi> ` | Transport typer to use                         |
-| `--host <ip>`                 | Server IP address (IPv4 format)                |
-| `--port <port>`               | Server port                                    |
-| `--tui`                       | Start the client with the text-based interface |
-| `--tui`                       | Start the client with the text-based interface |
-| `-h, --help`                  | Show the help message                          |
+| Flag                         | Descrizione                                |
+| ---------------------------- | ------------------------------------------ |
+| `--connection <socket\|rmi>` | Tipo di trasporto da utilizzare            |
+| `--host <ip>`                | Indirizzo IP del server (formato IPv4)     |
+| `--port <porta>`             | Porta del server                           |
+| `--tui`                      | Avvia il client con l'interfaccia testuale |
+| `--gui`                      | Avvia il client con l'interfaccia grafica  |
+| `-h, --help`                 | Mostra il messaggio di aiuto               |

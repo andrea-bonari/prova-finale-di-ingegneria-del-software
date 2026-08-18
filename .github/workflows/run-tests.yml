@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     branches:
-      - main
+      - master
 
 permissions:
   contents: read
@@ -42,14 +42,12 @@ jobs:
           distribution: temurin
           java-version: '23'
           cache: maven
-          cache-dependency-path: Mesos/pom.xml
+          cache-dependency-path: pom.xml
 
       - name: Run tests
-        working-directory: Mesos
         run: ./mvnw -B test
 
       - name: Build artifacts
-        working-directory: Mesos
         run: ./mvnw -B package -DskipTests
 
       - name: Upload artifacts
@@ -57,6 +55,6 @@ jobs:
         with:
           name: mesos-artifacts
           path: |
-            Mesos/target/*-mesos-server.jar
-            Mesos/target/*-mesos-client.jar
+            target/*-mesos-server.jar
+            target/*-mesos-client.jar
           if-no-files-found: error
