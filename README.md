@@ -6,6 +6,8 @@ Implementazione in Java di un gioco da tavolo multiplayer ambientato nell'Età d
 
 **Voto finale: 30 e Lode**
 
+Per motivi di pulizia e leggibilità del repository, il codice sorgente è stato alterato dopo la consegna del progetto. Alcune classi sono state riorganizzate, rinominate o rimosse, ma il funzionamento del progetto rimane invariato. Per consultare la versione consegnata del progetto, fare riferimento al branch `submission`.
+
 ---
 
 ## Indice
