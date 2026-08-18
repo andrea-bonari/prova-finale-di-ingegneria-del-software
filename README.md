@@ -1,4 +1,4 @@
-# Progetto Finale di Ingegneria del Software
+# Prova finale di Ingegneria del Software
 
 Implementazione in Java di un gioco da tavolo multiplayer ambientato nell'Età della Pietra, sviluppato per il corso di **Ingegneria del Software** (A.A. 2025-2026) — Politecnico di Milano.
 
