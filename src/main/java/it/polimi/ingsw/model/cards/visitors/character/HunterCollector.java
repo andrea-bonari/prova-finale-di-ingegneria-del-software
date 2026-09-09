@@ -1,4 +1,5 @@
 package it.polimi.ingsw.model.cards.visitors.character;
+
 import it.polimi.ingsw.model.cards.character.HunterCard;
 
 /**
@@ -8,9 +9,11 @@ public class HunterCollector extends CharacterTypeCollector {
 
     /**
      * Visits a {@link HunterCard} and adds it to the collection of collected cards.
+     *
      * @param c the {@link HunterCard} to be visited and collected
      */
-    @Override public void visit(HunterCard c) {
+    @Override
+    public void visit(HunterCard c) {
         collected.add(c);
     }
 

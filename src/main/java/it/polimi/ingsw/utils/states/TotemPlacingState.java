@@ -1,4 +1,5 @@
 package it.polimi.ingsw.utils.states;
+
 import it.polimi.ingsw.controller.Controller;
 
 /**
@@ -6,7 +7,7 @@ import it.polimi.ingsw.controller.Controller;
  */
 public class TotemPlacingState extends State<Controller> {
 
-	public static final String STATE_NAME="TotemPlacingState";
+    public static final String STATE_NAME = "TotemPlacingState";
 
     /**
      * Creates the totem-placing state.
@@ -40,6 +41,6 @@ public class TotemPlacingState extends State<Controller> {
      */
     @Override
     public String toString() {
-        return  "TotemPlacingState";
+        return "TotemPlacingState";
     }
 }

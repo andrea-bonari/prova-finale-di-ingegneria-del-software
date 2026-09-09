@@ -3,6 +3,7 @@ package it.polimi.ingsw.view.gui.screens;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.IntStream;
+
 import it.polimi.ingsw.dtos.DatabaseDTO;
 import it.polimi.ingsw.dtos.LeaderBoardDTO;
 import it.polimi.ingsw.view.gui.boardcomponents.PointIndicatorComponent;
@@ -109,17 +110,17 @@ public class EndScreen extends VBox implements Screen {
         Label placeLabel = GUICommons.build(new Label(String.valueOf(rank + 1)), lbl -> {
             lbl.setAlignment(Pos.CENTER);
             lbl.setStyle("""
-                -fx-text-fill: #f6d33b;
-                -fx-font-size: 70px;
-                -fx-font-weight: bold;
-                -fx-effect: dropshadow(gaussian, black, 8, 0.7, 0, 2);
-            """);
+                        -fx-text-fill: #f6d33b;
+                        -fx-font-size: 70px;
+                        -fx-font-weight: bold;
+                        -fx-effect: dropshadow(gaussian, black, 8, 0.7, 0, 2);
+                    """);
         });
 
         return new StackPane(texture, placeLabel);
     }
 
-    private ImageView createTotem(int rank){
+    private ImageView createTotem(int rank) {
         ImageView totem = GUICommons.build(new ImageView(new Image(GUICommons.resourceUrl("proprietary/totems/totem_place_%d.png", rank))), t -> {
             t.setFitWidth(150);
             t.setFitHeight(150);
@@ -149,15 +150,15 @@ public class EndScreen extends VBox implements Screen {
         return totem;
     }
 
-    private Label createPlayerName(String name){
+    private Label createPlayerName(String name) {
         return GUICommons.build(new Label(name), lbl -> {
             lbl.setAlignment(Pos.CENTER);
             lbl.setStyle("""
-                -fx-text-fill: white;
-                -fx-font-size: 24px;
-                -fx-font-weight: bold;
-                -fx-effect: dropshadow(gaussian, black, 5, 0.6, 0, 1);
-            """);
+                        -fx-text-fill: white;
+                        -fx-font-size: 24px;
+                        -fx-font-weight: bold;
+                        -fx-effect: dropshadow(gaussian, black, 5, 0.6, 0, 1);
+                    """);
         });
     }
 

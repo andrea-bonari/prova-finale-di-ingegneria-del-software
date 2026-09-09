@@ -28,15 +28,15 @@ public class SocketConnector extends Thread implements AutoCloseable {
     /**
      * Creates a socket listener bound to the given port.
      *
-     * @param port server port
+     * @param port              server port
      * @param connectionManager connection registry
      * @throws IOException when binding fails
      */
     public SocketConnector(int port, ConnectionManager connectionManager) throws IOException {
-		this.serverSocket = new ServerSocket();
-		this.serverSocket.setReuseAddress(true);
-		this.serverSocket.bind(new InetSocketAddress(port));
-		this.connectionManager = connectionManager;
+        this.serverSocket = new ServerSocket();
+        this.serverSocket.setReuseAddress(true);
+        this.serverSocket.bind(new InetSocketAddress(port));
+        this.connectionManager = connectionManager;
         this.threadPool = Executors.newCachedThreadPool();
         this.clientSockets = ConcurrentHashMap.newKeySet();
     }
@@ -59,44 +59,62 @@ public class SocketConnector extends Thread implements AutoCloseable {
 
                         ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
 
-                       connectionManager.registerNewPlayer(uuid, packet -> {
+                        connectionManager.registerNewPlayer(uuid, packet -> {
                             try {
                                 synchronized (out) {
                                     out.writeObject(packet);
                                     out.flush();
                                 }
-                            } catch (Exception _) { }
+                            } catch (Exception _) {
+                            }
                         });
 
                         Event event;
                         while ((event = (Event) in.readObject()) != null) {
                             connectionManager.handleEvent(uuid, event);
                         }
-					} catch (Exception _) {
+                    } catch (Exception _) {
                     } finally {
                         clientSockets.remove(socket);
-                        try { socket.close(); } catch (IOException _) {}
+                        try {
+                            socket.close();
+                        } catch (IOException _) {
+                        }
                     }
                 });
             }
-        } catch (Exception _) { }
+        } catch (Exception _) {
+        }
     }
 
-	/**
-	 * Stops accepting new connections and shuts down worker threads.
-	 */
-	public void close() {
-		try { serverSocket.close(); } catch (IOException _) { }
+    /**
+     * Stops accepting new connections and shuts down worker threads.
+     */
+    public void close() {
+        try {
+            serverSocket.close();
+        } catch (IOException _) {
+        }
 
-		for (Socket socket : clientSockets) {
-			try { socket.shutdownOutput(); } catch (IOException _) { }
-			try { socket.shutdownInput();  } catch (IOException _) { }
-			try { socket.close();          } catch (IOException _) { }
-		}
+        for (Socket socket : clientSockets) {
+            try {
+                socket.shutdownOutput();
+            } catch (IOException _) {
+            }
+            try {
+                socket.shutdownInput();
+            } catch (IOException _) {
+            }
+            try {
+                socket.close();
+            } catch (IOException _) {
+            }
+        }
 
-		threadPool.shutdownNow();
-		try {
-			threadPool.awaitTermination(5, TimeUnit.SECONDS);
-		} catch (InterruptedException _) { }
-	}
+        threadPool.shutdownNow();
+        try {
+            threadPool.awaitTermination(5, TimeUnit.SECONDS);
+        } catch (InterruptedException _) {
+        }
+    }
 }

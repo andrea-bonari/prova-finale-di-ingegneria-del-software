@@ -12,14 +12,14 @@ import java.util.List;
 public interface Session extends Remote {
     /**
      * Sends a ping to the server to check connectivity.
-     * 
+     *
      * @throws RemoteException
      */
     void sendPing() throws RemoteException;
 
     /**
      * Requests the server to place a totem on the specified path card.
-     * 
+     *
      * @param pathID
      * @throws RemoteException
      */
@@ -27,7 +27,7 @@ public interface Session extends Remote {
 
     /**
      * Requests the server to take the specified cards from the market.
-     * 
+     *
      * @param cardIds
      * @throws RemoteException
      */
@@ -37,7 +37,7 @@ public interface Session extends Remote {
      * Closes the session and releases related resources.
      *
      * @throws InterruptedException if the shutdown is interrupted
-     * @throws RemoteException when the remote transport fails
+     * @throws RemoteException      when the remote transport fails
      */
     void disconnect() throws InterruptedException, RemoteException;
 
@@ -60,7 +60,7 @@ public interface Session extends Remote {
     /**
      * Sets the lobby for the session.
      *
-     * @param lobbyId the lobby identifier
+     * @param lobbyId    the lobby identifier
      * @param maxPlayers the maximum number of players in the lobby
      * @throws RemoteException when the remote transport fails
      */

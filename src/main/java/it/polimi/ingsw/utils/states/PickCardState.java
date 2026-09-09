@@ -1,4 +1,5 @@
 package it.polimi.ingsw.utils.states;
+
 import it.polimi.ingsw.controller.Controller;
 
 /**
@@ -6,7 +7,7 @@ import it.polimi.ingsw.controller.Controller;
  */
 public class PickCardState extends State<Controller> {
 
-	public static final String STATE_NAME="PickCardState";
+    public static final String STATE_NAME = "PickCardState";
 
     /**
      * Creates the pick-card state.
@@ -40,7 +41,7 @@ public class PickCardState extends State<Controller> {
      */
     @Override
     public String toString() {
-        return  "PickCardState";
+        return "PickCardState";
     }
 
 }

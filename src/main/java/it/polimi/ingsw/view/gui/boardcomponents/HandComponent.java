@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.stream.Collectors;
+
 import it.polimi.ingsw.model.cards.Card;
 import it.polimi.ingsw.view.gui.modals.CardListModal;
 import it.polimi.ingsw.view.gui.modals.Modal;
@@ -41,14 +42,14 @@ public class HandComponent extends VBox {
         setAlignment(javafx.geometry.Pos.TOP_LEFT);
         setMaxWidth(Double.MAX_VALUE);
         setStyle("""
-            -fx-background-color: rgba(0, 0, 0, 0.42);
-            -fx-background-radius: 20 20 0 0;
-            -fx-border-radius: 20 20 0 0;
-            -fx-border-color: rgba(255, 255, 255, 0.16);
-            -fx-border-width: 1;
-        """);
+                    -fx-background-color: rgba(0, 0, 0, 0.42);
+                    -fx-background-radius: 20 20 0 0;
+                    -fx-border-radius: 20 20 0 0;
+                    -fx-border-color: rgba(255, 255, 255, 0.16);
+                    -fx-border-width: 1;
+                """);
 
-        cardsBox =GUICommons.build(new HBox(10), hb -> {
+        cardsBox = GUICommons.build(new HBox(10), hb -> {
             hb.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
             hb.setPadding(new Insets(10, 20, 10, 20));
             hb.setMaxWidth(Double.MAX_VALUE);
@@ -60,8 +61,8 @@ public class HandComponent extends VBox {
         });
 
         getChildren().addAll(
-            statusLabel,
-            cardsBox
+                statusLabel,
+                cardsBox
         );
     }
 
@@ -76,14 +77,16 @@ public class HandComponent extends VBox {
 
     public Vector2 getCardAbsolutePosition(Card type) {
         return cardsBox.getChildren().stream()
-            .filter(node -> node.getClass().equals(PickableCardComponent.class))
-            .findFirst()
-            .map(PickableCardComponent.class::cast)
-            .map(PickableCardComponent::getAbsolutePosition)
-            .orElse(null);
+                .filter(node -> node.getClass().equals(PickableCardComponent.class))
+                .findFirst()
+                .map(PickableCardComponent.class::cast)
+                .map(PickableCardComponent::getAbsolutePosition)
+                .orElse(null);
     }
 
-    /** Absolute scene position of the hand component itself. */
+    /**
+     * Absolute scene position of the hand component itself.
+     */
     public Vector2 getAbsolutePosition() {
         return GUICommons.getAbsoluteLocation(this);
     }
@@ -95,11 +98,11 @@ public class HandComponent extends VBox {
     public Vector2 getExistingCardPosition(String cardId) {
         Card incoming = cards.get(cardId);
         return cardsBox.getChildren().stream()
-            .filter(n -> n instanceof PickableCardComponent pcc &&
+                .filter(n -> n instanceof PickableCardComponent pcc &&
                         cards.get(pcc.getCardId()).getClass().equals(incoming.getClass()))
-            .map(n -> ((PickableCardComponent) n).getAbsolutePosition())
-            .findFirst()
-            .orElse(null);
+                .map(n -> ((PickableCardComponent) n).getAbsolutePosition())
+                .findFirst()
+                .orElse(null);
     }
 
     public void refreshListedCards() {
@@ -118,7 +121,7 @@ public class HandComponent extends VBox {
         }
 
         List<PickableCardComponent> cardComponents = cardsByType.values().stream()
-            .map(this::buildCardComponent)
+                .map(this::buildCardComponent)
                 .collect(Collectors.toList());
 
         cardsBox.getChildren().setAll(cardComponents);
@@ -128,17 +131,17 @@ public class HandComponent extends VBox {
         String representativeId = ids.get(ids.size() - 1);
         Class<?> cardClass = cards.get(representativeId).getClass();
         List<TexturedAsset> sameTypeCards = ids.stream()
-            .map(cards::get)
-            .filter(card -> card.getClass().equals(cardClass))
-            .map(TexturedAsset.class::cast)
-            .toList();
+                .map(cards::get)
+                .filter(card -> card.getClass().equals(cardClass))
+                .map(TexturedAsset.class::cast)
+                .toList();
 
         return new PickableCardComponent(
-            cards.get(representativeId).getTexturePaths(),
+                cards.get(representativeId).getTexturePaths(),
                 0.2,
                 true,
                 () -> Modal.show(popupParent, new CardListModal(sameTypeCards)),
-            representativeId
+                representativeId
         );
     }
 

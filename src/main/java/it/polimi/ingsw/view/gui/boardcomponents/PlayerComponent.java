@@ -1,6 +1,7 @@
 package it.polimi.ingsw.view.gui.boardcomponents;
 
 import java.util.HashMap;
+
 import it.polimi.ingsw.dtos.PlayerDTO;
 import it.polimi.ingsw.model.cards.Card;
 import it.polimi.ingsw.view.gui.modals.Modal;

@@ -1,4 +1,5 @@
 package it.polimi.ingsw.view.gui.modals;
+
 import it.polimi.ingsw.dtos.DatabaseDTO;
 import it.polimi.ingsw.view.gui.utils.GUICommons;
 import javafx.geometry.Insets;
@@ -16,8 +17,8 @@ import javafx.scene.shape.Rectangle;
 public class DatabaseListModal extends StackPane {
 
     private static final double RANK_COL_WIDTH = 40;
-    private static final double PRESTIGE_COL_WIDTH = 130; 
-    private static final double MODAL_WIDTH = 600; 
+    private static final double PRESTIGE_COL_WIDTH = 130;
+    private static final double MODAL_WIDTH = 600;
 
     public DatabaseListModal(DatabaseDTO database) {
         buildLayout(database);
@@ -43,10 +44,10 @@ public class DatabaseListModal extends StackPane {
             sp.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
             sp.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
             sp.setMaxHeight(420);
-            
+
             sp.setMinWidth(MODAL_WIDTH);
             sp.setMaxWidth(MODAL_WIDTH);
-            
+
             sp.getStyleClass().add("leaderboard-scroll");
         }));
     }
@@ -122,9 +123,9 @@ public class DatabaseListModal extends StackPane {
 
             Label label = GUICommons.build(new Label(String.valueOf(position)), lbl -> {
                 lbl.setStyle("""
-                    -fx-font-size: 13px;
-                    -fx-font-weight: bold;
-                """);
+                            -fx-font-size: 13px;
+                            -fx-font-weight: bold;
+                        """);
 
                 lbl.setTextFill(switch (position) {
                     case 1 -> Color.web("#633806");
@@ -144,11 +145,11 @@ public class DatabaseListModal extends StackPane {
 
             Label valueLabel = GUICommons.build(new Label(String.format("%,d", prestige)), lbl -> {
                 lbl.setStyle("""
-                    -fx-font-size: 13px;
-                    -fx-text-fill: white;
-                    -fx-min-width: 50px;
-                    -fx-alignment: center-right;
-                """);
+                            -fx-font-size: 13px;
+                            -fx-text-fill: white;
+                            -fx-min-width: 50px;
+                            -fx-alignment: center-right;
+                        """);
             });
 
             double pct = (maxPrestige == 0) ? 0 : (double) prestige / maxPrestige;

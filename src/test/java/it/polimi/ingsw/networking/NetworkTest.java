@@ -1,4 +1,5 @@
 package it.polimi.ingsw.networking;
+
 import it.polimi.ingsw.controller.Controller;
 import it.polimi.ingsw.network.client.Session;
 import it.polimi.ingsw.network.client.SessionFactory;
@@ -26,26 +27,26 @@ public class NetworkTest {
         connectionManager = ConnectionManager.create(SOCKET_PORT, RMI_PORT);
     }
 
-	@AfterEach
-	public void tearDown() throws Exception {
-		connectionManager.close();
-		connectionManager = null;
-		waitForPortRelease(SOCKET_PORT, 1000);
-		waitForPortRelease(RMI_PORT, 1000);
-	}
+    @AfterEach
+    public void tearDown() throws Exception {
+        connectionManager.close();
+        connectionManager = null;
+        waitForPortRelease(SOCKET_PORT, 1000);
+        waitForPortRelease(RMI_PORT, 1000);
+    }
 
-	private void waitForPortRelease(int port, long timeoutMs) throws Exception {
-		long deadline = System.currentTimeMillis() + timeoutMs;
-		while (System.currentTimeMillis() < deadline) {
-			try (Socket _ = new Socket(LOCALHOST, port)) {
-			} catch (IOException _) {
-				return;
-			}
-			Thread.sleep(10);
-		}
+    private void waitForPortRelease(int port, long timeoutMs) throws Exception {
+        long deadline = System.currentTimeMillis() + timeoutMs;
+        while (System.currentTimeMillis() < deadline) {
+            try (Socket _ = new Socket(LOCALHOST, port)) {
+            } catch (IOException _) {
+                return;
+            }
+            Thread.sleep(10);
+        }
 
-		throw new Exception("Port " + port + " was not released within the timeout");
-	}
+        throw new Exception("Port " + port + " was not released within the timeout");
+    }
 
     @Test
     public void tryConnection() throws Exception {
@@ -67,11 +68,11 @@ public class NetworkTest {
         Session[] sessions = new Session[4];
 
         for (int i = 0; i < sessions.length; i++) {
-            
+
             sessions[i] = i % 2 == 0 ?
-                SessionFactory.createRMISession(LOCALHOST, RMI_PORT, this::assertNoErrors) :
-                SessionFactory.createSocketSession(LOCALHOST, SOCKET_PORT, this::assertNoErrors);
-            
+                    SessionFactory.createRMISession(LOCALHOST, RMI_PORT, this::assertNoErrors) :
+                    SessionFactory.createSocketSession(LOCALHOST, SOCKET_PORT, this::assertNoErrors);
+
             sessions[i].setUsername("user" + i);
             sessions[i].setLobby("test", 5);
 
@@ -265,7 +266,8 @@ public class NetworkTest {
             try {
                 assertion.run();
                 return;
-            } catch (AssertionError _) { }
+            } catch (AssertionError _) {
+            }
             Thread.sleep(10);
         }
         assertion.run();

@@ -1,4 +1,5 @@
 package it.polimi.ingsw.model;
+
 import it.polimi.ingsw.exceptions.InvalidPlayerCountException;
 import it.polimi.ingsw.model.cards.Card;
 import org.junit.jupiter.api.AfterEach;
@@ -45,11 +46,11 @@ public class GameTest {
     }
 
     /**
-     *  Try start game without player (path initialization)
+     * Try start game without player (path initialization)
      */
     @Test
     public void testGameStartFail1() {
-       assertThrows(IllegalArgumentException.class, () -> game.start());
+        assertThrows(IllegalArgumentException.class, () -> game.start());
     }
 
     /**
@@ -82,181 +83,173 @@ public class GameTest {
         game.addPlayer(p5);
         Player p6 = new Player("P6", "P6");
 
-		assertThrows(InvalidPlayerCountException.class, () -> game.addPlayer(p6));
+        assertThrows(InvalidPlayerCountException.class, () -> game.addPlayer(p6));
     }
 
     /**
      * Tests next round, also deprecated
      */
     @Test
-	void testNextRound()
-	{
-		Player p1=new Player("P1", "P1");
-		Player p2=new Player("P2", "P2");
+    void testNextRound() {
+        Player p1 = new Player("P1", "P1");
+        Player p2 = new Player("P2", "P2");
 
-		game.addPlayer(p1);
-		game.addPlayer(p2);
-		game.start();
+        game.addPlayer(p1);
+        game.addPlayer(p2);
+        game.start();
 
-		game.nextRound();
+        game.nextRound();
 
-		assertEquals(2, game.getCurrentRound());
-	}
+        assertEquals(2, game.getCurrentRound());
+    }
 
     /**
      * Test food distribution upon starting of the game
      */
-	@Test
-	void initialFoodDistributionTest()
-	{
-		Player p1 = new Player("P1", "P1");
-		Player p2 = new Player("P2", "P2");
+    @Test
+    void initialFoodDistributionTest() {
+        Player p1 = new Player("P1", "P1");
+        Player p2 = new Player("P2", "P2");
 
-		game.addPlayer(p1);
-		game.addPlayer(p2);
+        game.addPlayer(p1);
+        game.addPlayer(p2);
 
-		game.start();
+        game.start();
 
-		List<Player> p=game.getPlayers();
+        List<Player> p = game.getPlayers();
 
-		assertTrue(p.get(0).getFood()==2 && p.get(1).getFood()==3, "P1 must have 2 food, P2 must have 3 food");
-	}
+        assertTrue(p.get(0).getFood() == 2 && p.get(1).getFood() == 3, "P1 must have 2 food, P2 must have 3 food");
+    }
 
     /**
      * Test next round
      */
-	@Test
-	void nextRoundTest()
-	{
-		Player p1 = new Player("P1", "P1");
-		Player p2 = new Player("P2", "P2");
+    @Test
+    void nextRoundTest() {
+        Player p1 = new Player("P1", "P1");
+        Player p2 = new Player("P2", "P2");
 
-		game.addPlayer(p1);
-		game.addPlayer(p2);
+        game.addPlayer(p1);
+        game.addPlayer(p2);
 
-		game.start();
+        game.start();
 
-		game.nextRound();
+        game.nextRound();
 
-		int upperRowSize=(int)game.getBoard().getUpperRow().stream().filter(card -> !card.isBuilding()).count();
+        int upperRowSize = (int) game.getBoard().getUpperRow().stream().filter(card -> !card.isBuilding()).count();
 
-		assertEquals(6, upperRowSize, "Upper row must have 6 cards");
-		assertEquals(2, game.getCurrentRound(), "Current round must be 2");
-	}
+        assertEquals(6, upperRowSize, "Upper row must have 6 cards");
+        assertEquals(2, game.getCurrentRound(), "Current round must be 2");
+    }
 
 
     /**
      * Test ending era transition
      */
     @Test
-	void testEraTransition()
-	{
-		Player p1 = new Player("P1", "P1");
-		Player p2 = new Player("P2", "P2");
+    void testEraTransition() {
+        Player p1 = new Player("P1", "P1");
+        Player p2 = new Player("P2", "P2");
 
-		game.addPlayer(p1);
-		game.addPlayer(p2);
+        game.addPlayer(p1);
+        game.addPlayer(p2);
 
-		game.start();
+        game.start();
 
-		int upperRowBuildingSize=(int)game.getBoard().getUpperRow().stream().filter(Card::isBuilding).count();
+        int upperRowBuildingSize = (int) game.getBoard().getUpperRow().stream().filter(Card::isBuilding).count();
 
-		//with 2 players, era change on the 3rd round
-		game.nextRound();
-		game.nextRound();
+        //with 2 players, era change on the 3rd round
+        game.nextRound();
+        game.nextRound();
 
-		int lowerRowBuildingSize=(int)game.getBoard().getLowerRow().stream().filter(Card::isBuilding).count();
+        int lowerRowBuildingSize = (int) game.getBoard().getLowerRow().stream().filter(Card::isBuilding).count();
 
-		assertEquals(lowerRowBuildingSize, upperRowBuildingSize);
-	}
+        assertEquals(lowerRowBuildingSize, upperRowBuildingSize);
+    }
 
     /**
      * Test taking from upper row
      */
-	@Test
-	void takeFromUpperTest1()
-	{
-		Player p1 = new Player("P1", "P1");
-		Player p2 = new Player("P2", "P2");
+    @Test
+    void takeFromUpperTest1() {
+        Player p1 = new Player("P1", "P1");
+        Player p2 = new Player("P2", "P2");
 
-		game.addPlayer(p1);
-		game.addPlayer(p2);
+        game.addPlayer(p1);
+        game.addPlayer(p2);
 
-		game.start();
+        game.start();
 
-		List<Card> cards=game.getBoard().getUpperRow();
-		int initialSize=cards.size();
+        List<Card> cards = game.getBoard().getUpperRow();
+        int initialSize = cards.size();
 
-		Card c=cards.stream()
-				.filter(card -> !card.isBuilding() && !card.isEvent())
-				.findFirst()
-				.orElseThrow(() -> new AssertionError("No tribe card found"));
+        Card c = cards.stream()
+                .filter(card -> !card.isBuilding() && !card.isEvent())
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("No tribe card found"));
 
-		game.takeFromUpperRow(p1, cards.indexOf(c));
+        game.takeFromUpperRow(p1, cards.indexOf(c));
 
-		assertEquals(initialSize-1, game.getBoard().getUpperRow().size());
-	}
+        assertEquals(initialSize - 1, game.getBoard().getUpperRow().size());
+    }
 
 
     /**
      * Test taking from upper row
      */
     @Test
-	void takeFromUpperTest2()
-	{
-		Player p1 = new Player("P1", "P1");
-		Player p2 = new Player("P2", "P2");
+    void takeFromUpperTest2() {
+        Player p1 = new Player("P1", "P1");
+        Player p2 = new Player("P2", "P2");
 
-		game.addPlayer(p1);
-		game.addPlayer(p2);
+        game.addPlayer(p1);
+        game.addPlayer(p2);
 
-		game.start();
+        game.start();
 
-		assertThrows(IndexOutOfBoundsException.class, () -> game.takeFromUpperRow(p1, -1));
-	}
+        assertThrows(IndexOutOfBoundsException.class, () -> game.takeFromUpperRow(p1, -1));
+    }
 
     /**
      * Test taking from lower row
      */
-	@Test
-	void takeFromLowerTest1()
-	{
-		Player p1 = new Player("P1", "P1");
-		Player p2 = new Player("P2", "P2");
+    @Test
+    void takeFromLowerTest1() {
+        Player p1 = new Player("P1", "P1");
+        Player p2 = new Player("P2", "P2");
 
-		game.addPlayer(p1);
-		game.addPlayer(p2);
+        game.addPlayer(p1);
+        game.addPlayer(p2);
 
-		game.start();
+        game.start();
 
-		List<Card> cards=game.getBoard().getLowerRow();
-		int initialSize=cards.size();
+        List<Card> cards = game.getBoard().getLowerRow();
+        int initialSize = cards.size();
 
-		Card c=cards.stream()
-				.filter(card -> !card.isBuilding() && !card.isEvent())
-				.findFirst()
-				.orElseThrow(() -> new AssertionError("No tribe card found"));
+        Card c = cards.stream()
+                .filter(card -> !card.isBuilding() && !card.isEvent())
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("No tribe card found"));
 
-		game.takeFromLowerRow(p1, cards.indexOf(c));
+        game.takeFromLowerRow(p1, cards.indexOf(c));
 
-		assertEquals(initialSize-1, game.getBoard().getLowerRow().size());
-	}
+        assertEquals(initialSize - 1, game.getBoard().getLowerRow().size());
+    }
 
 
     /**
      * Test taking from lower row
      */
     @Test
-	void takeFromLowerTest2()
-	{
-		Player p1 = new Player("P1", "P1");
-		Player p2 = new Player("P2", "P2");
+    void takeFromLowerTest2() {
+        Player p1 = new Player("P1", "P1");
+        Player p2 = new Player("P2", "P2");
 
-		game.addPlayer(p1);
-		game.addPlayer(p2);
+        game.addPlayer(p1);
+        game.addPlayer(p2);
 
-		game.start();
+        game.start();
 
-		assertThrows(IndexOutOfBoundsException.class, () -> game.takeFromLowerRow(p1, -1));
-	}
+        assertThrows(IndexOutOfBoundsException.class, () -> game.takeFromLowerRow(p1, -1));
+    }
 }

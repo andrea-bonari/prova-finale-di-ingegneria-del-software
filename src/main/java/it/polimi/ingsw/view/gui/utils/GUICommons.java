@@ -26,7 +26,8 @@ import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 
 public final class GUICommons {
-    private GUICommons() { }
+    private GUICommons() {
+    }
 
     public static String resourceUrl(String fileName) {
         return Objects.requireNonNull(GUICommons.class.getResource("/gui/" + fileName), "Missing GUI asset: " + fileName)
@@ -93,10 +94,10 @@ public final class GUICommons {
     }
 
     public static Label createTitle(String text) {
-		return GUICommons.build(new Label(text), label -> {
-			label.setStyle("-fx-text-fill: white; -fx-font-size: 30px; -fx-font-family: 'kranky'; -fx-font-weight: bold;");
-		});
-	}
+        return GUICommons.build(new Label(text), label -> {
+            label.setStyle("-fx-text-fill: white; -fx-font-size: 30px; -fx-font-family: 'kranky'; -fx-font-weight: bold;");
+        });
+    }
 
     public static TextFlow parseRichText(String input) {
         List<Text> nodes = new ArrayList<>();
@@ -137,8 +138,8 @@ public final class GUICommons {
     public static Vector2 getAbsoluteLocation(Node node) {
         Bounds bounds = node.localToScene(node.getBoundsInLocal());
         return new Vector2(
-            bounds.getMinX(),
-            bounds.getMinY()
+                bounds.getMinX(),
+                bounds.getMinY()
         );
     }
 
@@ -159,8 +160,8 @@ public final class GUICommons {
             public void handle(long now) {
                 double t = Math.min(1.0, (double) (now - startTime) / (millis * 1_000_000L));
                 onProgress.accept(
-                    // Ease in-out cubic
-                    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+                        // Ease in-out cubic
+                        t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
                 );
 
                 if (t >= 1.0) {

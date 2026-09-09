@@ -3,7 +3,7 @@ package it.polimi.ingsw.view.gui.utils;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.Pane;
 
-public record Vector2(double x, double y) { 
+public record Vector2(double x, double y) {
     public Vector2 add(Vector2 other) {
         return new Vector2(this.x + other.x, this.y + other.y);
     }
@@ -14,7 +14,7 @@ public record Vector2(double x, double y) {
 
     public boolean isWithin(Vector2 upperLeft, Vector2 lowerRight) {
         return this.x >= upperLeft.x && this.x <= lowerRight.x &&
-               this.y >= upperLeft.y && this.y <= lowerRight.y;
+                this.y >= upperLeft.y && this.y <= lowerRight.y;
     }
 
     public Vector2 normalizeTo(Vector2 base, Vector2 target) {
@@ -33,8 +33,8 @@ public record Vector2(double x, double y) {
 
     public Vector2 linearCombination(Vector2 base, Vector2 size) {
         return new Vector2(
-            base.x + x * size.x,
-            base.y + y * size.y
+                base.x + x * size.x,
+                base.y + y * size.y
         );
     }
 

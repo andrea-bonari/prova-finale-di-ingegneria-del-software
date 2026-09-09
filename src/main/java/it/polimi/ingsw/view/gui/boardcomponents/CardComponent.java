@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+
 import it.polimi.ingsw.view.gui.utils.Constants;
 import it.polimi.ingsw.view.gui.utils.GUICommons;
 import it.polimi.ingsw.view.gui.utils.Vector2;
@@ -35,7 +36,7 @@ public class CardComponent extends Pane {
         setStyle("-fx-background-color: transparent;");
         rebuildImages(cardImages);
 
-        if(interactable) {
+        if (interactable) {
             setCursor(Cursor.HAND);
 
             setOnMouseEntered(e -> {
@@ -48,10 +49,10 @@ public class CardComponent extends Pane {
             });
 
             setOnMouseClicked(e -> {
-                if(e.getButton() == MouseButton.PRIMARY) {
-                    if(this.onLeftClick != null) this.onLeftClick.run();
-                } else if(e.getButton() == MouseButton.SECONDARY) {
-                    if(this.onRightClick != null) this.onRightClick.run();
+                if (e.getButton() == MouseButton.PRIMARY) {
+                    if (this.onLeftClick != null) this.onLeftClick.run();
+                } else if (e.getButton() == MouseButton.SECONDARY) {
+                    if (this.onRightClick != null) this.onRightClick.run();
                 }
             });
         }
@@ -137,7 +138,7 @@ public class CardComponent extends Pane {
         toFront();
 
         GUICommons.moveLayout(this, startPos, targetPos, millis,
-            () -> originalParent.getChildren().remove(placeholder));
+                () -> originalParent.getChildren().remove(placeholder));
     }
 
     private Pane makePlaceholder() {
@@ -149,7 +150,7 @@ public class CardComponent extends Pane {
     }
 
     public void moveShrinkingTo(Vector2 targetScenePos, Pane overlayParent, int millis,
-                             double finalScale, int millisBeforeDestruction, Runnable onComplete) {
+                                double finalScale, int millisBeforeDestruction, Runnable onComplete) {
         Pane originalParent = (Pane) getParent();
 
         Bounds boundsInScene = localToScene(getBoundsInLocal());
@@ -177,7 +178,8 @@ public class CardComponent extends Pane {
             setScaleY(startScaleY + (finalScale - startScaleY) * t);
         }, () -> {
             if (millisBeforeDestruction >= 0) {
-                GUICommons.animate(millisBeforeDestruction, _ -> {}, () -> {
+                GUICommons.animate(millisBeforeDestruction, _ -> {
+                }, () -> {
                     overlayParent.getChildren().remove(this);
                     if (onComplete != null) onComplete.run();
                 });
@@ -194,15 +196,15 @@ public class CardComponent extends Pane {
     }
 
     // Replace your existing moveToHbox method with this:
-    public void moveToHbox(HBox hbox, Pane parent, int millis, 
-                        BiConsumer<HBox, Pane> slotPlacementLogic, 
-                        Consumer<CardComponent> slotInserter) {
+    public void moveToHbox(HBox hbox, Pane parent, int millis,
+                           BiConsumer<HBox, Pane> slotPlacementLogic,
+                           Consumer<CardComponent> slotInserter) {
         Pane placeholder = null;
         Pane originalParent = getParent() instanceof Pane p ? p : null;
         Bounds boundsInScene = localToScene(getBoundsInLocal());
 
         setManaged(false);
-        
+
         if (originalParent instanceof VBox || originalParent instanceof HBox) {
             placeholder = new Pane();
             placeholder.setPrefWidth(getPrefWidth());
@@ -244,7 +246,7 @@ public class CardComponent extends Pane {
         new AnimationTimer() {
             @Override
             public void handle(long now) {
-                double t = Math.min(1.0, (double)(now - startTime) / (millis * 1_000_000L));
+                double t = Math.min(1.0, (double) (now - startTime) / (millis * 1_000_000L));
                 double eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
                 Vector2 newPos = startPos.add(delta.multiply(eased));
@@ -274,11 +276,11 @@ public class CardComponent extends Pane {
 
     public void moveToHbox(HBox hbox, Pane parent, int millis) {
         moveToHbox(
-            hbox, 
-            parent, 
-            millis, 
-            (row, slot) -> row.getChildren().add(slot), 
-            c -> hbox.getChildren().add(c)
+                hbox,
+                parent,
+                millis,
+                (row, slot) -> row.getChildren().add(slot),
+                c -> hbox.getChildren().add(c)
         );
     }
 

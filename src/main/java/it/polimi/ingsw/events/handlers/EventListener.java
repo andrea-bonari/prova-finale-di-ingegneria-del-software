@@ -1,4 +1,5 @@
 package it.polimi.ingsw.events.handlers;
+
 import it.polimi.ingsw.events.Event;
 
 /**
@@ -8,6 +9,7 @@ import it.polimi.ingsw.events.Event;
 public interface EventListener {
     /**
      * Method used to process the event.
+     *
      * @param event Event to be processed.
      */
     <T extends Event> void processEvent(T event);

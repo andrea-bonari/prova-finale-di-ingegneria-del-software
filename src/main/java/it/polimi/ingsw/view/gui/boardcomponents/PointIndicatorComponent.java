@@ -1,4 +1,5 @@
 package it.polimi.ingsw.view.gui.boardcomponents;
+
 import it.polimi.ingsw.view.gui.utils.GUICommons;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;

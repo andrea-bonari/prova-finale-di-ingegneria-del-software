@@ -20,6 +20,7 @@ public class AddPlayerEvent extends Event {
 
     /**
      * Getter for the nickname of the player that has been added to the game.
+     *
      * @return the nickname of the player that has been added to the game.
      */
     public String getNickname() {

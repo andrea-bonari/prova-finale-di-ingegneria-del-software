@@ -22,8 +22,8 @@ public class SocketSession implements Session, AutoCloseable {
     /**
      * Opens a socket, performs the username handshake, and starts the receive loop.
      *
-     * @param ip server address
-     * @param port server port
+     * @param ip       server address
+     * @param port     server port
      * @param callback handler invoked for each incoming packet
      * @throws Exception when the connection or stream setup fails
      */
@@ -56,7 +56,8 @@ public class SocketSession implements Session, AutoCloseable {
         try {
             outStream.writeObject(event);
             outStream.flush();
-        } catch (Exception _) { }
+        } catch (Exception _) {
+        }
     }
 
     /**
@@ -69,16 +70,19 @@ public class SocketSession implements Session, AutoCloseable {
         try {
             outStream.flush();
             outStream.close();
-        } catch (Exception _) { }
+        } catch (Exception _) {
+        }
 
         try {
             inStream.close();
-        } catch (Exception _) { }
+        } catch (Exception _) {
+        }
 
         try {
             socket.close();
             socket.shutdownInput();
-        } catch (Exception _) { }
+        } catch (Exception _) {
+        }
 
         if (socketThread != null) {
             socketThread.join();
@@ -91,15 +95,18 @@ public class SocketSession implements Session, AutoCloseable {
     private void closeSilently() {
         try {
             outStream.close();
-        } catch (Exception _) { }
+        } catch (Exception _) {
+        }
 
         try {
             inStream.close();
-        } catch (Exception _) { }
+        } catch (Exception _) {
+        }
 
         try {
             socket.close();
-        } catch (Exception _) { }
+        } catch (Exception _) {
+        }
     }
 
     /**
@@ -168,7 +175,7 @@ public class SocketSession implements Session, AutoCloseable {
     /**
      * Sets the lobby for the session.
      *
-     * @param lobbyId the lobby identifier
+     * @param lobbyId    the lobby identifier
      * @param maxPlayers the maximum number of players in the lobby
      * @throws RemoteException when the remote transport fails
      */

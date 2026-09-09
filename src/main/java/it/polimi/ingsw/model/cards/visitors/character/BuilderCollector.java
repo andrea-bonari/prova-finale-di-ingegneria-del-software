@@ -1,4 +1,5 @@
 package it.polimi.ingsw.model.cards.visitors.character;
+
 import it.polimi.ingsw.model.cards.character.BuilderCard;
 
 /**
@@ -8,9 +9,11 @@ public class BuilderCollector extends CharacterTypeCollector {
 
     /**
      * Visits a {@link BuilderCard} and adds it to the collection of collected cards.
+     *
      * @param c the {@link BuilderCard} to be visited and collected
      */
-    @Override public void visit(BuilderCard c) {
+    @Override
+    public void visit(BuilderCard c) {
         collected.add(c);
     }
 

@@ -1,4 +1,5 @@
 package it.polimi.ingsw.network.common.events;
+
 import it.polimi.ingsw.network.common.packets.ErrorPacket;
 import it.polimi.ingsw.network.common.packets.LobbyStatusPacket;
 import it.polimi.ingsw.network.server.ConnectionManager;
@@ -14,6 +15,7 @@ public class SetMaxPlayerPerLobby implements Event {
 
     /**
      * Constructs a new SetMaxPlayerPerLobby event with the specified maximum number of players.
+     *
      * @param maxPlayers the maximum number of players allowed in the lobby
      */
     public SetMaxPlayerPerLobby(int maxPlayers) {
@@ -24,8 +26,8 @@ public class SetMaxPlayerPerLobby implements Event {
      * Executes the set max players per lobby event logic by updating the maximum number of players in the game lobby and broadcasting the updated lobby status to all players. If an error occurs, an error packet is sent back to the requesting client.
      *
      * @param connectionManager the server's connection manager, for sending responses or broadcasting
-     * @param lobby the lobby context in which the event is executed
-     * @param sender the unique identifier of the player who sent the event
+     * @param lobby             the lobby context in which the event is executed
+     * @param sender            the unique identifier of the player who sent the event
      */
     @Override
     public void execute(ConnectionManager connectionManager, Lobby lobby, EventSender sender) {

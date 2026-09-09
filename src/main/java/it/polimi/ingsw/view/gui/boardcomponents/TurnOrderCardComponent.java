@@ -2,6 +2,7 @@ package it.polimi.ingsw.view.gui.boardcomponents;
 
 import java.util.List;
 import java.util.stream.Collectors;
+
 import it.polimi.ingsw.view.gui.utils.Constants;
 import it.polimi.ingsw.view.gui.utils.GUICommons;
 import it.polimi.ingsw.view.gui.utils.Vector2;
@@ -24,8 +25,8 @@ public class TurnOrderCardComponent extends CardComponent {
         };
 
         relativePositions = yPositions.stream()
-            .map(y -> y / Constants.TurnOrderCardSize.y())
-            .map(y -> new Vector2(xCord, y)).collect(Collectors.toList());
+                .map(y -> y / Constants.TurnOrderCardSize.y())
+                .map(y -> new Vector2(xCord, y)).collect(Collectors.toList());
     }
 
     public List<Vector2> getAbsolutePositions() {
@@ -34,7 +35,7 @@ public class TurnOrderCardComponent extends CardComponent {
         Vector2 currentSize = new Vector2((int) getPrefWidth(), (int) getPrefHeight());
 
         return relativePositions.stream()
-            .map(pos -> pos.linearCombination(currentPosition, currentSize))
-            .collect(Collectors.toList());
+                .map(pos -> pos.linearCombination(currentPosition, currentSize))
+                .collect(Collectors.toList());
     }
 }

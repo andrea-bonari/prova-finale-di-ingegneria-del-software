@@ -1,11 +1,12 @@
 package it.polimi.ingsw.view.gui.modals;
+
 import it.polimi.ingsw.view.gui.utils.GUICommons;
 import javafx.geometry.Insets;
 import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 
 public class MessageModal extends VBox {
-    public MessageModal(String title,String errorMessage) {
+    public MessageModal(String title, String errorMessage) {
         super(10);
         setPadding(new Insets(18));
         setMaxWidth(400);
@@ -20,8 +21,8 @@ public class MessageModal extends VBox {
         errorLabel.setWrapText(true);
         errorLabel.setStyle("-fx-text-fill: white; -fx-font-size: 16px; -fx-font-family: 'SFTTR'; -fx-font-weight: bold;");
         this.getChildren().addAll(
-            GUICommons.createTitle(title),
-            errorLabel
+                GUICommons.createTitle(title),
+                errorLabel
         );
     }
 }

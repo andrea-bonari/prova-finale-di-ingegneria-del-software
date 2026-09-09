@@ -1,4 +1,5 @@
 package it.polimi.ingsw.events.handlers;
+
 import it.polimi.ingsw.events.Event;
 
 import java.util.List;
@@ -17,8 +18,9 @@ public class GameEventBroker implements EventBroker<EventListener> {
 
     /**
      * Subscribes a listener to the specified events. The listener will be notified when any of the subscribed events are published.
+     *
      * @param listener the listener to subscribe
-     * @param events the events to subscribe to
+     * @param events   the events to subscribe to
      */
     @SafeVarargs
     public synchronized final void subscribe(EventListener listener, Class<? extends Event>... events) {
@@ -31,8 +33,9 @@ public class GameEventBroker implements EventBroker<EventListener> {
 
     /**
      * Unsubscribes a listener from the specified events. The listener will no longer be notified when any of the unsubscribed events are published.
+     *
      * @param listener the listener to unsubscribe
-     * @param events the events to unsubscribe from
+     * @param events   the events to unsubscribe from
      */
     @SafeVarargs
     public synchronized final void unsubscribe(EventListener listener, Class<? extends Event>... events) {
@@ -45,6 +48,7 @@ public class GameEventBroker implements EventBroker<EventListener> {
 
     /**
      * Publishes an event to all subscribed listeners. Each listener that has subscribed to the event's class will have its processEvent method called with the event as an argument.
+     *
      * @param event the event to publish
      */
     public synchronized void publish(Event event) {

@@ -1,4 +1,5 @@
 package it.polimi.ingsw.utils.states;
+
 import it.polimi.ingsw.controller.Controller;
 import it.polimi.ingsw.events.handlers.EventBroker;
 
@@ -12,7 +13,7 @@ public class WaitingForPlayersState extends State<Controller> {
     /**
      * Creates the waiting-for-players state.
      *
-     * @param controller game controller context
+     * @param controller      game controller context
      * @param gameEventBroker event broker associated with the game lifecycle
      */
     public WaitingForPlayersState(Controller controller, EventBroker<?> gameEventBroker) {
@@ -43,6 +44,6 @@ public class WaitingForPlayersState extends State<Controller> {
      */
     @Override
     public String toString() {
-        return  "WaitingForPlayersState";
+        return "WaitingForPlayersState";
     }
 }

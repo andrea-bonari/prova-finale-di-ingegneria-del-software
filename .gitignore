@@ -88,3 +88,5 @@ fabric.properties
 
 target/
 mysqldata/
+
+.vscode/

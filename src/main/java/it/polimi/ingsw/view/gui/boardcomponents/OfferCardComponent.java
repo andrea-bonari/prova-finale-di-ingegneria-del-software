@@ -1,6 +1,7 @@
 package it.polimi.ingsw.view.gui.boardcomponents;
 
 import java.util.function.Consumer;
+
 import it.polimi.ingsw.view.gui.utils.Constants;
 import it.polimi.ingsw.view.gui.utils.GUICommons;
 import it.polimi.ingsw.view.gui.utils.Vector2;
@@ -22,7 +23,7 @@ public class OfferCardComponent extends CardComponent {
         super(imagePath, size, false);
         this.offerCardId = id;
 
-        int centerX = switch(Character.toLowerCase(id)) {
+        int centerX = switch (Character.toLowerCase(id)) {
             case 'a' -> 340;
             case 'b' -> 315;
             case 'c' -> 290;
@@ -53,7 +54,7 @@ public class OfferCardComponent extends CardComponent {
 
     public Vector2 getAbsoluteAnchor() {
         return GUICommons.getAbsoluteLocation(this).add(
-            centerPoint.normalizeTo(Constants.TurnOrderCardSize, getSize())
+                centerPoint.normalizeTo(Constants.TurnOrderCardSize, getSize())
         );
     }
 

@@ -6,7 +6,7 @@ package it.polimi.ingsw.utils.states;
  *
  * @param <T> type of the shared state context
  */
-public abstract class State <T> {
+public abstract class State<T> {
     protected T context;
 
     /**
@@ -21,17 +21,25 @@ public abstract class State <T> {
     /**
      * Hook invoked when the FSM enters this state.
      */
-    public void onEntry() {};
+    public void onEntry() {
+    }
+
+    ;
 
     /**
      * Hook invoked when the FSM exits this state.
      */
-    public void onExit() {};
+    public void onExit() {
+    }
+
+    ;
 
     /**
      * Returns the context associated with this state.
      *
      * @return state context
      */
-    public T getContext() { return context; }
+    public T getContext() {
+        return context;
+    }
 }

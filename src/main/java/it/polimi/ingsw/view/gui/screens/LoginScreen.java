@@ -1,4 +1,5 @@
 package it.polimi.ingsw.view.gui.screens;
+
 import it.polimi.ingsw.client.ClientController;
 import it.polimi.ingsw.network.client.Session;
 import it.polimi.ingsw.view.gui.utils.GUICommons;
@@ -26,7 +27,7 @@ public class LoginScreen extends VBox implements Screen {
         loginButton = GUICommons.createActionButton("Login");
         getChildren().addAll(usernameField, loginButton);
 
-		// set action for login button
+        // set action for login button
         usernameField.setOnAction(e -> loginButton.fire());
         loginButton.setOnAction(e -> {
             try {

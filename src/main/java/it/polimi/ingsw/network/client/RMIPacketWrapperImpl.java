@@ -1,4 +1,5 @@
 package it.polimi.ingsw.network.client;
+
 import it.polimi.ingsw.network.common.packets.Packet;
 import it.polimi.ingsw.network.server.RMIPacketWrapper;
 

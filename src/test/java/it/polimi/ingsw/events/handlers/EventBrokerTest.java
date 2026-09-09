@@ -1,4 +1,5 @@
 package it.polimi.ingsw.events.handlers;
+
 import it.polimi.ingsw.events.AddPlayerEvent;
 import it.polimi.ingsw.events.EndGameEvent;
 import it.polimi.ingsw.events.Event;
@@ -29,7 +30,7 @@ public class EventBrokerTest {
         }
 
         Event last() {
-            return received.get(received.size()-1);
+            return received.get(received.size() - 1);
         }
     }
 
@@ -161,7 +162,7 @@ public class EventBrokerTest {
      * Test if senderID is correctly propagated
      */
     @Test
-    void senderIDPropagation()  {
+    void senderIDPropagation() {
         broker.subscribe(listener1, AddPlayerEvent.class);
         broker.publish(new AddPlayerEvent("Anco", "Marzio"));
 
@@ -197,6 +198,7 @@ public class EventBrokerTest {
 
     /**
      * Concurrent calls to subscribe, unsubscribe and publish should not throw exceptions
+     *
      * @throws InterruptedException
      */
     @Test

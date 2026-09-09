@@ -1,4 +1,5 @@
 package it.polimi.ingsw.network.server;
+
 import it.polimi.ingsw.network.common.packets.Packet;
 
 import java.rmi.Remote;

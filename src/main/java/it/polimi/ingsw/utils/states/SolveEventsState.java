@@ -1,4 +1,5 @@
 package it.polimi.ingsw.utils.states;
+
 import it.polimi.ingsw.controller.Controller;
 
 /**
@@ -46,7 +47,7 @@ public class SolveEventsState extends State<Controller> {
      */
     @Override
     public String toString() {
-        return  "SolveEventsState";
+        return "SolveEventsState";
     }
 
 }

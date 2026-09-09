@@ -17,24 +17,25 @@ public class Heartbeat implements Runnable {
 
     /**
      * Class Constructor
+     *
      * @param onTimeout Action to execute when the heartbeat timeout is exceeded.
      */
     public Heartbeat(Runnable onTimeout) {
         this.onTimeout = onTimeout;
     }
 
-	/**
-	 * Updates the timestamp of the last received heartbeat.
-	 * Should be called whenever a valid "pong" message is received from the server.
-	 */
+    /**
+     * Updates the timestamp of the last received heartbeat.
+     * Should be called whenever a valid "pong" message is received from the server.
+     */
     private void recordPong() {
         lastHeartbeat = System.currentTimeMillis();
     }
 
-	/**
-	 * Checks whether the heartbeat timeout has been exceeded.
-	 * If so, triggers the {@link #onTimeout} action.
-	 */
+    /**
+     * Checks whether the heartbeat timeout has been exceeded.
+     * If so, triggers the {@link #onTimeout} action.
+     */
     private void checkHeartbeat() {
         if (System.currentTimeMillis() - lastHeartbeat > TIMEOUT) {
             onTimeout.run();
@@ -42,11 +43,11 @@ public class Heartbeat implements Runnable {
 
     }
 
-	/**
-	 * Run the heartbeat monitoring loop.<p>
-	 * Continuously checks for the timeout conditions at fixed intervals.
-	 * The loop terminates when the thread is interrupted.
-	 */
+    /**
+     * Run the heartbeat monitoring loop.<p>
+     * Continuously checks for the timeout conditions at fixed intervals.
+     * The loop terminates when the thread is interrupted.
+     */
     public void run() {
         try {
             while (true) {
@@ -54,9 +55,8 @@ public class Heartbeat implements Runnable {
                 this.recordPong();
                 Thread.sleep(PERIOD);
             }
-        }
-		catch (InterruptedException e) {
-			Thread.currentThread().interrupt();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
     }
 }

@@ -1,4 +1,5 @@
 package it.polimi.ingsw.client;
+
 import it.polimi.ingsw.network.common.packets.Packet;
 
 import java.util.concurrent.BlockingQueue;
@@ -16,6 +17,7 @@ public class EventBus {
 
     /**
      * Posts a packet to the event bus.
+     *
      * @param packet the packet to post
      */
     public void post(Packet packet) {
@@ -24,6 +26,7 @@ public class EventBus {
 
     /**
      * Takes a packet from the event bus.
+     *
      * @return the packet taken
      * @throws InterruptedException if the thread is interrupted while waiting
      */

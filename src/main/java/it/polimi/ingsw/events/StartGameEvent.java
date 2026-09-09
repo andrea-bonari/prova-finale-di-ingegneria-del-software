@@ -6,9 +6,12 @@ package it.polimi.ingsw.events;
 public class StartGameEvent extends Event {
     /**
      * Class Constructor
+     *
      * @param senderID ID of the sender of such event.
      */
     public StartGameEvent(String senderID) {
         super(senderID);
-    };
+    }
+
+    ;
 }

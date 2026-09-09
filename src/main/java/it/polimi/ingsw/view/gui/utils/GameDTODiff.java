@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.stream.IntStream;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+
 import it.polimi.ingsw.dtos.GameDTO;
 import it.polimi.ingsw.dtos.OfferCardDTO;
 import it.polimi.ingsw.dtos.PlayerDTO;
@@ -44,29 +45,29 @@ public class GameDTODiff {
             this.discardedCards = List.of();
 
             this.totemMovesToOfferCard.putAll(
-                newDTO.players().stream()
-                    .filter(player -> newDTO.path().stream()
-                        .map(OfferCardDTO::occupantID)
-                        .anyMatch(id -> player.id().equals(id)))
-                    .collect(Collectors.toMap(
-                        PlayerDTO::id,
-                        player -> IntStream.range(0, newDTO.path().size())
-                            .filter(i -> player.id().equals(newDTO.path().get(i).occupantID()))
-                            .findFirst()
-                            .orElse(-1)
-                    ))
+                    newDTO.players().stream()
+                            .filter(player -> newDTO.path().stream()
+                                    .map(OfferCardDTO::occupantID)
+                                    .anyMatch(id -> player.id().equals(id)))
+                            .collect(Collectors.toMap(
+                                    PlayerDTO::id,
+                                    player -> IntStream.range(0, newDTO.path().size())
+                                            .filter(i -> player.id().equals(newDTO.path().get(i).occupantID()))
+                                            .findFirst()
+                                            .orElse(-1)
+                            ))
             );
 
             this.totemMovesToTurnOrderCard.putAll(
-                newDTO.players().stream()
-                    .filter(player -> newDTO.turnOrderCard().slots().contains(player.id()))
-                    .collect(Collectors.toMap(
-                        PlayerDTO::id,
-                        player -> IntStream.range(0, newDTO.turnOrderCard().slots().size())
-                            .filter(i -> player.id().equals(newDTO.turnOrderCard().slots().get(i)))
-                            .findFirst()
-                            .orElse(-1)
-                    ))
+                    newDTO.players().stream()
+                            .filter(player -> newDTO.turnOrderCard().slots().contains(player.id()))
+                            .collect(Collectors.toMap(
+                                    PlayerDTO::id,
+                                    player -> IntStream.range(0, newDTO.turnOrderCard().slots().size())
+                                            .filter(i -> player.id().equals(newDTO.turnOrderCard().slots().get(i)))
+                                            .findFirst()
+                                            .orElse(-1)
+                            ))
             );
 
             return;
@@ -76,76 +77,76 @@ public class GameDTODiff {
 
         // Only cards that are genuinely new — not previously in either row
         this.cardsAddedToUpper = newDTO.upperRow().stream()
-            .filter(card -> !oldDTO.upperRow().contains(card) && !oldDTO.lowerRow().contains(card))
-            .toList();
+                .filter(card -> !oldDTO.upperRow().contains(card) && !oldDTO.lowerRow().contains(card))
+                .toList();
 
         // Cards that were in the upper row and are now in the lower row
         this.cardsMovedToLower = oldDTO.upperRow().stream()
-            .filter(card -> newDTO.lowerRow().contains(card))
-            .toList();
+                .filter(card -> newDTO.lowerRow().contains(card))
+                .toList();
 
         // Totem moves to offer card: any player whose offer card slot changed to a new one
         this.totemMovesToOfferCard.putAll(
-            newDTO.players().stream()
-                .filter(player -> {
-                    int oldIdx = IntStream.range(0, oldDTO.path().size())
-                        .filter(i -> player.id().equals(oldDTO.path().get(i).occupantID()))
-                        .findFirst().orElse(-1);
-                    int newIdx = IntStream.range(0, newDTO.path().size())
-                        .filter(i -> player.id().equals(newDTO.path().get(i).occupantID()))
-                        .findFirst().orElse(-1);
-                    // Only include if now on an offer card and position changed
-                    return newIdx >= 0 && newIdx != oldIdx;
-                })
-                .collect(Collectors.toMap(
-                    PlayerDTO::id,
-                    player -> IntStream.range(0, newDTO.path().size())
-                        .filter(i -> player.id().equals(newDTO.path().get(i).occupantID()))
-                        .findFirst()
-                        .orElse(-1)
-                ))
+                newDTO.players().stream()
+                        .filter(player -> {
+                            int oldIdx = IntStream.range(0, oldDTO.path().size())
+                                    .filter(i -> player.id().equals(oldDTO.path().get(i).occupantID()))
+                                    .findFirst().orElse(-1);
+                            int newIdx = IntStream.range(0, newDTO.path().size())
+                                    .filter(i -> player.id().equals(newDTO.path().get(i).occupantID()))
+                                    .findFirst().orElse(-1);
+                            // Only include if now on an offer card and position changed
+                            return newIdx >= 0 && newIdx != oldIdx;
+                        })
+                        .collect(Collectors.toMap(
+                                PlayerDTO::id,
+                                player -> IntStream.range(0, newDTO.path().size())
+                                        .filter(i -> player.id().equals(newDTO.path().get(i).occupantID()))
+                                        .findFirst()
+                                        .orElse(-1)
+                        ))
         );
 
         // Totem moves to turn order card: any player whose turn order slot changed to a new one
         this.totemMovesToTurnOrderCard.putAll(
-            newDTO.players().stream()
-                .filter(player -> {
-                    int oldIdx = IntStream.range(0, oldDTO.turnOrderCard().slots().size())
-                        .filter(i -> player.id().equals(oldDTO.turnOrderCard().slots().get(i)))
-                        .findFirst().orElse(-1);
-                    int newIdx = IntStream.range(0, newDTO.turnOrderCard().slots().size())
-                        .filter(i -> player.id().equals(newDTO.turnOrderCard().slots().get(i)))
-                        .findFirst().orElse(-1);
-                    // Only include if now on the turn order card and position changed
-                    return newIdx >= 0 && newIdx != oldIdx;
-                })
-                .collect(Collectors.toMap(
-                    PlayerDTO::id,
-                    player -> IntStream.range(0, newDTO.turnOrderCard().slots().size())
-                        .filter(i -> player.id().equals(newDTO.turnOrderCard().slots().get(i)))
-                        .findFirst()
-                        .orElse(-1)
-                ))
+                newDTO.players().stream()
+                        .filter(player -> {
+                            int oldIdx = IntStream.range(0, oldDTO.turnOrderCard().slots().size())
+                                    .filter(i -> player.id().equals(oldDTO.turnOrderCard().slots().get(i)))
+                                    .findFirst().orElse(-1);
+                            int newIdx = IntStream.range(0, newDTO.turnOrderCard().slots().size())
+                                    .filter(i -> player.id().equals(newDTO.turnOrderCard().slots().get(i)))
+                                    .findFirst().orElse(-1);
+                            // Only include if now on the turn order card and position changed
+                            return newIdx >= 0 && newIdx != oldIdx;
+                        })
+                        .collect(Collectors.toMap(
+                                PlayerDTO::id,
+                                player -> IntStream.range(0, newDTO.turnOrderCard().slots().size())
+                                        .filter(i -> player.id().equals(newDTO.turnOrderCard().slots().get(i)))
+                                        .findFirst()
+                                        .orElse(-1)
+                        ))
         );
 
         // Cards removed from either row: determine whether taken by a player or discarded
         Map<String, String> allRemovedCards = new HashMap<>();
         Stream.concat(
-            oldDTO.lowerRow().stream().filter(card -> !newDTO.lowerRow().contains(card)),
-            oldDTO.upperRow().stream().filter(card -> !newDTO.upperRow().contains(card) && !newDTO.lowerRow().contains(card))
+                oldDTO.lowerRow().stream().filter(card -> !newDTO.lowerRow().contains(card)),
+                oldDTO.upperRow().stream().filter(card -> !newDTO.upperRow().contains(card) && !newDTO.lowerRow().contains(card))
         ).forEach(card -> {
             String takenBy = newDTO.players().stream()
-                .filter(p -> p.tribe().contains(card))
-                .map(PlayerDTO::id)
-                .findFirst()
-                .orElse(null); // null = discarded
+                    .filter(p -> p.tribe().contains(card))
+                    .map(PlayerDTO::id)
+                    .findFirst()
+                    .orElse(null); // null = discarded
             allRemovedCards.put(card, takenBy);
         });
 
         this.discardedCards = allRemovedCards.entrySet().stream()
-            .filter(e -> e.getValue() == null)
-            .map(Map.Entry::getKey)
-            .toList();
+                .filter(e -> e.getValue() == null)
+                .map(Map.Entry::getKey)
+                .toList();
 
         allRemovedCards.entrySet().removeIf(e -> e.getValue() == null);
         this.cardsTakenFromOffer.putAll(allRemovedCards);
@@ -153,7 +154,7 @@ public class GameDTODiff {
 
     /**
      * @return Maps player IDs that moved their totem to an offer card to the
-     *         index of the offer card they moved to
+     * index of the offer card they moved to
      */
     public HashMap<String, Integer> getTotemMovesToOfferCard() {
         return totemMovesToOfferCard;
@@ -161,7 +162,7 @@ public class GameDTODiff {
 
     /**
      * @return Maps player IDs that moved their totem to the turn order card to
-     *         the index of the slot they moved to
+     * the index of the slot they moved to
      */
     public HashMap<String, Integer> getTotemMovesToTurnOrderCard() {
         return totemMovesToTurnOrderCard;

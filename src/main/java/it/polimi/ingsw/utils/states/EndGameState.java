@@ -1,4 +1,5 @@
 package it.polimi.ingsw.utils.states;
+
 import it.polimi.ingsw.controller.Controller;
 
 /**
@@ -47,6 +48,6 @@ public class EndGameState extends State<Controller> {
      */
     @Override
     public String toString() {
-        return  "EndGameState";
+        return "EndGameState";
     }
 }

@@ -7,6 +7,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.layout.StackPane;
 
 import java.util.function.Supplier;
+
 import it.polimi.ingsw.view.gui.utils.Constants;
 import it.polimi.ingsw.view.gui.utils.GUICommons;
 import it.polimi.ingsw.view.gui.utils.Vector2;
@@ -76,11 +77,11 @@ public class TotemComponent extends StackPane {
         Vector2 startPos = new Vector2(getLayoutX() + getTranslateX(), getLayoutY() + getTranslateY());
 
         activeAnimation = GUICommons.moveTranslate(
-            this, 
-            startPos, 
-            targetPos, 
-            millis, 
-            () -> activeAnimation = null
+                this,
+                startPos,
+                targetPos,
+                millis,
+                () -> activeAnimation = null
         );
     }
 

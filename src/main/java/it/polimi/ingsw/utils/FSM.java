@@ -1,4 +1,5 @@
 package it.polimi.ingsw.utils;
+
 import it.polimi.ingsw.events.Event;
 import it.polimi.ingsw.utils.states.State;
 
@@ -15,7 +16,7 @@ import java.util.function.Function;
  *
  * @param <T> concrete state type handled by this FSM
  */
-public abstract class FSM <T extends State<?>> {
+public abstract class FSM<T extends State<?>> {
 
     private final T initialState;
     private T currentState;
@@ -31,7 +32,7 @@ public abstract class FSM <T extends State<?>> {
      *
      * @param initialState initial (and reset) state
      */
-    public FSM (T initialState) {
+    public FSM(T initialState) {
         this.initialState = initialState;
         this.currentState = initialState;
     }
@@ -39,10 +40,10 @@ public abstract class FSM <T extends State<?>> {
     /**
      * Registers a transition from a source state on a specific event type.
      *
-     * @param from source state
+     * @param from      source state
      * @param eventType event class that triggers this transition
-     * @param factory function building the destination state from the event
-     * @param <E> concrete event type
+     * @param factory   function building the destination state from the event
+     * @param <E>       concrete event type
      */
     protected synchronized <E extends Event> void addTransition(T from, Class<E> eventType, Function<E, T> factory) {
         transitions.computeIfAbsent(from, k -> new HashMap<>()).put(eventType, e -> factory.apply(eventType.cast(e)));
@@ -89,12 +90,16 @@ public abstract class FSM <T extends State<?>> {
      *
      * @return current state
      */
-    public synchronized T getCurrentState() { return currentState; }
+    public synchronized T getCurrentState() {
+        return currentState;
+    }
 
     /**
      * Returns the initial state configured at construction time.
      *
      * @return initial state
      */
-    public synchronized T getInitialState() { return initialState; }
+    public synchronized T getInitialState() {
+        return initialState;
+    }
 }

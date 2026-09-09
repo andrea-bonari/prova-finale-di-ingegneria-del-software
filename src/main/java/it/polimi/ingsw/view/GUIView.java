@@ -1,4 +1,5 @@
 package it.polimi.ingsw.view;
+
 import it.polimi.ingsw.client.ClientController;
 import it.polimi.ingsw.dtos.DatabaseDTO;
 import it.polimi.ingsw.dtos.GameDTO;
@@ -40,7 +41,6 @@ public class GUIView extends Application implements ViewInterface {
 
     private HashMap<String, Card> cards;
     private List<OfferCard> path;
-    private ClientController controller;
 
     private static final Object instanceLock = new Object();
     private final Object screenStateLock = new Object();
@@ -72,7 +72,7 @@ public class GUIView extends Application implements ViewInterface {
         primaryStage.setFullScreenExitKeyCombination(KeyCombination.NO_MATCH);
 
         root.setOnKeyPressed(e -> {
-            if(e.getCode() == KeyCode.F11)
+            if (e.getCode() == KeyCode.F11)
                 primaryStage.setFullScreen(!primaryStage.isFullScreen());
         });
 
@@ -129,7 +129,6 @@ public class GUIView extends Application implements ViewInterface {
     public void setDependencies(HashMap<String, Card> cards, List<OfferCard> path, ClientController controller) {
         this.cards = cards;
         this.path = path;
-        this.controller = controller;
     }
 
     @Override
@@ -169,9 +168,10 @@ public class GUIView extends Application implements ViewInterface {
             while (currentScreen == null || !currentScreen.getClass().equals(EndScreen.class) || !((EndScreen) currentScreen).hasFinished()) {
                 try {
                     Thread.sleep(50);
-                } catch (InterruptedException ignored) {}
+                } catch (InterruptedException ignored) {
+                }
             }
-            
+
             synchronized (screenStateLock) {
                 screenStateLock.notifyAll();
             }
@@ -249,7 +249,8 @@ public class GUIView extends Application implements ViewInterface {
                 while (!introScreen.hasFinished()) {
                     try {
                         Thread.sleep(50);
-                    } catch (InterruptedException ignored) {}
+                    } catch (InterruptedException ignored) {
+                    }
                 }
                 synchronized (screenStateLock) {
                     screenStateLock.notifyAll();
@@ -274,7 +275,7 @@ public class GUIView extends Application implements ViewInterface {
                 Image cursorImage = new Image(GUICommons.resourceUrl("proprietary/cursors/cursor.png"), 32, 32, true, true);
                 ImageCursor customCursor = new ImageCursor(cursorImage, 0, 0);
                 primaryStage.getScene().setCursor(customCursor);
-            } catch(Exception e) {
+            } catch (Exception e) {
                 primaryStage.getScene().setCursor(Cursor.DEFAULT);
             }
         });
@@ -284,7 +285,7 @@ public class GUIView extends Application implements ViewInterface {
         if (!Platform.isFxApplicationThread()) {
             throw new IllegalStateException("showScreen must be called from the JavaFX Application Thread");
         }
-        
+
         synchronized (screenStateLock) {
             content.getChildren().setAll(screen);
             currentScreen = screen;

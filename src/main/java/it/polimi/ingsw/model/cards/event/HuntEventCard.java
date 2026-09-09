@@ -1,4 +1,5 @@
 package it.polimi.ingsw.model.cards.event;
+
 import it.polimi.ingsw.model.cards.EventCard;
 import it.polimi.ingsw.model.cards.visitors.character.HunterCollector;
 import it.polimi.ingsw.model.Game;
@@ -15,9 +16,10 @@ public class HuntEventCard extends EventCard {
 
     /**
      * Class constructor
-     * @param era Era to which the card belongs
-	 * @param id ID of the card
-	 * @param isFinal ID {@code True}, the card is a final event
+     *
+     * @param era               Era to which the card belongs
+     * @param id                ID of the card
+     * @param isFinal           ID {@code True}, the card is a final event
      * @param prestigePerHunter Prestige points obtained for each hunter
      */
     public HuntEventCard(int era, String id, boolean isFinal, int prestigePerHunter) {
@@ -28,16 +30,18 @@ public class HuntEventCard extends EventCard {
     /**
      * @return the prestige points obtained for each hunter
      */
-    public int getPrestigePerHunter() { return prestigePerHunter; }
+    public int getPrestigePerHunter() {
+        return prestigePerHunter;
+    }
 
     /**
      * Method to resolve the event
+     *
      * @param game Reference to the given game
      */
     @Override
     public void resolve(Game game) {
-        for(Player p : game.getPlayers())
-        {
+        for (Player p : game.getPlayers()) {
             if (!p.connected)
                 continue;
 
@@ -46,28 +50,28 @@ public class HuntEventCard extends EventCard {
             p.addFood(1);
             p.addPrestige(hunters * prestigePerHunter);
 
-			p.getBuildings().forEach(b -> b.getEffect().onEvent(this, p));
+            p.getBuildings().forEach(b -> b.getEffect().onEvent(this, p));
         }
     }
 
     /**
      * @return a string representation of the card, including its type and the associated prestige points for each hunter.
      */
-	@Override
-	public String toString()
-	{
-		return "EVENT, hunt: take 1 Food token and gain the amount of "+prestigePerHunter+" Prestige Points for each Hunter in your tribe.";
-	}
+    @Override
+    public String toString() {
+        return "EVENT, hunt: take 1 Food token and gain the amount of " + prestigePerHunter + " Prestige Points for each Hunter in your tribe.";
+    }
 
     /**
      * Provides the texture paths for the hunt event card, typically used for rendering the card's visual representation in the game interface.
+     *
      * @return a list of strings representing the file paths to the textures associated with this event
      */
     @Override
     public List<String> getTexturePaths() {
         return List.of(
-            	"proprietary/cards_fronts/hunt.png",
-            	String.format("proprietary/cards_details/hunt_icons_1_%d.png", prestigePerHunter)
+                "proprietary/cards_fronts/hunt.png",
+                String.format("proprietary/cards_details/hunt_icons_1_%d.png", prestigePerHunter)
         );
     }
 
@@ -81,14 +85,15 @@ public class HuntEventCard extends EventCard {
 
     /**
      * Provides a detailed description of the hunt event card's effects and interactions within the game, particularly regarding its role in awarding prestige points based on the number of hunters a player has.
+     *
      * @return a string containing the description of the hunt event card's effects
      */
     @Override
     public String getDescription() {
         return """
-				Take 1 Food token and gain the amount of Prestige Points indicated on the card for each Hunter in your tribe.
-				
-				In this case, you would gain %d Prestige Points for each Hunter in your tribe.
-				""".formatted(prestigePerHunter);
+                Take 1 Food token and gain the amount of Prestige Points indicated on the card for each Hunter in your tribe.
+                
+                In this case, you would gain %d Prestige Points for each Hunter in your tribe.
+                """.formatted(prestigePerHunter);
     }
 }

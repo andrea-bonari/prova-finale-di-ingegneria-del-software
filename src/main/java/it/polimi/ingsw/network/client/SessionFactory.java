@@ -1,4 +1,5 @@
 package it.polimi.ingsw.network.client;
+
 import it.polimi.ingsw.network.common.packets.Packet;
 import it.polimi.ingsw.network.server.connectors.RMIConnector;
 
@@ -15,8 +16,8 @@ public class SessionFactory {
     /**
      * Creates a socket-based session and validates the handshake.
      *
-     * @param ip server address
-     * @param port server port
+     * @param ip       server address
+     * @param port     server port
      * @param callback handler invoked for each incoming packet
      * @return a connected session or null if handshake fails
      * @throws Exception if the socket connection fails
@@ -24,7 +25,7 @@ public class SessionFactory {
     public static Session createSocketSession(String ip, int port, Consumer<Packet> callback) throws Exception {
         SocketSession session = new SocketSession(ip, port, callback);
 
-        if(session.isConnected()) {
+        if (session.isConnected()) {
             return session;
         } else {
             return null;
@@ -34,11 +35,11 @@ public class SessionFactory {
     /**
      * Creates an RMI-based session through the remote factory.
      *
-     * @param ip registry address
-     * @param port registry port
+     * @param ip       registry address
+     * @param port     registry port
      * @param callback handler invoked for each incoming packet
      * @return a session proxy, or null if creation is refused by the server
-     * @throws RemoteException when the registry or remote call fails
+     * @throws RemoteException   when the registry or remote call fails
      * @throws NotBoundException when the factory is not bound in the registry
      */
     public static Session createRMISession(String ip, int port, Consumer<Packet> callback) throws RemoteException, NotBoundException {

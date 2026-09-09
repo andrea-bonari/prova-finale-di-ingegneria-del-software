@@ -2,6 +2,7 @@ package it.polimi.ingsw.view.gui.modals;
 
 import java.util.HashMap;
 import java.util.List;
+
 import it.polimi.ingsw.model.cards.Card;
 import it.polimi.ingsw.view.gui.boardcomponents.CardComponent;
 import it.polimi.ingsw.view.gui.utils.GUICommons;
@@ -11,7 +12,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 public class PlayerViewModal extends VBox {
-    
+
     private final HashMap<String, Card> cards;
     private HBox cardsContainer;
 
@@ -47,10 +48,10 @@ public class PlayerViewModal extends VBox {
         // Create a CardComponent for each group of cards
         for (List<Card> cards : cardsByType.values()) {
             CardComponent cardComponent = new CardComponent(
-                cards.getLast().getTexturePaths(),
-                0.3,
-                true,
-                () -> Modal.show(this, new CardModal(cards.getLast()))
+                    cards.getLast().getTexturePaths(),
+                    0.3,
+                    true,
+                    () -> Modal.show(this, new CardModal(cards.getLast()))
             );
             cardsContainer.getChildren().add(cardComponent);
         }

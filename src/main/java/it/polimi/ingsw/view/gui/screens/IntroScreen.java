@@ -1,4 +1,5 @@
 package it.polimi.ingsw.view.gui.screens;
+
 import it.polimi.ingsw.view.gui.utils.GUICommons;
 import javafx.animation.*;
 import javafx.application.Platform;
@@ -15,13 +16,13 @@ import javafx.scene.layout.StackPane;
 import javafx.util.Duration;
 
 public class IntroScreen extends StackPane implements Screen {
-    private final String[] images={
-        GUICommons.resourceUrl("proprietary/ui/cranio_logo.gif"),
-        GUICommons.resourceUrl("proprietary/ui/authors.png"),
-        GUICommons.resourceUrl("proprietary/ui/title.png")
+    private final String[] images = {
+            GUICommons.resourceUrl("proprietary/ui/cranio_logo.gif"),
+            GUICommons.resourceUrl("proprietary/ui/authors.png"),
+            GUICommons.resourceUrl("proprietary/ui/title.png")
     };
 
-    private int currentIndex=0;
+    private int currentIndex = 0;
     private ImageView imageView;
 
     private boolean hasFinished = false;
@@ -30,15 +31,15 @@ public class IntroScreen extends StackPane implements Screen {
     private PauseTransition wait;
     private FadeTransition fadeOut;
 
-	private Animation currentAnimation;
+    private Animation currentAnimation;
 
     public boolean hasFinished() {
         return hasFinished;
     }
 
     public IntroScreen() {
-        setPrefSize(1920,1080);
-        
+        setPrefSize(1920, 1080);
+
         buildLayout();
         playNextImage();
     }
@@ -57,18 +58,18 @@ public class IntroScreen extends StackPane implements Screen {
 
         getChildren().add(imageView);
 
-		Label skipLabel= GUICommons.build(new Label("Press SPACE to skip"), label -> {
-			label.setStyle("-fx-text-fill: rgba(255, 255, 255, 0.3);");
+        Label skipLabel = GUICommons.build(new Label("Press SPACE to skip"), label -> {
+            label.setStyle("-fx-text-fill: rgba(255, 255, 255, 0.3);");
             StackPane.setAlignment(label, Pos.BOTTOM_CENTER);
             StackPane.setMargin(label, new Insets(20));
-		});
+        });
 
-		getChildren().add(skipLabel);
+        getChildren().add(skipLabel);
 
         // ensure this pane can receive key events for skipping once added to a Scene
         sceneProperty().addListener((obs, oldScene, newScene) -> {
             if (newScene != null) {
-				newScene.setCursor(Cursor.NONE);
+                newScene.setCursor(Cursor.NONE);
                 newScene.addEventHandler(KeyEvent.KEY_PRESSED, e -> {
                     if (e.getCode() == KeyCode.SPACE && !hasFinished) {
                         e.consume();
@@ -81,7 +82,7 @@ public class IntroScreen extends StackPane implements Screen {
     }
 
     private void playNextImage() {
-        if(currentIndex>= images.length){
+        if (currentIndex >= images.length) {
             hasFinished = true;
             return;
         }
@@ -102,51 +103,48 @@ public class IntroScreen extends StackPane implements Screen {
             transition.setToValue(0);
         });
 
-		if(currentIndex==images.length-1)
-		{
-			ScaleTransition zoomOut = GUICommons.build(new ScaleTransition(Duration.seconds(5), imageView), transition -> {
-				transition.setFromX(1.20);
-				transition.setFromY(1.20);
-				transition.setToX(1.0);
-				transition.setToY(1.0);
-				transition.setCycleCount(1);
+        if (currentIndex == images.length - 1) {
+            ScaleTransition zoomOut = GUICommons.build(new ScaleTransition(Duration.seconds(5), imageView), transition -> {
+                transition.setFromX(1.20);
+                transition.setFromY(1.20);
+                transition.setToX(1.0);
+                transition.setToY(1.0);
+                transition.setCycleCount(1);
                 transition.setInterpolator(Interpolator.SPLINE(0.0, 0.5, 0.0, 0.8));
-			});
+            });
 
-			ParallelTransition transition = GUICommons.build(new ParallelTransition(
-                new SequentialTransition(
-                    fadeIn,
-                    new PauseTransition(Duration.seconds(3)),
-                    fadeOut
-                ), zoomOut), trans -> {
-                    trans.setOnFinished(_ -> {
-                        currentIndex++;
-                        playNextImage();
-                    });
-                }
+            ParallelTransition transition = GUICommons.build(new ParallelTransition(
+                            new SequentialTransition(
+                                    fadeIn,
+                                    new PauseTransition(Duration.seconds(3)),
+                                    fadeOut
+                            ), zoomOut), trans -> {
+                        trans.setOnFinished(_ -> {
+                            currentIndex++;
+                            playNextImage();
+                        });
+                    }
             );
 
-			currentAnimation=transition;
-			transition.play();
-		}
-		else
-		{
-			SequentialTransition standardSequence=GUICommons.build(new SequentialTransition(fadeIn, wait, fadeOut), sequence -> {
-				sequence.setOnFinished(_ -> {
-					currentIndex++;
-					playNextImage();
-				});
-			});
-            
-			currentAnimation=standardSequence;
-			standardSequence.play();
-		}
+            currentAnimation = transition;
+            transition.play();
+        } else {
+            SequentialTransition standardSequence = GUICommons.build(new SequentialTransition(fadeIn, wait, fadeOut), sequence -> {
+                sequence.setOnFinished(_ -> {
+                    currentIndex++;
+                    playNextImage();
+                });
+            });
+
+            currentAnimation = standardSequence;
+            standardSequence.play();
+        }
     }
 
     private void skipCurrent() {
         // stop any running animations and proceed to next image
-        if(currentAnimation!=null && currentAnimation.getStatus()==Animation.Status.RUNNING)
-			currentAnimation.stop();
+        if (currentAnimation != null && currentAnimation.getStatus() == Animation.Status.RUNNING)
+            currentAnimation.stop();
 
         currentIndex++;
         playNextImage();

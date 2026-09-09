@@ -1,4 +1,5 @@
 package it.polimi.ingsw.view.gui.modals;
+
 import it.polimi.ingsw.view.gui.boardcomponents.CardComponent;
 import it.polimi.ingsw.view.gui.utils.GUICommons;
 import it.polimi.ingsw.view.gui.utils.TexturedAsset;
@@ -29,8 +30,8 @@ public class CardModal extends HBox {
         setStyle("-fx-background-color: rgba(0,0,0,0.46); -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: rgba(255,255,255,0.08); -fx-border-width: 1;");
 
         CardComponent card = new CardComponent(
-            asset.getTexturePaths(),
-            0.3
+                asset.getTexturePaths(),
+                0.3
         );
 
         Label title = new Label(asset.getName());
@@ -102,22 +103,24 @@ public class CardModal extends HBox {
         card.getTransforms().addAll(ry, rx);
 
         ChangeListener<Number> syncPivot = (obs, old, val) -> {
-            double cx = card.getWidth()  / 2;
+            double cx = card.getWidth() / 2;
             double cy = card.getHeight() / 2;
-            rx.setPivotX(cx); rx.setPivotY(cy);
-            ry.setPivotX(cx); ry.setPivotY(cy);
+            rx.setPivotX(cx);
+            rx.setPivotY(cy);
+            ry.setPivotX(cx);
+            ry.setPivotY(cy);
         };
         card.widthProperty().addListener(syncPivot);
         card.heightProperty().addListener(syncPivot);
 
         double[] targetRx = {0}, targetRy = {0};
-        double[] curRx    = {0}, curRy    = {0};
+        double[] curRx = {0}, curRy = {0};
 
         EventHandler<MouseEvent> onMove = e -> {
             Point2D local = card.sceneToLocal(e.getSceneX(), e.getSceneY());
-            double nx = Math.max(-1, Math.min(1, (local.getX() - card.getWidth()  / 2) / (card.getWidth()  / 2)));
+            double nx = Math.max(-1, Math.min(1, (local.getX() - card.getWidth() / 2) / (card.getWidth() / 2)));
             double ny = Math.max(-1, Math.min(1, (local.getY() - card.getHeight() / 2) / (card.getHeight() / 2)));
-            targetRy[0] =  nx * MAX_ANGLE;
+            targetRy[0] = nx * MAX_ANGLE;
             targetRx[0] = -ny * MAX_ANGLE;
         };
 
@@ -127,7 +130,8 @@ public class CardModal extends HBox {
         };
 
         AnimationTimer timer = new AnimationTimer() {
-            @Override public void handle(long now) {
+            @Override
+            public void handle(long now) {
                 curRx[0] += (targetRx[0] - curRx[0]) * LERP;
                 curRy[0] += (targetRy[0] - curRy[0]) * LERP;
                 rx.setAngle(curRx[0]);
@@ -139,11 +143,11 @@ public class CardModal extends HBox {
         // Attach/detach handlers as the card enters/leaves the scene
         card.sceneProperty().addListener((obs, oldScene, newScene) -> {
             if (oldScene != null) {
-                oldScene.removeEventHandler(MouseEvent.MOUSE_MOVED,  onMove);
+                oldScene.removeEventHandler(MouseEvent.MOUSE_MOVED, onMove);
                 oldScene.removeEventHandler(MouseEvent.MOUSE_EXITED, onExit);
             }
             if (newScene != null) {
-                newScene.addEventHandler(MouseEvent.MOUSE_MOVED,  onMove);
+                newScene.addEventHandler(MouseEvent.MOUSE_MOVED, onMove);
                 newScene.addEventHandler(MouseEvent.MOUSE_EXITED, onExit);
             } else {
                 timer.stop();

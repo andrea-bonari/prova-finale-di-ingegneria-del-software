@@ -1,4 +1,5 @@
 package it.polimi.ingsw.network.server.connectors;
+
 import it.polimi.ingsw.network.client.Session;
 import it.polimi.ingsw.network.common.events.*;
 import it.polimi.ingsw.network.server.ConnectionManager;
@@ -45,18 +46,19 @@ public class RMIConnector implements AutoCloseable {
          * Creates and registers a new RMI session.
          *
          * @param connectionManager connection registry
-         * @param handler remote callback for server-to-client packets
+         * @param handler           remote callback for server-to-client packets
          * @throws RemoteException when RMI export fails
          */
         protected RMISessionImpl(ConnectionManager connectionManager, RMIPacketWrapper handler, Set<RMISessionImpl> sessions, int rmiPort) throws RemoteException {
             super(rmiPort);
-			this.connectionManager = connectionManager;
-			this.sessions = sessions;
-			this.uuid=UUID.randomUUID();
-			connectionManager.registerNewPlayer(uuid, packet -> {
+            this.connectionManager = connectionManager;
+            this.sessions = sessions;
+            this.uuid = UUID.randomUUID();
+            connectionManager.registerNewPlayer(uuid, packet -> {
                 try {
                     handler.handlePacket(packet);
-                } catch (RemoteException _) { }
+                } catch (RemoteException _) {
+                }
             });
         }
 
@@ -66,11 +68,13 @@ public class RMIConnector implements AutoCloseable {
          * @throws RemoteException when the remote call fails
          */
         @Override
-        public void disconnect() throws RemoteException
-		{
-			sessions.remove(this);
-			try {UnicastRemoteObject.unexportObject(this, true);} catch(java.rmi.NoSuchObjectException _) {}
-		}
+        public void disconnect() throws RemoteException {
+            sessions.remove(this);
+            try {
+                UnicastRemoteObject.unexportObject(this, true);
+            } catch (java.rmi.NoSuchObjectException _) {
+            }
+        }
 
         /**
          * Checks if the session is still registered.
@@ -121,7 +125,7 @@ public class RMIConnector implements AutoCloseable {
         /**
          * Sets the lobby for the session.
          *
-         * @param lobbyId the ID of the lobby to join
+         * @param lobbyId    the ID of the lobby to join
          * @param maxPlayers the maximum number of players in the lobby
          * @throws RemoteException when the remote call fails
          */
@@ -144,10 +148,10 @@ public class RMIConnector implements AutoCloseable {
     /**
      * Factory implementation bound into the RMI registry.
      */
-	private static class RMIFactoryImpl extends UnicastRemoteObject implements RMIFactory {
-		private final ConnectionManager connectionManager;
-		private final Set<RMISessionImpl> sessions;
-		private final int rmiPort;
+    private static class RMIFactoryImpl extends UnicastRemoteObject implements RMIFactory {
+        private final ConnectionManager connectionManager;
+        private final Set<RMISessionImpl> sessions;
+        private final int rmiPort;
 
         /**
          * Creates the factory with access to the controller and connections.
@@ -155,11 +159,11 @@ public class RMIConnector implements AutoCloseable {
          * @param connectionManager connection registry
          * @throws RemoteException when RMI export fails
          */
-		protected RMIFactoryImpl(ConnectionManager connectionManager, Set<RMISessionImpl> sessions, int rmiPort) throws RemoteException {
-			this.connectionManager = connectionManager;
-			this.sessions = sessions;
-			this.rmiPort=rmiPort;
-		}
+        protected RMIFactoryImpl(ConnectionManager connectionManager, Set<RMISessionImpl> sessions, int rmiPort) throws RemoteException {
+            this.connectionManager = connectionManager;
+            this.sessions = sessions;
+            this.rmiPort = rmiPort;
+        }
 
         /**
          * Creates a new session if the username is valid and free.
@@ -168,48 +172,53 @@ public class RMIConnector implements AutoCloseable {
          * @return a session or null if the username is invalid or in use
          * @throws RemoteException when the remote call fails
          */
-		@Override
-		public Session createSession(RMIPacketWrapper handler) throws RemoteException {
-			Session session = new RMISessionImpl(connectionManager, handler, sessions, rmiPort);
-			sessions.add((RMISessionImpl) session);
+        @Override
+        public Session createSession(RMIPacketWrapper handler) throws RemoteException {
+            Session session = new RMISessionImpl(connectionManager, handler, sessions, rmiPort);
+            sessions.add((RMISessionImpl) session);
 
-			return session;
-		}
+            return session;
+        }
     }
 
-	private final Registry registry;
-	private final RMIFactory factory;
-	private final Set<RMISessionImpl> sessions = ConcurrentHashMap.newKeySet();
+    private final Registry registry;
+    private final RMIFactory factory;
+    private final Set<RMISessionImpl> sessions = ConcurrentHashMap.newKeySet();
 
-	/**
+    /**
      * Creates the registry and binds the session factory.
      *
-     * @param port registry port
+     * @param port              registry port
      * @param connectionManager connection registry
      * @throws RemoteException when the registry or binding fails
      */
-	public RMIConnector(int port, ConnectionManager connectionManager) throws RemoteException {
-		registry = LocateRegistry.createRegistry(port);
+    public RMIConnector(int port, ConnectionManager connectionManager) throws RemoteException {
+        registry = LocateRegistry.createRegistry(port);
 
-		factory = new RMIFactoryImpl(connectionManager, sessions, port);
-		registry.rebind("RMIFactory", factory);
-	}
+        factory = new RMIFactoryImpl(connectionManager, sessions, port);
+        registry.rebind("RMIFactory", factory);
+    }
 
     /**
      * Unbinds the factory from the registry.
      */
-	public void close() {
-		for(RMISessionImpl session : sessions) {
-			try { UnicastRemoteObject.unexportObject(session, true); } catch (java.rmi.NoSuchObjectException _) { }
-		}
-		sessions.clear();
+    public void close() {
+        for (RMISessionImpl session : sessions) {
+            try {
+                UnicastRemoteObject.unexportObject(session, true);
+            } catch (java.rmi.NoSuchObjectException _) {
+            }
+        }
+        sessions.clear();
 
-		try {
-			UnicastRemoteObject.unexportObject(factory, true);
-		} catch (java.rmi.NoSuchObjectException _) { }
+        try {
+            UnicastRemoteObject.unexportObject(factory, true);
+        } catch (java.rmi.NoSuchObjectException _) {
+        }
 
-		try {
-			UnicastRemoteObject.unexportObject(registry, true);
-		} catch (java.rmi.NoSuchObjectException _) { }
-	}
+        try {
+            UnicastRemoteObject.unexportObject(registry, true);
+        } catch (java.rmi.NoSuchObjectException _) {
+        }
+    }
 }

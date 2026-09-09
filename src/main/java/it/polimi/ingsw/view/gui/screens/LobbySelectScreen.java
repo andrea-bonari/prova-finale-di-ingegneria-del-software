@@ -1,4 +1,5 @@
 package it.polimi.ingsw.view.gui.screens;
+
 import it.polimi.ingsw.dtos.LobbyStatusDTO;
 import it.polimi.ingsw.network.client.Session;
 import it.polimi.ingsw.view.gui.utils.GUICommons;
@@ -34,8 +35,8 @@ public class LobbySelectScreen extends Pane implements Screen {
     private void buildLayout(LobbyStatusDTO dto, Session session) {
         getChildren().add(contentLayer);
 
-		contentLayer.layoutXProperty().bind(widthProperty().divide(2).subtract(contentLayer.widthProperty().divide(2)));
-		contentLayer.layoutYProperty().bind(heightProperty().divide(2).subtract(contentLayer.heightProperty().divide(2)));
+        contentLayer.layoutXProperty().bind(widthProperty().divide(2).subtract(contentLayer.widthProperty().divide(2)));
+        contentLayer.layoutYProperty().bind(heightProperty().divide(2).subtract(contentLayer.heightProperty().divide(2)));
 
         leftPanel = GUICommons.build(new VBox(14), panel -> {
             panel.setAlignment(Pos.TOP_CENTER);
@@ -55,7 +56,7 @@ public class LobbySelectScreen extends Pane implements Screen {
             lobbyList.getChildren().add(createInfoLabel("No lobbies available"));
         } else {
             for (LobbyStatusDTO.LobbyEntryDTO lobby : dto.entries()) {
-				if(lobby.playerNames().size()==lobby.maxPlayers()) continue;
+                if (lobby.playerNames().size() == lobby.maxPlayers()) continue;
                 Button joinButton = GUICommons.build(GUICommons.createActionButton(lobby.lobbyName()), button -> {
                     button.setMaxWidth(Double.MAX_VALUE);
                     button.setOnAction(e -> {
@@ -134,45 +135,45 @@ public class LobbySelectScreen extends Pane implements Screen {
             spinner.setPrefWidth(220);
             spinner.setEditable(false);
             spinner.setStyle("""
-                -fx-background-color: black;
-                -fx-background-radius: 10px;
-                -fx-border-radius: 10px;
-                -fx-border-color: black;
-                -fx-border-width: 1px;
-                -fx-font-weight: bold;
-                -fx-font-size: 16px;
-                -fx-font-family: 'kranky';        
-            """);
+                        -fx-background-color: black;
+                        -fx-background-radius: 10px;
+                        -fx-border-radius: 10px;
+                        -fx-border-color: black;
+                        -fx-border-width: 1px;
+                        -fx-font-weight: bold;
+                        -fx-font-size: 16px;
+                        -fx-font-family: 'kranky';        
+                    """);
 
             spinner.getEditor().setStyle("""
-                -fx-background-color: transparent;
-                -fx-text-fill: white;
-                -fx-alignment: center;
-            """);
+                        -fx-background-color: transparent;
+                        -fx-text-fill: white;
+                        -fx-alignment: center;
+                    """);
 
             spinner.getStylesheets().add("""
-                data:text/css,
-                
-                .spinner .increment-arrow-button, .spinner .decrement-arrow-button {
-                    -fx-background-color: transparent;
-                    -fx-background-inset: 0;
-                }
-
-                .spinner .increment-arrow-button:hover, .spinner .decrement-arrow-button:hover {
-                    -fx-background-color: rgba(255, 255, 255, 0.15);
-                }
-
-                .spinner .decrement-arrow-button {
-                    -fx-background-radius: 10 0 0 10;
-                }
-
-                .spinner .increment-arrow-button {
-                    -fx-background-radius: 0 10 10 0;
-                }
-            """);
+                        data:text/css,
+                    
+                        .spinner .increment-arrow-button, .spinner .decrement-arrow-button {
+                            -fx-background-color: transparent;
+                            -fx-background-inset: 0;
+                        }
+                    
+                        .spinner .increment-arrow-button:hover, .spinner .decrement-arrow-button:hover {
+                            -fx-background-color: rgba(255, 255, 255, 0.15);
+                        }
+                    
+                        .spinner .decrement-arrow-button {
+                            -fx-background-radius: 10 0 0 10;
+                        }
+                    
+                        .spinner .increment-arrow-button {
+                            -fx-background-radius: 0 10 10 0;
+                        }
+                    """);
         });
 
-		createButton = GUICommons.build(GUICommons.createActionButton("Create"), button -> {
+        createButton = GUICommons.build(GUICommons.createActionButton("Create"), button -> {
             button.setMaxWidth(220);
 
             button.setOnAction(e -> {

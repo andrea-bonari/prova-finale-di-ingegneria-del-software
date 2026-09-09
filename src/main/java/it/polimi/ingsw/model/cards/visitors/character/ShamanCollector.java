@@ -1,4 +1,5 @@
 package it.polimi.ingsw.model.cards.visitors.character;
+
 import it.polimi.ingsw.model.cards.character.ShamanCard;
 
 /**
@@ -8,9 +9,11 @@ public class ShamanCollector extends CharacterTypeCollector {
 
     /**
      * Visits a {@link ShamanCard} and adds it to the collection of collected cards.
+     *
      * @param c the {@link ShamanCard} to be visited and collected
      */
-    @Override public void visit(ShamanCard c) {
+    @Override
+    public void visit(ShamanCard c) {
         collected.add(c);
     }
 

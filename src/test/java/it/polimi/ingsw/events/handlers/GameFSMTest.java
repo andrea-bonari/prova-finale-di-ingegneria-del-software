@@ -1,4 +1,5 @@
 package it.polimi.ingsw.events.handlers;
+
 import it.polimi.ingsw.controller.Controller;
 import it.polimi.ingsw.events.*;
 import it.polimi.ingsw.model.Game;
@@ -29,7 +30,7 @@ public class GameFSMTest {
         controller = new Controller(game, broker);
         fsm = new GameFSM(controller, broker);
         controller.setGameFSM(fsm);
-		controller.setMaxPlayers(2);
+        controller.setMaxPlayers(2);
     }
 
     @AfterEach
@@ -143,7 +144,7 @@ public class GameFSMTest {
 
 
     /**
-     *  Overcoming a full loop and starting another one
+     * Overcoming a full loop and starting another one
      */
     @Test
     void startNewLoop() {
@@ -201,7 +202,7 @@ public class GameFSMTest {
      */
     @Test
     void concurrentAdding() {
-		controller.setMaxPlayers(4);
+        controller.setMaxPlayers(4);
 
         Thread t1 = new Thread(() -> {
             controller.addPlayer(new Player("Gandalf", "The Gray"));

@@ -1,6 +1,7 @@
 package it.polimi.ingsw.model;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import it.polimi.ingsw.model.cards.building.onendgameeffect.Add25Points;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
@@ -28,11 +29,15 @@ public class BoardTest {
     void setUp() {
         board = new Board();
 
-        board.addToUpperRow(new Card(1, "Mock Upper Card 1") {});
-        board.addToUpperRow(new Card(1, "Mock Upper Card 2") {});
+        board.addToUpperRow(new Card(1, "Mock Upper Card 1") {
+        });
+        board.addToUpperRow(new Card(1, "Mock Upper Card 2") {
+        });
         board.addToUpperRow(new BuildingCard(0, "Mock Upper Building Card 1", 2, 2, new Add25Points()));
-        board.addToLowerRow(new Card(1, "Mock Lower Card 1") {});
-        board.addToLowerRow(new Card(1, "Mock Lower Card 2") {});
+        board.addToLowerRow(new Card(1, "Mock Lower Card 1") {
+        });
+        board.addToLowerRow(new Card(1, "Mock Lower Card 2") {
+        });
     }
 
 
@@ -67,7 +72,8 @@ public class BoardTest {
         assert board.getLowerRow().size() == 1;
         assert board.getLowerRow().stream().noneMatch(c -> c.getId().equals("Mock Lower Card 1"));
 
-        Card newCard = new Card(1, "New Mock Card") {};
+        Card newCard = new Card(1, "New Mock Card") {
+        };
         board.addToUpperRow(newCard);
         assert board.getUpperRow().size() == 3;
         assert board.getUpperRow().stream().anyMatch(c -> c.getId().equals("New Mock Card"));
@@ -108,7 +114,7 @@ public class BoardTest {
     @Test
     void testDiscardLowerBuildings() {
         board.addToLowerRow(new BuildingCard(0, "Mock building card", 0, 0, null));
-        
+
         board.discardLowerBuildings();
         assert board.getLowerRow().stream().noneMatch(Card::isBuilding);
     }

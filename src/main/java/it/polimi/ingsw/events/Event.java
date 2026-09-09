@@ -12,6 +12,7 @@ public abstract class Event implements Serializable {
 
     /**
      * Class Constructor.
+     *
      * @param senderID ID of the sender of such event.
      */
     public Event(String senderID) {
@@ -20,6 +21,7 @@ public abstract class Event implements Serializable {
 
     /**
      * Getter for the ID of the sender of such event.
+     *
      * @return the ID of the sender of such event.
      */
     public String getSenderID() {

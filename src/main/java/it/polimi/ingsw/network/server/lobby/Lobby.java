@@ -1,4 +1,5 @@
 package it.polimi.ingsw.network.server.lobby;
+
 import it.polimi.ingsw.network.common.events.Event;
 import it.polimi.ingsw.network.common.events.Event.EventSender;
 import it.polimi.ingsw.network.common.packets.Packet;
@@ -22,7 +23,8 @@ public class Lobby implements AutoCloseable {
 
     /**
      * Constructs a new Lobby with the specified lobby identifier and connection manager. The lobbyId uniquely identifies the lobby, and the connectionManager is used for managing player connections and interactions within the lobby.
-     * @param lobbyId the unique identifier for the lobby
+     *
+     * @param lobbyId           the unique identifier for the lobby
      * @param connectionManager the connection manager responsible for managing player connections and interactions
      */
     public Lobby(String lobbyId, ConnectionManager connectionManager) {
@@ -32,6 +34,7 @@ public class Lobby implements AutoCloseable {
 
     /**
      * Returns the unique identifier of the lobby.
+     *
      * @return the lobby identifier as a String
      */
     public String getLobbyId() {
@@ -40,7 +43,8 @@ public class Lobby implements AutoCloseable {
 
     /**
      * Registers a player in the lobby with the specified username and send handler.
-     * @param username the username of the player to register
+     *
+     * @param username    the username of the player to register
      * @param sendHandler the handler for sending packets to the player
      * @throws IllegalStateException if the player is already registered
      */
@@ -50,25 +54,27 @@ public class Lobby implements AutoCloseable {
 
     /**
      * Broadcasts a packet to all players in the lobby.
+     *
      * @param packet the packet to broadcast
      */
     public synchronized void broadcast(Packet packet) {
         Logger.debug("Broadcasting packet to lobby " + lobbyId + ": " + packet.getClass().getSimpleName());
-        
+
         handlers.values().parallelStream().forEach(
-            handler -> threadPoolExecutor.submit(() -> handler.accept(packet))
+                handler -> threadPoolExecutor.submit(() -> handler.accept(packet))
         );
     }
 
     /**
      * Sends a packet to a specific player in the lobby.
+     *
      * @param username the username of the player to send the packet to
-     * @param packet the packet to send
+     * @param packet   the packet to send
      */
     public synchronized void sendToPlayer(String username, Packet packet) {
         Consumer<Packet> handler = handlers.get(username);
 
-        if(handler != null) {
+        if (handler != null) {
             threadPoolExecutor.submit(() -> handler.accept(packet));
         } else {
             Logger.warn("Attempted to send packet to non-existent player: " + username);
@@ -77,8 +83,9 @@ public class Lobby implements AutoCloseable {
 
     /**
      * Handles an event for a specific player in the lobby.
+     *
      * @param username the username of the player triggering the event
-     * @param event the event to handle
+     * @param event    the event to handle
      * @param playerId the ID of the player triggering the event
      */
     public void handleEvent(String username, Event event, UUID playerId) {
@@ -87,6 +94,7 @@ public class Lobby implements AutoCloseable {
 
     /**
      * Returns the send handler for a specific player in the lobby.
+     *
      * @param username the username of the player
      * @return the send handler for the player, or null if not found
      */
@@ -96,6 +104,7 @@ public class Lobby implements AutoCloseable {
 
     /**
      * Removes a player from the lobby.
+     *
      * @param username the username of the player to remove
      */
     public void removePlayer(String username) {
@@ -104,6 +113,7 @@ public class Lobby implements AutoCloseable {
 
     /**
      * Returns the number of players currently in the lobby.
+     *
      * @return the number of players in the lobby
      */
     public int getPlayerCount() {
@@ -112,6 +122,7 @@ public class Lobby implements AutoCloseable {
 
     /**
      * Closes the lobby and shuts down the thread pool executor.
+     *
      * @throws Exception if an error occurs while closing the lobby
      */
     @Override
@@ -121,16 +132,17 @@ public class Lobby implements AutoCloseable {
 
     /**
      * Checks if a player with the specified username is present in the lobby.
+     *
      * @param username the username of the player to check
      * @return true if the player is present, false otherwise
      */
-	public synchronized boolean hasPlayer(String username)
-	{
-		return handlers.containsKey(username);
-	}
+    public synchronized boolean hasPlayer(String username) {
+        return handlers.containsKey(username);
+    }
 
     /**
      * Casts this Lobby instance to a GameLobby. If the lobby is not a GameLobby, it throws an IllegalStateException.
+     *
      * @return the GameLobby instance
      * @throws IllegalStateException if the lobby is not a GameLobby
      */
