@@ -7,6 +7,7 @@ import it.polimi.ingsw.model.cards.event.HuntEventCard;
 import it.polimi.ingsw.model.cards.event.ShamanRitualEventCard;
 import it.polimi.ingsw.model.cards.event.SustenanceEventCard;
 import it.polimi.ingsw.model.Player;
+import it.polimi.ingsw.utils.AssetResolver;
 
 import java.util.List;
 
@@ -100,6 +101,28 @@ public interface BuildingEffect {
      * @return a list of strings representing the file paths to the textures associated with this building effect
      */
     default List<String> getTexturePaths() {
+        String key = "effect." + getClass().getSimpleName();
+        List<String> fromCatalog = AssetResolver.getTextures(key);
+        if (!fromCatalog.isEmpty()) return fromCatalog;
+
         return List.of(String.format("proprietary/cards_details/building_%s.png", getClass().getSimpleName().toLowerCase()));
+    }
+
+    /**
+     * Name to display for this building effect.
+     */
+    default String getName() {
+        String key = "effect." + getClass().getSimpleName();
+        String n = AssetResolver.getName(key);
+        return n == null ? getClass().getSimpleName() : n;
+    }
+
+    /**
+     * Description text for this building effect.
+     */
+    default String getDescription() {
+        String key = "effect." + getClass().getSimpleName();
+        String d = AssetResolver.getDescription(key);
+        return d == null ? this.toString() : d;
     }
 }

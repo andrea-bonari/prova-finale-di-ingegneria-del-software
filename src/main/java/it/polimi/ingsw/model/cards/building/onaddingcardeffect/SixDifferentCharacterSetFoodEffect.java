@@ -1,6 +1,7 @@
 package it.polimi.ingsw.model.cards.building.onaddingcardeffect;
 
 import it.polimi.ingsw.model.cards.building.BuildingEffect;
+import it.polimi.ingsw.utils.AssetResolver;
 import it.polimi.ingsw.model.cards.CharacterCard;
 import it.polimi.ingsw.model.cards.visitors.character.CharacterTypeCollector;
 import it.polimi.ingsw.model.Player;
@@ -53,5 +54,19 @@ public class SixDifferentCharacterSetFoodEffect implements BuildingEffect {
     @Override
     public String toString() {
         return "Starting from when you have this Building, every time you complete a set of 6 different Character cards, you take 5 Food tokens. You do not receive Food tokens for sets already completed at the time of acquiring the Building.";
+    }
+
+    @Override
+    public String getName() {
+        String key = "effect." + getClass().getSimpleName();
+        String n = AssetResolver.getName(key);
+        return n == null ? getClass().getSimpleName() : n;
+    }
+
+    @Override
+    public String getDescription() {
+        String key = "effect." + getClass().getSimpleName();
+        String d = AssetResolver.getDescription(key);
+        return d == null ? toString() : d;
     }
 }

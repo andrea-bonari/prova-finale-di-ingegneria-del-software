@@ -1,6 +1,7 @@
 package it.polimi.ingsw.model.cards.building.onendgameeffect;
 
 import it.polimi.ingsw.model.cards.building.BuildingEffect;
+import it.polimi.ingsw.utils.AssetResolver;
 import it.polimi.ingsw.model.cards.character.BuilderCard;
 import it.polimi.ingsw.model.cards.CharacterCard;
 import it.polimi.ingsw.model.cards.visitors.character.BuilderCollector;
@@ -31,5 +32,19 @@ public class DoubleBuilderPP implements BuildingEffect {
     @Override
     public String toString() {
         return "At the end of the game, you gain double the Prestige Points indicated on the Builder cards in your tribe.";
+    }
+
+    @Override
+    public String getName() {
+        String key = "effect." + getClass().getSimpleName();
+        String n = AssetResolver.getName(key);
+        return n == null ? getClass().getSimpleName() : n;
+    }
+
+    @Override
+    public String getDescription() {
+        String key = "effect." + getClass().getSimpleName();
+        String d = AssetResolver.getDescription(key);
+        return d == null ? toString() : d;
     }
 }

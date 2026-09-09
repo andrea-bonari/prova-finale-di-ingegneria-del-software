@@ -1,0 +1,154 @@
+# Enumerated required GUI and card asset files (concrete filenames deduced from code and JSONs)
+
+# UI / general
+proprietary/ui/animated_background.gif
+proprietary/ui/icon.png
+proprietary/cursors/cursor.png
+proprietary/ui/cranio_logo.gif
+proprietary/ui/authors.png
+proprietary/ui/title.png
+proprietary/ui/podium_slot.png
+
+# Tutorial cards
+proprietary/tutorial_cards/tutorial_card_1.png
+proprietary/tutorial_cards/tutorial_card_2.png
+
+# Card fronts (character types) - variants (1..2)
+proprietary/cards_fronts/gatherer_1.png
+proprietary/cards_fronts/gatherer_2.png
+proprietary/cards_fronts/hunter_1.png
+proprietary/cards_fronts/hunter_2.png
+proprietary/cards_fronts/artist_1.png
+proprietary/cards_fronts/artist_2.png
+proprietary/cards_fronts/inventor_1.png
+proprietary/cards_fronts/inventor_2.png
+proprietary/cards_fronts/shaman_1.png
+proprietary/cards_fronts/shaman_2.png
+proprietary/cards_fronts/builder_1.png
+proprietary/cards_fronts/builder_2.png
+
+# Card wrappers and shared fronts
+proprietary/cards_fronts/card_wrapper_bll_trs.png
+proprietary/cards_fronts/card_wrapper_bls_trs.png
+proprietary/cards_fronts/card_wrapper_bls_trl.png
+proprietary/cards_fronts/card_wrapper_trl.png
+
+# Card backs (era-specific)
+proprietary/cards_backs/card_back_1.png
+proprietary/cards_backs/card_back_2.png
+proprietary/cards_backs/card_back_3.png
+proprietary/cards_backs/card_back_3_final.png
+
+# Building fronts and details (costs: 3..10, prestige values: 0,2,3,4,6,8)
+proprietary/cards_fronts/building_1.png
+proprietary/cards_fronts/building_2.png
+proprietary/cards_fronts/building_3.png
+proprietary/cards_details/building_food_3.png
+proprietary/cards_details/building_food_4.png
+proprietary/cards_details/building_food_5.png
+proprietary/cards_details/building_food_6.png
+proprietary/cards_details/building_food_7.png
+proprietary/cards_details/building_food_8.png
+proprietary/cards_details/building_food_9.png
+proprietary/cards_details/building_food_10.png
+proprietary/cards_details/building_pp_0.png
+proprietary/cards_details/building_pp_2.png
+proprietary/cards_details/building_pp_3.png
+proprietary/cards_details/building_pp_4.png
+proprietary/cards_details/building_pp_6.png
+proprietary/cards_details/building_pp_8.png
+
+# Character / card detail icons
+proprietary/cards_details/gatherer_icons.png
+proprietary/cards_details/artist_icons.png
+proprietary/cards_details/inventor_icons_leather.png
+proprietary/cards_details/inventor_icons_boat.png
+proprietary/cards_details/inventor_icons_arrow.png
+proprietary/cards_details/inventor_icons_bread.png
+proprietary/cards_details/inventor_icons_rope.png
+proprietary/cards_details/inventor_icons_flute.png
+proprietary/cards_details/inventor_icons_bowl.png
+proprietary/cards_details/inventor_icons_doll.png
+proprietary/cards_details/inventor_icons_hook.png
+proprietary/cards_details/inventor_icons_necklace.png
+proprietary/cards_details/shaman_icons_1.png
+proprietary/cards_details/shaman_icons_2.png
+proprietary/cards_details/builder_icons.png
+proprietary/cards_details/builder_icons_1_4.png
+proprietary/cards_details/builder_icons_2_1.png
+proprietary/cards_details/builder_icons_1_2.png
+proprietary/cards_details/builder_icons_2_3.png
+proprietary/cards_details/builder_icons_1_5.png
+proprietary/cards_details/builder_icons_2_2.png
+proprietary/cards_details/hunter_icons.png
+proprietary/cards_details/hunter_icons_marked.png
+
+# Event cards and details
+proprietary/cards_fronts/hunt.png
+proprietary/cards_details/hunt_icons_1_1.png
+proprietary/cards_details/hunt_icons_1_2.png
+proprietary/cards_fronts/sustenance.png
+proprietary/cards_details/sustenance_icons_1_1.png
+proprietary/cards_details/sustenance_icons_1_2.png
+proprietary/cards_details/sustenance_icons_1_3.png
+proprietary/cards_fronts/shamanic_ritual.png
+proprietary/cards_details/shamanic_ritual_icons_5_3.png
+proprietary/cards_details/shamanic_ritual_icons_10_5.png
+proprietary/cards_details/shamanic_ritual_icons_15_7.png
+proprietary/cards_fronts/cave_painting.png
+proprietary/cards_details/cave_painting_icons_2_1.png
+proprietary/cards_details/cave_painting_icons_2_2.png
+proprietary/cards_details/cave_painting_icons_2_3.png
+
+# Offer / deck / totems / turn order
+proprietary/offer_cards/offer_card_a.png
+proprietary/offer_cards/offer_card_b.png
+proprietary/offer_cards/offer_card_c.png
+proprietary/offer_cards/offer_card_d.png
+proprietary/offer_cards/offer_card_e.png
+proprietary/offer_cards/offer_card_f.png
+proprietary/offer_cards/offer_card_g.png
+proprietary/turn_order_cards/turn_order_card_1.jpeg
+proprietary/turn_order_cards/turn_order_card_2.jpeg
+proprietary/turn_order_cards/turn_order_card_3.jpeg
+proprietary/turn_order_cards/turn_order_card_4.jpeg
+proprietary/turn_order_cards/turn_order_card_5.jpeg
+proprietary/totems/totem_blue.png
+proprietary/totems/totem_orange.png
+proprietary/totems/totem_yellow.png
+proprietary/totems/totem_purple.png
+proprietary/totems/totem_white.png
+proprietary/totems/totem_place_0.png
+proprietary/totems/totem_place_1.png
+proprietary/totems/totem_place_2.png
+proprietary/totems/totem_place_3.png
+proprietary/totems/totem_place_4.png
+
+# Symbols / HUD icons
+proprietary/symbols/food.png
+proprietary/symbols/prestige.png
+
+# Building effect images (per-effect keys)
+proprietary/cards_details/building_effect_six_set_food.png
+proprietary/cards_details/building_effect_food_inventor.png
+proprietary/cards_details/building_effect_add25.png
+proprietary/cards_details/building_effect_six_set_pp.png
+proprietary/cards_details/building_effect_on_painting.png
+proprietary/cards_details/building_effect_on_end_round.png
+proprietary/cards_details/building_effect_on_hunt.png
+proprietary/cards_details/building_effect_shaman_double.png
+proprietary/cards_details/building_effect_on_end_turn.png
+proprietary/cards_details/building_effect_shaman_three_stars.png
+proprietary/cards_details/building_effect_on_sustenance.png
+proprietary/cards_details/building_effect_shaman_no_penalty.png
+proprietary/cards_details/building_effect_double_builder_pp.png
+proprietary/cards_details/building_effect_add_pp_type.png
+
+# Fonts (in gui/)
+Kranky-Regular.ttf
+SetFireToTheRain.ttf
+TOXJJL.ttf
+
+# Notes:
+# - Filenames were expanded where the code uses placeholders. Some entries were deduced from JSON values (eras, costs, prestige, inventor icons, event params).
+# - If you want, I can add concrete offer card counts or validate which of these files are actually present under src/main/resources/gui/proprietary/.

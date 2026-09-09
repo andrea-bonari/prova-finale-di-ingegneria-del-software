@@ -5,6 +5,7 @@ import it.polimi.ingsw.model.cards.visitors.character.GathererCollector;
 import it.polimi.ingsw.model.Game;
 import it.polimi.ingsw.model.Player;
 
+import it.polimi.ingsw.utils.AssetResolver;
 import java.util.List;
 
 /**
@@ -85,6 +86,12 @@ public class SustenanceEventCard extends EventCard {
      */
     @Override
     public List<String> getTexturePaths() {
+        List<String> fromCatalog = AssetResolver.getTextures("card.sustenance");
+        if (!fromCatalog.isEmpty()) {
+            final String p = String.valueOf(penaltyPerUnfed);
+            return fromCatalog.stream().map(s -> s.replace("{penalty}", p)).toList();
+        }
+
         return List.of(
                 "proprietary/cards_fronts/sustenance.png",
                 String.format("proprietary/cards_details/sustenance_icons_1_%d.png", penaltyPerUnfed)
@@ -96,7 +103,8 @@ public class SustenanceEventCard extends EventCard {
      */
     @Override
     public String getName() {
-        return "Sustenance";
+        String n = AssetResolver.getName("card.sustenance");
+        return n == null ? "Sustenance" : n;
     }
 
     /**
@@ -106,18 +114,19 @@ public class SustenanceEventCard extends EventCard {
      */
     @Override
     public String getDescription() {
-        return """
-                Pay 1 Food token for each Character card in your tribe (Building cards do not count). If, after paying all the Food you have, you couldn't feed all your Characters, you lose the amount of Prestige Points indicated on the Event card for each Character you couldn't feed.
+        String d = AssetResolver.getDescription("card.sustenance");
+        return d == null ? """
+            Pay 1 Food token for each Character card in your tribe (Building cards do not count). If, after paying all the Food you have, you couldn't feed all your Characters, you lose the amount of Prestige Points indicated on the Event card for each Character you couldn't feed.
                 
-                You cannot choose to lose Prestige Points to avoid paying Food
+            You cannot choose to lose Prestige Points to avoid paying Food
                 
-                In any case, keep all your Characters, even if you don't have enough Food to feed them all.
+            In any case, keep all your Characters, even if you don't have enough Food to feed them all.
                 
-                __Remember: each Gatherer gives you a discount of 3 Food.__
+            __Remember: each Gatherer gives you a discount of 3 Food.__
                 
-                If there are multiple Events to resolve, Sustenance must be resolved last.
+            If there are multiple Events to resolve, Sustenance must be resolved last.
                 
-                In this case, you would have to pay 1 Food token for each Character in your tribe. If you don't have enough Food tokens to feed all your Characters, you would lose %d Prestige Points for each unfed Character.
-                """.formatted(penaltyPerUnfed);
+            In this case, you would have to pay 1 Food token for each Character in your tribe. If you don't have enough Food tokens to feed all your Characters, you would lose %d Prestige Points for each unfed Character.
+            """.formatted(penaltyPerUnfed) : d.formatted(penaltyPerUnfed);
     }
 }

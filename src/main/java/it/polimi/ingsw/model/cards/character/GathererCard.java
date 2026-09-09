@@ -3,6 +3,7 @@ package it.polimi.ingsw.model.cards.character;
 import it.polimi.ingsw.model.cards.CharacterCard;
 import it.polimi.ingsw.model.cards.visitors.character.CharacterCardVisitor;
 
+import it.polimi.ingsw.utils.AssetResolver;
 import java.util.List;
 import java.util.Random;
 
@@ -47,6 +48,11 @@ public class GathererCard extends CharacterCard {
     @Override
     public List<String> getTexturePaths() {
         int variant = new Random(getId().hashCode()).nextInt(2) + 1;
+        List<String> fromCatalog = AssetResolver.getTextures("card.gatherer");
+        if (!fromCatalog.isEmpty()) {
+            final String v = String.valueOf(variant);
+            return fromCatalog.stream().map(s -> s.replace("{variant}", v)).toList();
+        }
 
         return List.of(
                 String.format("proprietary/cards_fronts/gatherer_%d.png", variant),
@@ -62,7 +68,8 @@ public class GathererCard extends CharacterCard {
      */
     @Override
     public String getName() {
-        return "Gatherer";
+        String n = AssetResolver.getName("card.gatherer");
+        return n == null ? "Gatherer" : n;
     }
 
     /**
@@ -72,11 +79,14 @@ public class GathererCard extends CharacterCard {
      */
     @Override
     public String getDescription() {
+        String fromCatalog = AssetResolver.getDescription("card.gatherer");
+        if (fromCatalog != null && !fromCatalog.isBlank()) return fromCatalog;
+
         return """
-                During the Sustenance Event (see __Event tutorial__), they provide a discount of 3 Food tokens on the total you would have to pay.
+            During the Sustenance Event (see __Event tutorial__), they provide a discount of 3 Food tokens on the total you would have to pay.
                 
-                **Note: You do not take any Food from the Gatherers under any circumstances.**
-                """;
+            **Note: You do not take any Food from the Gatherers under any circumstances.**
+            """;
     }
 
 }

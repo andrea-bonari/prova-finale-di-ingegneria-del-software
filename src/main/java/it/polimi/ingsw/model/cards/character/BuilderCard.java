@@ -3,6 +3,7 @@ package it.polimi.ingsw.model.cards.character;
 import it.polimi.ingsw.model.cards.CharacterCard;
 import it.polimi.ingsw.model.cards.visitors.character.CharacterCardVisitor;
 
+import it.polimi.ingsw.utils.AssetResolver;
 import java.util.List;
 import java.util.Random;
 
@@ -76,6 +77,11 @@ public class BuilderCard extends CharacterCard {
     @Override
     public List<String> getTexturePaths() {
         int variant = new Random(getId().hashCode()).nextInt(2) + 1;
+        List<String> fromCatalog = AssetResolver.getTextures("card.builder");
+        if (!fromCatalog.isEmpty()) {
+            final String v = String.valueOf(variant);
+            return fromCatalog.stream().map(s -> s.replace("{variant}", v)).toList();
+        }
 
         return List.of(
                 String.format("proprietary/cards_fronts/builder_%d.png", variant),
@@ -91,7 +97,8 @@ public class BuilderCard extends CharacterCard {
      */
     @Override
     public String getName() {
-        return "Builder";
+        String n = AssetResolver.getName("card.builder");
+        return n == null ? "Builder" : n;
     }
 
     /**
