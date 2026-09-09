@@ -1,0 +1,352 @@
+package it.polimi.ingsw.model;
+import it.polimi.ingsw.exceptions.InvalidCardSelectionException;
+import it.polimi.ingsw.exceptions.InvalidGameStateException;
+import it.polimi.ingsw.exceptions.InvalidPlayerCountException;
+import it.polimi.ingsw.exceptions.SlotAlreadyOccupiedException;
+import it.polimi.ingsw.model.cards.*;
+import it.polimi.ingsw.utils.CardLoader;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+
+/**
+ * Representing the core game model, managing players, board, and all game logic.
+ */
+public class Game
+{
+	public static final int MAX_ROUND=10;
+
+	private final List<Player> players;
+	private Board board;
+	private TribeDeck tribeDeck;
+	private Path path;
+	private TurnOrderCard turnOrder;
+
+	//game status variables
+	private int currentEra;
+	private int currentRound;
+
+	/**
+	 * Constructs a new Game instance with an empty player list and initializes the game state variables.
+	 */
+	public Game()
+	{
+		this.players=new ArrayList<>();
+		this.currentEra=1;
+		this.currentRound=1;
+	}
+
+	//------------------COMMON METHODS------------------
+	public int getCurrentEra() {return currentEra;}
+	public List<Player> getPlayers() {return players;}
+	public int getCurrentRound() {return currentRound;}
+	public Board getBoard() {return board;}
+	public List<OfferCard> getPath() {return path.getPath();}
+	public TurnOrderCard getTurnOrderCard() {return turnOrder;}
+
+    // Just for testing purposes
+    public void setCurrentRound(int currentRound) {this.currentRound=currentRound;}
+
+	//------------------GAME STATE MANAGER------------------
+	/**
+	 * Initialises the game by setting up the board, tribe deck, path and turn order card.<p>
+	 * Distributes starting food to all players and fills the board with the initial cards.
+	 */
+	public void start()
+	{
+		Collections.shuffle(players);
+
+		this.board=new Board();
+		try
+		{
+			this.tribeDeck=new TribeDeck(CardLoader.loadTribeCard(), players.size());
+			this.path=new Path(CardLoader.loadPath(), players.size());
+		}
+		catch(IOException e)
+		{
+			throw new RuntimeException(e);
+		}
+		this.turnOrder=new TurnOrderCard(players);
+
+		//fixed initial food (p.3/10 rulebook)
+		int []initialFood={2, 3, 3, 4, 4};
+		for(int i=0; i<players.size(); i++)
+			players.get(i).addFood(initialFood[i]);
+
+		//initial board setup
+		for(int i=0; i<=players.size(); i++)
+		{
+			Card c=tribeDeck.draw();
+
+			if(c!=null)
+				if(c.isEvent())
+				{
+					board.addToUpperRow(c);
+					i--;
+				}
+				else
+					board.addToLowerRow(c);
+		}
+
+		refillUpperRow();
+		tribeDeck.drawBuildings(1).forEach(board::addToUpperRow);
+		// Prolly post on the EventBroker, but I guess the controller's going to do that
+	}
+
+	/**
+	 * Advances the game to the next round.<p>
+	 * Resolve all active events, discard non-building lower row cards,
+	 * moves upper row cards to the lower row and refill it.
+	 * @throws InvalidGameStateException if the game isn't in PLAYING state
+	 */
+	public void nextRound()
+    {
+        resolveEvents();
+		board.discardLowerRowNoBuildings();
+		board.moveToLowerRow();
+		refillUpperRow();
+
+		currentRound++;
+	}
+
+	/**
+	 * Ends the game by resolving all remaining events and calculating the final score.
+	 * @throws InvalidGameStateException if the game isn't in PLAYING state
+	 */
+	public void end()
+	{
+		resolveAllEvents();
+		calculateFinalScore();
+	}
+
+	//------------------GAME STATE HELPERS------------------
+	/**
+	 * Refills the upper row of the board by drawing cards from the tribe deck
+	 * until it reaches the expected size based on the number of players.<p>
+	 * If a card from a new era shown, {@link #handleEraChange} is triggered
+	 */
+	private void refillUpperRow()
+	{
+		for(int i=0; i<players.size()+4 && !tribeDeck.isEmpty(); i++)
+		{
+			Card c=tribeDeck.draw();
+			board.addToUpperRow(c);
+
+			if(c.getEra()!=tribeDeck.currentEra())
+				handleEraChange(tribeDeck.currentEra());
+		}
+	}
+
+	/**
+	 * Handles the transition to a new era.<p>
+	 * Removes the building cards from the lower row if transitioning to era 3,
+	 * moves existing building cards from the upper row to the lower row,
+	 * and draws new building cards for the upper row.
+	 * @param newEra the era to transition to
+	 */
+	private void handleEraChange(int newEra)
+	{
+		if(newEra==3)
+			board.getLowerRow().removeIf(Card::isBuilding);
+
+		List<Card> toMove=new ArrayList<>(board.getUpperRow().stream().filter(Card::isBuilding).toList());
+
+		toMove.forEach(board::removeFromUpperRow);
+		toMove.forEach(board::addToLowerRow);
+
+		tribeDeck.drawBuildings(newEra).forEach(board::addToUpperRow);
+
+		currentEra=newEra;
+	}
+
+	/**
+	 * Calculate the final prestige score for all players.
+	 */
+	private void calculateFinalScore()
+	{
+		players.forEach(Player::calculateFinalScore);
+	}
+
+	//------------------EVENTS MANAGER------------------
+	/**
+	 * Resolve all events cards in the lower row for the current round.<p>
+	 * Non-sustenance events are resolved first, followed by sustenance events.
+	 * Within each group, cards are sorted by event type and then by era.
+	 * @throws InvalidGameStateException if the game isn't in PLAYING state
+	 */
+	private void resolveEvents()
+	{
+		List<EventCard> sustenanceEvent=new ArrayList<>();
+		List<EventCard> otherEvent=new ArrayList<>();
+
+		for(Card c:board.getLowerRow())
+			if(c.isEvent())
+			{
+				if(((EventCard)c).isSustenance()) sustenanceEvent.add((EventCard)c);
+				else otherEvent.add((EventCard)c);
+			}
+
+		otherEvent.stream()
+				.sorted(Comparator.comparing((EventCard e) -> e.getClass().getName()).thenComparingInt(Card::getEra))
+				.forEach(e -> e.resolve(this));
+
+		sustenanceEvent.stream()
+				.sorted(Comparator.comparing((EventCard e) -> e.getClass().getName()).thenComparingInt(Card::getEra))
+				.forEach(e -> e.resolve(this));
+	}
+
+	/**
+	 * Resolve all remaining events cards from both row at the end of the game.<p>
+	 * Non-sustenance events are resolved first, followed by sustenance events.
+	 * Within each group, cards are sorted by event type and then by era.
+	 */
+	private void resolveAllEvents()
+	{
+
+		List<EventCard> sustenanceEvent=new ArrayList<>();
+		List<EventCard> otherEvent=new ArrayList<>();
+		List<Card> allEvents=new ArrayList<>();
+
+		allEvents.addAll(board.getUpperRow());
+		allEvents.addAll(board.getLowerRow());
+
+		for(Card c:allEvents)
+			if(c.isEvent())
+			{
+				if(((EventCard)c).isSustenance()) sustenanceEvent.add((EventCard)c);
+				else otherEvent.add((EventCard)c);
+			}
+
+		otherEvent.stream()
+				.sorted(Comparator.comparing((EventCard e) -> e.getClass().getName()).thenComparingInt(Card::getEra))
+				.forEach(e -> e.resolve(this));
+
+		sustenanceEvent.stream()
+				.sorted(Comparator.comparing((EventCard e) -> e.getClass().getName()).thenComparingInt(Card::getEra))
+				.forEach(e -> e.resolve(this));
+	}
+
+	//------------------PATH CARD MANAGER------------------
+    /**
+	 * Execute the action associated with the offer card occupied by the given player.<p>
+	 * Applies the instant food reward directly to the player that occupied the card
+	 * @param player the player whose offer card action is being executed
+	 */
+    public void executeInstantAction(Player player)
+	{
+		OfferCard offerCard=path.getOfferCard(player);
+		if(offerCard!=null)
+			player.addFood(offerCard.getFoodAmount());
+	}
+
+	/**
+	 * Complete the current player's path action by removing their totem from the
+	 * path and placing it back on the turn order card.<p>
+	 * @param player the player completing the action
+	 * @throws IllegalStateException if the game isn't in the correct phase
+	 */
+	public void completePathAction(Player player)
+	{
+		path.removeTotem(player);
+		turnOrder.placeTotem(player);
+	}
+
+	/**
+	 * Grants the player a card from the upper row at the given index, adding it to their tribe.
+	 * @param player the acting player
+	 * @param index the 0-based index of the card in the upper row
+	 * @throws IndexOutOfBoundsException if the index is out of range
+	 * @throws InvalidCardSelectionException if the selected card is an event card
+	 */
+	public void takeFromUpperRow(Player player, int index)
+	{
+		List<Card> row=board.getUpperRow();
+
+		if(index<0 || index>=row.size())
+			throw new IndexOutOfBoundsException(index);
+
+		Card c=row.get(index);
+
+		player.addToTribe((TribeCard)c);
+		board.removeFromUpperRow(index);
+	}
+
+	/**
+	 * Grants the player a card from the lower row at the given index, adding it to their tribe.
+	 * @param player the acting player
+	 * @param index the 0-based index of the card in the lower row
+	 * @throws IndexOutOfBoundsException if the index is out of range
+	 * @throws InvalidCardSelectionException if the selected card is an event card
+	 */
+	public void takeFromLowerRow(Player player, int index)
+	{
+		List<Card> row=board.getLowerRow();
+
+		if(index<0 || index>=row.size())
+			throw new IndexOutOfBoundsException(index);
+
+		Card c=row.get(index);
+
+		player.addToTribe((TribeCard)c);
+		board.removeFromLowerRow(index);
+	}
+
+	//------------------TOTEM MANAGER------------------
+	/**
+	 * Places a player's totem to the offer card at the given path index, removing it from the turn order card.<p>
+	 * If all players have placed their totems, the game advances to PATH RESOLVING phase.
+	 * @param player the acting player
+	 * @param pathID the id of the path card to occupied
+	 * @throws IndexOutOfBoundsException if the index is out of range
+	 * @throws SlotAlreadyOccupiedException if the slot is already occupied
+	 */
+	public void placeTotem(Player player, char pathID)
+	{
+		path.placeTotem(player, pathID);
+		turnOrder.removeTotem(player);
+	}
+
+	//------------------OTHER METHODS------------------
+	/**
+	 * Registers a new player before the game starts.
+	 * @param player the player to add
+	 */
+	public void addPlayer(Player player)
+	{
+		if(players.size()>=5)
+			throw new InvalidPlayerCountException("Maximum player number reached");
+
+		players.add(player);
+	}
+
+	/**
+	 * Removes a player by nickname.
+	 * @param nickname player nickname
+	 * @return true if removed, false otherwise
+	 */
+	public boolean removePlayer(String nickname)
+	{
+		return players.removeIf(p -> p.getNickname().equals(nickname));
+	}
+
+	/**
+	 * Return the turn order determined by the {@link TurnOrderCard}.
+	 * @return ordered list of players who still need to place their totem
+	 */
+	public List<Player> getTotemOrder()
+	{
+		return turnOrder.getTurnOrder();
+	}
+
+	/**
+	 * Return the turn order determined by the {@link Path}.
+	 * @return ordered list of players who still need to resolve their path action
+	 */
+	public List<Player> getPathOrder()
+	{
+		return path.getTurnOrder();
+	}
+}
