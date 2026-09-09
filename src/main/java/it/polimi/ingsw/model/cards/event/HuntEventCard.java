@@ -5,7 +5,6 @@ import it.polimi.ingsw.model.cards.visitors.character.HunterCollector;
 import it.polimi.ingsw.model.Game;
 import it.polimi.ingsw.model.Player;
 
-import it.polimi.ingsw.utils.AssetResolver;
 import java.util.List;
 
 /**
@@ -70,12 +69,6 @@ public class HuntEventCard extends EventCard {
      */
     @Override
     public List<String> getTexturePaths() {
-        List<String> fromCatalog = AssetResolver.getTextures("card.hunt");
-        if (!fromCatalog.isEmpty()) {
-            final String p = String.valueOf(prestigePerHunter);
-            return fromCatalog.stream().map(s -> s.replace("{points}", p)).toList();
-        }
-
         return List.of(
                 "proprietary/cards_fronts/hunt.png",
                 String.format("proprietary/cards_details/hunt_icons_1_%d.png", prestigePerHunter)
@@ -87,8 +80,7 @@ public class HuntEventCard extends EventCard {
      */
     @Override
     public String getName() {
-        String n = AssetResolver.getName("card.hunt");
-        return n == null ? "Hunt" : n;
+        return "Hunt";
     }
 
     /**
@@ -98,11 +90,10 @@ public class HuntEventCard extends EventCard {
      */
     @Override
     public String getDescription() {
-        String d = AssetResolver.getDescription("card.hunt");
-        return d == null ? """
-            Take 1 Food token and gain the amount of Prestige Points indicated on the card for each Hunter in your tribe.
+        return """
+                Take 1 Food token and gain the amount of Prestige Points indicated on the card for each Hunter in your tribe.
                 
-            In this case, you would gain %d Prestige Points for each Hunter in your tribe.
-            """.formatted(prestigePerHunter) : d.formatted(prestigePerHunter);
+                In this case, you would gain %d Prestige Points for each Hunter in your tribe.
+                """.formatted(prestigePerHunter);
     }
 }

@@ -4,7 +4,6 @@ import it.polimi.ingsw.model.cards.EventCard;
 import it.polimi.ingsw.model.Game;
 import it.polimi.ingsw.model.Player;
 
-import it.polimi.ingsw.utils.AssetResolver;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -106,13 +105,6 @@ public class ShamanRitualEventCard extends EventCard {
      */
     @Override
     public List<String> getTexturePaths() {
-        List<String> fromCatalog = AssetResolver.getTextures("card.shaman_ritual");
-        if (!fromCatalog.isEmpty()) {
-            final String r = String.valueOf(reward);
-            final String p = String.valueOf(penalty);
-            return fromCatalog.stream().map(s -> s.replace("{reward}", r).replace("{penalty}", p)).toList();
-        }
-
         return List.of(
                 "proprietary/cards_fronts/shamanic_ritual.png",
                 String.format("proprietary/cards_details/shamanic_ritual_icons_%d_%d.png", reward, penalty)
@@ -124,8 +116,7 @@ public class ShamanRitualEventCard extends EventCard {
      */
     @Override
     public String getName() {
-        String n = AssetResolver.getName("card.shaman_ritual");
-        return n == null ? "Shamanic Ritual" : n;
+        return "Shamanic Ritual";
     }
 
     /**
@@ -135,15 +126,14 @@ public class ShamanRitualEventCard extends EventCard {
      */
     @Override
     public String getDescription() {
-        String d = AssetResolver.getDescription("card.shaman_ritual");
-        return d == null ? """
-            The player with the most star icons in their tribe gains the Prestige Points indicated on the Event card.
+        return """
+                The player with the most star icons in their tribe gains the Prestige Points indicated on the Event card.
                 
-            The player with the fewest star icons in their tribe loses the indicated Prestige Points.
+                The player with the fewest star icons in their tribe loses the indicated Prestige Points.
                 
-            In case of a tie, all tied players gain or lose the indicated Prestige Points.
+                In case of a tie, all tied players gain or lose the indicated Prestige Points.
                 
-            In this case, the player(s) with the most star icons in their tribe would gain %d Prestige Points, while the player(s) with the fewest star icons in their tribe would lose %d Prestige Points.
-            """.formatted(reward, penalty) : d.formatted(reward, penalty);
+                In this case, the player(s) with the most star icons in their tribe would gain %d Prestige Points, while the player(s) with the fewest star icons in their tribe would lose %d Prestige Points.
+                """.formatted(reward, penalty);
     }
 }

@@ -32,7 +32,6 @@ import javafx.stage.Stage;
 
 import java.util.HashMap;
 import java.util.List;
-import it.polimi.ingsw.utils.AssetResolver;
 
 public class GUIView extends Application implements ViewInterface {
     private volatile Pane currentScreen;
@@ -60,8 +59,7 @@ public class GUIView extends Application implements ViewInterface {
 
         content = new StackPane();
         StackPane root = new StackPane();
-        String bgPath = AssetResolver.getPath("ui.background");
-        ImageView background = GUICommons.createBackground(bgPath != null ? bgPath : "proprietary/ui/animated_background.gif", 1280, 720);
+        ImageView background = GUICommons.createBackground("proprietary/ui/animated_background.gif", 1280, 720);
 
         background.fitWidthProperty().bind(root.widthProperty());
         background.fitHeightProperty().bind(root.heightProperty());
@@ -83,8 +81,7 @@ public class GUIView extends Application implements ViewInterface {
             System.exit(0);
         });
 
-        String iconPath = AssetResolver.getPath("ui.icon");
-        primaryStage.getIcons().add(new Image(GUICommons.resourceUrl(iconPath != null ? iconPath : "proprietary/ui/icon.png")));
+        primaryStage.getIcons().add(new Image(GUICommons.resourceUrl("proprietary/ui/icon.png")));
     }
 
     private static volatile GUIView instance;
@@ -275,8 +272,7 @@ public class GUIView extends Application implements ViewInterface {
 
         runOnFxThread(() -> {
             try {
-                String cursorPath = AssetResolver.getPath("ui.cursor");
-                Image cursorImage = new Image(GUICommons.resourceUrl(cursorPath != null ? cursorPath : "proprietary/cursors/cursor.png"), 32, 32, true, true);
+                Image cursorImage = new Image(GUICommons.resourceUrl("proprietary/cursors/cursor.png"), 32, 32, true, true);
                 ImageCursor customCursor = new ImageCursor(cursorImage, 0, 0);
                 primaryStage.getScene().setCursor(customCursor);
             } catch (Exception e) {

@@ -2,7 +2,6 @@ package it.polimi.ingsw.model.cards.building.oneventcard;
 
 import it.polimi.ingsw.model.cards.building.BuildingEffect;
 import it.polimi.ingsw.model.cards.event.SustenanceEventCard;
-import it.polimi.ingsw.utils.AssetResolver;
 import it.polimi.ingsw.model.cards.visitors.character.CharacterTypeCollector;
 import it.polimi.ingsw.model.Player;
 
@@ -50,19 +49,5 @@ public class onSustenanceEventEffect implements BuildingEffect {
                         type.toString().toLowerCase()
                 )
         );
-    }
-
-    @Override
-    public String getName() {
-        String key = "effect." + getClass().getSimpleName();
-        String n = AssetResolver.getName(key);
-        return n == null ? getClass().getSimpleName() : n;
-    }
-
-    @Override
-    public String getDescription() {
-        String key = "effect." + getClass().getSimpleName();
-        String d = AssetResolver.getDescription(key);
-        return d == null ? toString() : d;
     }
 }

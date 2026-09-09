@@ -3,7 +3,6 @@ package it.polimi.ingsw.model.cards;
 import it.polimi.ingsw.model.cards.building.BuildingEffect;
 import it.polimi.ingsw.model.Player;
 
-import it.polimi.ingsw.utils.AssetResolver;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -97,33 +96,16 @@ public class BuildingCard extends TribeCard {
      */
     @Override
     public List<String> getTexturePaths() {
-        List<String> paths = new ArrayList<>();
-
-        List<String> front = AssetResolver.getTextures("card.building.front");
-        if (!front.isEmpty()) {
-            final String era = String.valueOf(getEra());
-            front.stream().map(s -> s.replace("{era}", era)).forEach(paths::add);
-        } else {
-            paths.add(String.format("proprietary/cards_fronts/building_%d.png", getEra()));
-        }
+        List<String> paths = new ArrayList<>(List.of(
+                String.format("proprietary/cards_fronts/building_%d.png", getEra())
+        ));
 
         paths.addAll(effect.getTexturePaths());
 
-        List<String> food = AssetResolver.getTextures("card.building.food");
-        if (!food.isEmpty()) {
-            final String c = String.valueOf(cost);
-            food.stream().map(s -> s.replace("{cost}", c)).forEach(paths::add);
-        } else {
-            paths.add(String.format("proprietary/cards_details/building_food_%d.png", cost));
-        }
-
-        List<String> pp = AssetResolver.getTextures("card.building.pp");
-        if (!pp.isEmpty()) {
-            final String p = String.valueOf(prestigePoint);
-            pp.stream().map(s -> s.replace("{pp}", p)).forEach(paths::add);
-        } else {
-            paths.add(String.format("proprietary/cards_details/building_pp_%d.png", prestigePoint));
-        }
+        paths.addAll(List.of(
+                String.format("proprietary/cards_details/building_food_%d.png", cost),
+                String.format("proprietary/cards_details/building_pp_%d.png", prestigePoint)
+        ));
 
         return paths;
     }
@@ -133,8 +115,7 @@ public class BuildingCard extends TribeCard {
      */
     @Override
     public String getName() {
-        String n = AssetResolver.getName("card.building");
-        return n == null ? "Building Card" : n;
+        return "Building Card";
     }
 
     /**
@@ -142,6 +123,6 @@ public class BuildingCard extends TribeCard {
      */
     @Override
     public String getDescription() {
-        return effect.getDescription();
+        return effect.toString();
     }
 }

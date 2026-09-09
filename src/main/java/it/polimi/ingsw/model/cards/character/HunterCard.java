@@ -5,10 +5,8 @@ import it.polimi.ingsw.model.cards.visitors.character.CharacterCardVisitor;
 import it.polimi.ingsw.model.cards.visitors.character.HunterCollector;
 import it.polimi.ingsw.model.Player;
 
-import it.polimi.ingsw.utils.AssetResolver;
 import java.util.List;
 import java.util.Random;
-import java.util.stream.Stream;
 
 /**
  * Class defining the Hunter character card
@@ -68,17 +66,6 @@ public class HunterCard extends CharacterCard {
     @Override
     public List<String> getTexturePaths() {
         int variant = new Random(getId().hashCode()).nextInt(2) + 1;
-        List<String> fromCatalog = AssetResolver.getTextures("card.hunter");
-        if (!fromCatalog.isEmpty()) {
-            final String v = String.valueOf(variant);
-            List<String> base = fromCatalog.stream().map(s -> s.replace("{variant}", v)).toList();
-            // add wrappers and icon overlays depending on marked state
-            if (hasImmediateFoodBonus) {
-                return Stream.concat(base.stream(), Stream.of("proprietary/cards_fronts/card_wrapper_bls_trl.png", "proprietary/cards_details/hunter_icons_marked.png")).toList();
-            } else {
-                return Stream.concat(base.stream(), Stream.of("proprietary/cards_fronts/card_wrapper_bls_trs.png", "proprietary/cards_details/hunter_icons.png")).toList();
-            }
-        }
 
         if (hasImmediateFoodBonus) {
             return List.of(
@@ -102,8 +89,7 @@ public class HunterCard extends CharacterCard {
      */
     @Override
     public String getName() {
-        String n = AssetResolver.getName("card.hunter");
-        return n == null ? "Hunter" : n;
+        return "Hunter";
     }
 
     /**
@@ -111,11 +97,10 @@ public class HunterCard extends CharacterCard {
      */
     @Override
     public String getDescription() {
-        String d = AssetResolver.getDescription("card.hunter");
-        return d == null ? """
-            Whenever you add a Hunter without a Food icon to your tribe, you get nothing. Whenever you add a Hunter with a food icon to your tribe, immediately take 1 Food token for each Huner in your tribe (with or without a Food icon).
+        return """
+                Whenever you add a Hunter without a Food icon to your tribe, you get nothing. Whenever you add a Hunter with a food icon to your tribe, immediately take 1 Food token for each Huner in your tribe (with or without a Food icon).
                 
-            During the Hunt Event, you take Food and gain Prestige Points based on the number of Hunters in your tribe (see __Event tutorial__).
-            """ : d;
+                During the Hunt Event, you take Food and gain Prestige Points based on the number of Hunters in your tribe (see __Event tutorial__).
+                """;
     }
 }

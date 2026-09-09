@@ -1,7 +1,6 @@
 package it.polimi.ingsw.model.cards.building.onaddingcardeffect;
 
 import it.polimi.ingsw.model.cards.building.BuildingEffect;
-import it.polimi.ingsw.utils.AssetResolver;
 import it.polimi.ingsw.model.cards.character.InventorCard;
 import it.polimi.ingsw.model.cards.CharacterCard;
 import it.polimi.ingsw.model.cards.visitors.character.InventorCollector;
@@ -75,19 +74,5 @@ public class FoodPerInventorPair implements BuildingEffect {
     @Override
     public String toString() {
         return "Starting from when you have this Building, every time you obtain a pair of identical Inventors (with the same Invention icon), you take 3 Food tokens. You do not take Food for pairs already owned at the time of acquiring the Building.";
-    }
-
-    @Override
-    public String getName() {
-        String key = "effect." + getClass().getSimpleName();
-        String n = AssetResolver.getName(key);
-        return n == null ? getClass().getSimpleName() : n;
-    }
-
-    @Override
-    public String getDescription() {
-        String key = "effect." + getClass().getSimpleName();
-        String d = AssetResolver.getDescription(key);
-        return d == null ? toString() : d;
     }
 }

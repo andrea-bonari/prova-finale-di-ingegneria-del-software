@@ -3,7 +3,6 @@ package it.polimi.ingsw.model.cards.character;
 import it.polimi.ingsw.model.cards.CharacterCard;
 import it.polimi.ingsw.model.cards.visitors.character.CharacterCardVisitor;
 
-import it.polimi.ingsw.utils.AssetResolver;
 import java.util.List;
 import java.util.Random;
 
@@ -46,11 +45,6 @@ public class ArtistCard extends CharacterCard {
     @Override
     public List<String> getTexturePaths() {
         int variant = new Random(getId().hashCode()).nextInt(2) + 1;
-        List<String> fromCatalog = AssetResolver.getTextures("card.artist");
-        if (!fromCatalog.isEmpty()) {
-            final String v = String.valueOf(variant);
-            return fromCatalog.stream().map(s -> s.replace("{variant}", v)).toList();
-        }
 
         return List.of(
                 String.format("proprietary/cards_fronts/artist_%d.png", variant),
@@ -65,8 +59,7 @@ public class ArtistCard extends CharacterCard {
      */
     @Override
     public String getName() {
-        String n = AssetResolver.getName("card.artist");
-        return n == null ? "Artist" : n;
+        return "Artist";
     }
 
     /**
@@ -76,11 +69,10 @@ public class ArtistCard extends CharacterCard {
      */
     @Override
     public String getDescription() {
-        String d = AssetResolver.getDescription("card.artist");
-        return d == null ? """
-            During the Cave Paintings Event, you can gain or lose Prestige Points based on the number of Artists in your tribe. (see __Event tutorial__)
+        return """
+                During the Cave Paintings Event, you can gain or lose Prestige Points based on the number of Artists in your tribe. (see __Event tutorial__)
                 
-            At the end of the game, you gain 10 Prestige Points for every two Artists in your tribe.
-            """ : d;
+                At the end of the game, you gain 10 Prestige Points for every two Artists in your tribe.
+                """;
     }
 }

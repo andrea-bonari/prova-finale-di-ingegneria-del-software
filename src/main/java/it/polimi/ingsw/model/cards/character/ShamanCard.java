@@ -3,7 +3,6 @@ package it.polimi.ingsw.model.cards.character;
 import it.polimi.ingsw.model.cards.CharacterCard;
 import it.polimi.ingsw.model.cards.visitors.character.CharacterCardVisitor;
 
-import it.polimi.ingsw.utils.AssetResolver;
 import java.util.List;
 import java.util.Random;
 
@@ -59,12 +58,6 @@ public class ShamanCard extends CharacterCard {
     @Override
     public List<String> getTexturePaths() {
         int variant = new Random(getId().hashCode()).nextInt(2) + 1;
-        List<String> fromCatalog = AssetResolver.getTextures("card.shaman");
-        if (!fromCatalog.isEmpty()) {
-            final String v = String.valueOf(variant);
-            final String r = String.valueOf(ritualIcons);
-            return fromCatalog.stream().map(s -> s.replace("{variant}", v).replace("{ritual}", r)).toList();
-        }
 
         return List.of(
                 String.format("proprietary/cards_fronts/shaman_%d.png", variant),
@@ -80,8 +73,7 @@ public class ShamanCard extends CharacterCard {
      */
     @Override
     public String getName() {
-        String n = AssetResolver.getName("card.shaman");
-        return n == null ? "Shaman" : n;
+        return "Shaman";
     }
 
     /**
@@ -91,11 +83,10 @@ public class ShamanCard extends CharacterCard {
      */
     @Override
     public String getDescription() {
-        String d = AssetResolver.getDescription("card.shaman");
-        return d == null ? """
-            Shamans can show from 1 to 3 star icons.
+        return """
+                Shamans can show from 1 to 3 star icons.
                 
-            During the Shamanic Ritual Event, having the majority of these icons provides Prestige Points; having the minority, on the other hand, results in losing Prestige Points (see __Event tutorial__ for more details).
-            """ : d;
+                During the Shamanic Ritual Event, having the majority of these icons provides Prestige Points; having the minority, on the other hand, results in losing Prestige Points (see __Event tutorial__ for more details).
+                """;
     }
 }

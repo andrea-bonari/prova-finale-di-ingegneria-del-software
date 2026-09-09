@@ -1,7 +1,6 @@
 package it.polimi.ingsw.model.cards.building.oneventcard;
 
 import it.polimi.ingsw.model.cards.building.BuildingEffect;
-import it.polimi.ingsw.utils.AssetResolver;
 import it.polimi.ingsw.model.cards.event.ShamanRitualEventCard;
 import it.polimi.ingsw.model.Player;
 
@@ -31,19 +30,5 @@ public class onShamanEventThreeStarsEffect implements BuildingEffect {
     @Override
     public String toString() {
         return "During the Shamanic Ritual Event, your tribe has 3 additional star icons.";
-    }
-
-    @Override
-    public String getName() {
-        String key = "effect." + getClass().getSimpleName();
-        String n = AssetResolver.getName(key);
-        return n == null ? getClass().getSimpleName() : n;
-    }
-
-    @Override
-    public String getDescription() {
-        String key = "effect." + getClass().getSimpleName();
-        String d = AssetResolver.getDescription(key);
-        return d == null ? toString() : d;
     }
 }

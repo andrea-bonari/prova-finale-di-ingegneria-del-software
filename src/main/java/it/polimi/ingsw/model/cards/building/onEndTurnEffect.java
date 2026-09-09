@@ -1,7 +1,6 @@
 package it.polimi.ingsw.model.cards.building;
 
 import it.polimi.ingsw.model.cards.TurnOrderCard;
-import it.polimi.ingsw.utils.AssetResolver;
 import it.polimi.ingsw.model.Player;
 
 /**
@@ -33,19 +32,5 @@ public class onEndTurnEffect implements BuildingEffect {
     @Override
     public String toString() {
         return "If at the end of your turn (also during the last round), when you move your Totem back to the Turn Order tile, you place it in a space that provides a bonus in Food, you immediately take 1 additional Food token. If you place the Totem in the last space, you pay 1 Food token normally, and the building has no effect.";
-    }
-
-    @Override
-    public String getName() {
-        String key = "effect." + getClass().getSimpleName();
-        String n = AssetResolver.getName(key);
-        return n == null ? getClass().getSimpleName() : n;
-    }
-
-    @Override
-    public String getDescription() {
-        String key = "effect." + getClass().getSimpleName();
-        String d = AssetResolver.getDescription(key);
-        return d == null ? toString() : d;
     }
 }

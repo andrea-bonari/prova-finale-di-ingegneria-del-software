@@ -1,7 +1,6 @@
 package it.polimi.ingsw.model.cards.building;
 
 import it.polimi.ingsw.dtos.DTOMapper;
-import it.polimi.ingsw.utils.AssetResolver;
 import it.polimi.ingsw.dtos.OfferCardDTO;
 import it.polimi.ingsw.model.cards.OfferCard;
 import it.polimi.ingsw.model.Player;
@@ -50,19 +49,5 @@ public class onEndRoundEffect implements BuildingEffect {
     @Override
     public String toString() {
         return "After resolving all actions (once all Totems have been moved back to the Turn Order tile) and before the End of the Round phase, you can take 1 Character or 1 Building card (paying its cost) from the top row.";
-    }
-
-    @Override
-    public String getName() {
-        String key = "effect." + getClass().getSimpleName();
-        String n = AssetResolver.getName(key);
-        return n == null ? getClass().getSimpleName() : n;
-    }
-
-    @Override
-    public String getDescription() {
-        String key = "effect." + getClass().getSimpleName();
-        String d = AssetResolver.getDescription(key);
-        return d == null ? toString() : d;
     }
 }
