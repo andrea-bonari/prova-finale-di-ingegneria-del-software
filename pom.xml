@@ -11,7 +11,7 @@
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <javafx.mainClass>it.polimi.ingsw.View.GUI.GUI</javafx.mainClass>
+        <javafx.mainClass>it.polimi.ingsw.view.gui.GUI</javafx.mainClass>
         <javafx.version>23.0.2</javafx.version>
         <junit.version>5.10.2</junit.version>
     </properties>
@@ -183,7 +183,7 @@
                             <createDependencyReducedPom>false</createDependencyReducedPom>
                             <transformers>
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                    <mainClass>it.polimi.ingsw.Main.MainServer</mainClass>
+                                    <mainClass>it.polimi.ingsw.main.MainServer</mainClass>
                                 </transformer>
                             </transformers>
                         </configuration>
@@ -201,7 +201,7 @@
                             <createDependencyReducedPom>false</createDependencyReducedPom>
                             <transformers>
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                    <mainClass>it.polimi.ingsw.Main.MainClient</mainClass>
+                                    <mainClass>it.polimi.ingsw.main.MainClient</mainClass>
                                 </transformer>
                             </transformers>
                         </configuration>

@@ -18,7 +18,6 @@ import it.polimi.ingsw.utils.Database;
 import it.polimi.ingsw.utils.InputValidator;
 import it.polimi.ingsw.utils.states.*;
 
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -258,11 +257,7 @@ public class Controller {
         validateState(EndGameState.class);
 
         Database db = Database.getInstance();
-        try {
-            db.connect();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        db.connect();
 
         String gameUUID = UUID.randomUUID().toString();
 
@@ -284,11 +279,7 @@ public class Controller {
     public void lastManStandingToDB(Player lastManStanding) {
 
         Database db = Database.getInstance();
-        try {
-            db.connect();
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+        db.connect();
 
         String gameUUID = UUID.randomUUID().toString();
 
